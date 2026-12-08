@@ -16,8 +16,13 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check_function(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
+    body = get_func_body(function_node)
+    if isnothing(body)
+        # A function stub (`function f end`) has no body, so it cannot mutate anything.
+        return nothing
+    end
     func_arg_nodes = get_flattened_fn_arg_nodes(function_node)
-    all_mutated_variables = get_mutated_variables_in_scope(ctxt, get_func_body(function_node))
+    all_mutated_variables = get_mutated_variables_in_scope(ctxt, body)
     for func_arg in func_arg_nodes[2:end]
         func_arg_string = get_string_arg(func_arg)
         if func_arg_string ∈ all_mutated_variables
