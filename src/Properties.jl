@@ -15,7 +15,8 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_string_arg, get_string_fn_args, get_struct_members, get_struct_name,
     get_var_from_assignment,
 
-    haschildren, increase_counters, is_abstract, is_array_assignment, is_array_indx, is_assignment,
+    haschildren, increase_counters, infix_operator_name,
+    is_abstract, is_array_assignment, is_array_indx, is_assignment,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
@@ -133,14 +134,26 @@ function is_infix_operator(node::AnyTree)::Bool
     return JS.is_infix_op_call(node) || JS.is_operator(node)
 end
 
+"""
+The name of the operator of an infix operator call, like `a + b`, `a .+ b` or `a |> f`,
+which are `"+"`, `"+"` and `"|>"`. It is `nothing` for any other node, so the result can be
+compared safely with a list of names.
+Broadcasting is not part of the name: tell `a .+ b` from `a + b` by the kind of the node
+(`dotcall` instead of `call`).
+"""
+function infix_operator_name(node::AnyTree)::NullableString
+    is_infix_call = kind(node) ∈ KSet"call dotcall" && JS.is_infix_op_call(node)
+    if is_infix_call && numchildren(node) == 3
+        return string(children(node)[2])
+    end
+    return nothing
+end
+
 is_type_op(node::AnyTree)::Bool = kind(node) in KSet":: <: >:"
 
 function is_eq_neq_comparison(node::AnyTree)::Bool
-    if kind(node) == K"call" && numchildren(node) == 3
-        infix_op = children(node)[2]
-        return string(infix_op) ∈ ["==", "===", "≡", "!=", "≠", "!==", "≢"]
-    end
-    return false
+    return kind(node) == K"call" &&
+            infix_operator_name(node) ∈ ["==", "===", "≡", "!=", "≠", "!==", "≢"]
 end
 
 function is_range(node::SyntaxNode)::Bool
