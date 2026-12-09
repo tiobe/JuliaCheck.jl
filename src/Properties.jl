@@ -444,7 +444,9 @@ Furthermore, the second child should be an identifier - otherwise we might
 be checking against the actual function definition itself rather than its invocation.
 """
 function is_mutating_call(node::SyntaxNode)::Bool
+    # A call without arguments (e.g. `setup!()`) has no second child, and nothing to mutate.
     return is_call(node) &&
+            numchildren(node) >= 2 &&
             !is_operator(node) &&
             _call_name_has_exclamation(node) &&
             kind(children(node)[2]) == K"Identifier"
