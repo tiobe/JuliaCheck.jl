@@ -60,10 +60,17 @@ function chained_operators(node::SyntaxNode, is_chained::Function)::Vector{Synta
     return reduce(vcat, nested; init=[node])
 end
 
-"The operands of an infix operator call, `[lhs, rhs]`. It is empty for any other node."
+"""
+The operands of an infix operator expression, `[lhs, rhs]`. That is an infix operator call
+like `a + b` or `a |> f`, or one of the short-circuit operators `a && b` and `a || b`.
+It is empty for any other node.
+"""
 function infix_operands(node::SyntaxNode)::Vector{SyntaxNode}
     if is_infix_op_call(node) && numchildren(node) == INFIX_CALL_CHILDREN
         lhs, _, rhs = children(node)
+        return [lhs, rhs]
+    elseif kind(node) ∈ KSet"&& ||"
+        lhs, rhs = children(node)  # The operator is a token, not a child.
         return [lhs, rhs]
     end
     return SyntaxNode[]

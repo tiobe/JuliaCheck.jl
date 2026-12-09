@@ -22,7 +22,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_mutating_call, is_operator, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
-    is_call, is_mod_toplevel, inside,
+    is_boolean_operator, is_call, is_mod_toplevel, inside,
 
     lines_count, opens_scope,
     source_column, source_index, source_text
@@ -150,6 +150,9 @@ function infix_operator_name(node::AnyTree)::NullableString
 end
 
 is_type_op(node::AnyTree)::Bool = kind(node) in KSet":: <: >:"
+
+"Whether `node` is a short-circuit boolean operator expression: `a && b` or `a || b`."
+is_boolean_operator(node::AnyTree)::Bool = kind(node) in KSet"&& ||"
 
 function is_eq_neq_comparison(node::AnyTree)::Bool
     return kind(node) == K"call" &&
