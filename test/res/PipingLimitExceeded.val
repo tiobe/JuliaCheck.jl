@@ -1,0 +1,159 @@
+
+>> Processing file 'PipingLimitExceeded.jl'...
+
+PipingLimitExceeded.jl(5, 8):
+my_var |> println  # Bad: value
+#      └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(15, 36):
+func1(my_var)  |> func2  |> func3  |> func4  # Bad: limit
+#                                  └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(16, 35):
+func1(my_var)  |> func2  |> func3 .|> func4  # Bad: limit
+#                                 └─┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(17, 36):
+func1(my_var)  |> func2 .|> func3  |> func4  # Bad: limit
+#                                  └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(18, 35):
+func1(my_var)  |> func2 .|> func3 .|> func4  # Bad: limit
+#                                 └─┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(19, 36):
+func1(my_var) .|> func2  |> func3  |> func4  # Bad: limit
+#                                  └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(20, 35):
+func1(my_var) .|> func2  |> func3 .|> func4  # Bad: limit
+#                                 └─┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(21, 36):
+func1(my_var) .|> func2 .|> func3  |> func4  # Bad: limit
+#                                  └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(22, 35):
+func1(my_var) .|> func2 .|> func3 .|> func4  # Bad: limit
+#                                 └─┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(23, 33):
+func1(my_var) |> func2 |> func3 |> func4 |> func5 |> func6  # Bad: limit
+#                               └┘ ── This expression chains 5 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(26, 8):
+my_var |> func1 |> func2 |> func3  # Bad: limit, value
+#      └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(26, 26):
+my_var |> func1 |> func2 |> func3  # Bad: limit, value
+#                        └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(29, 4):
+42 |> string  # Bad: value
+#  └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(30, 8):
+"text" |> uppercase  # Bad: value
+#      └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(31, 11):
+[3, 1, 2] .|> sqrt  # Bad: value
+#         └─┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(32, 8):
+(1, 2) |> sum  # Bad: value
+#      └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(33, 14):
+my_var.field |> func1  # Bad: value
+#            └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(34, 11):
+my_var[1] |> func1  # Bad: value
+#         └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(35, 12):
+my_var + 1 |> func1  # Bad: value
+#          └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(36, 5):
+1:3 |> collect  # Bad: value
+#   └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(37, 17):
+result = my_var |> func1  # Bad: value
+#               └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(46, 42):
+result = func1(my_var) |> func2 |> func3 |> func4  # Bad: limit
+#                                        └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(50, 39):
+func1(func2(my_var) |> func3 |> func4 |> func5) |> func6  # Bad: limit
+#                                     └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(51, 34):
+func1(my_var) |> (func2 |> func3 |> func4)  # Bad: limit
+#                                └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(56, 11):
+    func3 |>  # Bad: limit
+#         └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(67, 44):
+    return func1(my_var) |> func2 |> func3 |> func4  # Bad: limit
+#                                          └┘ ── This expression chains 3 pipe operators, but the limit is 2.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
