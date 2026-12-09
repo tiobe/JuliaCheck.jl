@@ -1,0 +1,81 @@
+
+>> Processing file 'NoGlobalKeywordInGlobalScope.jl'...
+
+NoGlobalKeywordInGlobalScope.jl(2, 1):
+global FILE_LEVEL = 1  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(7, 1):
+global MY_GLOBAL_VAR::Int64 = 42  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(8, 1):
+global const MY_GLOBAL_CONST = 84  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(13, 7):
+const global CONST_FIRST = 1  # Bad
+#     └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(14, 1):
+global DECLARED_ONLY  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(15, 1):
+global ONE, TWO = 1, 2  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(16, 1):
+global UNTYPED = 1  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(18, 1):
+global DOCUMENTED = 1  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(22, 5):
+    global IN_BEGIN = 1  # Bad
+#   └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(25, 5):
+    global IN_IF = 1  # Bad
+#   └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(27, 5):
+    global IN_ELSEIF = 2  # Bad
+#   └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(29, 5):
+    global IN_ELSE = 3  # Bad
+#   └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(73, 1):
+global IN_NESTED = 1  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+

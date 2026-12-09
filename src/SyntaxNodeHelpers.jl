@@ -5,7 +5,7 @@ using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_lo
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator
 
-export ancestors, is_scope_construct, apply_to_operands, extract_special_value, find_node_at_position
+export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value, find_node_at_position
 export chained_operators, infix_operands, is_chain_head, leftmost_operand
 export SpecialValue
 
@@ -206,6 +206,21 @@ See https://docs.julialang.org/en/v1/manual/variables-and-scoping/
 """
 function is_scope_construct(node::SyntaxNode)::Bool
     return kind(node) in KSet"module baremodule struct for while try macro function"
+end
+
+"""
+Whether this node is in global scope: it is part of a module body (or of a file), and no
+construct that could open a local scope sits between the node and that module.
+
+Only `begin` blocks, `if` statements, `const` declarations and docstrings are known to
+leave the scope alone. Any other ancestor is assumed to open a scope, which includes loops,
+`let`, `try`, functions, lambdas and macro calls. Macro calls are on that list because many
+macros (like `@testset`) wrap their body in a scope. When in doubt the answer is `false`.
+"""
+function is_in_global_scope(node::SyntaxNode)::Bool
+    return all(ancestors(node)) do ancestor
+        kind(ancestor) in KSet"block if elseif const doc module toplevel"
+    end
 end
 
 end # module SyntaxNodeHelpers
