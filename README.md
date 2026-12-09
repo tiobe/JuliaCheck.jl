@@ -119,5 +119,6 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`use-ismissing-to-check-for-missing-values`|Use ismissing to check for missing values|
 |`use-isnan-to-check-for-nan`|Use isnan to check for not-a-number values|
 |`use-isnothing-to-check-for-nothing-values`|Use isnothing to check variables for nothing|
+|`use-parentheses-in-compound-boolean-expressions`|Use parentheses to clarify boolean expressions|
 |`use-spaces-instead-of-tabs`|Use spaces instead of tabs for indentation|
 |`variables-have-fixed-types`|Types of variables should not change|
