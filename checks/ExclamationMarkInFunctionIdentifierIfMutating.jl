@@ -23,8 +23,13 @@ function _is_nonmutating_fn(n::SyntaxNode)::Bool
 end
 
 function _check_function(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
+    body = get_func_body(function_node)
+    if isnothing(body)
+        # A function stub (`function f end`) has no body, so it cannot mutate anything.
+        return nothing
+    end
     func_arg_strings = get_string_fn_args(function_node)
-    all_mutated_variables = get_mutated_variables_in_scope(ctxt, get_func_body(function_node))
+    all_mutated_variables = get_mutated_variables_in_scope(ctxt, body)
     for func_arg in func_arg_strings
         if func_arg ∈ all_mutated_variables
             report_violation(ctxt, this, function_node,

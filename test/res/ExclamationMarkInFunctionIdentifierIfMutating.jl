@@ -124,3 +124,8 @@ function _process_function!(table::SymbolTableStruct, node::SyntaxNode)
         end
     end
 end
+
+# Function stubs have no body, so they cannot mutate anything.
+function a_stub end
+
+function a_stub_with_bang! end

@@ -70,3 +70,8 @@ third_add_without_override!(a, b, c::Nothing)::Nothing = nothing
 one_more!(_, a::Nothing)::Nothing = nothing
 
 two_more!(b, _::Nothing)::Nothing = nothing
+
+# Function stubs have no body, so they cannot mutate anything.
+function a_stub end
+
+function a_stub_with_bang! end
