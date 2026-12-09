@@ -57,3 +57,16 @@ deleteat!(w, 1)
 splice!(w, 4:3, 2)
 empty!(w)
 resize!(w, 100)
+
+# Good: definitions and calls of functions that end with '!' but have no arguments
+function setup!() end
+
+function teardown!()
+    return nothing
+end
+
+reset!() = nothing
+
+setup!()
+teardown!()
+reset!()

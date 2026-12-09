@@ -129,3 +129,9 @@ end
 function a_stub end
 
 function a_stub_with_bang! end
+
+# A call to a function without arguments does not mutate anything.
+function calls_a_function_without_arguments(a::Int64)::Int64
+    setup!()
+    return a
+end

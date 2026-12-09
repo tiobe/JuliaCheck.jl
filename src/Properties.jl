@@ -445,6 +445,7 @@ be checking against the actual function definition itself rather than its invoca
 """
 function is_mutating_call(node::SyntaxNode)::Bool
     return is_call(node) &&
+            numchildren(node) >= 2 &&  # `setup!()` has no second child, nothing to mutate
             !is_operator(node) &&
             _call_name_has_exclamation(node) &&
             kind(children(node)[2]) == K"Identifier"
