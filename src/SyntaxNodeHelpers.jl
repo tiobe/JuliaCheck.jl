@@ -3,6 +3,7 @@ module SyntaxNodeHelpers
 using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_location, is_operator,
     is_infix_op_call, is_prefix_op_call, byte_range, is_leaf
 import JuliaSyntax: @K_str, @KSet_str
+using ..Properties: is_boolean_operator
 
 export ancestors, is_scope_construct, apply_to_operands, extract_special_value, find_node_at_position
 export chained_operators, infix_operands, is_chain_head, leftmost_operand
@@ -12,6 +13,9 @@ const AnyTree = Union{SyntaxNode, GreenNode}
 
 "The children of an infix operator call: the left operand, the operator, the right operand."
 const INFIX_CALL_CHILDREN = 3
+
+"The children of `a && b` and `a || b`: the left and the right operand, as the operator is a token."
+const BOOLEAN_OPERATOR_CHILDREN = 2
 
 "Returns list of ancestors for given node, excluding self, ordered by increasing distance."
 function ancestors(node::SyntaxNode; include_self::Bool=false)::Vector{SyntaxNode}
@@ -60,10 +64,17 @@ function chained_operators(node::SyntaxNode, is_chained::Function)::Vector{Synta
     return reduce(vcat, nested; init=[node])
 end
 
-"The operands of an infix operator call, `[lhs, rhs]`. It is empty for any other node."
+"""
+The operands of an infix operator expression, `[lhs, rhs]`. That is an infix operator call
+like `a + b` or `a |> f`, or one of the short-circuit operators `a && b` and `a || b`.
+It is empty for any other node.
+"""
 function infix_operands(node::SyntaxNode)::Vector{SyntaxNode}
     if is_infix_op_call(node) && numchildren(node) == INFIX_CALL_CHILDREN
         lhs, _, rhs = children(node)
+        return [lhs, rhs]
+    elseif is_boolean_operator(node) && numchildren(node) == BOOLEAN_OPERATOR_CHILDREN
+        lhs, rhs = children(node)
         return [lhs, rhs]
     end
     return SyntaxNode[]

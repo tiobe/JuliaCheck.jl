@@ -16,7 +16,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_var_from_assignment,
 
     haschildren, increase_counters, infix_operator_name,
-    is_abstract, is_array_assignment, is_array_indx, is_assignment,
+    is_abstract, is_array_assignment, is_array_indx, is_assignment, is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
@@ -150,6 +150,9 @@ function infix_operator_name(node::AnyTree)::NullableString
 end
 
 is_type_op(node::AnyTree)::Bool = kind(node) in KSet":: <: >:"
+
+"Whether `node` is a short-circuit boolean operator expression: `a && b` or `a || b`."
+is_boolean_operator(node::AnyTree)::Bool = kind(node) in KSet"&& ||"
 
 function is_eq_neq_comparison(node::AnyTree)::Bool
     return kind(node) == K"call" &&

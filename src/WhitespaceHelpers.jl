@@ -1,8 +1,13 @@
 module WhitespaceHelpers
 
-using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span
+using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
+    is_leaf, kind
 
 export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range
+export operator_token_range
+
+"A byte range in the source code, or `nothing` if there is none."
+const NullableRange = Union{UnitRange{Int}, Nothing}
 
 """
 Find the range of whitespace starting from `start_idx` and going either forward or backward.
@@ -110,6 +115,19 @@ function normalized_green_child_range(sn::SyntaxNode, path::Int...)::UnitRange{I
     _, p, span = child_position_span(sn.raw, path...)
     range = p:p + span - 1
     return normalize_range(sn, range)
+end
+
+"""
+Get the byte range of the operator of a node like `a && b`, `a || b` or `a = b`.
+
+In these nodes the operator is not a child node, but a token of the underlying green tree,
+of the same kind as the node itself, next to the operands. Whitespace, parentheses and
+comments around it do not matter. Returns `nothing` if the node has no such token.
+"""
+function operator_token_range(node::SyntaxNode)::NullableRange
+    green_children = something(children(node.raw), GreenNode[])
+    index = findfirst(c -> is_leaf(c) && kind(c) == kind(node), green_children)
+    return isnothing(index) ? nothing : normalized_green_child_range(node, index)
 end
 
 """
