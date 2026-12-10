@@ -5,9 +5,13 @@ using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_lo
 import JuliaSyntax: @K_str, @KSet_str
 
 export ancestors, is_scope_construct, apply_to_operands, extract_special_value, find_node_at_position
+export chained_operators, infix_operands, is_chain_head, leftmost_operand
 export SpecialValue
 
 const AnyTree = Union{SyntaxNode, GreenNode}
+
+"The children of an infix operator call: the left operand, the operator, the right operand."
+const INFIX_CALL_CHILDREN = 3
 
 "Returns list of ancestors for given node, excluding self, ordered by increasing distance."
 function ancestors(node::SyntaxNode; include_self::Bool=false)::Vector{SyntaxNode}
@@ -36,6 +40,46 @@ function apply_to_operands(node::SyntaxNode, func::Function)::Nothing
         func(op)
     end
     return nothing
+end
+
+"""
+The operators that form the chain headed by `node`: `node` itself and, recursively, the
+operators among its operands, as long as they satisfy `is_chained`. The result is empty if
+`node` does not satisfy `is_chained`.
+
+For `a |> f |> g`, which is parsed as `(a |> f) |> g`, a test for `|>` gives both operators.
+An operand that is not a chained operator ends the chain: in `f(a |> g) |> h` the inner `|>`
+is part of the call, and forms a chain of its own. Parentheses are not part of the syntax
+tree, so `a |> (f |> g)` is one chain as well.
+"""
+function chained_operators(node::SyntaxNode, is_chained::Function)::Vector{SyntaxNode}
+    if !is_chained(node)
+        return SyntaxNode[]
+    end
+    nested = [chained_operators(operand, is_chained) for operand in infix_operands(node)]
+    return reduce(vcat, nested; init=[node])
+end
+
+"The operands of an infix operator call, `[lhs, rhs]`. It is empty for any other node."
+function infix_operands(node::SyntaxNode)::Vector{SyntaxNode}
+    if is_infix_op_call(node) && numchildren(node) == INFIX_CALL_CHILDREN
+        lhs, _, rhs = children(node)
+        return [lhs, rhs]
+    end
+    return SyntaxNode[]
+end
+
+"Whether `node` is the operator that heads its chain: it is not an operand of another one."
+function is_chain_head(node::SyntaxNode, is_chained::Function)::Bool
+    return is_chained(node) && (isnothing(node.parent) || !is_chained(node.parent))
+end
+
+"The first operand of the chain headed by `node`, that is, of its leftmost operator."
+function leftmost_operand(node::SyntaxNode, is_chained::Function)::SyntaxNode
+    while is_chained(node)
+        node = first(children(node))
+    end
+    return node
 end
 
 """ Identifiers representing Infinity. """
