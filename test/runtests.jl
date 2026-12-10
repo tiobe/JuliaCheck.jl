@@ -123,7 +123,8 @@ end
 end
 
 @testitem "Operator helpers" begin
-    using JuliaSyntax: SyntaxNode, parsestmt, children, kind, sourcetext, @K_str
+    using JuliaSyntax: SyntaxNode, parsestmt, parseall, children, kind, numchildren, sourcetext,
+        @K_str
     include("../src/Properties.jl"); using .Properties: infix_operator_name,
         is_boolean_operator, is_eq_neq_comparison
     include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: chained_operators,
@@ -202,6 +203,17 @@ end
         @test isempty(infix_operands(make_node("a ? b : c")))
         @test isempty(infix_operands(make_node("f(a && b)")))
         @test isempty(infix_operands(make_node("a")))
+    end
+
+    @testset "infix_operands of a malformed boolean operator" begin
+        # After a syntax error, the operator can be a leaf without operands. It has none.
+        descendants(node) = vcat(node, [descendants(c) for c in something(children(node), [])]...)
+        tree = parseall(SyntaxNode, "&& b"; ignore_errors=true)
+        operator = only(filter(is_boolean_operator, descendants(tree)))
+        @test numchildren(operator) == 0
+        @test isempty(infix_operands(operator))
+        # A missing right operand is an error node, so there are still two operands.
+        @test length(infix_operands(parseall(SyntaxNode, "a &&"; ignore_errors=true)[1])) == 2
     end
 
     @testset "chained_operators" begin

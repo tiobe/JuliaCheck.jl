@@ -14,6 +14,9 @@ const AnyTree = Union{SyntaxNode, GreenNode}
 "The children of an infix operator call: the left operand, the operator, the right operand."
 const INFIX_CALL_CHILDREN = 3
 
+"The children of `a && b` and `a || b`: the left and the right operand, as the operator is a token."
+const BOOLEAN_OPERATOR_CHILDREN = 2
+
 "Returns list of ancestors for given node, excluding self, ordered by increasing distance."
 function ancestors(node::SyntaxNode; include_self::Bool=false)::Vector{SyntaxNode}
     list = Vector{SyntaxNode}()
@@ -70,8 +73,8 @@ function infix_operands(node::SyntaxNode)::Vector{SyntaxNode}
     if is_infix_op_call(node) && numchildren(node) == INFIX_CALL_CHILDREN
         lhs, _, rhs = children(node)
         return [lhs, rhs]
-    elseif is_boolean_operator(node)
-        lhs, rhs = children(node)  # The operator is a token, not a child.
+    elseif is_boolean_operator(node) && numchildren(node) == BOOLEAN_OPERATOR_CHILDREN
+        lhs, rhs = children(node)
         return [lhs, rhs]
     end
     return SyntaxNode[]
