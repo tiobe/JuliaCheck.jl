@@ -125,12 +125,14 @@ end
 @testitem "Operator helpers" begin
     using JuliaSyntax: SyntaxNode, parsestmt, children, kind, sourcetext, @K_str
     include("../src/Properties.jl"); using .Properties: infix_operator_name,
-        is_eq_neq_comparison
+        is_boolean_operator, is_eq_neq_comparison
     include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: chained_operators,
         infix_operands, is_chain_head, leftmost_operand
 
     make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
     is_pipe(node::SyntaxNode)::Bool = infix_operator_name(node) == "|>"
+    # The source text of a nested operand can start with the whitespace before it.
+    texts(nodes) = map(strip ∘ sourcetext, nodes)
 
     @testset "infix_operator_name" begin
         # The name is the same with and without broadcasting.
@@ -160,11 +162,46 @@ end
         end
     end
 
+    @testset "is_boolean_operator" begin
+        # The kind is `&&` or `||`, also when it is a chain, parenthesized or broadcast.
+        for code in ["a && b", "a || b", "a && b || c", "a || b && c", "(a && b)", "a .&& b",
+                     "a .|| b"]
+            @test is_boolean_operator(make_node(code))
+        end
+        # The bitwise operators are calls, and an operator inside another node does not count
+        # for that node.
+        for code in ["a & b", "a | b", "!a", "a", "a = b", "a ? b : c", "f(a && b)",
+                     "if a && b end"]
+            @test !is_boolean_operator(make_node(code))
+        end
+        # It is a property of the node, which can be a green node as well.
+        @test is_boolean_operator(make_node("a && b").raw)
+        @test !is_boolean_operator(make_node("a & b").raw)
+    end
+
     @testset "infix_operands" begin
         @test map(sourcetext, infix_operands(make_node("a |> f"))) == ["a", "f"]
         @test map(sourcetext, infix_operands(make_node("a .|> f"))) == ["a", "f"]
         @test isempty(infix_operands(make_node("f(a)")))
         @test isempty(infix_operands(make_node("a + b + c")))
+    end
+
+    @testset "infix_operands of boolean operators" begin
+        # The operator is a token and not a child, but the operands are still the two children.
+        @test texts(infix_operands(make_node("a && b"))) == ["a", "b"]
+        @test texts(infix_operands(make_node("a || b"))) == ["a", "b"]
+        @test texts(infix_operands(make_node("a .&& b"))) == ["a", "b"]
+        # Parentheses, line breaks and comments around the operator do not matter.
+        @test texts(infix_operands(make_node("(a) && (b)"))) == ["a", "b"]
+        @test texts(infix_operands(make_node("a &&\n b"))) == ["a", "b"]
+        @test texts(infix_operands(make_node("a && # comment\n b"))) == ["a", "b"]
+        # Only the outermost operator is split.
+        @test texts(infix_operands(make_node("a && b || c"))) == ["a && b", "c"]
+        @test texts(infix_operands(make_node("a && (b || c)"))) == ["a", "b || c"]
+        # Other nodes with an operator inside have no operands.
+        @test isempty(infix_operands(make_node("a ? b : c")))
+        @test isempty(infix_operands(make_node("f(a && b)")))
+        @test isempty(infix_operands(make_node("a")))
     end
 
     @testset "chained_operators" begin
@@ -203,6 +240,66 @@ end
         @test sourcetext(leftmost_operand(make_node("f(a) |> g |> h"), is_pipe)) == "f(a)"
         # Without a chain, the node itself is the first operand.
         @test sourcetext(leftmost_operand(make_node("f(a)"), is_pipe)) == "f(a)"
+    end
+
+    @testset "chains of boolean operators" begin
+        # Both `&&` and `||` are in the chain, since they are boolean operators.
+        @test texts(chained_operators(make_node("a && b && c"), is_boolean_operator)) ==
+            ["a && b && c", "b && c"]
+        @test texts(chained_operators(make_node("a && b || c"), is_boolean_operator)) ==
+            ["a && b || c", "a && b"]
+        @test texts(chained_operators(make_node("(a || b) && c"), is_boolean_operator)) ==
+            ["(a || b) && c", "a || b"]
+        # The comparison operands are not chained, and neither is a call argument.
+        @test length(chained_operators(make_node("a == b && c"), is_boolean_operator)) == 1
+        @test length(chained_operators(make_node("f(a && b) && c"), is_boolean_operator)) == 1
+        @test isempty(chained_operators(make_node("a == b"), is_boolean_operator))
+
+        chain = make_node("a && b || c")
+        @test is_chain_head(chain, is_boolean_operator)
+        @test !is_chain_head(children(chain)[1], is_boolean_operator)
+        @test !is_chain_head(make_node("a & b"), is_boolean_operator)
+        # The condition of an `if` is the head of its own chain.
+        condition = children(make_node("if a && b end"))[1]
+        @test is_chain_head(condition, is_boolean_operator)
+
+        @test sourcetext(leftmost_operand(chain, is_boolean_operator)) == "a"
+        @test sourcetext(leftmost_operand(make_node("f(a && b) && c"), is_boolean_operator)) ==
+            "f(a && b)"
+    end
+end
+
+@testitem "Operator token range" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    include("../src/WhitespaceHelpers.jl"); using .WhitespaceHelpers: operator_token_range
+
+    make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
+    # The text of the operator token, or `nothing` if the node has none.
+    function operator_text(code::String)::Union{String, Nothing}
+        node = make_node(code)
+        range = operator_token_range(node)
+        return isnothing(range) ? nothing : String(node.source.code[range])
+    end
+
+    # The range is that of the token alone, not of the whitespace around it.
+    @test operator_token_range(make_node("a && b")) == 3:4
+    @test operator_token_range(make_node("a||b")) == 2:3
+    @test operator_token_range(make_node("a  ||  b")) == 4:5
+    @test operator_token_range(make_node("a = b")) == 3:3
+
+    for (code, operator) in ["a && b" => "&&", "a || b" => "||", "a = b" => "=",
+                             "a .&& b" => ".&&", "(a) && (b)" => "&&",
+                             "a &&\n b" => "&&", "a && # comment\n b" => "&&"]
+        @test operator_text(code) == operator
+    end
+    # Only the operator of the node itself counts, not the ones in its operands.
+    @test operator_text("a && b && c") == "&&"
+    @test operator_text("x = y && z") == "="
+
+    # A node that has no operator token of its own kind has no range: an infix operator call has
+    # the operator as a child node.
+    for code in ["a + b", "f(a)", "a"]
+        @test isnothing(operator_token_range(make_node(code)))
     end
 end
 
