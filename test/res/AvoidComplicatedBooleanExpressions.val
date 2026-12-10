@@ -4,84 +4,84 @@
 AvoidComplicatedBooleanExpressions.jl(4, 22):
 res =  a || b  ||  c || d  # Bad
 #                    └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(5, 22):
 res =  a && b  &&  c && d  # Bad
 #                    └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(6, 22):
 res = (a || b) && (c || d)  # Bad
 #                    └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(17, 19):
 res = a && b || c && d  # Bad
 #                 └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(18, 19):
 res = a || b && c || d  # Bad
 #                 └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(19, 19):
 res = a && b && c && d && e  # Bad
 #                 └┘ ── This boolean expression has 4 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(20, 22):
 res = (a || b) && (c || d) && (e || f)  # Bad
 #                    └┘ ── This boolean expression has 5 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(26, 58):
 res = isempty(list) || first(list) > 1 || last(list) < 9 || length(list) > 5  # Bad
 #                                                        └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(32, 16):
 if a && b && c && d  # Bad
 #              └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(35, 19):
 while a || b || c || d  # Bad
 #                 └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(39, 19):
 res = a && b && c && d ? 1 : 2  # Bad
 #                 └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(42, 24):
     return a || b || c || d  # Bad
 #                      └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(47, 24):
 res = func(a && b && c && d) || e  # Bad
 #                      └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
 AvoidComplicatedBooleanExpressions.jl(54, 7):
     c &&  # Bad
 #     └┘ ── This boolean expression has 3 boolean operators, but the limit is 2.
-Limit the number of boolean operators to two per boolean expression.
+Limit the number of boolean operators to two per boolean expression
 Rule: avoid-complicated-boolean-expressions. Severity: 4
 
