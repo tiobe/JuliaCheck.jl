@@ -2,14 +2,12 @@
 This test is separate from the goldenfile tests because it uses in-code strings as input
 instead of files. The reason for this is to more easily insert non-standard line endings and
 prevent these from being auto-converted out by e.g. Git or VSCode.
-
-The line endings of this file itself should always be LF, see .gitattributes
 =#
 @testitem "LineLengthLimit.jl" begin
     using .JuliaCheck.Analysis
     using JuliaSyntax: SourceFile
     using .JuliaCheck.Analysis.LineLengthLimit: Check
-    using .JuliaCheck.LineHelpers: each_source_line
+    using .JuliaCheck.LineHelpers: each_source_line, byte_range_from_char
 
     "A comment of `n` characters."
     comment(n) = "#" * "-"^(n - 1)
@@ -44,6 +42,12 @@ The line endings of this file itself should always be LF, see .gitattributes
         @test positions("# " * "é"^91 * "\n") == [(1, 93)]
     end
 
+    @testset "the last line may end in a multi-byte character" begin
+        @test positions("# " * "é"^91) == [(1, 93)]
+        @test isempty(violations("# " * "é"^90))
+        @test positions(comment(10) * "\n" * "# " * "🙂"^91) == [(2, 93)]
+    end
+
     @testset "the violation covers exactly the part that exceeds the limit" begin
         text = comment(10) * "\n" * "# " * "é"^95 * "\r\n" * comment(5) * "\n"
         violation = only(violations(text))
@@ -63,5 +67,56 @@ The line endings of this file itself should always be LF, see .gitattributes
         @test lines("a\n") == [(1, "a")]
         @test lines("a\n\n") == [(1, "a"), (2, "")]
         @test lines("") == [(1, "")]
+        # A last line without terminator may end in a multi-byte character.
+        @test lines("a\nbb\r\ncccé") == [(1, "a"), (2, "bb"), (3, "cccé")]
+        @test lines("éé") == [(1, "éé")]
+        @test lines("é\né\n") == [(1, "é"), (2, "é")]
+        # Exactly one terminator is removed, and only `\n` or `\r\n`: a lone `\r` is not a
+        # line ending, so it stays part of the line.
+        @test lines("ab\r\r\n") == [(1, "ab\r")]
+        @test lines("ab\r") == [(1, "ab\r")]
+        @test lines("a\rb\rc\r") == [(1, "a\rb\rc\r")]
+    end
+
+    # `byte_range_from_char` relies on `line.offset` locating the line in `source.code`. That
+    # holds for a plain `String`, but a source whose code is a view on a larger string is
+    # the case that can go wrong, so both are tested.
+    @testset "source code is $name" for (name, make) in (
+        ("a String", identity),
+        ("a view on a larger String", text -> SubString("XXXX" * text, 5)),
+    )
+        @testset "each_source_line offsets" begin
+            source = SourceFile(make("a\nbé\r\nccc"))
+            lines = [line for (_, line) in each_source_line(source)]
+            # Counted in bytes, also after the line terminator has been removed.
+            @test [line.offset for line in lines] == [0, 2, 7]
+            for line in lines
+                @test codeunits(source.code)[line.offset .+ (1:ncodeunits(line))] ==
+                    codeunits(line)
+            end
+        end
+
+        @testset "byte_range_from_char" begin
+            "The text `byte_range_from_char` selects on line `line_nr`, from `char_nr` on."
+            function selected(text, line_nr, char_nr)
+                source = SourceFile(make(text))
+                _, line = collect(each_source_line(source))[line_nr]
+                return String(codeunits(source.code)[byte_range_from_char(line, char_nr)])
+            end
+            @test selected("abc\ndef\n", 1, 1) == "abc"
+            @test selected("abc\ndef\n", 1, 3) == "c"
+            # Not the first line, so the range has to be shifted by the line's offset.
+            @test selected("abc\ndef\n", 2, 2) == "ef"
+            # The range never includes the line terminator.
+            @test selected("abc\r\ndef\r\n", 2, 3) == "f"
+            @test selected("abc\r\ndef\r\n", 1, 3) == "c"
+            # Characters, not bytes: `é` takes two bytes and `🙂` four.
+            @test selected("aéb\ncéd\n", 1, 2) == "éb"
+            @test selected("aéb\ncéd\n", 2, 3) == "d"
+            @test selected("a🙂b\n", 1, 3) == "b"
+            # The last line, without terminator, ending in a multi-byte character.
+            @test selected("ab\ncé", 2, 2) == "é"
+            @test selected("abc", 1, 3) == "c"
+        end
     end
 end

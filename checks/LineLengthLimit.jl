@@ -9,7 +9,7 @@ struct Check<:Analysis.Check end
 Analysis.id(::Check) = "line-length-limit"
 Analysis.severity(::Check) = 9
 function Analysis.synopsis(::Check)::String
-    return "A line of Julia code contains $MAX_LINE_LENGTH characters or less."
+    return "A line of Julia code contains $MAX_LINE_LENGTH characters or less"
 end
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

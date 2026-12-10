@@ -16,10 +16,18 @@ as line ending is seen as a single line.
 """
 function each_source_line(source::SourceFile)
     code = source.code
+    # `SubString(::SubString, ...)` is rooted on the parent string, so if `code` is a view
+    # that does not start at the beginning of its parent, `text.offset` would be relative to
+    # that parent instead of to `code`. Byte positions in violations are relative to `code`.
+    if code isa SubString && code.offset != 0
+        code = String(code)
+    end
     starts = source.line_starts
-    # The last `line_starts` entry is a sentinel past the end, not the start of a line.
+    # The last `line_starts` entry is a sentinel past the end, not the start of a line. It
+    # equals `ncodeunits(code) + 1`, so `- 1` would land inside a multi-byte last character;
+    # `prevind` steps back a whole character instead.
     return (
-        (line_nr, chomp(SubString(code, starts[line_nr], starts[line_nr+1] - 1)))
+        (line_nr, chomp(SubString(code, starts[line_nr], prevind(code, starts[line_nr+1]))))
         for line_nr in 1:length(starts) - 1
     )
 end
