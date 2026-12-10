@@ -153,18 +153,18 @@ end
 The length in bytes of the whitespace, newlines and comments at the start of a green node.
 A node that is the last operand of an operator, like the `b && c` in `a || b && c`, owns
 the trivia between the operator and its first token. When that token is the start of a
-node of its own, like the call `f(x)` in `a || f(x) && c`, the trivia is inside that node.
+node of its own, like the call `x > 1` in `a || x > 1 && c`, the trivia is inside that node.
 """
 function _leading_trivia_length(green::GreenNode)::Int
-    length = 0
+    trivia_length = 0
     for child in something(children(green), GreenNode[])
         if is_leaf(child) && kind(child) ∈ KSet"Whitespace NewlineWs Comment"
-            length += span(child)
+            trivia_length += span(child)
         else
-            return length + (is_leaf(child) ? 0 : _leading_trivia_length(child))
+            return trivia_length + (is_leaf(child) ? 0 : _leading_trivia_length(child))
         end
     end
-    return length
+    return trivia_length
 end
 
 """
