@@ -48,12 +48,20 @@ result = my_var |> func1  # Bad: value
 :sym |> string  # Bad: value
 `ls` |> read  # Bad: value
 Vector{Int} |> string  # Bad: value
+my_var.a.b |> func1  # Bad: value
+my_var[1][2] |> func1  # Bad: value
+my_var.field[1] |> func1  # Bad: value
 
 # These start with a function call.
 func1(my_var) |> func2  # Good
 func1.(my_vars) |> func2  # Good
 my_object.method(my_var) |> func2  # Good
 @my_macro(my_var) |> func2  # Good
+func1(my_var)[1] |> func2  # Good
+func1(my_var).field |> func2  # Good
+func1(my_var)[1].field |> func2  # Good
+my_module.func1(my_var)[1] |> func2 |> func3  # Good
+@my_macro(my_var)[1] |> func2  # Good
 (func1 ∘ func2)(my_var) |> func3  # Good
 result = func1(my_var) |> func2  # Good
 result = func1(my_var) |> func2 |> func3 |> func4  # Bad: limit
