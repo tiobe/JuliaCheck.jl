@@ -64,6 +64,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 
 | Rule ID | Description |
 |------|-------------|
+|`avoid-complicated-boolean-expressions`|Limit the number of boolean operators to two per boolean expression|
 |`avoid-containers-with-abstract-types`|Avoid containers with abstract types|
 |`avoid-extraneous-whitespace-between-open-and-close-characters`|Avoid extraneous whitespace inside parentheses, square brackets or braces|
 |`avoid-global-variables`|Avoid global variables when possible|
@@ -102,6 +103,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`no-whitespace-around-type-operators`|Do not add whitespace around type operators|
 |`omit-trailing-white-space`|Omit spaces at the end of a line|
 |`one-expression-per-line`|The number of expressions per line is limited to one|
+|`piping-limit-exceeded`|Limit the number of function chaining operators to two per expression|
 |`prefer-const-variables-over-non-const-global-variables`|Prefer const variables over non-const global variables|
 |`prefix-of-abstract-type-names`|Abstract type names should be prefixed by "Abstract"|
 |`short-hand-function-too-complicated`|Short-hand notation with concise functions|
