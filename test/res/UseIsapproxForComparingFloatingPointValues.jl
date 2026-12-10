@@ -293,6 +293,107 @@ function comparisons_with_zero(x, n, a::Float64, b::Int)
     res = abs(x) < 1e-12  # Good
 end
 
+# One random number is a float, and an array of them is not.
+function random_values(x, rng, n)
+    res = x == rand(Float64)  # Bad
+    res = x == randn(Float32)  # Bad
+    res = x == rand(rng, Float64)  # Bad
+    res = x == rand(Float64, 3)  # Good
+    res = x == randn(Float64, n, n)  # Good
+    res = x == rand(rng, Float64, 3)  # Good
+    res = x == rand(rng)  # Good
+    values = rand(Float64, 10, 10)
+    res = values == x  # Good
+    sample = rand(Float64)
+    res = sample == x  # Bad
+end
+
+# The operation that updates a variable gives a float, as the assignment of a float does.
+function updates(x, n)
+    total = 0
+    total += 0.5
+    res = total == x  # Bad
+    ratio = 1
+    ratio /= n
+    res = ratio == x  # Bad
+    scale = 1
+    scale *= 0.5
+    scale -= 1
+    res = scale == x  # Bad
+    power = 2
+    power ^= 0.5
+    res = power == x  # Bad
+    sum_of_floats = 0
+    sum_of_floats += n / 2
+    res = sum_of_floats == x  # Bad
+    accumulated = 0
+    for i in n
+        accumulated += 0.1
+    end
+    res = accumulated == x  # Bad
+    float_to_start = 0.5
+    float_to_start += 1
+    res = float_to_start == x  # Bad
+    res = (total += 0.5) == x  # Bad
+    count_of_ints = 0
+    count_of_ints += 1
+    res = count_of_ints == x  # Good
+    res = (count_of_ints += 1) == x  # Good
+    half = 8
+    half ÷= 2
+    half %= 3
+    res = half == x  # Good
+    unknown_update = 0
+    unknown_update += n
+    res = unknown_update == x  # Good
+    rational = 1
+    rational //= 2
+    res = rational == x  # Good
+    bits = 1
+    bits <<= 2
+    bits |= 1
+    res = bits == x  # Good
+end
+
+# The update of the elements of an array, and the broadcasting update, are not a float.
+function updates_of_arrays(x, n)
+    values = zeros(3)
+    values .+= 0.5
+    values ./= 2
+    res = values == x  # Good
+    items = [0, 0, 0]
+    items[1] += 0.5
+    res = items == x  # Good
+    state = Dict(:level => 0)
+    state[:level] += 0.5
+    res = state == x  # Good
+end
+
+updated_global = 0.5
+integer_global = 0
+float_to_be_global = 0
+# An update does not hide the variable of the scope around, and it counts as one of its values.
+function updates_a_global(x)
+    global updated_global, integer_global, float_to_be_global
+    updated_global += 1
+    integer_global += 1
+    float_to_be_global += 0.5
+    res = updated_global == x  # Bad
+    res = integer_global == x  # Good
+    res = float_to_be_global == x  # Bad
+end
+
+function updates_the_variable_around(x)
+    seen = 0.5
+    counted = 0
+    res = seen == x  # Bad
+    res = counted == x  # Good
+    inner() = seen == x  # Bad
+    other() = counted == x  # Good
+    inner_update() = (seen += 1; seen == x)  # Bad
+    inner_integer() = (counted += 1; counted == x)  # Good
+end
+
 # Text that only looks like a comparison.
 message = "x == 0.1"  # Good
 # res = x == 0.1

@@ -364,13 +364,25 @@ end
         for code in ["Float64(y)", "Float32(y)", "Base.Float64(y)", "float(y)", "sqrt(y)",
                      "Base.sqrt(y)", "log10(y)", "sin(y)", "hypot(y, 2)", "Float64.(y)",
                      "parse(Float64, y)", "convert(Float32, y)", "zero(Float64)", "eps(Float64)",
-                     "rand()", "randn()"]
+                     "rand()", "randn()", "rand(Float64)", "randn(Float32)", "rand(rng, Float64)",
+                     "Base.rand(Float64)"]
             @test is_float_operand(code)
         end
         for code in ["Int(y)", "round(Int, y)", "parse(Int, y)", "convert(Int, y)", "zero(Int)",
                      "rand(1:6)", "length(y)", "abs(y)", "Float64", "unknown(y)"]
             @test !is_float_operand(code)
         end
+    end
+
+    @testset "random numbers and arrays of them" begin
+        # An array of floats is not a float.
+        for code in ["rand(Float64, 3)", "rand(Float64, 3, 3)", "randn(Float64, n)",
+                     "randn(Float32, (2, 2))", "rand(rng, Float64, 3)", "rand(rng)", "rand(n)",
+                     "rand(Int)", "rand(rng, Int)"]
+            @test !is_float_operand(code)
+        end
+        @test !is_float(in_function("    x = rand(Float64, 10, 10)"))
+        @test is_float(in_function("    x = rand(Float64)"))
     end
 
     @testset "arithmetic" begin
@@ -421,6 +433,61 @@ end
                            "    x = \"0.5\"", "    x = nothing", "    x = [0.5]", "    x = (0.5, 1)"]
             @test !is_float(in_function(statements))
         end
+    end
+
+    @testset "updates" begin
+        for statements in ["    x = 0\n    x += 0.5", "    x = 0\n    x -= 0.5", "    x = 1\n    x *= 0.5",
+                           "    x = 1\n    x /= 2", "    x = 1\n    x ^= 0.5", "    x = 0.5\n    x += 1",
+                           "    x = 0\n    x += y / 2", "    x = 0\n    x += 0.5 * y", "    x += 0.5",
+                           "    x = 1\n    x /= y", "    x = 0\n    for i in y\n        x += 0.5\n    end",
+                           "    x = 0\n    if y\n        x += 0.5\n    end", "    x = 0\n    x *= Float64(y)",
+                           "    x = 0\n    z = y\n    z += 0.5\n    x += z",
+                           "    x = y = 0\n    x += 0.5", "    x = (y += 0.5)",
+                           "    local x = 0\n    x += 0.5", "    global x = 0\n    global x += 0.5"]
+            @test is_float(in_function(statements))
+        end
+        for statements in ["    x = 0\n    x += 1", "    x = 0\n    x += y", "    x = 0\n    x ÷= 2",
+                           "    x = 7\n    x %= 2", "    x = 1\n    x -= 1", "    x = 0\n    x //= 2",
+                           "    x = 0\n    x .+= 0.5", "    x = zeros(3)\n    x .+= 0.5",
+                           "    x = zeros(3)\n    x ./= 2", "    x = [0]\n    x[1] += 0.5",
+                           "    x = 0\n    x.a += 0.5", "    y = 0\n    y += 0.5", "    x += 1",
+                           "    x = 0\n    x |= 1", "    x = 0\n    x <<= 1", "    x = 0\n    x += \"0.5\"",
+                           "    x = y\n    y = 0\n    y += 1", "    x = y\n    y = x\n    y += 1"]
+            @test !is_float(in_function(statements))
+        end
+        # An update is also an expression, with the value of the operation.
+        @test is_float_operand("(y += 0.5)")
+        @test is_float_operand("(y /= 2)")
+        # With the variable that is updated, if it is a float.
+        @test is_float("function f()\n    y = 0.5\n    value == (y += 1)\nend")
+        @test !is_float("function f()\n    y = 0\n    value == (y += 1)\nend")
+        @test !is_float_operand("(y += 1)")
+        @test !is_float_operand("(y .+= 0.5)")
+        @test !is_float_operand("(y ÷= 2)")
+        # A search that is going round in circles ends.
+        @test !is_float(in_function("    x += x"))
+        @test !is_float(in_function("    x = y\n    y = x\n    x += y"))
+        @test is_float(in_function("    x += x * 0.5"))
+        @test is_float(in_function("    x = y\n    y = x\n    x += 0.5"))
+    end
+
+    @testset "updates and the scopes around" begin
+        # The update of a variable of the scope around is not a variable of its own...
+        @test is_float("x = 0.5\nfunction f()\n    global x\n    x += 1\n    value == x\nend")
+        @test is_float("function f()\n    x = 0.5\n    g() = (x += 1; value == x)\nend")
+        @test is_float("function f()\n    x = 0.5\n    map(y) do z\n        x += 1\n        value == x\n    end\nend")
+        # ... but it counts as one of them.
+        @test is_float("x = 0\nfunction f()\n    global x\n    x += 0.5\n    value == x\nend")
+        @test is_float("function f()\n    x = 0\n    g() = (x += 0.5; value == x)\nend")
+        @test !is_float("x = 0\nfunction f()\n    global x\n    x += 1\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g() = (x += 1; value == x)\nend")
+        # A declaration of its own hides the one around, as the assignment does.
+        @test !is_float("x = 0.5\nfunction f()\n    x = 1\n    x += 1\n    value == x\nend")
+        @test !is_float("x = 0.5\nfunction f(x)\n    x += 1\n    value == x\nend")
+        @test is_float("x = 0.5\nfunction f(x::Float64)\n    value == x\nend")
+        @test is_float("x = 0\nfunction f(x)\n    x += 0.5\n    value == x\nend")
+        # The variables of a scope that is not the one around are not seen.
+        @test !is_float("function g()\n    x = 0.5\nend\nfunction f()\n    x += 1\n    value == x\nend")
     end
 
     @testset "variables of other scopes" begin

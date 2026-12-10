@@ -1,6 +1,6 @@
 module FloatingPointHelpers
 
-using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, kind, numchildren
+using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_dotted, kind, numchildren
 using ..Properties: get_func_arguments, infix_operator_name
 using ..SyntaxNodeHelpers: ancestors
 
@@ -9,8 +9,9 @@ export is_float_expression, is_float_type
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point
 number can only be guessed from the code. This module reports what the code shows: a literal,
-a conversion, an arithmetic operation with such a value, or a variable that is declared or
-assigned one in a scope that the expression can see. When nothing shows it, the answer is no.
+a conversion, an arithmetic operation with such a value, or a variable that is declared,
+assigned or updated with one in a scope that the expression can see. When nothing shows it,
+the answer is no.
 =#
 
 "The names of the floating-point types."
@@ -31,8 +32,14 @@ const FLOAT_FUNCTIONS = Set([
 
 "The functions that return a value of the type that is their first argument."
 const FUNCTIONS_OF_A_TYPE = Set([
-    "parse", "convert", "zero", "one", "eps", "typemax", "typemin", "rand", "randn",
+    "parse", "convert", "zero", "one", "eps", "typemax", "typemin",
 ])
+
+"""
+The functions that return a random number, or an array of them: `rand()` and `rand(Float64)`
+are a number, while `rand(Float64, 3)` is an array.
+"""
+const RANDOM_FUNCTIONS = Set(["rand", "randn"])
 
 "The infix operators that give a floating-point number if one of the operands is."
 const ARITHMETIC_OPERATORS = Set(["+", "-", "*", "^", "÷", "%"])
@@ -40,10 +47,17 @@ const ARITHMETIC_OPERATORS = Set(["+", "-", "*", "^", "÷", "%"])
 """
 What the code says about the type of a variable where it is declared or assigned: the type
 annotation, as in `x::Float64 = 1`, which decides on its own, and else the assigned value.
+
+An update, like `x += 0.5`, is not a declaration of its own: it changes a variable that is
+declared somewhere else, if not in the same scope then in the one around. The value of an
+update is the assignment itself.
 """
 struct Declaration
     annotation::Union{SyntaxNode, Nothing}
     value::Union{SyntaxNode, Nothing}
+    update::Bool
+
+    Declaration(annotation, value, update = false) = new(annotation, value, update)
 end
 
 """
@@ -51,6 +65,9 @@ The variables that are being followed, each as the scope and the name. A variabl
 assigned a value that depends on itself would be followed forever without it.
 """
 const Followed = Set{Tuple{UInt, String}}
+
+"The children of an update like `x += 1`: the variable, the operator and the value."
+const UPDATE_CHILDREN = 3
 
 """
 The nodes that have a scope of their own for variables. The scope of a loop or a `let` is
@@ -72,8 +89,10 @@ Whether `node` is an expression that is a floating-point number, as far as the c
 - an arithmetic operation with an operand that is one, like `x * 0.5`, or a division, which
   gives a float also for integers;
 - a variable that is declared as a float, like `x::Float64`, or that is assigned an
-  expression that is one, in a scope that `node` can see. For this the node must be part of a
-  tree that has the declaration, as the ones that `parseall` gives.
+  expression that is one, or updated with one, like `x += 0.5` or `x /= 2`, in a scope that
+  `node` can see. For this the node must be part of a tree that has the declaration, as the
+  ones that `parseall` gives;
+- an update, like `x += 0.5`, which has the value of the operation, in the same way.
 
 An expression that is none of these is not reported, also if it is a float when running.
 """
@@ -90,8 +109,26 @@ function _is_float(node::SyntaxNode, followed::Followed)::Bool
         return numchildren(node) == 2 && is_float_type(children(node)[2])
     elseif kind(node) ∈ KSet"call dotcall"
         return _is_float_call(node, followed)
+    elseif kind(node) == K"op="
+        return _is_float_update(node, followed)
     end
     return false
+end
+
+"""
+Whether the update `x op= value` is a float. It is the value of `x op value`, so it is one for
+a division, and for the other arithmetic operators if one of the two is. The update of an array
+by broadcasting, like `x .+= 0.5`, is not one: it is for arrays.
+"""
+function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
+    if numchildren(node) != UPDATE_CHILDREN || is_dotted(node)
+        return false
+    end
+    target, operator, value = children(node)
+    operator_name = string(operator)
+    operator_name == "/" && return true
+    return operator_name ∈ ARITHMETIC_OPERATORS &&
+        (_is_float(target, followed) || _is_float(value, followed))
 end
 
 function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
@@ -112,11 +149,23 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
         return _is_float(only(arguments), followed)
     elseif name ∈ FLOAT_TYPES || name ∈ FLOAT_FUNCTIONS
         return true
+    elseif name ∈ RANDOM_FUNCTIONS
+        return _is_random_float(arguments)
     elseif name ∈ FUNCTIONS_OF_A_TYPE
-        # `parse(Float64, text)` is a float, `rand()` is one and `rand(1:6)` is not.
-        return isempty(arguments) ? name ∈ ("rand", "randn") : is_float_type(first(arguments))
+        # `parse(Float64, text)` is a float, and `parse(Int, text)` is not.
+        return !isempty(arguments) && is_float_type(first(arguments))
     end
     return false
+end
+
+"""
+Whether a call of `rand` or `randn` with these arguments gives one float: `rand()`,
+`rand(Float64)` and `rand(rng, Float64)`. `rand(1:6)` is not one, and `rand(Float64, 3)` is an
+array.
+"""
+function _is_random_float(arguments::AbstractVector{SyntaxNode})::Bool
+    isempty(arguments) && return true
+    return length(arguments) <= 2 && is_float_type(last(arguments))
 end
 
 """
@@ -150,20 +199,37 @@ end
 """
 Whether the variable `name`, used at `node`, is a float, as far as its innermost declaration
 shows. If it is declared more than once there, one declaration that shows it is enough.
+
+The updates, like `x += 1`, are not declarations: a scope that has only those does not hide the
+variable of the scope around it, and they count as declarations of that variable. If there is
+no other, they are all there is.
 """
 function _is_float_variable(node::SyntaxNode, name::String, followed::Followed)::Bool
+    updates = Declaration[]
+    passed = Tuple{UInt, String}[]
     for scope in _enclosing_scopes(node)
         key = (objectid(scope), name)
         key ∈ followed && return false
+        push!(passed, key)
         declarations = _declarations(scope, name)
-        isempty(declarations) && continue
-
-        push!(followed, key)
-        is_float = any(declaration -> _is_float_declaration(declaration, followed), declarations)
-        delete!(followed, key)
-        return is_float
+        if !all(declaration -> declaration.update, declarations)
+            return _is_float_one_of(vcat(declarations, updates), passed, followed)
+        end
+        append!(updates, declarations)
     end
-    return false
+    return _is_float_one_of(updates, passed, followed)
+end
+
+"""
+Whether one of the `declarations` is a float, while the variables of the `scopes`, each as the
+scope and the name, are not followed again.
+"""
+function _is_float_one_of(declarations::Vector{Declaration}, scopes::Vector{Tuple{UInt, String}},
+    followed::Followed)::Bool
+    union!(followed, scopes)
+    is_float = any(declaration -> _is_float_declaration(declaration, followed), declarations)
+    setdiff!(followed, scopes)
+    return is_float
 end
 
 function _is_float_declaration(declaration::Declaration, followed::Followed)::Bool
@@ -222,6 +288,11 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
     if kind(node) == K"=" && numchildren(node) == 2
         target, value = children(node)
         return _declaration_of_target(target, name, value)
+    elseif kind(node) == K"op=" && numchildren(node) == UPDATE_CHILDREN && !is_dotted(node)
+        # `x += 0.5`: an update of the variable, with the update itself as its value.
+        declaration = _declaration_of_target(first(children(node)), name, node)
+        isnothing(declaration) && return nothing
+        return Declaration(declaration.annotation, node, true)
     elseif kind(node) ∈ KSet"local global"
         # `local x::Float64`, without a value.
         for target in children(node)
