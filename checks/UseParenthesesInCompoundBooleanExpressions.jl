@@ -8,7 +8,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-parentheses-in-compound-boolean-expressions"
 Analysis.severity(::Check) = 4
-Analysis.synopsis(::Check)::String = "Use parentheses to clarify boolean expressions."
+Analysis.synopsis(::Check)::String = "Use parentheses to clarify boolean expressions"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_boolean_operator, n -> _check(this, ctxt, n))
