@@ -265,6 +265,34 @@ function not_checked(x, y)
     res = x == 0.1 == true  # Good
 end
 
+# The default tolerance of isapprox is relative, so the comparison with zero needs an atol.
+function comparisons_with_zero(x, n, a::Float64, b::Int)
+    res = x == 0.0  # Bad, zero
+    res = x != 0.0  # Bad, zero
+    res = x ≠ 0.0  # Bad, zero
+    res = 0.0 == x  # Bad, zero
+    res = x == -0.0  # Bad, zero
+    res = x == 0.0f0  # Bad, zero
+    res = x == 0e0  # Bad, zero
+    res = x == 0x0p0  # Bad, zero
+    res = x == zero(Float64)  # Bad, zero
+    res = a == 0  # Bad, zero
+    res = 0 == a  # Bad, zero
+    res = a == zero(a)  # Bad, zero
+    res = n / 2 == 0  # Bad, zero
+    res = x + 0.1 == 0  # Bad, zero
+    res = x == 0.1  # Bad
+    res = a == 1  # Bad
+    res = zero + 0.1 == x  # Bad
+    res = x == 0.0 || x == 0.1  # Bad, zero and Bad
+    res = x == 0  # Good
+    res = b == 0  # Good
+    res = x == zero(Int)  # Good
+    res = x == zero(x)  # Good
+    res = isapprox(x, 0.0; atol = 1e-12)  # Good
+    res = abs(x) < 1e-12  # Good
+end
+
 # Text that only looks like a comparison.
 message = "x == 0.1"  # Good
 # res = x == 0.1
