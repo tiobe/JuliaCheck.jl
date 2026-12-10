@@ -1,7 +1,7 @@
 module PipingLimitExceeded
 
 using JuliaSyntax: byte_range
-using ...Properties: infix_operator_name, is_operator
+using ...Properties: infix_operator_name, is_imaginary_literal, is_operator
 using ...SyntaxNodeHelpers: chained_operators, is_chain_head, leftmost_operand
 
 include("_common.jl")
@@ -71,8 +71,10 @@ macro call, so that it is not reported.
 """
 function _is_value(node::SyntaxNode)::Bool
     is_operator_call = kind(node) ∈ KSet"call dotcall" && is_operator(node)
-    # An operator call such as `a + b` or `1:3` is a value too.
-    return kind(node) ∈ VALUE_KINDS || kind(node) ∈ NUMBER_KINDS || is_operator_call
+    # An operator call such as `a + b` or `1:3` is a value too, and so is a complex literal
+    # such as `1im`.
+    return kind(node) ∈ VALUE_KINDS || kind(node) ∈ NUMBER_KINDS || is_operator_call ||
+        is_imaginary_literal(node)
 end
 
 end # module PipingLimitExceeded
