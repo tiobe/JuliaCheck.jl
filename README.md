@@ -64,7 +64,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 
 | Rule ID | Description |
 |------|-------------|
-|`avoid-complicated-boolean-expressions`|Limit the number of boolean operators to two per boolean expression|
+|`avoid-complicated-boolean-expressions`|Limit the number of boolean operators to two per boolean expression.|
 |`avoid-containers-with-abstract-types`|Avoid containers with abstract types|
 |`avoid-extraneous-whitespace-between-open-and-close-characters`|Avoid extraneous whitespace inside parentheses, square brackets or braces|
 |`avoid-global-variables`|Avoid global variables when possible|
