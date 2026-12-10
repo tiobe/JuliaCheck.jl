@@ -38,9 +38,16 @@ result = my_var |> func1  # Bad: value
 1im |> abs  # Bad: value
 1.0im .|> abs  # Bad: value
 'a' |> uppercase  # Bad: value
-
-# A number juxtaposed with an identifier other than `im` is not a literal.
-2my_var |> func1  # Good
+2my_var |> func1  # Bad: value
+2pi |> func1  # Bad: value
+2(my_var + 1) |> func1  # Bad: value
+[1 2] |> func1  # Bad: value
+[1 2; 3 4] |> func1  # Bad: value
+[1;; 2] |> func1  # Bad: value
+[x for x in my_vars] |> func1  # Bad: value
+:sym |> string  # Bad: value
+`ls` |> read  # Bad: value
+Vector{Int} |> string  # Bad: value
 
 # These start with a function call.
 func1(my_var) |> func2  # Good

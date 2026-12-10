@@ -1,7 +1,7 @@
 module PipingLimitExceeded
 
 using JuliaSyntax: byte_range
-using ...Properties: infix_operator_name, is_imaginary_literal, is_operator
+using ...Properties: infix_operator_name, is_operator
 using ...SyntaxNodeHelpers: chained_operators, is_chain_head, leftmost_operand
 
 include("_common.jl")
@@ -17,7 +17,10 @@ end
 const MAX_PIPES = 2
 
 "The kinds of node that are a value, as opposed to the result of a function call."
-const VALUE_KINDS = KSet"Identifier Bool char string . ref vect tuple ::"
+const VALUE_KINDS = KSet"""
+    Identifier Bool char string cmdstring quote . ref ::
+    vect hcat vcat ncat comprehension tuple curly juxtapose
+"""
 
 "The kinds of node that are a number, which is a value too."
 const NUMBER_KINDS = KSet"Integer BinInt OctInt HexInt Float Float32"
@@ -65,16 +68,17 @@ function _operator_range(pipe::SyntaxNode)::UnitRange{Int}
 end
 
 """
-Whether `node` is a value, like an identifier, a literal or an indexed collection, and not
-the result of a function call. What is not clearly a value counts as a call, such as a
-macro call, so that it is not reported.
+Whether `node` is a value, and not the result of a function call. These are values:
+- an identifier, or a number, character, string, command or symbol literal;
+- a tuple, an array literal such as `[1, 2]`, `[1 2]` or `[1; 2]`, or a comprehension;
+- a field access, an indexed collection, a type assertion or a parametric type;
+- a juxtaposition such as `2x` or `1im`, which is a multiplication;
+- an operator call such as `a + b` or `1:3`.
+What is not listed counts as a call, such as a macro call, so that it is not reported.
 """
 function _is_value(node::SyntaxNode)::Bool
     is_operator_call = kind(node) ∈ KSet"call dotcall" && is_operator(node)
-    # An operator call such as `a + b` or `1:3` is a value too, and so is a complex literal
-    # such as `1im`.
-    return kind(node) ∈ VALUE_KINDS || kind(node) ∈ NUMBER_KINDS || is_operator_call ||
-        is_imaginary_literal(node)
+    return kind(node) ∈ VALUE_KINDS || kind(node) ∈ NUMBER_KINDS || is_operator_call
 end
 
 end # module PipingLimitExceeded
