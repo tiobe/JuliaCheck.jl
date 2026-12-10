@@ -115,6 +115,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`underscore-prefix-for-private-functions`|Private functions are prefixed with one underscore _ character|
 |`use-american-english`|Comments should be in the American-English language|
 |`use-eachindex-to-iterate-indices`|Use eachindex() instead of a constructed range for iteration over a collection|
+|`use-isapprox-for-comparing-floating-point-values`|Use isapprox for comparing floating point values|
 |`use-isinf-to-check-for-infinite`|Use isinf to check for infinite values|
 |`use-ismissing-to-check-for-missing-values`|Use ismissing to check for missing values|
 |`use-isnan-to-check-for-nan`|Use isnan to check for not-a-number values|
