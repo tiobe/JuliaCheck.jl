@@ -139,31 +139,37 @@ PipingLimitExceeded.jl(39, 7):
 Limit the number of function chaining operators to two per expression.
 Rule: piping-limit-exceeded. Severity: 3
 
-PipingLimitExceeded.jl(51, 42):
+PipingLimitExceeded.jl(40, 5):
+'a' |> uppercase  # Bad: value
+#   └┘ ── Do not use a pipe to pass a value to a function: start with a function call, or pass the value as an argument.
+Limit the number of function chaining operators to two per expression.
+Rule: piping-limit-exceeded. Severity: 3
+
+PipingLimitExceeded.jl(52, 42):
 result = func1(my_var) |> func2 |> func3 |> func4  # Bad: limit
 #                                        └┘ ── This expression chains 3 pipe operators, but the limit is 2.
 Limit the number of function chaining operators to two per expression.
 Rule: piping-limit-exceeded. Severity: 3
 
-PipingLimitExceeded.jl(55, 39):
+PipingLimitExceeded.jl(56, 39):
 func1(func2(my_var) |> func3 |> func4 |> func5) |> func6  # Bad: limit
 #                                     └┘ ── This expression chains 3 pipe operators, but the limit is 2.
 Limit the number of function chaining operators to two per expression.
 Rule: piping-limit-exceeded. Severity: 3
 
-PipingLimitExceeded.jl(56, 34):
+PipingLimitExceeded.jl(57, 34):
 func1(my_var) |> (func2 |> func3 |> func4)  # Bad: limit
 #                                └┘ ── This expression chains 3 pipe operators, but the limit is 2.
 Limit the number of function chaining operators to two per expression.
 Rule: piping-limit-exceeded. Severity: 3
 
-PipingLimitExceeded.jl(61, 11):
+PipingLimitExceeded.jl(62, 11):
     func3 |>  # Bad: limit
 #         └┘ ── This expression chains 3 pipe operators, but the limit is 2.
 Limit the number of function chaining operators to two per expression.
 Rule: piping-limit-exceeded. Severity: 3
 
-PipingLimitExceeded.jl(72, 44):
+PipingLimitExceeded.jl(73, 44):
     return func1(my_var) |> func2 |> func3 |> func4  # Bad: limit
 #                                          └┘ ── This expression chains 3 pipe operators, but the limit is 2.
 Limit the number of function chaining operators to two per expression.

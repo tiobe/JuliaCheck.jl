@@ -37,6 +37,7 @@ my_var + 1 |> func1  # Bad: value
 result = my_var |> func1  # Bad: value
 1im |> abs  # Bad: value
 1.0im .|> abs  # Bad: value
+'a' |> uppercase  # Bad: value
 
 # A number juxtaposed with an identifier other than `im` is not a literal.
 2my_var |> func1  # Good

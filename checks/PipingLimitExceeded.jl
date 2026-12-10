@@ -17,7 +17,7 @@ end
 const MAX_PIPES = 2
 
 "The kinds of node that are a value, as opposed to the result of a function call."
-const VALUE_KINDS = KSet"Identifier Bool Char string . ref vect tuple ::"
+const VALUE_KINDS = KSet"Identifier Bool char string . ref vect tuple ::"
 
 "The kinds of node that are a number, which is a value too."
 const NUMBER_KINDS = KSet"Integer BinInt OctInt HexInt Float Float32"
