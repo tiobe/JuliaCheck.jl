@@ -394,6 +394,50 @@ function updates_the_variable_around(x)
     inner_integer() = (counted += 1; counted == x)  # Good
 end
 
+# The update in a function, a lambda or a block changes the variable of the function around.
+function updates_in_the_scopes_inside(x, list)
+    gathered = 0
+    add() = (gathered += 0.5)
+    res = gathered == x  # Bad
+    in_a_lambda = 0
+    foreach(i -> in_a_lambda += 0.5, list)
+    res = in_a_lambda == x  # Bad
+    in_a_block = 0
+    foreach(list) do i
+        in_a_block /= 2
+    end
+    res = in_a_block == x  # Bad
+    deeper = 0
+    function outer_function()
+        inner_function() = (deeper += 0.5)
+    end
+    res = deeper == x  # Bad
+    tally = 0
+    bump() = (tally += 1)
+    res = tally == x  # Good
+    broadcast_update = 0
+    scale_all() = (broadcast_update .+= 0.5)
+    res = broadcast_update == x  # Good
+    hidden = 0
+    hide() = (local hidden = 1; hidden += 0.5)
+    res = hidden == x  # Good
+    shadowed = 0
+    shadow(shadowed) = (shadowed += 0.5)
+    res = shadowed == x  # Good
+    shadowed_by_a_lambda = 0
+    foreach(shadowed_by_a_lambda -> shadowed_by_a_lambda += 0.5, list)
+    res = shadowed_by_a_lambda == x  # Good
+end
+
+shared_total = 0
+function adds_to_the_shared_total(x)
+    global shared_total
+    shared_total += 0.5
+end
+function reads_the_shared_total(x)
+    return shared_total == x  # Bad
+end
+
 # Text that only looks like a comparison.
 message = "x == 0.1"  # Good
 # res = x == 0.1

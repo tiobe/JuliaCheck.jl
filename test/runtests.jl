@@ -490,6 +490,44 @@ end
         @test !is_float("function g()\n    x = 0.5\nend\nfunction f()\n    x += 1\n    value == x\nend")
     end
 
+    @testset "updates in the scopes inside" begin
+        # A function, a lambda or a block that updates the variable of the scope around changes it.
+        @test is_float("function f()\n    x = 0\n    g() = (x += 0.5)\n    value == x\nend")
+        @test is_float("function f()\n    x = 0\n    function g()\n        x += 0.5\n    end\n    value == x\nend")
+        @test is_float("function f(y)\n    x = 0\n    foreach(i -> x += 0.5, y)\n    value == x\nend")
+        @test is_float("function f(y)\n    x = 0\n    foreach(y) do i\n        x += 0.5\n    end\n    value == x\nend")
+        @test is_float("function f()\n    x = 1\n    g() = (x /= 2)\n    value == x\nend")
+        # Also the one that is in a function of a function.
+        @test is_float("function f()\n    x = 0\n    function g()\n        h() = (x += 0.5)\n    end\n    value == x\nend")
+        # And the variable of the module, from a function that does not update it.
+        @test is_float("x = 0\nfunction f()\n    global x\n    x += 0.5\nend\nfunction g()\n    value == x\nend")
+        @test is_float("x = 0\nfunction f()\n    global x\n    x += 0.5\nend\nvalue == x")
+        # An update by an integer, by broadcasting or of an element is not a float.
+        @test !is_float("function f()\n    x = 0\n    g() = (x += 1)\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g() = (x .+= 0.5)\n    value == x\nend")
+        @test !is_float("function f()\n    x = [0]\n    g() = (x[1] += 0.5)\n    value == x\nend")
+        # A function that has a variable of its own updates that one, as the assignments do.
+        @test !is_float("function f()\n    x = 0\n    g() = (x = 1; x += 0.5)\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g(x) = (x += 0.5)\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g(x::Int) = (x += 0.5)\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g() = (local x = 0; x += 0.5)\n    value == x\nend")
+        @test !is_float("function f(y)\n    x = 0\n    foreach(x -> x += 0.5, y)\n    value == x\nend")
+        @test !is_float("function f(y)\n    x = 0\n    foreach(y) do x\n        x += 0.5\n    end\n    value == x\nend")
+        # The scope that has the variable hides the updates of the ones inside it.
+        @test !is_float("function f()\n    x = 0\n    function g(x)\n        h() = (x += 0.5)\n    end\n    value == x\nend")
+        # The variable of another function, and of a module inside, is not changed.
+        @test !is_float("function f()\n    x = 0\nend\nfunction g()\n    x = 0\n    x += 0.5\nend\nfunction h()\n    x = 0\n    value == x\nend")
+        @test !is_float("x = 0\nmodule M\n    x += 0.5\nend\nvalue == x")
+        @test !is_float("x = 0\nstruct S\n    y::Int\nend\nvalue == x")
+        # The search ends if an update depends on the variable.
+        @test is_float("function f()\n    x = 0\n    g() = (x += x * 0.5)\n    value == x\nend")
+        @test !is_float("function f()\n    x = 0\n    g() = (x += x)\n    value == x\nend")
+        @test !is_float("function f()\n    x = y\n    g() = (y += x)\n    value == x\nend")
+        # The use is in the function that updates, and in another one.
+        @test is_float("function f()\n    x = 0\n    g() = (x += 0.5; value == x)\nend")
+        @test is_float("function f()\n    x = 0\n    g() = (x += 0.5)\n    h() = value == x\nend")
+    end
+
     @testset "variables of other scopes" begin
         # A function sees the variables of the module, and the variables hide them.
         @test is_float("const x = 0.5\nfunction f()\n    value == x\nend")

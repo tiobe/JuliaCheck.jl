@@ -241,7 +241,9 @@ end
 
 """
 The declarations of the variable `name` in `scope`: its parameters, if it has some, and the
-assignments in it, but not the ones in the scopes inside it, which are other variables.
+assignments in it, but not the ones in the scopes inside it, which are other variables. The
+updates, like `x += 1`, of the scopes inside are there, though, if the scope does not have
+the variable itself: they change this one.
 """
 function _declarations(scope::SyntaxNode, name::String)::Vector{Declaration}
     found = Declaration[]
@@ -275,12 +277,27 @@ end
 
 function _collect_declarations!(found::Vector{Declaration}, node::SyntaxNode, name::String)::Nothing
     for child in something(children(node), SyntaxNode[])
-        _is_scope(child) && continue
+        if _is_scope(child)
+            append!(found, _updates_of_nested_scope(child, name))
+            continue
+        end
         declaration = _declaration_in(child, name)
         isnothing(declaration) || push!(found, declaration)
         _collect_declarations!(found, child, name)
     end
     return nothing
+end
+
+"""
+The updates of the variable `name` in the scope `nested`, and in the ones inside it, if they
+change the variable of the scope around: those of a scope that has the variable itself, as a
+parameter or as an assignment, are the updates of that one. A module and a struct have no
+variables of the scope around.
+"""
+function _updates_of_nested_scope(nested::SyntaxNode, name::String)::Vector{Declaration}
+    kind(nested) ∈ KSet"module struct" && return Declaration[]
+    declarations = _declarations(nested, name)
+    return all(declaration -> declaration.update, declarations) ? declarations : Declaration[]
 end
 
 "The declaration of the variable `name` that is `node` itself, if it is one."

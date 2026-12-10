@@ -744,3 +744,33 @@ UseIsapproxForComparingFloatingPointValues.jl(393, 34):
 #                                └───────┘ ── Use isapprox for comparing floating point values.
 Use isapprox for comparing floating point values.
 Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(401, 11):
+    res = gathered == x  # Bad
+#         └───────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(404, 11):
+    res = in_a_lambda == x  # Bad
+#         └──────────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(409, 11):
+    res = in_a_block == x  # Bad
+#         └─────────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(414, 11):
+    res = deeper == x  # Bad
+#         └─────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(438, 11):
+    return shared_total == x  # Bad
+#         └────────────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
