@@ -10,7 +10,7 @@ struct Check<:Analysis.Check end
 Analysis.id(::Check) = "piping-limit-exceeded"
 Analysis.severity(::Check) = 3
 function Analysis.synopsis(::Check)::String
-    return "Limit the number of function chaining operators to two per expression."
+    return "Limit the number of function chaining operators to two per expression"
 end
 
 "The most pipe operators (`|>` and `.|>`) that an expression may chain."
