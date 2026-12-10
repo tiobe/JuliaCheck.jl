@@ -13,6 +13,7 @@ include("Output.jl")
 include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
 include("CommentHelpers.jl")
+include("FloatingPointHelpers.jl")
 
 using .Analysis
 using .Output
