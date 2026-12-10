@@ -122,6 +122,90 @@ end
     @test get_number(make_node("4.493_775_893_684_088e16")) == 4.493775893684088e16
 end
 
+@testitem "Operator helpers" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, children, kind, sourcetext, @K_str
+    include("../src/Properties.jl"); using .Properties: infix_operator_name,
+        is_eq_neq_comparison
+    include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: chained_operators,
+        infix_operands, is_chain_head, leftmost_operand
+
+    make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
+    is_pipe(node::SyntaxNode)::Bool = infix_operator_name(node) == "|>"
+
+    @testset "infix_operator_name" begin
+        # The name is the same with and without broadcasting.
+        for (code, name) in ["a + b" => "+", "a .+ b" => "+", "a |> f" => "|>",
+                             "a .|> f" => "|>", "a == b" => "==", "a .== b" => "==",
+                             "a < b" => "<"]
+            @test infix_operator_name(make_node(code)) == name
+        end
+        # The kind tells the two apart.
+        @test kind(make_node("a + b")) == K"call"
+        @test kind(make_node("a .+ b")) == K"dotcall"
+        # Only an infix operator call has a name, in particular not a call that has an
+        # operator as an argument.
+        for code in ["a", "f(a, b)", "f(==, NaN)", "(==)(a, b)", "f.(a, b)", "-a", "a'",
+                     "a + b + c", "a == b == c", "a || b", "a = b"]
+            @test isnothing(infix_operator_name(make_node(code)))
+        end
+    end
+
+    @testset "is_eq_neq_comparison" begin
+        for operator in ["==", "===", "≡", "!=", "≠", "!==", "≢"]
+            @test is_eq_neq_comparison(make_node("a $operator b"))
+        end
+        # `f(==, NaN)` has three children and an `==`, but it is not a comparison.
+        for code in ["a < b", "a + b", "a .== b", "f(==, NaN)", "f(a, b)", "a == b == c", "a"]
+            @test !is_eq_neq_comparison(make_node(code))
+        end
+    end
+
+    @testset "infix_operands" begin
+        @test map(sourcetext, infix_operands(make_node("a |> f"))) == ["a", "f"]
+        @test map(sourcetext, infix_operands(make_node("a .|> f"))) == ["a", "f"]
+        @test isempty(infix_operands(make_node("f(a)")))
+        @test isempty(infix_operands(make_node("a + b + c")))
+    end
+
+    @testset "chained_operators" begin
+        # `a |> f |> g` is `(a |> f) |> g`: the head first, then the operators in its operands.
+        chain = make_node("a |> f |> g")
+        @test map(sourcetext, chained_operators(chain, is_pipe)) == ["a |> f |> g", "a |> f"]
+        # `|>` and `.|>` are the same operator for the chain.
+        @test length(chained_operators(make_node("a |> f .|> g |> h"), is_pipe)) == 3
+        # Parentheses are not part of the syntax tree.
+        @test length(chained_operators(make_node("a |> (f |> g)"), is_pipe)) == 2
+        # A node that is not a chained operator has no chain.
+        @test isempty(chained_operators(make_node("f(a)"), is_pipe))
+        @test isempty(chained_operators(make_node("a + b"), is_pipe))
+        # An operator inside a call forms a chain of its own.
+        call = make_node("f(a |> g |> h) |> i")
+        @test length(chained_operators(call, is_pipe)) == 1
+        inner = children(children(call)[1])[2]
+        @test length(chained_operators(inner, is_pipe)) == 2
+    end
+
+    @testset "is_chain_head" begin
+        chain = make_node("a |> f |> g")
+        @test is_chain_head(chain, is_pipe)
+        @test !is_chain_head(children(chain)[1], is_pipe)  # `a |> f` is an operand.
+        @test !is_chain_head(make_node("f(a)"), is_pipe)
+        # The pipe in a call argument is a head, since its parent is the call.
+        call = make_node("f(a |> g) |> h")
+        @test is_chain_head(call, is_pipe)
+        @test is_chain_head(children(children(call)[1])[2], is_pipe)
+    end
+
+    @testset "leftmost_operand" begin
+        @test sourcetext(leftmost_operand(make_node("a |> f |> g"), is_pipe)) == "a"
+        @test sourcetext(leftmost_operand(make_node("a .|> f |> g"), is_pipe)) == "a"
+        @test sourcetext(leftmost_operand(make_node("a |> (f |> g)"), is_pipe)) == "a"
+        @test sourcetext(leftmost_operand(make_node("f(a) |> g |> h"), is_pipe)) == "f(a)"
+        # Without a chain, the node itself is the first operand.
+        @test sourcetext(leftmost_operand(make_node("f(a)"), is_pipe)) == "f(a)"
+    end
+end
+
 @testitem "Violation Printers" begin
     import IOCapture
 
