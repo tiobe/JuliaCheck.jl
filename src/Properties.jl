@@ -16,13 +16,13 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_var_from_assignment,
 
     haschildren, increase_counters, infix_operator_name,
-    is_abstract, is_array_assignment, is_array_indx, is_assignment,
+    is_abstract, is_array_assignment, is_array_indx, is_assignment, is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_mutating_call, is_operator, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
-    is_boolean_operator, is_call, is_mod_toplevel, inside,
+    is_call, is_mod_toplevel, inside,
 
     lines_count, opens_scope,
     source_column, source_index, source_text

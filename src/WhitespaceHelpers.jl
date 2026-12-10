@@ -1,7 +1,7 @@
 module WhitespaceHelpers
 
-using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span
-using JuliaSyntax: children, is_leaf, kind
+using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
+    is_leaf, kind
 
 export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range
 export operator_token_range
