@@ -212,8 +212,9 @@ end
 Whether this node is in global scope: it is part of a module body (or of a file), and no
 construct that could open a local scope sits between the node and that module.
 
-Only `begin` blocks, `if` statements, `const` declarations and docstrings are known to
-leave the scope alone. Any other ancestor is assumed to open a scope, which includes loops,
+Only `begin` blocks, `if` and `elseif` statements, `const` declarations and docstrings are
+known to leave the scope alone, as are the module (`module` and `baremodule`) and file
+(`toplevel`) levels themselves. Any other ancestor is assumed to open a scope, which includes loops,
 `let`, `try`, functions, lambdas and macro calls. Macro calls are on that list because many
 macros (like `@testset`) wrap their body in a scope. When in doubt the answer is `false`.
 """

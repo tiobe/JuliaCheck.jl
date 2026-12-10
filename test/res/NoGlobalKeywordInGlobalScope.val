@@ -79,3 +79,9 @@ global IN_NESTED = 1  # Bad
 The keyword 'global' should not be used in global scope.
 Rule: no-global-keyword-in-global-scope. Severity: 8
 
+NoGlobalKeywordInGlobalScope.jl(82, 1):
+global IN_BARE = 1  # Bad
+└────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+

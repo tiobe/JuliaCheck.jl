@@ -77,4 +77,13 @@ function in_nested_function()::Nothing
 end
 end # module Nested
 
+# So does a bare module.
+baremodule Bare
+global IN_BARE = 1  # Bad
+function in_bare_function()::Nothing
+    global IN_BARE_FUNCTION = 1  # Good
+    return nothing
+end
+end # module Bare
+
 end # module NoGlobalKeywordInGlobalScope
