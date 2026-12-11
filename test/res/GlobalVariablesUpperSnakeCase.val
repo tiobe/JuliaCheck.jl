@@ -41,3 +41,9 @@ some_number_also = 1 # Bad: put violation at end to check scopes are exited prop
 └──────────────┘ ── Variable 'some_number_also' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(62, 7):
+const NotAUnion = Vector{T} where T # Bad: a type alias, but not a union
+#     └───────┘ ── Variable 'NotAUnion' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
