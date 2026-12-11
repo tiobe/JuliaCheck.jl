@@ -20,7 +20,7 @@ Report the operands of `node` that are a boolean expression with the other opera
 the `a && b` in `a && b || c`, when they are not between parentheses.
 
 `&&` goes before `||`, which is a constant source of bugs, so the parentheses show what is
-meant. An operand that is the same operator, like `a || b || c`, needs none.
+meant. An operand that uses the same operator, like `a || b || c`, needs none.
 """
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     is_other_operator = c -> is_boolean_operator(c) && kind(c) != kind(node)
