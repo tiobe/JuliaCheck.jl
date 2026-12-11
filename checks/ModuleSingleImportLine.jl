@@ -1,9 +1,8 @@
 module ModuleSingleImportLine
 
 include("_common.jl")
+using ...OrderingHelpers: first_out_of_order
 using ...Properties: get_imported_pkg, is_import, is_include, is_module
-
-using Unicode
 
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-single-import-line"
@@ -49,15 +48,10 @@ function _check_ordering(
     imports::Vector{SyntaxNode},
     predicate::Function
 )::Nothing
-    previous = ""
-    for node in filter(predicate, imports)
-        pkg_name_normalized = Unicode.normalize(get_imported_pkg(node), casefold=true)
-        if pkg_name_normalized < previous
-            report_violation(ctxt, this, node, synopsis(this))
-            return nothing
-        end
-
-        previous = pkg_name_normalized
+    nodes = filter(predicate, imports)
+    first_unordered = first_out_of_order(get_imported_pkg(node) for node in nodes)
+    if !isnothing(first_unordered)
+        report_violation(ctxt, this, nodes[first_unordered], synopsis(this))
     end
     return nothing
 end
