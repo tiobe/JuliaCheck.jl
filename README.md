@@ -88,6 +88,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`indentation-of-modules`|Do not indent top level module body, do indent submodules|
 |`infinite-while-loop`|Do not use while true|
 |`leading-and-trailing-digits`|Floating-point numbers should always have one digit before the decimal point and at least one after|
+|`line-length-limit`|A line of Julia code contains 92 characters or less|
 |`location-of-global-variables`|Global variables should be placed at the top of a module or file|
 |`long-form-functions-have-a-terminating-return-statement`|Long form functions should end with an explicit return statement|
 |`module-end-comment`|The end statement of a module should have a comment with the module name|
@@ -99,6 +100,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`multiline-comments-for-many-lines`|Use multiline comments for large blocks|
 |`nesting-of-conditional-statements`|Avoid deep nesting of conditional statements|
 |`newline-at-file-end`|Single newline at the end of file|
+|`no-global-keyword-in-global-scope`|The keyword 'global' should not be used in global scope|
 |`no-whitespace-around-type-operators`|Do not add whitespace around type operators|
 |`omit-trailing-white-space`|Omit spaces at the end of a line|
 |`one-expression-per-line`|The number of expressions per line is limited to one|
