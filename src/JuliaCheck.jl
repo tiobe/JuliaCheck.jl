@@ -14,6 +14,7 @@ include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
 include("CommentHelpers.jl")
 include("LineHelpers.jl")
+include("OrderingHelpers.jl")
 
 using .Analysis
 using .Output
