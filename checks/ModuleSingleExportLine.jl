@@ -9,7 +9,7 @@ using JuliaSyntax: byte_range
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-single-export-line"
 Analysis.severity(::Check) = 9
-Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line"
+Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line, in alphabetical order"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -68,18 +68,36 @@ Report the first identifier that is not in alphabetical order, ignoring case and
 `identifiers` are those of all the `export` statements of the module, in the order they
 are written. Only one violation is reported per module, as `module-single-import-line` does.
 
-A macro is ordered by its name, without the `@`: `@time` goes among the names starting
-with `t`.
+Entries without a name (see `_name`) are left out of the order.
 """
 function _check_ordering(
     this::Check,
     ctxt::AnalysisContext,
     identifiers::Vector{SyntaxNode}
 )::Nothing
-    first_unordered = first_out_of_order(sourcetext(identifier) for identifier in identifiers)
+    named = filter(identifier -> !isnothing(_name(identifier)), identifiers)
+    first_unordered = first_out_of_order(_name(identifier) for identifier in named)
     if !isnothing(first_unordered)
-        identifier = identifiers[first_unordered]
+        identifier = named[first_unordered]
         _report(this, ctxt, identifier, identifier, "Exported identifiers should be in alphabetical order.")
+    end
+    return nothing
+end
+
+"""
+The name an exported entry is ordered by, or `nothing` if the source does not tell it.
+
+- A macro is ordered by its name, without the `@`: `@time` goes among the names starting
+  with `t`.
+- `var"a b"` is ordered by what is between the quotes.
+- Anything else has no name: an interpolation (`\$name`), whose value is only known when
+  the code runs, and an error node, which a file that parses does not have.
+"""
+function _name(identifier::SyntaxNode)::Union{AbstractString, Nothing}
+    if kind(identifier) in KSet"Identifier MacroName"
+        return sourcetext(identifier)
+    elseif kind(identifier) == K"var"
+        return sourcetext(only(children(identifier)))
     end
     return nothing
 end

@@ -3,101 +3,119 @@
 ModuleSingleExportLine.jl(7, 9):
         add_salt,
 #       └──────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(13, 24):
     export add_butter, add_eggs, add_milk, add_salt, add_sugar
 #                      └─────────────────────────────────────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(19, 19):
         add_eggs, add_milk,
 #                 └──────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(21, 20):
         add_sugar, add_vanilla, add_yeast
 #                  └────────────────────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(25, 22):
     export add_salt, add_butter
 #                    └────────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(25, 22):
     export add_salt, add_butter
 #                    └────────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(31, 9):
         add_butter,
 #       └────────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(45, 15):
     export +, -, @add_butter, @add_eggs
 #             └───────────────────────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(51, 9):
         @add_butter
 #       └─────────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(65, 9):
         add_eggs
 #       └──────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(69, 18):
     export café, école, naïve
 #                └──────────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
 ModuleSingleExportLine.jl(75, 9):
         école
 #       └───┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
-ModuleSingleExportLine.jl(89, 24):
+ModuleSingleExportLine.jl(98, 24):
+    export add_butter, $name
+#                      └───┘ ── Export only one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
+Rule: module-single-export-line. Severity: 9
+
+ModuleSingleExportLine.jl(105, 9):
+        add_butter
+#       └────────┘ ── Exported identifiers should be in alphabetical order.
+The list of exports should contain one identifier per line, in alphabetical order.
+Rule: module-single-export-line. Severity: 9
+
+ModuleSingleExportLine.jl(117, 9):
+        add_eggs
+#       └──────┘ ── Exported identifiers should be in alphabetical order.
+The list of exports should contain one identifier per line, in alphabetical order.
+Rule: module-single-export-line. Severity: 9
+
+ModuleSingleExportLine.jl(121, 24):
     export add_butter, add_eggs
 #                      └──────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
-ModuleSingleExportLine.jl(131, 12):
+ModuleSingleExportLine.jl(163, 12):
     export add_butter
 #          └────────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
-ModuleSingleExportLine.jl(138, 12):
+ModuleSingleExportLine.jl(170, 12):
     export add_eggs
 #          └──────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
-ModuleSingleExportLine.jl(143, 12):
+ModuleSingleExportLine.jl(175, 12):
     export add_butter
 #          └────────┘ ── Exported identifiers should be in alphabetical order.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9
 
-ModuleSingleExportLine.jl(166, 25):
+ModuleSingleExportLine.jl(198, 25):
         export inner_a, inner_b
 #                       └─────┘ ── Export only one identifier per line.
-The list of exports should contain one identifier per line.
+The list of exports should contain one identifier per line, in alphabetical order.
 Rule: module-single-export-line. Severity: 9

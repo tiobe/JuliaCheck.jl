@@ -62,6 +62,26 @@ non-ASCII characters, and to check the exact byte ranges.
         @test underlined(text) == ["@a"]
     end
 
+    @testset "an interpolation has no name to order, but it takes a line" begin
+        text = "module M\nexport\n    b,\n    \$x,\n    c\nend\n"
+        @test isempty(violations(text))
+
+        text = "module M\nexport a, \$x\nend\n"
+        @test positions(text) == [(2, 11)]
+        @test underlined(text) == ["\$x"]
+
+        text = "module M\nexport\n    c,\n    \$x,\n    a\nend\n"
+        @test positions(text) == [(5, 5)]
+        @test underlined(text) == ["a"]
+    end
+
+    @testset "var is ordered by its name" begin
+        @test isempty(violations("module M\nexport\n    var\"a b\",\n    b\nend\n"))
+        text = "module M\nexport\n    var\"c\",\n    a\nend\n"
+        @test positions(text) == [(4, 5)]
+        @test underlined(text) == ["a"]
+    end
+
     @testset "both problems in the same statement are reported" begin
         text = "module M\nexport b, a\nend\n"
         @test positions(text) == [(2, 11), (2, 11)]
