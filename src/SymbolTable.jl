@@ -277,7 +277,7 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     # Handle statements like `global x, y = 1, 2`
     # We need to handle assignment here and cannot wait until the descendant 'assignment' expression
     # is encountered in `update_symbol_table_on_node_enter!`, because the check might listen to `is_global_decl` event.
-    assignments = find_descendants(n -> kind(n) == K"=", node)
+    assignments = find_descendants(is_assignment, node)
     for assignment in assignments
         _process_assignment!(_global_scope(table), assignment)
     end

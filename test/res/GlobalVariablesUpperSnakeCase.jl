@@ -48,3 +48,13 @@ Base.@kwdef struct NiceStruct
 end
 
 some_number_also = 1 # Bad: put violation at end to check scopes are exited properly
+
+# RM-39289: named unions are checked by `unions-upper-camel-case` instead
+const MyUnion = Union{Int64, Missing} # Good
+const Optional{T} = Union{T, Nothing} # Good: `T` is not a variable either
+global const GlobalUnion = Union{Int64, Missing} # Good
+const global OtherGlobalUnion = Union{Int64, Missing} # Good
+const my_union = Union{Int64, Missing} # Good for this rule, it is bad for `unions-upper-camel-case`
+
+# The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
+ASSIGNMENT_OPERATOR = :(=) # Good
