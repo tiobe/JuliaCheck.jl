@@ -40,6 +40,14 @@ non-ASCII characters, and to check the exact byte ranges.
         @test underlined(text) == ["école"]
     end
 
+    @testset "accents are ignored for the order" begin
+        # é would sort after "f" if accents were not ignored.
+        @test isempty(violations("module M\nexport\n    école,\n    foo\nend\n"))
+        @test isempty(violations("module M\nexport\n    cafe,\n    café,\n    cafetière\nend\n"))
+        text = "module M\nexport\n    foo,\n    école\nend\n"
+        @test positions(text) == [(4, 5)]
+    end
+
     @testset "a macro includes its @" begin
         text = "module M\nexport a, @b\nend\n"
         @test positions(text) == [(2, 11)]
@@ -59,7 +67,44 @@ non-ASCII characters, and to check the exact byte ranges.
         @test positions(text) == [(2, 11), (2, 11)]
     end
 
-    @testset "an export that is not in a module" begin
-        @test positions("export a, b\n") == [(1, 11)]
+    @testset "the order is checked across the export statements of a module" begin
+        text = "module M\nexport b\nexport a\nend\n"
+        @test positions(text) == [(3, 8)]
+        @test underlined(text) == ["a"]
+
+        text = "module M\nexport\n    a,\n    c\nexport b\nend\n"
+        @test positions(text) == [(5, 8)]
+        @test underlined(text) == ["b"]
+
+        # In order across the statements: only the two names sharing a line are reported.
+        text = "module M\nexport a\nexport b, c\nexport d\nend\n"
+        @test positions(text) == [(3, 11)]
+        @test underlined(text) == ["c"]
+        @test isempty(violations("module M\nexport a\nexport\n    b,\n    c\nexport d\nend\n"))
+    end
+
+    @testset "only the first identifier out of order of a module is reported" begin
+        text = "module M\nexport c\nexport b\nexport a\nend\n"
+        @test positions(text) == [(3, 8)]
+        text = "module M\nexport\n    c,\n    b,\n    a\nexport z\nexport y\nend\n"
+        @test positions(text) == [(4, 5)]
+    end
+
+    @testset "a nested module has a list of its own" begin
+        text = "module Outer\nexport z\nmodule Inner\nexport a\nend\nexport zz\nend\n"
+        @test isempty(violations(text))
+
+        text = "module Outer\nexport b\nmodule Inner\nexport z\nexport y\nend\nexport a\nend\n"
+        @test sort(positions(text)) == [(5, 8), (7, 8)]
+    end
+
+    @testset "an empty module, or one without exports, is fine" begin
+        @test isempty(violations("module M\nend\n"))
+        @test isempty(violations("module M\nf() = 1\nend\n"))
+    end
+
+    @testset "an export that is not in a module is not checked" begin
+        # As for the other module-* rules.
+        @test isempty(violations("export b, a\n"))
     end
 end

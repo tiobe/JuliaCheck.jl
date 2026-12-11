@@ -2,7 +2,7 @@ module ModuleSingleExportLine
 
 include("_common.jl")
 using ...OrderingHelpers: first_out_of_order
-using ...Properties: is_export
+using ...Properties: is_export, is_module
 
 using JuliaSyntax: byte_range
 
@@ -12,20 +12,26 @@ Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, is_export, n -> _check(this, ctxt, n))
+    register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
     return nothing
 end
 
 """
-Check one `export` statement. Its children are the exported identifiers, so each statement
-is a list of its own: the order is not checked across separate `export` statements.
+Check the `export` statements of one module. As in `module-single-import-line`, the
+statements of a module form a single list: the order is checked across them, and a nested
+module has a list of its own.
 """
-function _check(this::Check, ctxt::AnalysisContext, export_node::SyntaxNode)::Nothing
-    @assert kind(export_node) == K"export" "Expected an [export] node, got [$(kind(export_node))]."
+function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
+    @assert kind(module_node) == K"module" "Expected a [module] node, got [$(kind(module_node))]."
+    @assert numchildren(module_node) == 2 "This module has a weird shape: " * string(module_node)
+    @assert kind(children(module_node)[2]) == K"block" "The second child of a [module] node is not a [block]!"
 
-    identifiers = children(export_node)
-    _check_one_identifier_per_line(this, ctxt, identifiers)
-    _check_ordering(this, ctxt, identifiers)
+    exports = filter(is_export, children(children(module_node)[2]))
+
+    for export_node in exports
+        _check_one_identifier_per_line(this, ctxt, children(export_node))
+    end
+    _check_ordering(this, ctxt, reduce(vcat, children.(exports); init=SyntaxNode[]))
     return nothing
 end
 
@@ -58,8 +64,9 @@ function _check_one_identifier_per_line(
 end
 
 """
-Report the first identifier that is not in alphabetical order (ignoring case). Only one
-violation is reported per `export` statement, as `module-single-import-line` does.
+Report the first identifier that is not in alphabetical order, ignoring case and accents.
+`identifiers` are those of all the `export` statements of the module, in the order they
+are written. Only one violation is reported per module, as `module-single-import-line` does.
 
 A macro is ordered by its name, without the `@`: `@time` goes among the names starting
 with `t`.

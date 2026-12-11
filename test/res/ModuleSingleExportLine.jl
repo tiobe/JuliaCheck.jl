@@ -66,22 +66,22 @@ module MacroNamesIgnoreTheAtSign
 end # module MacroNamesIgnoreTheAtSign
 
 module NonAsciiIdentifiers
-    export café, naïve, école
+    export café, école, naïve
 end # module NonAsciiIdentifiers
 
 module NonAsciiOutOfOrder
-    # Names are compared by code point after case folding, so accents are not ignored:
-    # an accented letter sorts after "z".
     export
-        über,
+        naïve,
         école
 end # module NonAsciiOutOfOrder
 
 module GoodStyleNonAscii
+    # Case and accents are ignored: école is ordered as ecole.
     export
         café,
+        École,
+        foo,
         naïve,
-        école,
         über
 end # module GoodStyleNonAscii
 
@@ -126,11 +126,32 @@ module GoodStyleCaseInsensitive
         add_milk
 end # module GoodStyleCaseInsensitive
 
-module GoodStyleSeparateStatementsAreSeparateLists
-    # Each statement is a list of its own, so the order across statements is not checked.
+module OutOfOrderAcrossStatements
     export add_milk
     export add_butter
-end # module GoodStyleSeparateStatementsAreSeparateLists
+end # module OutOfOrderAcrossStatements
+
+module OutOfOrderBetweenAListAndAStatement
+    export
+        add_butter,
+        add_milk
+    export add_eggs
+end # module OutOfOrderBetweenAListAndAStatement
+
+module OnlyTheFirstOutOfOrderAcrossStatementsIsReported
+    export add_eggs
+    export add_butter
+    export add_flour
+    export add_ant
+end # module OnlyTheFirstOutOfOrderAcrossStatementsIsReported
+
+module GoodStyleAcrossStatements
+    export add_butter
+    export
+        add_eggs,
+        add_milk
+    export add_salt
+end # module GoodStyleAcrossStatements
 
 module GoodStyleNoExports
     add_butter() = nothing
@@ -145,5 +166,18 @@ module Outer
         export inner_a, inner_b
     end # module Inner
 end # module Outer
+
+module NestedModulesHaveTheirOwnList
+    export zebra
+
+    module Inner
+        export alpha
+    end # module Inner
+
+    export zulu
+end # module NestedModulesHaveTheirOwnList
+
+module EmptyModule
+end # module EmptyModule
 
 end # module_single_export_line
