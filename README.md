@@ -99,6 +99,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`multiline-comments-for-many-lines`|Use multiline comments for large blocks|
 |`nesting-of-conditional-statements`|Avoid deep nesting of conditional statements|
 |`newline-at-file-end`|Single newline at the end of file|
+|`no-global-keyword-in-global-scope`|The keyword 'global' should not be used in global scope|
 |`no-whitespace-around-type-operators`|Do not add whitespace around type operators|
 |`omit-trailing-white-space`|Omit spaces at the end of a line|
 |`one-expression-per-line`|The number of expressions per line is limited to one|
