@@ -1,0 +1,211 @@
+
+>> Processing file 'UseParenthesesInCompoundBooleanExpressions.jl'...
+
+UseParenthesesInCompoundBooleanExpressions.jl(4, 7):
+res = a && b  || c  # Bad
+#     └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(16, 12):
+res = a || b && c  # Bad
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(17, 12):
+res = a || b && c || d  # Bad
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(18, 7):
+res = a && b && c || d  # Bad
+#     └─────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(19, 17):
+res = a || b || c && d && e  # Bad
+#               └─────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(20, 7):
+res = a && b || c && d  # Bad x2
+#     └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(20, 17):
+res = a && b || c && d  # Bad x2
+#               └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(21, 7):
+res = a && b || c || d && e  # Bad x2
+#     └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(21, 22):
+res = a && b || c || d && e  # Bad x2
+#                    └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(22, 12):
+res = a || b && c || d && e || f  # Bad x2
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(22, 22):
+res = a || b && c || d && e || f  # Bad x2
+#                    └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(27, 19):
+res = (a && b) || c && d  # Bad
+#                 └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(28, 7):
+res = a && b || (c && d)  # Bad
+#     └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(33, 8):
+res = (a && b || c)  # Bad
+#      └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(35, 8):
+res = (a && b || c) && d  # Bad
+#      └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(41, 7):
+res = !a && !b || c  # Bad
+#     └──────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(43, 7):
+res = x > 1 && y < 2 || z == 3  # Bad
+#     └────────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(45, 24):
+res = isempty(list) || first(list) > 1 && last(list) < 9  # Bad
+#                      └───────────────────────────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(47, 7):
+res = a[1] && b.c || d[e && f]  # Bad
+#     └─────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(50, 12):
+res = func(a && b || c)  # Bad
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(53, 12):
+res = func(a && b || c, d || e && f)  # Bad x2
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(53, 30):
+res = func(a && b || c, d || e && f)  # Bad x2
+#                            └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(54, 8):
+res = [a && b || c, d]  # Bad
+#      └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(55, 19):
+res = filter(x -> x > 1 && x < 5 || x == 9, list)  # Bad
+#                 └────────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(59, 4):
+if a && b || c  # Bad
+#  └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(64, 12):
+while a || b && c  # Bad
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(67, 7):
+res = a && b || c ? 1 : 2  # Bad
+#     └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(72, 12):
+    return a && b || c  # Bad
+#          └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(80, 7):
+#     ┌──────────
+res = a &&  # Bad
+    b || c
+#───┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(85, 5):
+    b && c  # Bad
+#   └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(91, 5):
+    b && c  # Bad
+#   └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(93, 6):
+#    ┌──────────
+    (b &&  # Bad
+     c ||
+#────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(101, 20):
+res = xor(a, b) || c && d  # Bad
+#                  └────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
+UseParenthesesInCompoundBooleanExpressions.jl(107, 1):
+x > 0 && y > 0 || error("The values are not positive.")  # Bad
+└────────────┘ ── Use parentheses to show how this boolean expression is combined with '||'.
+Use parentheses to clarify boolean expressions.
+Rule: use-parentheses-in-compound-boolean-expressions. Severity: 4
+
