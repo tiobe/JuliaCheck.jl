@@ -1,6 +1,6 @@
 module UseSpacesInsteadOfTabs
 
-using ...LineHelpers: each_source_line
+using ...LineHelpers: source_lines
 
 include("_common.jl")
 
@@ -14,7 +14,7 @@ const REGEX = r"^(\s*)\t+.*"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"toplevel", node -> begin
-        for (linenr, line) in each_source_line(node.source)
+        for (linenr, line) in source_lines(node.source)
             m = match(REGEX, line)
             if ! isnothing(m)
                 offset::Int = length(m.captures[1])

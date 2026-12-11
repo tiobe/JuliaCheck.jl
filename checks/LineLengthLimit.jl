@@ -1,6 +1,6 @@
 module LineLengthLimit
 
-using ...LineHelpers: each_source_line, byte_range_from_char
+using ...LineHelpers: source_lines, byte_range_from_char
 using ...Properties: MAX_LINE_LENGTH, is_root_node
 
 include("_common.jl")
@@ -24,7 +24,7 @@ do bytes: a character outside ASCII counts as one.
 The violation covers the part of the line that exceeds the limit.
 """
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    for (line_nr, line) in each_source_line(node.source)
+    for (line_nr, line) in source_lines(node.source)
         # Cheap test first: a line within the limit in bytes is within it in characters.
         if ncodeunits(line) > MAX_LINE_LENGTH && length(line) > MAX_LINE_LENGTH
             first_excess = MAX_LINE_LENGTH + 1

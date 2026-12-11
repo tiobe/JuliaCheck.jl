@@ -2,10 +2,11 @@ module LineHelpers
 
 using JuliaSyntax: SourceFile
 
-export each_source_line, byte_range_from_char
+export source_lines, byte_range_from_char
 
 """
-Iterate over the lines of `source` as `(line_nr, text)` tuples.
+Return the lines of `source` as a lazy iterator of `(line_nr, text)` tuples, to loop over
+with `for (line_nr, text) in source_lines(source)`.
 
 `text` is a view on the source code, without its line terminator (`\\n` or `\\r\\n`), so
 `length(text)` is the number of characters a user sees on the line. Because it is a view,
@@ -14,7 +15,7 @@ Iterate over the lines of `source` as `(line_nr, text)` tuples.
 Only `\\n` and `\\r\\n` end a line, as in `JuliaSyntax.SourceFile`; a file using lone `\\r`
 as line ending is seen as a single line.
 """
-function each_source_line(source::SourceFile)
+function source_lines(source::SourceFile)::Base.Generator
     code = source.code
     # `SubString(::SubString, ...)` is rooted on the parent string, so if `code` is a view
     # that does not start at the beginning of its parent, `text.offset` would be relative to
@@ -36,7 +37,7 @@ end
 Return the byte range in the source code of the part of `line` that starts at character
 `char_nr` (counting from 1) and runs to the end of the line.
 
-`line` must come from `each_source_line`, and `char_nr` must not exceed `length(line)`.
+`line` must come from `source_lines`, and `char_nr` must not exceed `length(line)`.
 Characters and bytes differ for non-ASCII text, which is why this conversion exists: byte
 ranges are what `report_violation` expects, but rules usually reason in characters.
 """

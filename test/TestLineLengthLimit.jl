@@ -7,7 +7,7 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
     using .JuliaCheck.Analysis
     using JuliaSyntax: SourceFile
     using .JuliaCheck.Analysis.LineLengthLimit: Check
-    using .JuliaCheck.LineHelpers: each_source_line, byte_range_from_char
+    using .JuliaCheck.LineHelpers: source_lines, byte_range_from_char
 
     "A comment of `n` characters."
     comment(n) = "#" * "-"^(n - 1)
@@ -59,9 +59,9 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
         @test violation.msg == "Line is 97 characters long, the limit is 92."
     end
 
-    @testset "each_source_line" begin
+    @testset "source_lines" begin
         function lines(text)
-            return [(nr, String(line)) for (nr, line) in each_source_line(SourceFile(text))]
+            return [(nr, String(line)) for (nr, line) in source_lines(SourceFile(text))]
         end
         @test lines("a\nbb\r\nccc") == [(1, "a"), (2, "bb"), (3, "ccc")]
         @test lines("a\n") == [(1, "a")]
@@ -85,9 +85,9 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
         ("a String", identity),
         ("a view on a larger String", text -> SubString("XXXX" * text, 5)),
     )
-        @testset "each_source_line offsets" begin
+        @testset "source_lines offsets" begin
             source = SourceFile(make("a\nbé\r\nccc"))
-            lines = [line for (_, line) in each_source_line(source)]
+            lines = [line for (_, line) in source_lines(source)]
             # Counted in bytes, also after the line terminator has been removed.
             @test [line.offset for line in lines] == [0, 2, 7]
             for line in lines
@@ -100,7 +100,7 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
             "The text `byte_range_from_char` selects on line `line_nr`, from `char_nr` on."
             function selected(text, line_nr, char_nr)
                 source = SourceFile(make(text))
-                _, line = collect(each_source_line(source))[line_nr]
+                _, line = collect(source_lines(source))[line_nr]
                 return String(codeunits(source.code)[byte_range_from_char(line, char_nr)])
             end
             @test selected("abc\ndef\n", 1, 1) == "abc"
