@@ -100,6 +100,7 @@ Follow the link of a rule to read it.
 |[`module-import-location`](docs/rules/module-import-location.md)|Packages should be imported after the module keyword|
 |[`module-include-location`](docs/rules/module-include-location.md)|The list of included files should be after the list of imported packages|
 |[`module-name-casing`](docs/rules/module-name-casing.md)|Package names and module names should be written in UpperCamelCase|
+|[`module-single-export-line`](docs/rules/module-single-export-line.md)|The list of exports should contain one identifier per line|
 |[`module-single-import-line`](docs/rules/module-single-import-line.md)|The list of packages should be in alphabetical order|
 |[`multiline-comments-for-many-lines`](docs/rules/multiline-comments-for-many-lines.md)|Use multiline comments for large blocks|
 |[`nesting-of-conditional-statements`](docs/rules/nesting-of-conditional-statements.md)|Avoid deep nesting of conditional statements|
