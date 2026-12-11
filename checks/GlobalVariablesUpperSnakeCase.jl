@@ -1,6 +1,6 @@
 module GlobalVariablesUpperSnakeCase
 
-using ...Properties: is_fat_snake_case, is_assignment, is_field_assignment
+using ...Properties: is_fat_snake_case, is_assignment, is_field_assignment, is_named_union
 using ...SymbolTable: is_global, node_is_declaration_of_variable
 using ...SyntaxNodeHelpers: get_all_assignees
 
@@ -12,7 +12,9 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Casing of globals"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> is_assignment(n) && !is_field_assignment(n), n -> begin
+    # Named unions are types, so `unions-upper-camel-case` applies to them instead.
+    is_checked = n -> is_assignment(n) && !is_field_assignment(n) && !is_named_union(n)
+    register_syntaxnode_action(ctxt, is_checked, n -> begin
         ids = get_all_assignees(n)
         for id in ids
             if !is_global(ctxt.symboltable, id)

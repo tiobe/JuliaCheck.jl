@@ -115,6 +115,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`too-many-types-in-unions`|Too many types in Unions|
 |`type-names-upper-camel-case`|Type names should be in "UpperCamelCase"|
 |`underscore-prefix-for-private-functions`|Private functions are prefixed with one underscore _ character|
+|`unions-upper-camel-case`|Unions should be implemented in UpperCamelCase|
 |`use-american-english`|Comments should be in the American-English language|
 |`use-eachindex-to-iterate-indices`|Use eachindex() instead of a constructed range for iteration over a collection|
 |`use-isinf-to-check-for-infinite`|Use isinf to check for infinite values|

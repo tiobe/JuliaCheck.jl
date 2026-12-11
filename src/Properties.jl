@@ -20,7 +20,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_mutating_call, is_operator, is_range, is_root_node, is_separator, is_stop_point,
+    is_module, is_mutating_call, is_named_union, is_operator, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
@@ -67,8 +67,12 @@ end
 
 is_toplevel(node::AnyTree)::Bool = kind(node) == K"toplevel"
 is_module(node::AnyTree)::Bool = kind(node) == K"module"
-is_assignment(node::AnyTree)::Bool = kind(node) == K"=" &&
-    kind(node.parent) ∉ KSet"parameters tuple" # Do not consider keyword arguments an assignment
+"""
+Whether `node` is an assignment, like `a = 1`. The bare `=` token, as in `:(=)`, is not: it is a
+leaf, without a left and a right side. Keyword arguments are not assignments either.
+"""
+is_assignment(node::AnyTree)::Bool = kind(node) == K"=" && haschildren(node) &&
+    kind(node.parent) ∉ KSet"parameters tuple"
 is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"
@@ -123,6 +127,29 @@ function is_union_decl(node::SyntaxNode)::Bool
         return kind(first_child) == K"Identifier" && string(first_child) == "Union"
     end
     return false
+end
+
+"""
+Whether `node` declares a named union: a `const` assignment of a `Union{...}`, like
+`const MyUnion = Union{Int64, Missing}` or `const Optional{T} = Union{T, Nothing}`. The
+forms `global const` and `const global` count as well, and so does a union with `where`
+clauses, like `const Optional = Union{T, Nothing} where T`.
+Only a single name is recognized: `const A, B = Union{...}, Union{...}` is not.
+"""
+function is_named_union(node::SyntaxNode)::Bool
+    # The parser gives an `=` with children a left and a right side, also in malformed code. The
+    # right side is read by index below, so check it here instead of relying on the parser.
+    if !is_assignment(node) || numchildren(node) != 2
+        return false
+    end
+    parent = node.parent
+    is_const = is_constant(parent) || (kind(parent) == K"global" && is_constant(parent.parent))
+    value = children(node)[2]
+    # Each `where` clause wraps the union in a node of its own, as in `(where (where U T) S)`.
+    while kind(value) == K"where"
+        value = first(children(value))
+    end
+    return is_const && is_union_decl(value)
 end
 
 function is_operator(node::AnyTree)::Bool

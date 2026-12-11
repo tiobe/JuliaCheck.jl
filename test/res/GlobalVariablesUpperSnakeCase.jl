@@ -48,3 +48,25 @@ Base.@kwdef struct NiceStruct
 end
 
 some_number_also = 1 # Bad: put violation at end to check scopes are exited properly
+
+# RM-39289: named unions are checked by `unions-upper-camel-case` instead
+const MyUnion = Union{Int64, Missing} # Good
+const Optional{T} = Union{T, Nothing} # Good: `T` is not a variable either
+global const GlobalUnion = Union{Int64, Missing} # Good
+const global OtherGlobalUnion = Union{Int64, Missing} # Good
+const my_union = Union{Int64, Missing} # Good for this rule, it is bad for `unions-upper-camel-case`
+const Optional = Union{T, Nothing} where T # Good: `where` clauses do not make it another kind of variable
+const Pair = Union{T, S} where {T, S} # Good
+const ChainedPair = Union{T, S} where T where S # Good
+global const GlobalWhereUnion = Union{T, Nothing} where T # Good
+
+# Other type aliases are not named unions, so this rule still reports them. That is the current
+# scope, not a settled one: the UpperCamelCase names below are known false positives, to be
+# exempted once the naming of type aliases is decided. Pinned so that an exemption added for
+# unions does not silently grow to cover every `const` with a type on the right-hand side.
+const NotAUnionAlias = Vector{Int64} # Bad: known false positive, a type alias but not a union
+const NotAUnion = Vector{T} where T # Bad: known false positive, the same with a `where` clause
+const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it stays reported
+
+# The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
+ASSIGNMENT_OPERATOR = :(=) # Good
