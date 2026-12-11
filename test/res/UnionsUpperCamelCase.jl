@@ -20,6 +20,20 @@ const global ConstGlobalUnion = Union{Int64, Missing} # Good
 const typed_union::Type = Union{Int64, Missing} # Bad
 const TypedUnion::Type = Union{Int64, Missing} # Good
 
+# A union with `where` clauses is a named union as well, whatever the number of clauses.
+const optional_where = Union{T, Nothing} where T # Bad
+const OptionalWhere = Union{T, Nothing} where T # Good
+const pair_where = Union{T, S} where {T, S} # Bad
+const PairWhere = Union{T, S} where {T, S} # Good
+const chained_where = Union{T, S} where T where S # Bad
+const ChainedWhere = Union{T, S} where T where S # Good
+global const global_where = Union{T, Nothing} where T # Bad
+const not_a_union_where = Vector{T} where T # Good: not a union
+
+# Known limitation: only a single name is checked. With several names assigned at once, as in
+# `const A, B = Union{...}, Union{...}`, none of them is recognized as a named union.
+const first_union, second_union = Union{Int64, Missing}, Union{Int64, Nothing} # Not checked
+
 # Not a named union, so out of scope for this rule.
 not_const_union = Union{Int64, Missing} # Good: `implement-unions-as-consts` reports this
 const not_a_union = Vector{Int64} # Good: a type alias, but not a union

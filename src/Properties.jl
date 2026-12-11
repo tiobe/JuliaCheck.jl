@@ -132,7 +132,9 @@ end
 """
 Whether `node` declares a named union: a `const` assignment of a `Union{...}`, like
 `const MyUnion = Union{Int64, Missing}` or `const Optional{T} = Union{T, Nothing}`. The
-forms `global const` and `const global` count as well.
+forms `global const` and `const global` count as well, and so does a union with `where`
+clauses, like `const Optional = Union{T, Nothing} where T`.
+Only a single name is recognized: `const A, B = Union{...}, Union{...}` is not.
 """
 function is_named_union(node::SyntaxNode)::Bool
     if !is_assignment(node)
@@ -140,7 +142,12 @@ function is_named_union(node::SyntaxNode)::Bool
     end
     parent = node.parent
     is_const = is_constant(parent) || (kind(parent) == K"global" && is_constant(parent.parent))
-    return is_const && is_union_decl(children(node)[2])
+    value = children(node)[2]
+    # Each `where` clause wraps the union in a node of its own, as in `(where (where U T) S)`.
+    while kind(value) == K"where"
+        value = first(children(value))
+    end
+    return is_const && is_union_decl(value)
 end
 
 function is_operator(node::AnyTree)::Bool

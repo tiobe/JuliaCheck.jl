@@ -427,11 +427,22 @@ end
                      "const global A = Union{Int, Missing}"]
             @test is_named_union(first(equals_nodes(code)))
         end
+        # `where` clauses wrap the union in one node each: they must not hide it.
+        for code in ["const A = Union{T, Nothing} where T", "const A = Union{T, S} where {T, S}",
+                     "const A = Union{T, S} where T where S", "const A{T} = Union{T, Nothing} where T",
+                     "const A::Type = Union{T, Nothing} where T", "global const A = Union{T, Nothing} where T",
+                     "const global A = Union{T, Nothing} where T"]
+            @test is_named_union(first(equals_nodes(code)))
+        end
         # Not a `const`, or the value is not a `Union{...}`.
         for code in ["A = Union{Int, Missing}", "global A = Union{Int, Missing}",
-                     "const A = Vector{Int}", "const A = Union", "const A = 1"]
+                     "const A = Vector{Int}", "const A = Union", "const A = 1",
+                     "A = Union{T, Nothing} where T", "const A = Vector{T} where T",
+                     "const A = Union where T"]
             @test !is_named_union(first(equals_nodes(code)))
         end
+        # Known limitation: only a single name is recognized, not a tuple of names and values.
+        @test !is_named_union(first(equals_nodes("const A, B = Union{Int, Missing}, Union{Int, Nothing}")))
         # The bare `=` token has no children to look at: it must be rejected, not fail.
         @test !is_named_union(last(equals_nodes("const A = :(=)")))
     end

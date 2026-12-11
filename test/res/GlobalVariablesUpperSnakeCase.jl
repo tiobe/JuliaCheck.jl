@@ -55,6 +55,11 @@ const Optional{T} = Union{T, Nothing} # Good: `T` is not a variable either
 global const GlobalUnion = Union{Int64, Missing} # Good
 const global OtherGlobalUnion = Union{Int64, Missing} # Good
 const my_union = Union{Int64, Missing} # Good for this rule, it is bad for `unions-upper-camel-case`
+const Optional = Union{T, Nothing} where T # Good: `where` clauses do not make it another kind of variable
+const Pair = Union{T, S} where {T, S} # Good
+const ChainedPair = Union{T, S} where T where S # Good
+global const GlobalWhereUnion = Union{T, Nothing} where T # Good
+const NotAUnion = Vector{T} where T # Bad: a type alias, but not a union
 
 # The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
 ASSIGNMENT_OPERATOR = :(=) # Good
