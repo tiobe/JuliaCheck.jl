@@ -41,3 +41,9 @@ ModuleSingleImportLine.jl(37, 5):
 #   └──────────────────┘ ── The list of packages should be in alphabetical order.
 The list of packages should be in alphabetical order.
 Rule: module-single-import-line. Severity: 9
+
+ModuleSingleImportLine.jl(73, 5):
+    using École
+#   └─────────┘ ── The list of packages should be in alphabetical order.
+The list of packages should be in alphabetical order.
+Rule: module-single-import-line. Severity: 9
