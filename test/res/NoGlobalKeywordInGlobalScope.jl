@@ -29,6 +29,11 @@ else
     global IN_ELSE = 3  # Bad
 end
 
+# Boolean expressions and the ternary operator do not open a scope either.
+true && (global IN_AND = 1)  # Bad
+false || (global IN_OR = 1)  # Bad
+true ? (global IN_TERNARY = 1) : 2  # Bad
+
 # These open a local scope, where `global` is needed to assign to a global variable.
 for i in 1:2
     global IN_FOR = i  # Good
@@ -53,12 +58,17 @@ end
     global IN_MACRO_CALL = 1  # Good
 end
 set_lambda = () -> (global IN_LAMBDA = 1)  # Good
+in_lambda_and = () -> true && (global IN_LAMBDA_AND = 1)  # Good
 
 function in_function()::Nothing
     global IN_FUNCTION = 1  # Good
     return nothing
 end
 short_form() = (global IN_SHORT_FORM = 1)  # Good
+function in_function_and()::Nothing
+    true && (global IN_FUNCTION_AND = 1)  # Good
+    return nothing
+end
 macro in_macro()
     global IN_MACRO = 1  # Good
 end

@@ -73,13 +73,31 @@ NoGlobalKeywordInGlobalScope.jl(29, 5):
 The keyword 'global' should not be used in global scope.
 Rule: no-global-keyword-in-global-scope. Severity: 8
 
-NoGlobalKeywordInGlobalScope.jl(73, 1):
+NoGlobalKeywordInGlobalScope.jl(33, 10):
+true && (global IN_AND = 1)  # Bad
+#        └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(34, 11):
+false || (global IN_OR = 1)  # Bad
+#         └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(35, 9):
+true ? (global IN_TERNARY = 1) : 2  # Bad
+#       └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
+The keyword 'global' should not be used in global scope.
+Rule: no-global-keyword-in-global-scope. Severity: 8
+
+NoGlobalKeywordInGlobalScope.jl(83, 1):
 global IN_NESTED = 1  # Bad
 └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
 The keyword 'global' should not be used in global scope.
 Rule: no-global-keyword-in-global-scope. Severity: 8
 
-NoGlobalKeywordInGlobalScope.jl(82, 1):
+NoGlobalKeywordInGlobalScope.jl(92, 1):
 global IN_BARE = 1  # Bad
 └────┘ ── Do not use the keyword 'global' in global scope; the variable is global already.
 The keyword 'global' should not be used in global scope.
