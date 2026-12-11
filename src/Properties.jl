@@ -137,7 +137,9 @@ clauses, like `const Optional = Union{T, Nothing} where T`.
 Only a single name is recognized: `const A, B = Union{...}, Union{...}` is not.
 """
 function is_named_union(node::SyntaxNode)::Bool
-    if !is_assignment(node)
+    # The parser gives an `=` with children a left and a right side, also in malformed code. The
+    # right side is read by index below, so check it here instead of relying on the parser.
+    if !is_assignment(node) || numchildren(node) != 2
         return false
     end
     parent = node.parent
