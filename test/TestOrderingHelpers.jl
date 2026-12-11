@@ -27,11 +27,24 @@
         @test first_out_of_order(["B", "a"]) == 2
     end
 
-    @testset "non-ASCII names" begin
-        @test isnothing(first_out_of_order(["naïve", "über"]))
+    @testset "accents are ignored" begin
+        @test isnothing(first_out_of_order(["café", "école", "naïve", "über", "zebra"]))
         @test first_out_of_order(["über", "naïve"]) == 2
-        # Case folding goes beyond ASCII.
+        @test first_out_of_order(["école", "cafe"]) == 2
+        # An accented letter goes where its base letter goes, not after "z".
+        @test isnothing(first_out_of_order(["école", "foo"]))
+        @test first_out_of_order(["foo", "école"]) == 2
+        # Same name, with or without accent, or in a different case: in order.
+        @test isnothing(first_out_of_order(["cafe", "café", "CAFÉ", "Cafe"]))
+        # Precomposed and decomposed forms of the same letter are the same name.
+        @test isnothing(first_out_of_order(["école", "e\u0301cole"]))
         @test isnothing(first_out_of_order(["ÉCOLE", "école", "ÜBER"]))
+    end
+
+    @testset "letters that are not a base letter plus a mark are compared as they are" begin
+        @test isnothing(first_out_of_order(["z", "ø"]))
+        @test first_out_of_order(["ø", "z"]) == 2
+        @test isnothing(first_out_of_order(["strasse", "straße"]))  # ß is folded to ss
     end
 
     @testset "any iterable of strings works, including substrings" begin
