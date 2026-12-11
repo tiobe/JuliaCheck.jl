@@ -352,10 +352,12 @@ end
     end
 
     @testset "literals and constants" begin
-        for code in ["0.1", "1e-3", "1.0f0", "-0.5", "0x1p-2", "pi", "π", "ℯ"]
+        for code in ["0.1", "1e-3", "1.0f0", "-0.5", "0x1p-2", "pi", "π", "ℯ",
+                     "Base.pi", "Base.π", "Base.MathConstants.ℯ"]
             @test is_float_operand(code)
         end
-        for code in ["1", "-1", "0x10", "\"0.1\"", "'a'", "true", "nothing", "NaN", "Inf", "unknown"]
+        for code in ["1", "-1", "0x10", "\"0.1\"", "'a'", "true", "nothing", "NaN", "Inf", "unknown",
+                     "Base.unknown"]
             @test !is_float_operand(code)
         end
     end
@@ -365,11 +367,11 @@ end
                      "Base.sqrt(y)", "log10(y)", "sin(y)", "hypot(y, 2)", "Float64.(y)",
                      "parse(Float64, y)", "convert(Float32, y)", "zero(Float64)", "eps(Float64)",
                      "rand()", "randn()", "rand(Float64)", "randn(Float32)", "rand(rng, Float64)",
-                     "Base.rand(Float64)"]
+                     "Base.rand(Float64)", "Base.zero(Float64)"]
             @test is_float_operand(code)
         end
         for code in ["Int(y)", "round(Int, y)", "parse(Int, y)", "convert(Int, y)", "zero(Int)",
-                     "rand(1:6)", "length(y)", "abs(y)", "Float64", "unknown(y)"]
+                     "Base.zero(Int)", "rand(1:6)", "length(y)", "abs(y)", "Float64", "unknown(y)"]
             @test !is_float_operand(code)
         end
     end
@@ -433,6 +435,29 @@ end
                            "    x = \"0.5\"", "    x = nothing", "    x = [0.5]", "    x = (0.5, 1)"]
             @test !is_float(in_function(statements))
         end
+    end
+
+    @testset "destructuring" begin
+        for statements in ["    x, y = 0.5, 1", "    y, x = 1, 0.5", "    (x, y) = (0.5, 1)",
+                           "    x, y = 0.5, 1, 2", "    y, (z, x) = 1, (2, 0.5)",
+                           "    x::Float64, y = z", "    x, y::Int = 0.5, 1",
+                           "    local x, y = 0.5, 1", "    let (x, y) = (0.5, 1)\n    end",
+                           "    x, rest... = 0.5, 1, 2", "    x = 0\n    x, y = y, 0.5",
+                           "    x, y = z / 2, 1"]
+            @test is_float(in_function(statements))
+        end
+        # The values that are not known, and the ones that are not floats.
+        for statements in ["    x, y = 1, 0.5", "    x, y = f()", "    x, y = z", "    x, y = [0.5, 1]",
+                           "    x::Int, y = 0.5, 1", "    y, x... = 0.5, 1, 2", "    (; x, y) = obj",
+                           "    x, y = y, x", "    x, y = 0.5", "    x, y = z..., 0.5"]
+            @test !is_float(in_function(statements))
+        end
+        # A destructuring declares the variable, so it hides the one of the scope around.
+        @test !is_float("const x = 0.5\nfunction f()\n    x, y = 1, 2\n    value == x\nend")
+        @test !is_float("const x = 0.5\nfunction f()\n    x, y = g()\n    value == x\nend")
+        @test is_float("const x = 1\nfunction f()\n    x, y = 0.5, 1\n    value == x\nend")
+        # The updates of a function inside are still there.
+        @test is_float("function f()\n    x, y = 1, 2\n    g() = (x += 0.5)\n    value == x\nend")
     end
 
     @testset "updates" begin

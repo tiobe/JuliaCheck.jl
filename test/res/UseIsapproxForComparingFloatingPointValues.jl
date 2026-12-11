@@ -438,6 +438,56 @@ function reads_the_shared_total(x)
     return shared_total == x  # Bad
 end
 
+# A zero that is a qualified call gets the message for zero too.
+function qualified_zero(x)
+    res = x == Base.zero(Float64)  # Bad, zero
+    res = x == Base.zero(Int)  # Good
+end
+
+# The qualified name of a constant is a float too.
+function qualified_constants(x)
+    res = x == Base.pi  # Bad
+    res = x == Base.MathConstants.ℯ  # Bad
+    res = x == Base.unknown_constant  # Good
+end
+
+# The variables of a destructuring have the values that the code shows for them.
+function destructuring(x, obj, list)
+    a, b = 0.5, 1
+    res = a == x  # Bad
+    res = b == x  # Good
+    (c, d) = (1, 0.5)
+    res = c == x  # Good
+    res = d == x  # Bad
+    e, (f, g) = 1, (2, 0.5)
+    res = f == x  # Good
+    res = g == x  # Bad
+    h::Float64, i = list
+    res = h == x  # Bad
+    res = i == x  # Good
+    j, rest... = 0.5, 1, 2
+    res = j == x  # Bad
+    res = rest == x  # Good
+    k, l = sincos(0.5)
+    res = k == x  # Good
+    (; m, n) = obj
+    res = m == x  # Good
+    p = 0.5
+    q = 1
+    p, q = q, p
+    res = p == x  # Bad
+    local r, s = 0.5, 1
+    res = r == x  # Bad
+    res = s == x  # Good
+end
+
+# A destructuring declares its variables, so they hide the ones of the module.
+hidden_float = 0.5
+function destructuring_hides_a_variable(x)
+    hidden_float, other = 1, 2
+    return hidden_float == x  # Good
+end
+
 # Text that only looks like a comparison.
 message = "x == 0.1"  # Good
 # res = x == 0.1

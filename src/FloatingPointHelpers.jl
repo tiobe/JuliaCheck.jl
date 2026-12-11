@@ -4,7 +4,7 @@ using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_dotted, kind, num
 using ..Properties: get_func_arguments, infix_operator_name
 using ..SyntaxNodeHelpers: ancestors
 
-export is_float_expression, is_float_type
+export is_float_expression, is_float_type, qualified_name
 
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point
@@ -79,19 +79,19 @@ _is_scope(node::SyntaxNode)::Bool = kind(node) ∈ KSet"function macro -> do mod
 """
 Whether `node` is the name of a floating-point type, like `Float64` or `Base.Float64`.
 """
-is_float_type(node::SyntaxNode)::Bool = _name(node) ∈ FLOAT_TYPES
+is_float_type(node::SyntaxNode)::Bool = qualified_name(node) ∈ FLOAT_TYPES
 
 """
 Whether `node` is an expression that is a floating-point number, as far as the code shows:
 
-- a literal, like `0.1`, `1e-3` and `1.0f0`, or a constant like `pi`;
+- a literal, like `0.1`, `1e-3` and `1.0f0`, or a constant like `pi` or `Base.pi`;
 - a conversion or a function that returns a float, like `Float64(x)`, `float(x)` or `sqrt(x)`;
 - an arithmetic operation with an operand that is one, like `x * 0.5`, or a division, which
   gives a float also for integers;
 - a variable that is declared as a float, like `x::Float64`, or that is assigned an
-  expression that is one, or updated with one, like `x += 0.5` or `x /= 2`, in a scope that
-  `node` can see. For this the node must be part of a tree that has the declaration, as the
-  ones that `parseall` gives;
+  expression that is one, also by destructuring, like `a, b = 0.5, 1`, or updated with one,
+  like `x += 0.5` or `x /= 2`, in a scope that `node` can see. For this the node must be part
+  of a tree that has the declaration, as the ones that `parseall` gives;
 - an update, like `x += 0.5`, which has the value of the operation, in the same way.
 
 An expression that is none of these is not reported, also if it is a float when running.
@@ -104,6 +104,9 @@ function _is_float(node::SyntaxNode, followed::Followed)::Bool
     elseif kind(node) == K"Identifier"
         name = string(node)
         return name ∈ FLOAT_CONSTANTS || _is_float_variable(node, name, followed)
+    elseif kind(node) == K"."
+        # A qualified constant, like `Base.pi`.
+        return qualified_name(node) ∈ FLOAT_CONSTANTS
     elseif kind(node) == K"::"
         # A type assertion: `(x::Float64)`.
         return numchildren(node) == 2 && is_float_type(children(node)[2])
@@ -142,7 +145,7 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
     end
 
     callee, arguments... = children(node)
-    name = _name(callee)
+    name = qualified_name(callee)
     if isnothing(name)
         return false
     elseif name ∈ ("-", "+") && length(arguments) == 1
@@ -171,11 +174,11 @@ end
 """
 The name of an identifier or of a qualified name like `Base.Float64`, or `nothing` for the rest.
 """
-function _name(node::SyntaxNode)::Union{String, Nothing}
+function qualified_name(node::SyntaxNode)::Union{String, Nothing}
     if kind(node) == K"Identifier"
         return string(node)
     elseif kind(node) == K"." && numchildren(node) == 2
-        return _name(last(children(node)))
+        return qualified_name(last(children(node)))
     end
     return nothing
 end
@@ -304,6 +307,7 @@ end
 function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Nothing}
     if kind(node) == K"=" && numchildren(node) == 2
         target, value = children(node)
+        kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
     elseif kind(node) == K"op=" && numchildren(node) == UPDATE_CHILDREN && !is_dotted(node)
         # `x += 0.5`: an update of the variable, with the update itself as its value.
@@ -319,6 +323,65 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
         end
     end
     return nothing
+end
+
+"""
+The declaration of the variable `name` in a destructuring, like `a, b = 0.5, 1`, where `target`
+is the tuple on the left and `value` what is assigned. If the name is more than once in the
+target, which is not realistic, the first one is the declaration.
+
+The names have the values at the same position, if the value is a tuple, as far as there are
+no splats. For any other value, like a call, the names are declared without a value: they hide
+the variables of the scope around, but nothing shows that they are floats.
+"""
+function _declaration_of_tuple(target::SyntaxNode, value::Union{SyntaxNode, Nothing},
+                               name::String)::Union{Declaration, Nothing}
+    elements = children(target)
+    if length(elements) == 1 && kind(first(elements)) == K"parameters"
+        # The fields of an object, as in `(; x, y) = obj`.
+        elements = children(first(elements))
+    end
+    for (element, element_value) in zip(elements, _matched_values(elements, value))
+        declaration = _declaration_of_element(element, element_value, name)
+        isnothing(declaration) || return declaration
+    end
+    return nothing
+end
+
+"""
+The value that each of the `elements` of a destructuring is assigned, or `nothing` for the
+ones that are not known: all of them if `value` is not a tuple, and, if it is, the elements
+from the first splat on, on either side. `a, b = 1, 2, 3` ignores the extra values, as Julia
+does.
+"""
+function _matched_values(elements::AbstractVector{SyntaxNode},
+                         value::Union{SyntaxNode, Nothing})::Vector{Union{SyntaxNode, Nothing}}
+    matched = Union{SyntaxNode, Nothing}[nothing for _ in elements]
+    (isnothing(value) || kind(value) != K"tuple") && return matched
+    for (index, (element, element_value)) in enumerate(zip(elements, children(value)))
+        if kind(element) == K"..." || kind(element_value) == K"..."
+            break
+        end
+        matched[index] = element_value
+    end
+    return matched
+end
+
+"""
+The declaration of the variable `name` that an element of a destructuring is, with `value` as
+the value that it is assigned, if it is known. A tuple inside is destructured too, and a
+splat, like `rest...`, is a collection of the values: declared, but not a float.
+"""
+function _declaration_of_element(element::SyntaxNode, value::Union{SyntaxNode, Nothing},
+                                 name::String)::Union{Declaration, Nothing}
+    if kind(element) == K"tuple"
+        return _declaration_of_tuple(element, value, name)
+    elseif kind(element) == K"..." && numchildren(element) == 1
+        rest = first(children(element))
+        is_name = kind(rest) == K"Identifier" && string(rest) == name
+        return is_name ? Declaration(nothing, nothing) : nothing
+    end
+    return _declaration_of_target(element, name, value)
 end
 
 """

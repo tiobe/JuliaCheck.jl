@@ -1,6 +1,6 @@
 module UseIsapproxForComparingFloatingPointValues
 
-using ...FloatingPointHelpers: is_float_expression
+using ...FloatingPointHelpers: is_float_expression, qualified_name
 using ...Properties: infix_operator_name
 using ...SyntaxNodeHelpers: extract_special_value
 
@@ -30,14 +30,13 @@ end
 
 """
 Whether `node` is a zero that is written in the code: a number like `0`, `0.0` or `-0.0`, or a
-call of `zero`, like `zero(Float64)`.
+call of `zero`, like `zero(Float64)` or `Base.zero(Float64)`.
 """
 function _is_zero(node::SyntaxNode)::Bool
     if kind(node) == K"call"
         # The first child of an operator like `zero + 0.1` is an operand, not the callee.
-        callee = first(children(node))
         return isnothing(infix_operator_name(node)) &&
-            kind(callee) == K"Identifier" && string(callee) == "zero"
+            qualified_name(first(children(node))) == "zero"
     end
     return node.val isa Number && iszero(node.val)
 end

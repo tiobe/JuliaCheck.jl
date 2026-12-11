@@ -774,3 +774,63 @@ UseIsapproxForComparingFloatingPointValues.jl(438, 11):
 #         └────────────────┘ ── Use isapprox for comparing floating point values.
 Use isapprox for comparing floating point values.
 Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(443, 11):
+    res = x == Base.zero(Float64)  # Bad, zero
+#         └─────────────────────┘ ── Use isapprox with an explicit atol for comparing floating point values with zero.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(449, 11):
+    res = x == Base.pi  # Bad
+#         └──────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(450, 11):
+    res = x == Base.MathConstants.ℯ  # Bad
+#         └───────────────────────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(457, 11):
+    res = a == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(461, 11):
+    res = d == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(464, 11):
+    res = g == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(466, 11):
+    res = h == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(469, 11):
+    res = j == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(478, 11):
+    res = p == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
+
+UseIsapproxForComparingFloatingPointValues.jl(480, 11):
+    res = r == x  # Bad
+#         └────┘ ── Use isapprox for comparing floating point values.
+Use isapprox for comparing floating point values.
+Rule: use-isapprox-for-comparing-floating-point-values. Severity: 2
