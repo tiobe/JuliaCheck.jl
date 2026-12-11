@@ -3,8 +3,8 @@ module AvoidNonAsciiCharacters
 # Bad style, from the rule description: three operators outside ASCII.
 bad = [e for e::Int64 ∈ [1, 2, 3] if e ∉ [3, 4, 5] && e ≠ 1]
 
-# Good style: the same code in ASCII.
-good = [e for e in [1, 2, 3] if !in(e, [3, 4, 5]) && e !== 1]
+# Good style: the same code in ASCII, where `!=` is the ASCII spelling of `≠`.
+good = [e for e in [1, 2, 3] if !in(e, [3, 4, 5]) && e != 1]
 
 # Identifiers, and two characters in a single identifier: one violation each.
 ω = range(0, 2π, length=100)
@@ -32,6 +32,8 @@ end
 text = "Temperature in °C, café, 日本語"
 unit = '°'
 command = `echo café`
+# Interpolation in a command is exempt, unlike in a string (JuliaSyntax does not parse it).
+interpolated_command = `echo café $(ω)`
 pattern = r"é+"
 raw_text = raw"∈ ≠"
 multiline_text = """

@@ -42,6 +42,22 @@ would convert or complete.
             @test covered("function ƒ(x) x end\n") == ["ƒ"]
         end
 
+        # These depend on how JuliaSyntax parses them, so they are pinned down here.
+        @testset "var\"...\" and the names of macros" begin
+            # The name in `var"..."` is an identifier, although it is written in quotes.
+            @test covered("x = var\"ω\"\n") == ["ω"]
+            @test positions("var\"ω\" = 1\n") == [(1, 5)]
+            # The name of a string or command macro is code, but its contents are not.
+            @test covered("x = é\"abc\"\n") == ["é"]
+            @test positions("x = é\"abc\"\n") == [(1, 5)]
+            @test covered("x = é\"ω ∈ \$(ω)\"\n") == ["é"]
+            @test covered("x = é`ω`\n") == ["é"]
+            @test covered("@é \"ω\"\n") == ["é"]
+            # Only the contents are exempt: with an ASCII name nothing is reported.
+            @test isempty(violations("x = raw\"ω ∈\"\n"))
+            @test isempty(violations("x = cmd`ω`\n"))
+        end
+
         @testset "every character gets its own violation" begin
             @test positions("αβγ = 1\n") == [(1, 1), (1, 2), (1, 3)]
             @test covered("αβγ = 1\n") == ["α", "β", "γ"]
@@ -86,13 +102,26 @@ would convert or complete.
             @test isempty(violations("r = r\"é+\"\n"))
             @test isempty(violations("r = raw\"∈ ≠\"\n"))
             @test isempty(violations("s = \"\"\"\nmany ∈ lines\n é\n\"\"\"\n"))
-            @test isempty(violations("\"\"\"\nA docstring with ∈ and °C.\n\"\"\"\nf() = 1\n"))
+            @test isempty(violations("\"\"\"\nA docstring: ∈ and °C.\n\"\"\"\nf() = 1\n"))
         end
 
         @testset "code interpolated in a string is checked" begin
             @test covered("s = \"é \$(ω ≥ 1) é\"\n") == ["ω", "≥"]
             @test covered("s = \"\$ω is é\"\n") == ["ω"]
             @test positions("s = \"é \$(ω)\"\n") == [(1, 10)]
+        end
+
+        # JuliaSyntax makes the whole body of a command one `CmdString` token, interpolation
+        # included, so unlike in a string the interpolated code is not seen. This pins that
+        # behaviour, so a change in JuliaSyntax does not alter the rule unnoticed.
+        @testset "interpolation in a command string is exempt" begin
+            @test isempty(violations("cmd = `echo é \$(ω)`\n"))
+            @test isempty(violations("cmd = `echo \$ω`\n"))
+            @test isempty(violations("cmd = ```echo é \$(ω ≥ 1)```\n"))
+            # The same text in an ordinary string is checked, as above.
+            @test covered("s = \"echo é \$(ω)\"\n") == ["ω"]
+            # The code around the command is still checked.
+            @test covered("ω = `echo é \$(ω)`\n") == ["ω"]
         end
 
         @testset "code in quote blocks and @eval is checked" begin
