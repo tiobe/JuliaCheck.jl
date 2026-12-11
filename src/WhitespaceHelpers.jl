@@ -1,9 +1,10 @@
 module WhitespaceHelpers
 
 using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
-    is_leaf, kind, span, @KSet_str
+    is_leaf, kind, byte_range, sourcetext, span, @KSet_str
 
-export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range
+export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range,
+    range_without_leading_whitespace
 export operator_token_range, green_child_ranges
 
 "A byte range in the source code, or `nothing` if there is none."
@@ -104,6 +105,19 @@ function normalize_range(base_node::SyntaxNode, relative_range::UnitRange)::Unit
     start = relative_range.start + base_node.position - 1
     stop = relative_range.stop + base_node.position - 1
     return start:stop
+end
+
+"""
+Get the byte range of `node` without the whitespace at its start.
+
+JuliaSyntax lets the range of some nodes start with the whitespace before them, for example
+that of `global X = 1` in `const global X = 1`, which starts at the space after `const`.
+"""
+function range_without_leading_whitespace(node::SyntaxNode)::UnitRange{Int}
+    node_range = byte_range(node)
+    text = sourcetext(node)
+    leading_bytes = ncodeunits(text) - ncodeunits(lstrip(text))
+    return (node_range.start + leading_bytes):node_range.stop
 end
 
 """
