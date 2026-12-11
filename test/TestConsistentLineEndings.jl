@@ -2,8 +2,6 @@
 This test is separate from the goldenfile tests because it uses in-code strings as input
 instead of files. The reason for this is to more easily insert non-standard line endings and
 prevent these from being auto-converted out by e.g. Git or VSCode.
-
-The line endings of this file itself should always be LF, see .gitattributes
 =#
 @testitem "ConsistentLineEndings.jl" begin
     using .JuliaCheck.Analysis

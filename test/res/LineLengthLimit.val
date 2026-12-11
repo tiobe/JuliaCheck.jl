@@ -1,0 +1,51 @@
+
+>> Processing file 'LineLengthLimit.jl'...
+
+LineLengthLimit.jl(5, 93):
+# -------------------------------------------------------------------------------------------
+#                                                                                           ╙ ── Line is 93 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(8, 93):
+const ONE_TOO_MANY = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+#                                                                                           ╙ ── Line is 93 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(12, 93):
+# ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé
+#                                                                                           ╙ ── Line is 93 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(13, 93):
+# ∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈∈ ééééééééééééééééééééééééééééééééééééééééééééééééééé
+#                                                                                           └┘ ── Line is 94 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(17, 93):
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+#                                                                                           └──────┘ ── Line is 100 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(22, 93):
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+#                                                                                           └─┘ ── Line is 95 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(25, 93):
+# No exemptions: https://example.com/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+#                                                                                           └─────────────┘ ── Line is 107 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
+LineLengthLimit.jl(26, 93):
+const TRAILING_COMMENT = 1                                                            # the code is short but the line is not
+#                                                                                           └───────────────────────────────┘ ── Line is 125 characters long, the limit is 92.
+A line of Julia code contains 92 characters or less.
+Rule: line-length-limit. Severity: 9
+
