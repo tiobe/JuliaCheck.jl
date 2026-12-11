@@ -85,6 +85,38 @@ module GoodStyleNonAscii
         über
 end # module GoodStyleNonAscii
 
+module InterpolationHasNoNameToOrder
+    # The name of an interpolation is only known when the code runs: it is not ordered, but
+    # it still takes a line of its own.
+    export
+        add_butter,
+        $name,
+        add_eggs
+end # module InterpolationHasNoNameToOrder
+
+module InterpolationOnTheLineOfAnotherName
+    export add_butter, $name
+end # module InterpolationOnTheLineOfAnotherName
+
+module InterpolationDoesNotHideAnOrderViolation
+    export
+        add_eggs,
+        $name,
+        add_butter
+end # module InterpolationDoesNotHideAnOrderViolation
+
+module VarNamesAreOrderedByTheirName
+    export
+        var"add butter",
+        add_eggs
+end # module VarNamesAreOrderedByTheirName
+
+module VarNamesOutOfOrder
+    export
+        var"zed",
+        add_eggs
+end # module VarNamesOutOfOrder
+
 module ExportFollowedByDefinitions
     export add_butter, add_eggs
 

@@ -96,7 +96,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`module-import-location`|Packages should be imported after the module keyword|
 |`module-include-location`|The list of included files should be after the list of imported packages|
 |`module-name-casing`|Package names and module names should be written in UpperCamelCase|
-|`module-single-export-line`|The list of exports should contain one identifier per line|
+|`module-single-export-line`|The list of exports should contain one identifier per line, in alphabetical order|
 |`module-single-import-line`|The list of packages should be in alphabetical order|
 |`multiline-comments-for-many-lines`|Use multiline comments for large blocks|
 |`nesting-of-conditional-statements`|Avoid deep nesting of conditional statements|
