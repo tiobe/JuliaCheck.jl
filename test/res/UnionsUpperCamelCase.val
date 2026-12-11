@@ -1,0 +1,56 @@
+
+>> Processing file 'UnionsUpperCamelCase.jl'...
+
+UnionsUpperCamelCase.jl(1, 7):
+const my_union = Union{Int64, Missing} # Bad
+#     └──────┘ ── Union names such as 'my_union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(2, 7):
+const My_Union = Union{Int64, Missing} # Bad
+#     └──────┘ ── Union names such as 'My_Union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(3, 7):
+const MY_UNION = Union{Int64, Missing} # Bad
+#     └──────┘ ── Union names such as 'MY_UNION' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(4, 7):
+const myUnion = Union{Int64, Missing} # Bad
+#     └─────┘ ── Union names such as 'myUnion' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(10, 7):
+const optional_value{T} = Union{T, Nothing} # Bad
+#     └────────────┘ ── Union names such as 'optional_value' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(14, 14):
+global const global_const_union = Union{Int64, Missing} # Bad
+#            └────────────────┘ ── Union names such as 'global_const_union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(15, 14):
+const global const_global_union = Union{Int64, Missing} # Bad
+#            └────────────────┘ ── Union names such as 'const_global_union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(20, 7):
+const typed_union::Type = Union{Int64, Missing} # Bad
+#     └─────────┘ ── Union names such as 'typed_union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
+
+UnionsUpperCamelCase.jl(37, 11):
+    const inner_union = Union{Int64, Missing} # Bad
+#         └─────────┘ ── Union names such as 'inner_union' should be written in "UpperCamelCase".
+Unions should be implemented in UpperCamelCase.
+Rule: unions-upper-camel-case. Severity: 9
