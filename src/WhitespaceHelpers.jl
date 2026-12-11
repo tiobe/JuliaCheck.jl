@@ -1,11 +1,11 @@
 module WhitespaceHelpers
 
 using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
-    is_leaf, kind, byte_range, sourcetext
+    is_leaf, kind, byte_range, sourcetext, span, @KSet_str
 
 export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range,
     range_without_leading_whitespace
-export operator_token_range
+export operator_token_range, green_child_ranges
 
 "A byte range in the source code, or `nothing` if there is none."
 const NullableRange = Union{UnitRange{Int}, Nothing}
@@ -142,6 +142,43 @@ function operator_token_range(node::SyntaxNode)::NullableRange
     green_children = something(children(node.raw), GreenNode[])
     index = findfirst(c -> is_leaf(c) && kind(c) == kind(node), green_children)
     return isnothing(index) ? nothing : normalized_green_child_range(node, index)
+end
+
+"""
+Get the byte ranges of the direct children of `node` in the green tree that are nodes
+(not tokens) and satisfy `is_wanted`, in source order. Whitespace, newlines and comments
+before the code of a child are not part of its range.
+
+The syntax tree has no parentheses, but the green tree has: an operand between parentheses
+is a child of kind `parens`, so it is a different child than the operand inside. That makes
+this the way to tell `(a && b) || c` from `a && b || c`.
+"""
+function green_child_ranges(node::SyntaxNode, is_wanted::Function)::Vector{UnitRange{Int}}
+    green_children = something(children(node.raw), GreenNode[])
+    wanted = findall(c -> !is_leaf(c) && is_wanted(c), green_children)
+    ranges = [normalized_green_child_range(node, index) for index in wanted]
+    return [
+        (first(r) + _leading_trivia_length(green_children[i])):last(r)
+        for (i, r) in zip(wanted, ranges)
+    ]
+end
+
+"""
+The length in bytes of the whitespace, newlines and comments at the start of a green node.
+A node that is the last operand of an operator, like the `b && c` in `a || b && c`, owns
+the trivia between the operator and its first token. When that token is the start of a
+node of its own, like the call `x > 1` in `a || x > 1 && c`, the trivia is inside that node.
+"""
+function _leading_trivia_length(green::GreenNode)::Int
+    trivia_length = 0
+    for child in something(children(green), GreenNode[])
+        if is_leaf(child) && kind(child) ∈ KSet"Whitespace NewlineWs Comment"
+            trivia_length += span(child)
+        else
+            return trivia_length + (is_leaf(child) ? 0 : _leading_trivia_length(child))
+        end
+    end
+    return trivia_length
 end
 
 """
