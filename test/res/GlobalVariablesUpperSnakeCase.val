@@ -42,8 +42,20 @@ some_number_also = 1 # Bad: put violation at end to check scopes are exited prop
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
 
-GlobalVariablesUpperSnakeCase.jl(62, 7):
-const NotAUnion = Vector{T} where T # Bad: a type alias, but not a union
+GlobalVariablesUpperSnakeCase.jl(67, 7):
+const NotAUnionAlias = Vector{Int64} # Bad: known false positive, a type alias but not a union
+#     └────────────┘ ── Variable 'NotAUnionAlias' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(68, 7):
+const NotAUnion = Vector{T} where T # Bad: known false positive, the same with a `where` clause
 #     └───────┘ ── Variable 'NotAUnion' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(69, 7):
+const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it stays reported
+#     └───────────────┘ ── Variable 'not_a_union_alias' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3

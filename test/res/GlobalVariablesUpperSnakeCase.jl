@@ -59,7 +59,14 @@ const Optional = Union{T, Nothing} where T # Good: `where` clauses do not make i
 const Pair = Union{T, S} where {T, S} # Good
 const ChainedPair = Union{T, S} where T where S # Good
 global const GlobalWhereUnion = Union{T, Nothing} where T # Good
-const NotAUnion = Vector{T} where T # Bad: a type alias, but not a union
+
+# Other type aliases are not named unions, so this rule still reports them. That is the current
+# scope, not a settled one: the UpperCamelCase names below are known false positives, to be
+# exempted once the naming of type aliases is decided. Pinned so that an exemption added for
+# unions does not silently grow to cover every `const` with a type on the right-hand side.
+const NotAUnionAlias = Vector{Int64} # Bad: known false positive, a type alias but not a union
+const NotAUnion = Vector{T} where T # Bad: known false positive, the same with a `where` clause
+const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it stays reported
 
 # The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
 ASSIGNMENT_OPERATOR = :(=) # Good
