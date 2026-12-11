@@ -69,6 +69,7 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`avoid-extraneous-whitespace-between-open-and-close-characters`|Avoid extraneous whitespace inside parentheses, square brackets or braces|
 |`avoid-global-variables`|Avoid global variables when possible|
 |`avoid-hard-coded-numbers`|Avoid hard-coded numbers|
+|`avoid-non-ascii-characters`|Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥|
 |`avoid-resizing-arrays-and-vectors-after-initialization`|Avoid resizing arrays and vectors after initialization|
 |`consistent-line-endings`|Make sure that the line endings are consistent within a file|
 |`do-not-change-generated-indices`|Do not change generated indices|

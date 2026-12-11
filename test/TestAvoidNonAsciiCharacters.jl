@@ -1,0 +1,111 @@
+#=
+This test is separate from the goldenfile tests because it uses in-code strings as input
+instead of files. That makes it easy to check exact positions and byte ranges, and to
+insert non-standard line endings and files without a final newline, which Git or VSCode
+would convert or complete.
+=#
+@testitem "AvoidNonAsciiCharacters.jl" begin
+    using .JuliaCheck.Analysis
+    using JuliaSyntax: SourceFile
+    using .JuliaCheck.Analysis.AvoidNonAsciiCharacters: Check
+
+    # The source code is a `String`, or a view on a larger one, as can happen in practice.
+    @testset "source code is $name" for (name, make) in (
+        ("a String", identity),
+        ("a view on a larger String", text -> SubString("XXXX" * text, 5)),
+    )
+        function violations(text)
+            source = SourceFile(make(text); filename="test_file.jl")
+            return Analysis.run_analysis(source, Analysis.Check[Check()])
+        end
+        positions(text) = [v.linepos for v in violations(text)]
+        "The text each violation of `text` covers, sliced from the bytes of the source."
+        function covered(text)
+            source = SourceFile(make(text); filename="test_file.jl")
+            vs = Analysis.run_analysis(source, Analysis.Check[Check()])
+            return [String(codeunits(source.code)[v.bufferrange]) for v in vs]
+        end
+
+        @testset "ASCII only" begin
+            @test isempty(violations(""))
+            @test isempty(violations("x = 1\n"))
+            @test isempty(violations("my_variable_1 = f(x) + _hidden\n"))
+        end
+
+        @testset "operators and identifiers are reported" begin
+            @test positions("e ∈ xs\n") == [(1, 3)]
+            @test covered("e ∈ xs && e ≠ 1\n") == ["∈", "≠"]
+            @test positions("x = 1\nω = 2\n") == [(2, 1)]
+            @test covered("2π\n") == ["π"]
+            @test covered("x₁ = 2\n") == ["₁"]
+            @test covered("@∈ x\n") == ["∈"]
+            @test covered("function ƒ(x) x end\n") == ["ƒ"]
+        end
+
+        @testset "every character gets its own violation" begin
+            @test positions("αβγ = 1\n") == [(1, 1), (1, 2), (1, 3)]
+            @test covered("αβγ = 1\n") == ["α", "β", "γ"]
+            @test length(violations("α = β\n")) == 2
+        end
+
+        @testset "columns are in characters, byte ranges in bytes" begin
+            @test positions("ωω = 1\n") == [(1, 1), (1, 2)]
+            # `ω` takes two bytes: the second one starts at byte 3.
+            @test [v.bufferrange for v in violations("ωω = 1\n")] == [1:2, 3:4]
+            # `😀` takes four bytes, and the ranges after it are shifted accordingly.
+            @test covered("😀 = 1\n") == ["😀"]
+            @test [v.bufferrange for v in violations("😀 = ω\n")] == [1:4, 8:9]
+            @test positions("😀 = ω\n") == [(1, 1), (1, 5)]
+        end
+
+        @testset "line endings and the end of the file" begin
+            for eol in ("\n", "\r\n")
+                @test positions("a = 1" * eol * "b ≠ 2" * eol) == [(2, 3)]
+            end
+            # No line terminator at the end, and the last character is a multi-byte one.
+            @test positions("a = 1\nb = ω") == [(2, 5)]
+            @test covered("a = 1\nb = ω") == ["ω"]
+            @test covered("ω") == ["ω"]
+        end
+
+        @testset "comments are exempt" begin
+            @test isempty(violations("# café ∈ ≠ °C 日本語\n"))
+            @test isempty(violations("x = 1  # ≈ trailing comment\n"))
+            @test isempty(violations("#= multiline ∈ ≠ =#\n"))
+            @test isempty(violations("#= nested #= ∈ =# still ≠ =#\n"))
+            # The code around a comment is still checked.
+            @test covered("ω = 1  # ∈\n") == ["ω"]
+            @test covered("#= ∈ =# ω = 1\n") == ["ω"]
+        end
+
+        @testset "the contents of strings and characters are exempt" begin
+            @test isempty(violations("s = \"°C café 日本語\"\n"))
+            @test isempty(violations("c = '°'\n"))
+            @test isempty(violations("c = 'é'; d = '∈'\n"))
+            @test isempty(violations("cmd = `echo café`\n"))
+            @test isempty(violations("r = r\"é+\"\n"))
+            @test isempty(violations("r = raw\"∈ ≠\"\n"))
+            @test isempty(violations("s = \"\"\"\nmany ∈ lines\n é\n\"\"\"\n"))
+            @test isempty(violations("\"\"\"\nA docstring with ∈ and °C.\n\"\"\"\nf() = 1\n"))
+        end
+
+        @testset "code interpolated in a string is checked" begin
+            @test covered("s = \"é \$(ω ≥ 1) é\"\n") == ["ω", "≥"]
+            @test covered("s = \"\$ω is é\"\n") == ["ω"]
+            @test positions("s = \"é \$(ω)\"\n") == [(1, 10)]
+        end
+
+        @testset "code in quote blocks and @eval is checked" begin
+            @test covered("q = quote\n    Δ = 1\nend\n") == ["Δ"]
+            @test covered("@eval Δ = 1\n") == ["Δ"]
+            @test covered("q = :(ω + 1)\n") == ["ω"]
+        end
+
+        @testset "the violation message names the character" begin
+            violation = only(violations("e ∈ xs\n"))
+            @test violation.msg == "Non-ASCII character '∈' (U+2208)"
+            @test only(violations("π = 3\n")).msg == "Non-ASCII character 'π' (U+03C0)"
+            @test only(violations("😀 = 3\n")).msg == "Non-ASCII character '😀' (U+1F600)"
+        end
+    end
+end
