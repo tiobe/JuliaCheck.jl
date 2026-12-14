@@ -1,7 +1,7 @@
 module DoNotRedefineStructs
 
 using JuliaSyntax: first_byte
-using ...Properties: get_struct_name, is_module, is_root_node
+using ...Properties: get_struct_name, inside, is_module, is_root_node
 using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
@@ -44,12 +44,12 @@ end
 
 "Whether `node` is part of an interpolation, as in `struct \$T`: its name is not known yet."
 function _is_interpolated(node::SyntaxNode)::Bool
-    return any(a -> kind(a) == K"$", ancestors(node; include_self=true))
+    return inside(node, n -> kind(n) == K"$")
 end
 
 "Whether `node` is a struct that the file defines: a struct in quoted code is not."
 function _is_defined_here(node::SyntaxNode)::Bool
-    return kind(node) == K"struct" && !any(a -> kind(a) == K"quote", ancestors(node))
+    return kind(node) == K"struct" && !inside(node, n -> kind(n) == K"quote")
 end
 
 "The identity of the module of `node`: where it starts, or 0 for the file itself."
