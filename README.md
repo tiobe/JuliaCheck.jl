@@ -110,6 +110,7 @@ Follow the link of a rule to read it.
 |[`one-expression-per-line`](docs/rules/one-expression-per-line.md)|The number of expressions per line is limited to one|
 |[`piping-limit-exceeded`](docs/rules/piping-limit-exceeded.md)|Limit the number of function chaining operators to two per expression|
 |[`prefer-const-variables-over-non-const-global-variables`](docs/rules/prefer-const-variables-over-non-const-global-variables.md)|Prefer const variables over non-const global variables|
+|[`prefer-immutable-structs`](docs/rules/prefer-immutable-structs.md)|Immutable structs are preferred over mutable structs|
 |[`prefix-of-abstract-type-names`](docs/rules/prefix-of-abstract-type-names.md)|Abstract type names should be prefixed by "Abstract"|
 |[`short-hand-function-too-complicated`](docs/rules/short-hand-function-too-complicated.md)|Short-hand notation with concise functions|
 |[`single-module-file`](docs/rules/single-module-file.md)|Single module per file|
