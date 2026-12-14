@@ -18,6 +18,7 @@ The rule cannot tell in general what a struct needs, and reporting every `mutabl
   - a struct without fields, like `mutable struct Token end`: it is an identity token or a sentinel;
   - a struct with a field that is assigned in the same file, by `point.x = value`, `point.x += value`, `point.x::T = value`, or a tuple such as `point.x, total = 1, 2`, also inside a macro call such as `@inbounds`. Only one of the fields has to be assigned;
   - any struct in a file that calls `setfield!` or `setproperty!`, also as `Base.setfield!`, because there is no telling which struct is changed;
+  - any struct in a file that calls `finalizer` or `pointer_from_objref`, because both fail on an immutable struct (`finalizer(close, handle)` is the usual way to release a resource) and the call does not say which struct it is used on;
   - a struct in quoted code (`quote` or `@eval`): it is a template, not a definition.
 - A change to the contents of a field is not a change to the field. `point.coordinates[i] = value`, `point.coordinates .= value` and `point.origin.x = value` do not count as assignments to `coordinates` or `origin`, so a struct whose fields are only changed like that is reported.
 - An inner constructor that calls `new(...)` is not a mutation. One that assigns a field of the new object, as in `session.token = "anonymous"`, is.
@@ -71,4 +72,8 @@ end
 
 - The rule looks at one file at a time. A struct whose fields are only changed from another file is reported.
 - Fields are matched by name, because there is no type information: `anything.x = value` counts for every struct in the file that has a field `x`. This leans towards not reporting. For example, `publisher.name = "Anonymous"` also exempts a struct `Author` that has a field `name`.
+- A struct can need to be mutable for reasons that the rule does not see, and then it is reported although it should stay as it is. Check before changing a reported struct:
+  - it is passed as a `Ref{T}` to a `ccall` that writes into it;
+  - the code relies on its identity, with `===`, `objectid`, an `IdDict` or a `WeakKeyDict`;
+  - it is finalized or turned into a pointer in another file.
 - See also `do-not-redefine-structs` and `struct-members-are-in-lower-snake-case`.

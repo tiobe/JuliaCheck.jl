@@ -12,8 +12,15 @@ Analysis.id(::Check) = "prefer-immutable-structs"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable structs"
 
-"Functions that change a field of a struct without the syntax `point.x = value`."
-const FIELD_SETTERS = ("setfield!", "setproperty!")
+"""
+Functions that need a mutable object, or change a field of one, without saying which. The
+struct is not in their definition, only in the code that calls them:
+
+- `setfield!` and `setproperty!` change a field without the syntax `point.x = value`.
+- `finalizer` and `pointer_from_objref` fail on an immutable struct, as the object needs an
+  identity: `finalizer(close, handle)` is the usual way to release a resource.
+"""
+const NEED_MUTABILITY = ("setfield!", "setproperty!", "finalizer", "pointer_from_objref")
 
 # The rule needs the whole file: whether a struct needs to be mutable depends on the code
 # that uses it. So the check runs once, on the root node.
@@ -25,7 +32,7 @@ end
 """
 Report the mutable structs in the file that need no mutability: those that have fields,
 none of which is declared `const` or `@atomic`, and none of which is assigned anywhere in
-the file.
+the file. A file that uses one of the `NEED_MUTABILITY` functions is not checked.
 
 Fields are matched by name only, as there is no type information: `point.x = value` counts
 as a change of the field `x` of every struct in the file. This favours not reporting.
@@ -33,8 +40,8 @@ as a change of the field `x` of every struct in the file. This favours not repor
 function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     mutable_structs = find_descendants(is_mutable_struct, root)
     structs = filter(n -> !inside(n, is_quoted_code), mutable_structs)
-    # Without type information there is no telling which struct `setfield!` changes.
-    if isempty(structs) || !isempty(find_descendants(_is_field_setter, root))
+    # Without type information there is no telling which struct these functions are used on.
+    if isempty(structs) || !isempty(find_descendants(_is_mutability_needing_call, root))
         return nothing
     end
     assigned = _assigned_fields(root)
@@ -51,9 +58,9 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     return nothing
 end
 
-"Whether the node is `setfield!` or `setproperty!`, possibly qualified (`Base.setfield!`)."
-function _is_field_setter(node)::Bool
-    return kind(node) == K"Identifier" && string(node) in FIELD_SETTERS
+"Whether the node names one of the `NEED_MUTABILITY` functions, possibly qualified (`Base.setfield!`)."
+function _is_mutability_needing_call(node)::Bool
+    return kind(node) == K"Identifier" && string(node) in NEED_MUTABILITY
 end
 
 """
