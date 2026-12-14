@@ -204,16 +204,17 @@ end
 The names of the fields that the left-hand side `lhs` of an assignment gives a value to.
 
 Examples:
-* `x.f` returns `["f"]`
-* `x.f::Int, y.g, z` returns `["f", "g"]`
-* `x.f[1]` and `x.f.g` return `[]` and `["g"]`: they change the contents of `f`, not `f`.
+* `point.x` returns `["x"]`
+* `point.x::Int, line.slope, total` returns `["x", "slope"]`
+* `point.coordinates[1]` returns `[]` and `point.origin.x` returns `["x"]`: they change the
+  contents of a field (`coordinates`, `origin`), not the field itself.
 """
 function get_assigned_field_names(lhs::SyntaxNode)::Vector{String}
-    if kind(lhs) == K"." && numchildren(lhs) == 2 && kind(children(lhs)[2]) == K"Identifier"
-        return [string(children(lhs)[2])]
+    if kind(lhs) == K"." && kind(last(children(lhs))) == K"Identifier"
+        return [string(last(children(lhs)))]
     elseif kind(lhs) == K"tuple"
-        return reduce(vcat, map(get_assigned_field_names, children(lhs)); init=String[])
-    elseif kind(lhs) == K"::" && numchildren(lhs) >= 1
+        return mapreduce(get_assigned_field_names, vcat, children(lhs); init=String[])
+    elseif kind(lhs) == K"::"
         return get_assigned_field_names(first(children(lhs)))
     end
     return String[]

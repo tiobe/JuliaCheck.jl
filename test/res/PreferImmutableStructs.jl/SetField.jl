@@ -1,9 +1,10 @@
 # A call to `setfield!` may change a field of any struct: nothing in this file is reported.
-mutable struct ChangedBySetfield
-    set_field::Int
+mutable struct Thermostat
+    target::Int
 end
-change!(s::ChangedBySetfield) = setfield!(s, :set_field, 1)
+warm_up!(thermostat::Thermostat) = setfield!(thermostat, :target, 21)
 
-mutable struct Bystander
-    bystander_field::Int
+# Not reported either: the file does not say which struct the `setfield!` call changes.
+mutable struct Fan
+    speed::Int
 end

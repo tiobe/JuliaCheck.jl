@@ -458,58 +458,76 @@ end
 end
 
 @testitem "Struct and field helpers" begin
-    using JuliaSyntax: SyntaxNode, parseall, children, kind, @K_str, @KSet_str
-    include("../src/Properties.jl"); using .Properties: get_struct_field_names, is_mutable_struct
+    using JuliaSyntax: SyntaxNode, parseall, parsestmt, children, kind, @K_str
+    include("../src/Properties.jl"); using .Properties: get_struct_field_names, get_struct_fields,
+        is_mutable_struct, is_quoted_code
     include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: find_descendants,
         get_assigned_field_names
 
-    # Parse the whole input, as the checker does: the statements then have the file as parent.
     make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
-    "The first node in `code` that is a struct."
     struct_node(code::String) = first(find_descendants(n -> kind(n) == K"struct", make_node(code)))
-    "The left-hand side of the first assignment (`=` or an updating operator like `+=`) in `code`."
-    function lhs_of_assignment(code::String)::SyntaxNode
-        assignment = first(find_descendants(n -> kind(n) in KSet"= op=", make_node(code)))
-        return first(children(assignment))
-    end
 
     @testset "is_mutable_struct" begin
-        for code in ["mutable struct A end", "mutable struct A{T} <: B{T}\n x::T\nend",
-                     "Base.@kwdef mutable struct A\n x::Int = 1\nend"]
+        for code in ["mutable struct Door end", "Base.@kwdef mutable struct Options\n retries::Int = 3\nend"]
             @test is_mutable_struct(struct_node(code))
         end
-        for code in ["struct A end", "struct A{T} <: B{T}\n x::T\nend",
-                     "Base.@kwdef struct A\n x::Int = 1\nend"]
+        for code in ["struct Door end", "Base.@kwdef struct Options\n retries::Int = 3\nend"]
             @test !is_mutable_struct(struct_node(code))
         end
-        @test !is_mutable_struct(make_node("abstract type A end"))
+        @test !is_mutable_struct(make_node("abstract type Container end"))
+    end
+
+    @testset "is_quoted_code" begin
+        for code in ["quote\n x = 1\nend", ":(x = 1)", "@eval x = 1"]
+            @test any(is_quoted_code, find_descendants(_ -> true, make_node(code)))
+        end
+        for code in ["x = 1", "@inbounds x = 1", "function f()\n x = 1\nend"]
+            @test !any(is_quoted_code, find_descendants(_ -> true, make_node(code)))
+        end
+    end
+
+    @testset "get_struct_fields" begin
+        fields = get_struct_fields(struct_node("""
+            mutable struct Employee
+                "The badge number."
+                badge::Int
+                const name
+                @atomic visits::Int
+                Employee() = new(0, "", 0)
+                function Employee(badge)
+                    new(badge, "", 0)
+                end
+            end"""))
+        # The docstring is stripped and the inner constructors are left out.
+        @test kind.(fields) == [K"::", K"const", K"macrocall"]
     end
 
     @testset "get_struct_field_names" begin
         field_names(code::String) = get_struct_field_names(struct_node(code))
-        @test field_names("struct A\n a\n b::Int\n c::Vector{T}\nend") == ["a", "b", "c"]
-        @test field_names("struct A end") == []
+        @test field_names("struct Point\n x\n y::Int\n tags::Vector{T}\nend") == ["x", "y", "tags"]
+        @test field_names("struct Door end") == []
         # A docstring, `const`, `@atomic` and a default value do not hide the name.
-        @test field_names("mutable struct A\n \"doc\" a::Int\n const b\n @atomic c::Int\nend") ==
-            ["a", "b", "c"]
-        @test field_names("Base.@kwdef mutable struct A\n a::Int = 1\n b = 2\n const c::Int = 3\nend") ==
-            ["a", "b", "c"]
+        @test field_names("mutable struct Employee\n \"The badge.\" badge::Int\n const name\n @atomic visits::Int\nend") ==
+            ["badge", "name", "visits"]
+        @test field_names("Base.@kwdef mutable struct Options\n retries::Int = 3\n verbose = false\n const port::Int = 80\nend") ==
+            ["retries", "verbose", "port"]
         # Inner constructors are not fields.
-        @test field_names("struct A\n a::Int\n A() = new(1)\n function A(x)\n new(x)\n end\nend") ==
-            ["a"]
+        @test field_names("struct Point\n x::Int\n Point() = new(0)\n function Point(x)\n new(x)\n end\nend") ==
+            ["x"]
     end
 
     @testset "get_assigned_field_names" begin
-        assigned(code::String) = get_assigned_field_names(lhs_of_assignment(code))
-        @test assigned("x.f = 1") == ["f"]
-        @test assigned("x.f += 1") == ["f"]
-        @test assigned("x.f::Int = 1") == ["f"]
-        @test assigned("x.f, y.g, z = 1, 2, 3") == ["f", "g"]
-        @test assigned("(x.f, (y.g, z)) = (1, (2, 3))") == ["f", "g"]
-        # Not a field: a variable, or the contents of a field. `x.f.g = 1` assigns `g`, not `f`.
-        @test isempty(assigned("x = 1"))
-        @test isempty(assigned("x.f[1] = 1"))
-        @test assigned("x.f.g = 1") == ["g"]
+        # The left-hand side of the assignment.
+        assigned(code::String) = get_assigned_field_names(first(children(parsestmt(SyntaxNode, code))))
+        @test assigned("point.x = 1") == ["x"]
+        @test assigned("point.x::Int = 1") == ["x"]
+        @test assigned("point.x, line.slope, total = 1, 2, 3") == ["x", "slope"]
+        @test assigned("(point.x, (line.slope, total)) = (1, (2, 3))") == ["x", "slope"]
+        # Not a field: a variable, or the contents of a field. `point.origin.x = 1` assigns
+        # `x` of the origin, not `origin`.
+        @test isempty(assigned("total = 1"))
+        @test isempty(assigned("point.coordinates[1] = 1"))
+        @test assigned("point.origin.x = 1") == ["x"]
     end
 end
 

@@ -1,157 +1,152 @@
 # Reported: a mutable struct none of whose fields is assigned anywhere in this file.
-mutable struct Plain  # Bad
-    a::Int
-    b::Float64
-end
-
-# The example of the rule.
+# This is the example of the rule.
 mutable struct WaferSpecifications  # Bad
     diameter::Float64
     thickness::Float64
 end
 
-mutable struct Parametric{T} <: AbstractThing{T}  # Bad
-    value::T
+mutable struct Box{T} <: AbstractContainer{T}  # Bad
+    contents::T
 end
 
-mutable struct Untyped  # Bad
-    untyped_field
+mutable struct Note  # Bad
+    text
 end
 
 "A docstring in front of the struct."
-mutable struct Documented  # Bad
+mutable struct Sensor  # Bad
     "A docstring in front of a field."
-    documented_field::Int
+    serial_number::Int
 end
 
-Base.@kwdef mutable struct KeywordDefaults  # Bad
-    kw_a::Int = 1
-    kw_b = 2
+Base.@kwdef mutable struct Options  # Bad
+    retries::Int = 3
+    verbose = false
 end
 
 # An inner constructor that does not assign a field is not a mutation.
-mutable struct WithConstructor  # Bad
-    constructor_field::Int
-    WithConstructor() = new(1)
+mutable struct Account  # Bad
+    balance::Int
+    Account() = new(0)
 end
 
-# Changing the contents of a field does not change the field.
-mutable struct ContainerHolder  # Bad
-    items::Vector{Int}
-    nested::Vector{Int}
+# Changing the contents of a field does not change the field. Assigning `capacity` changes
+# the capacity of the history, not the field `history`.
+mutable struct Playlist  # Bad
+    tracks::Vector{Int}
+    history::Vector{Int}
 end
-holder = ContainerHolder([], [])
-holder.items[1] = 2
-holder.items .= 3
-holder.items .+= 1
-holder.nested.size = 4
-push!(holder.items, 5)
+playlist = Playlist([], [])
+playlist.tracks[1] = 2
+playlist.tracks .= 3
+playlist.tracks .+= 1
+playlist.history.capacity = 4
+push!(playlist.tracks, 5)
 
-module Inner
-    mutable struct InModule  # Bad
-        in_module_field::Int
+module Fleet
+    mutable struct Vehicle  # Bad
+        plate::String
     end
 end
 
 # Not reported: an immutable struct.
-struct Immutable
-    immutable_field::Int
+struct Coordinate
+    latitude::Float64
+    longitude::Float64
 end
 
 # Not reported: a mutable struct without fields is an identity token, nothing to make immutable.
 mutable struct Token end
-mutable struct TokenWithConstructor
-    TokenWithConstructor() = new()
+mutable struct Sentinel
+    Sentinel() = new()
 end
 
 # Not reported: a field declared `const` is the accepted way to be partially immutable.
-mutable struct PartlyConst
-    const fixed::Int
-    free::Int
+mutable struct Employee
+    const id::Int
+    salary::Int
 end
-mutable struct DocumentedConst
+mutable struct Product
     "A docstring in front of a const field."
-    const documented_fixed::Int
-    documented_free::Int
-end
-Base.@kwdef mutable struct KeywordConst
-    const kw_fixed::Int = 1
-    kw_free::Int = 2
+    const code::String
+    price::Float64
 end
 
 # Not reported: an `@atomic` field exists to be changed.
-mutable struct Atomic
-    @atomic atomic_field::Int
-    plain_next_to_atomic::Int
+mutable struct Metrics
+    @atomic hits::Int
+    label::String
 end
 
 # Not reported: a field is assigned in this file, by any kind of assignment.
-mutable struct AssignedPlain
-    assigned_plain::Int
+mutable struct Light
+    brightness::Int
 end
-change_plain!(s) = s.assigned_plain = 1
+dim!(light) = light.brightness = 1
 
-mutable struct AssignedOperator
-    assigned_operator::Int
+mutable struct Clock
+    ticks::Int
 end
-function change_operator!(s)
-    s.assigned_operator += 1
-end
-
-mutable struct AssignedTuple
-    assigned_tuple::Int
-end
-function change_tuple!(s)
-    s.assigned_tuple, other = 2, 3
-    return other
+function tick!(clock)
+    clock.ticks += 1
 end
 
-mutable struct AssignedTyped
-    assigned_typed::Int
+mutable struct Cursor
+    column::Int
 end
-function change_typed!(s)
-    s.assigned_typed::Int = 4
-end
-
-mutable struct AssignedInMacro
-    assigned_in_macro::Int
-end
-function change_in_macro!(s)
-    @inbounds s.assigned_in_macro = 5
+function move!(cursor)
+    cursor.column, row = 2, 3
+    return row
 end
 
-mutable struct AssignedOneOfTwo
-    left_unchanged::Int
-    assigned_one_of_two::Int
+mutable struct Thermostat
+    target::Int
 end
-change_one!(s) = s.assigned_one_of_two = 6
+function warm_up!(thermostat)
+    thermostat.target::Int = 4
+end
 
-mutable struct AssignedInConstructor
-    assigned_in_constructor::Int
-    function AssignedInConstructor()
-        self = new()
-        self.assigned_in_constructor = 7
-        return self
+mutable struct Door
+    angle::Int
+end
+function open!(door)
+    @inbounds door.angle = 5
+end
+
+# Only one of the fields has to be assigned.
+mutable struct Login
+    username::String
+    attempts::Int
+end
+fail!(login) = login.attempts = 6
+
+mutable struct Session
+    token::String
+    function Session()
+        session = new()
+        session.token = "anonymous"
+        return session
     end
 end
 
-# Not reported, as the match is by name: another struct's field has the same name.
-mutable struct SharedName
-    shared_name::Int
+# Not reported, as fields are matched by name: `Publisher` has its field `name` assigned, so
+# `Author`, with a field of the same name, is not reported either.
+mutable struct Author
+    name::String
 end
-mutable struct SharedNameOwner
-    shared_name::Int
+mutable struct Publisher
+    name::String
 end
-reset!(owner::SharedNameOwner) = owner.shared_name = 0
+rename!(publisher::Publisher) = publisher.name = "Anonymous"
 
 # Not reported: code in a quote or in an `@eval` is a template, not a definition.
 quote
-    mutable struct Quoted
-        quoted_field::Int
+    mutable struct Template
+        slot::Int
     end
 end
-@eval mutable struct Evaluated
-    evaluated_field::Int
+@eval mutable struct Generated
+    payload::Int
 end
 
 # A bare assignment operator in quoted code is a token without operands, not an assignment.
