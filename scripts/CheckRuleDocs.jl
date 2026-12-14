@@ -100,7 +100,8 @@ function check_page(id::String, synopsis::String, readme::String)::Vector{String
     if !isfile(path)
         return ["$id: there is no page, docs/rules/$id.md"]
     end
-    page = read(path, String)
+    # A checkout on Windows can turn the line endings of a page into CRLF.
+    page = replace(read(path, String), "\r\n" => "\n")
     lines = split(page, '\n')
     if first(lines) != "# `$id`"
         push!(problems, "$id.md: the first line must be \"# `$id`\"")
