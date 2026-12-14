@@ -77,6 +77,7 @@ Follow the link of a rule to read it.
 |[`do-not-change-generated-indices`](docs/rules/do-not-change-generated-indices.md)|Do not change generated indices|
 |[`do-not-comment-out-code`](docs/rules/do-not-comment-out-code.md)|Do not comment out code|
 |[`do-not-nest-multiline-comments`](docs/rules/do-not-nest-multiline-comments.md)|Don't nest multiline comments|
+|[`do-not-redefine-structs`](docs/rules/do-not-redefine-structs.md)|Do not redefine structs|
 |[`do-not-set-variables-to-inf`](docs/rules/do-not-set-variables-to-inf.md)|Do not set variables to Inf, Inf16, Inf32 or Inf64|
 |[`do-not-set-variables-to-nan`](docs/rules/do-not-set-variables-to-nan.md)|Do not set variables to NaN, NaN16, NaN32 or NaN64|
 |[`document-constants`](docs/rules/document-constants.md)|Constants must have a docstring|
