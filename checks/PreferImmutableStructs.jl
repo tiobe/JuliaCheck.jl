@@ -16,11 +16,16 @@ Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable struc
 Functions that need a mutable object, or change a field of one, without saying which. The
 struct is not in their definition, only in the code that calls them:
 
-- `setfield!` and `setproperty!` change a field without the syntax `point.x = value`.
+- `setfield!` and `setproperty!` change a field without the syntax `point.x = value`, and so do
+  their variants that modify, swap, replace or set once. They do not need an `@atomic` field.
 - `finalizer` and `pointer_from_objref` fail on an immutable struct, as the object needs an
   identity: `finalizer(close, handle)` is the usual way to release a resource.
 """
-const NEED_MUTABILITY = ("setfield!", "setproperty!", "finalizer", "pointer_from_objref")
+const NEED_MUTABILITY = (
+    "setfield!", "modifyfield!", "swapfield!", "replacefield!", "setfieldonce!",
+    "setproperty!", "modifyproperty!", "swapproperty!", "replaceproperty!", "setpropertyonce!",
+    "finalizer", "pointer_from_objref",
+)
 
 # The rule needs the whole file: whether a struct needs to be mutable depends on the code
 # that uses it. So the check runs once, on the root node.
