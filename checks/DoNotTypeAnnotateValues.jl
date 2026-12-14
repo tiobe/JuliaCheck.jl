@@ -2,7 +2,7 @@ module DoNotTypeAnnotateValues
 
 import JuliaSyntax: sourcetext
 
-using ...Properties: get_flattened_fn_arg_nodes, is_function, is_macro
+using ...Properties: get_parameter_nodes, is_anonymous_function, is_function, is_macro
 
 include("_common.jl")
 
@@ -13,17 +13,20 @@ Analysis.synopsis(::Check) = "Do not type annotate values"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(
-        ctxt, n -> is_function(n) || is_macro(n), n -> _check(this, ctxt, n)
+        ctxt,
+        n -> is_function(n) || is_macro(n) || is_anonymous_function(n),
+        n -> _check(this, ctxt, n),
     )
     return nothing
 end
 
 """
-Report the parameters of a function or macro whose default value has a type annotation,
-while the parameter has none: `f(x = 1::Int)` and not `f(x::Int = 1)`.
+Report the parameters of a function, a macro or an anonymous function whose default value
+has a type annotation, while the parameter has none. That is `f(x = 1::Int)`, and not
+`f(x::Int = 1)`.
 """
 function _check(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
-    for argument in get_flattened_fn_arg_nodes(function_node)
+    for argument in get_parameter_nodes(function_node)
         if _has_annotated_default(argument)
             parameter, annotated_value = children(argument)
             name = sourcetext(parameter)

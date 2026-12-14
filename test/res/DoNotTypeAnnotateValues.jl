@@ -45,6 +45,21 @@ struct Reservation
     end
 end
 
+function schedule_delivery(order, days = estimate_days(order)::Int)  # Bad: default is a call
+    return (order, days)
+end
+
+# Bad: an anonymous function has the same mistake
+price_with_tax = (amount; rate = 0.21::Float64) -> amount * (1 + rate)  # Bad: keyword
+
+apply_discount = (amount, percentage = 10::Int) -> amount - percentage  # Bad: positional
+
+shipping_label = function (order; carrier = "post"::String)  # Bad: anonymous function
+    return (order, carrier)
+end
+
+map_prices = prices -> map((price; rate = 0.09::Float64) -> price * rate, prices)  # Bad: nested
+
 # Good: the parameter has the annotation
 function connect_good(host, port::Int = 5432)
     return (host, port)
@@ -70,6 +85,11 @@ function ship_checked(order, carrier::Carrier = default_carrier()::Carrier) wher
     return (order, carrier)
 end
 
+# Good: a keyword parameter and its default value both have an annotation
+function open_connection(host; port::Int = 5432::Int)
+    return (host, port)
+end
+
 # Good: an unnamed parameter is annotated
 function weigh_good(parcel, ::Symbol = :kilogram)
     return 1.0
@@ -89,8 +109,14 @@ function describe(order, summary = summarize(order; limit = 10::Int))
     return summary
 end
 
-# Good: an anonymous function
+# Good: anonymous functions with an annotated parameter, without a default, or without parameters
 format_label = label -> uppercase(label::String)
+price_with_tax_good = (amount; rate::Float64 = 0.21) -> amount * (1 + rate)
+apply_discount_good = (amount, percentage::Int = 10) -> amount - percentage
+default_currency = () -> "EUR"
+shipping_label_good = function (order; carrier::String = "post")
+    return (order, carrier)
+end
 
 # Not reported: struct fields are outside the scope of this rule
 Base.@kwdef struct Settings

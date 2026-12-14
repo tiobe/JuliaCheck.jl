@@ -67,3 +67,33 @@ DoNotTypeAnnotateValues.jl(43, 35):
 Do not type annotate values.
 Rule: do-not-type-annotate-values. Severity: 2
 
+DoNotTypeAnnotateValues.jl(48, 42):
+function schedule_delivery(order, days = estimate_days(order)::Int)  # Bad: default is a call
+#                                        └───────────────────────┘ ── The type annotation applies to the default value, not to parameter 'days'; write 'days::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(53, 34):
+price_with_tax = (amount; rate = 0.21::Float64) -> amount * (1 + rate)  # Bad: keyword
+#                                └───────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(55, 40):
+apply_discount = (amount, percentage = 10::Int) -> amount - percentage  # Bad: positional
+#                                      └─────┘ ── The type annotation applies to the default value, not to parameter 'percentage'; write 'percentage::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(57, 45):
+shipping_label = function (order; carrier = "post"::String)  # Bad: anonymous function
+#                                           └────────────┘ ── The type annotation applies to the default value, not to parameter 'carrier'; write 'carrier::String = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(61, 43):
+map_prices = prices -> map((price; rate = 0.09::Float64) -> price * rate, prices)  # Bad: nested
+#                                         └───────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
