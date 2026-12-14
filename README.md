@@ -62,65 +62,68 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 
 ## Available rules
 
+Each rule has its own page, with its goal, what it reports, and examples of bad and good style.
+Follow the link of a rule to read it.
+
 | Rule ID | Description |
 |------|-------------|
-|`avoid-complicated-boolean-expressions`|Limit the number of boolean operators to two per boolean expression|
-|`avoid-containers-with-abstract-types`|Avoid containers with abstract types|
-|`avoid-extraneous-whitespace-between-open-and-close-characters`|Avoid extraneous whitespace inside parentheses, square brackets or braces|
-|`avoid-global-variables`|Avoid global variables when possible|
-|`avoid-hard-coded-numbers`|Avoid hard-coded numbers|
-|`avoid-resizing-arrays-and-vectors-after-initialization`|Avoid resizing arrays and vectors after initialization|
-|`consistent-line-endings`|Make sure that the line endings are consistent within a file|
-|`do-not-change-generated-indices`|Do not change generated indices|
-|`do-not-comment-out-code`|Do not comment out code|
-|`do-not-nest-multiline-comments`|Don't nest multiline comments|
-|`do-not-set-variables-to-inf`|Do not set variables to Inf, Inf16, Inf32 or Inf64|
-|`do-not-set-variables-to-nan`|Do not set variables to NaN, NaN16, NaN32 or NaN64|
-|`document-constants`|Constants must have a docstring|
-|`exclamation-mark-in-function-identifier-if-mutating`|Only functions postfixed with an exclamation mark can mutate an argument|
-|`function-arguments-lower-snake-case`|Function arguments must be written in "lower_snake_case"|
-|`function-identifiers-in-lower-snake-case`|Function name should be written in "lower_snake_case"|
-|`functions-mutate-only-zero-or-one-arguments`|Functions should change only one or zero argument(s)|
-|`global-non-const-variables-should-have-type-annotations`|Global non-const variables should have type annotations|
-|`global-variables-upper-snake-case`|Casing of globals|
-|`implement-unions-as-consts`|Implement Unions as const|
-|`indentation-levels-are-four-spaces`|Indentation should be a multiple of four spaces|
-|`indentation-of-modules`|Do not indent top level module body, do indent submodules|
-|`infinite-while-loop`|Do not use while true|
-|`leading-and-trailing-digits`|Floating-point numbers should always have one digit before the decimal point and at least one after|
-|`line-length-limit`|A line of Julia code contains 92 characters or less|
-|`location-of-global-variables`|Global variables should be placed at the top of a module or file|
-|`long-form-functions-have-a-terminating-return-statement`|Long form functions should end with an explicit return statement|
-|`module-end-comment`|The end statement of a module should have a comment with the module name|
-|`module-export-location`|Exports should be implemented after the include instructions|
-|`module-import-location`|Packages should be imported after the module keyword|
-|`module-include-location`|The list of included files should be after the list of imported packages|
-|`module-name-casing`|Package names and module names should be written in UpperCamelCase|
-|`module-single-import-line`|The list of packages should be in alphabetical order|
-|`multiline-comments-for-many-lines`|Use multiline comments for large blocks|
-|`nesting-of-conditional-statements`|Avoid deep nesting of conditional statements|
-|`newline-at-file-end`|Single newline at the end of file|
-|`no-global-keyword-in-global-scope`|The keyword 'global' should not be used in global scope|
-|`no-whitespace-around-type-operators`|Do not add whitespace around type operators|
-|`omit-trailing-white-space`|Omit spaces at the end of a line|
-|`one-expression-per-line`|The number of expressions per line is limited to one|
-|`piping-limit-exceeded`|Limit the number of function chaining operators to two per expression|
-|`prefer-const-variables-over-non-const-global-variables`|Prefer const variables over non-const global variables|
-|`prefix-of-abstract-type-names`|Abstract type names should be prefixed by "Abstract"|
-|`short-hand-function-too-complicated`|Short-hand notation with concise functions|
-|`single-module-file`|Single module per file|
-|`single-space-after-commas-and-semicolons`|Commas and semicolons are followed, but not preceded, by a space|
-|`space-around-binary-infix-operators`|Selected binary infix operators and the = character are followed and preceded by a single space|
-|`struct-members-are-in-lower-snake-case`|Struct members should be in "lower_snake_case"|
-|`too-many-types-in-unions`|Too many types in Unions|
-|`type-names-upper-camel-case`|Type names should be in "UpperCamelCase"|
-|`underscore-prefix-for-private-functions`|Private functions are prefixed with one underscore _ character|
-|`use-american-english`|Comments should be in the American-English language|
-|`use-eachindex-to-iterate-indices`|Use eachindex() instead of a constructed range for iteration over a collection|
-|`use-isinf-to-check-for-infinite`|Use isinf to check for infinite values|
-|`use-ismissing-to-check-for-missing-values`|Use ismissing to check for missing values|
-|`use-isnan-to-check-for-nan`|Use isnan to check for not-a-number values|
-|`use-isnothing-to-check-for-nothing-values`|Use isnothing to check variables for nothing|
-|`use-parentheses-in-compound-boolean-expressions`|Use parentheses to clarify boolean expressions|
-|`use-spaces-instead-of-tabs`|Use spaces instead of tabs for indentation|
-|`variables-have-fixed-types`|Types of variables should not change|
+|[`avoid-complicated-boolean-expressions`](docs/rules/avoid-complicated-boolean-expressions.md)|Limit the number of boolean operators to two per boolean expression|
+|[`avoid-containers-with-abstract-types`](docs/rules/avoid-containers-with-abstract-types.md)|Avoid containers with abstract types|
+|[`avoid-extraneous-whitespace-between-open-and-close-characters`](docs/rules/avoid-extraneous-whitespace-between-open-and-close-characters.md)|Avoid extraneous whitespace inside parentheses, square brackets or braces|
+|[`avoid-global-variables`](docs/rules/avoid-global-variables.md)|Avoid global variables when possible|
+|[`avoid-hard-coded-numbers`](docs/rules/avoid-hard-coded-numbers.md)|Avoid hard-coded numbers|
+|[`avoid-resizing-arrays-and-vectors-after-initialization`](docs/rules/avoid-resizing-arrays-and-vectors-after-initialization.md)|Avoid resizing arrays and vectors after initialization|
+|[`consistent-line-endings`](docs/rules/consistent-line-endings.md)|Make sure that the line endings are consistent within a file|
+|[`do-not-change-generated-indices`](docs/rules/do-not-change-generated-indices.md)|Do not change generated indices|
+|[`do-not-comment-out-code`](docs/rules/do-not-comment-out-code.md)|Do not comment out code|
+|[`do-not-nest-multiline-comments`](docs/rules/do-not-nest-multiline-comments.md)|Don't nest multiline comments|
+|[`do-not-set-variables-to-inf`](docs/rules/do-not-set-variables-to-inf.md)|Do not set variables to Inf, Inf16, Inf32 or Inf64|
+|[`do-not-set-variables-to-nan`](docs/rules/do-not-set-variables-to-nan.md)|Do not set variables to NaN, NaN16, NaN32 or NaN64|
+|[`document-constants`](docs/rules/document-constants.md)|Constants must have a docstring|
+|[`exclamation-mark-in-function-identifier-if-mutating`](docs/rules/exclamation-mark-in-function-identifier-if-mutating.md)|Only functions postfixed with an exclamation mark can mutate an argument|
+|[`function-arguments-lower-snake-case`](docs/rules/function-arguments-lower-snake-case.md)|Function arguments must be written in "lower_snake_case"|
+|[`function-identifiers-in-lower-snake-case`](docs/rules/function-identifiers-in-lower-snake-case.md)|Function name should be written in "lower_snake_case"|
+|[`functions-mutate-only-zero-or-one-arguments`](docs/rules/functions-mutate-only-zero-or-one-arguments.md)|Functions should change only one or zero argument(s)|
+|[`global-non-const-variables-should-have-type-annotations`](docs/rules/global-non-const-variables-should-have-type-annotations.md)|Global non-const variables should have type annotations|
+|[`global-variables-upper-snake-case`](docs/rules/global-variables-upper-snake-case.md)|Casing of globals|
+|[`implement-unions-as-consts`](docs/rules/implement-unions-as-consts.md)|Implement Unions as const|
+|[`indentation-levels-are-four-spaces`](docs/rules/indentation-levels-are-four-spaces.md)|Indentation should be a multiple of four spaces|
+|[`indentation-of-modules`](docs/rules/indentation-of-modules.md)|Do not indent top level module body, do indent submodules|
+|[`infinite-while-loop`](docs/rules/infinite-while-loop.md)|Do not use while true|
+|[`leading-and-trailing-digits`](docs/rules/leading-and-trailing-digits.md)|Floating-point numbers should always have one digit before the decimal point and at least one after|
+|[`line-length-limit`](docs/rules/line-length-limit.md)|A line of Julia code contains 92 characters or less|
+|[`location-of-global-variables`](docs/rules/location-of-global-variables.md)|Global variables should be placed at the top of a module or file|
+|[`long-form-functions-have-a-terminating-return-statement`](docs/rules/long-form-functions-have-a-terminating-return-statement.md)|Long form functions should end with an explicit return statement|
+|[`module-end-comment`](docs/rules/module-end-comment.md)|The end statement of a module should have a comment with the module name|
+|[`module-export-location`](docs/rules/module-export-location.md)|Exports should be implemented after the include instructions|
+|[`module-import-location`](docs/rules/module-import-location.md)|Packages should be imported after the module keyword|
+|[`module-include-location`](docs/rules/module-include-location.md)|The list of included files should be after the list of imported packages|
+|[`module-name-casing`](docs/rules/module-name-casing.md)|Package names and module names should be written in UpperCamelCase|
+|[`module-single-import-line`](docs/rules/module-single-import-line.md)|The list of packages should be in alphabetical order|
+|[`multiline-comments-for-many-lines`](docs/rules/multiline-comments-for-many-lines.md)|Use multiline comments for large blocks|
+|[`nesting-of-conditional-statements`](docs/rules/nesting-of-conditional-statements.md)|Avoid deep nesting of conditional statements|
+|[`newline-at-file-end`](docs/rules/newline-at-file-end.md)|Single newline at the end of file|
+|[`no-global-keyword-in-global-scope`](docs/rules/no-global-keyword-in-global-scope.md)|The keyword 'global' should not be used in global scope|
+|[`no-whitespace-around-type-operators`](docs/rules/no-whitespace-around-type-operators.md)|Do not add whitespace around type operators|
+|[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit spaces at the end of a line|
+|[`one-expression-per-line`](docs/rules/one-expression-per-line.md)|The number of expressions per line is limited to one|
+|[`piping-limit-exceeded`](docs/rules/piping-limit-exceeded.md)|Limit the number of function chaining operators to two per expression|
+|[`prefer-const-variables-over-non-const-global-variables`](docs/rules/prefer-const-variables-over-non-const-global-variables.md)|Prefer const variables over non-const global variables|
+|[`prefix-of-abstract-type-names`](docs/rules/prefix-of-abstract-type-names.md)|Abstract type names should be prefixed by "Abstract"|
+|[`short-hand-function-too-complicated`](docs/rules/short-hand-function-too-complicated.md)|Short-hand notation with concise functions|
+|[`single-module-file`](docs/rules/single-module-file.md)|Single module per file|
+|[`single-space-after-commas-and-semicolons`](docs/rules/single-space-after-commas-and-semicolons.md)|Commas and semicolons are followed, but not preceded, by a space|
+|[`space-around-binary-infix-operators`](docs/rules/space-around-binary-infix-operators.md)|Selected binary infix operators and the = character are followed and preceded by a single space|
+|[`struct-members-are-in-lower-snake-case`](docs/rules/struct-members-are-in-lower-snake-case.md)|Struct members should be in "lower_snake_case"|
+|[`too-many-types-in-unions`](docs/rules/too-many-types-in-unions.md)|Too many types in Unions|
+|[`type-names-upper-camel-case`](docs/rules/type-names-upper-camel-case.md)|Type names should be in "UpperCamelCase"|
+|[`underscore-prefix-for-private-functions`](docs/rules/underscore-prefix-for-private-functions.md)|Private functions are prefixed with one underscore _ character|
+|[`use-american-english`](docs/rules/use-american-english.md)|Comments should be in the American-English language|
+|[`use-eachindex-to-iterate-indices`](docs/rules/use-eachindex-to-iterate-indices.md)|Use eachindex() instead of a constructed range for iteration over a collection|
+|[`use-isinf-to-check-for-infinite`](docs/rules/use-isinf-to-check-for-infinite.md)|Use isinf to check for infinite values|
+|[`use-ismissing-to-check-for-missing-values`](docs/rules/use-ismissing-to-check-for-missing-values.md)|Use ismissing to check for missing values|
+|[`use-isnan-to-check-for-nan`](docs/rules/use-isnan-to-check-for-nan.md)|Use isnan to check for not-a-number values|
+|[`use-isnothing-to-check-for-nothing-values`](docs/rules/use-isnothing-to-check-for-nothing-values.md)|Use isnothing to check variables for nothing|
+|[`use-parentheses-in-compound-boolean-expressions`](docs/rules/use-parentheses-in-compound-boolean-expressions.md)|Use parentheses to clarify boolean expressions|
+|[`use-spaces-instead-of-tabs`](docs/rules/use-spaces-instead-of-tabs.md)|Use spaces instead of tabs for indentation|
+|[`variables-have-fixed-types`](docs/rules/variables-have-fixed-types.md)|Types of variables should not change|

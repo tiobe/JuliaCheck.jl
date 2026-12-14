@@ -1,0 +1,157 @@
+"""
+Checks the documentation pages of the rules, `docs/rules/<rule-id>.md`.
+
+- Every rule has a page, and every page belongs to a rule.
+- The README lists every rule with a link to its page.
+- The page starts with the title and the synopsis of its rule.
+- The code of each example is verified by running the rule on it: a block that follows
+  `**Bad style:**` must be reported by the rule, a block that follows `**Good style:**` must
+  not. A label that has `<!-- unverified -->` after it opts its block out, for code that a
+  Markdown page cannot show faithfully, like a missing newline at the end of a file.
+
+Usage: `julia --project scripts/CheckRuleDocs.jl [rule-id ...]`. It prints the problems it
+finds and exits with an error if there are any.
+"""
+module CheckRuleDocs
+
+using InteractiveUtils: subtypes
+using JuliaCheck
+using JuliaCheck: Analysis
+
+const ROOT = dirname(@__DIR__)
+const DOCS_DIR = joinpath(ROOT, "docs", "rules")
+const BAD_LABEL = "**Bad style:**"
+const GOOD_LABEL = "**Good style:**"
+const UNVERIFIED = "<!-- unverified -->"
+const FILE_NAME = r"<!-- file: (\S+) -->"
+
+struct Example
+    expect_report::Bool
+    verified::Bool
+    file_name::String
+    code::String
+    line::Int
+end
+
+"The rule ids and their synopses, as given by the rules themselves."
+function rule_synopses()::Dict{String, String}
+    checks = [check() for check in subtypes(Analysis.Check)]
+    return Dict(Analysis.id(c) => Analysis.synopsis(c) for c in checks)
+end
+
+"The code blocks that follow a bad style or a good style label in a page."
+function examples(markdown::AbstractString)::Vector{Example}
+    found = Example[]
+    label = nothing
+    code = nothing
+    for (number, line) in enumerate(split(markdown, '\n'))
+        if isnothing(code)
+            if startswith(line, BAD_LABEL) || startswith(line, GOOD_LABEL)
+                file_name = something(match(FILE_NAME, line), ["example.jl"])[1]
+                is_bad = startswith(line, BAD_LABEL)
+                label = (is_bad, !occursin(UNVERIFIED, line), file_name)
+            elseif startswith(line, "```julia") && !isnothing(label)
+                code = (number, String[])
+            end
+        elseif startswith(line, "```")
+            text = join(code[2], "\n") * "\n"
+            push!(found, Example(label[1], label[2], label[3], text, code[1]))
+            code = nothing
+        else
+            push!(code[2], line)
+        end
+    end
+    return found
+end
+
+"The number of violations of the rule `id` that JuliaCheck reports in `code`."
+function count_violations(id::String, file_name::String, code::String)::Int
+    mktempdir() do dir
+        file = joinpath(dir, file_name)
+        write(file, code)
+        output = joinpath(dir, "output.txt")
+        open(output, "w") do io
+            redirect_stdout(io) do
+                JuliaCheck.main(["--enable", id, "--", file])
+            end
+        end
+        return count("Rule: $id.", read(output, String))
+    end
+end
+
+function check_example(id::String, example::Example)::Vector{String}
+    where_ = "$id.md:$(example.line)"
+    violations = try
+        count_violations(id, example.file_name, example.code)
+    catch err
+        return ["$where_: JuliaCheck failed on the example: $(sprint(showerror, err))"]
+    end
+    if example.expect_report && violations == 0
+        return ["$where_: the bad style example is not reported"]
+    elseif !example.expect_report && violations > 0
+        return ["$where_: the good style example is reported $violations times"]
+    end
+    return String[]
+end
+
+function check_page(id::String, synopsis::String, readme::String)::Vector{String}
+    problems = String[]
+    path = joinpath(DOCS_DIR, "$id.md")
+    if !isfile(path)
+        return ["$id: there is no page, docs/rules/$id.md"]
+    end
+    page = read(path, String)
+    lines = split(page, '\n')
+    if first(lines) != "# `$id`"
+        push!(problems, "$id.md: the first line must be \"# `$id`\"")
+    end
+    if length(lines) < 3 || !startswith(lines[3], synopsis)
+        push!(problems, "$id.md: the third line must start with the synopsis: $synopsis")
+    end
+    if !occursin("[`$id`](docs/rules/$id.md)", readme)
+        push!(problems, "README.md: the rule $id has no link to docs/rules/$id.md")
+    end
+    found = examples(page)
+    if !any(e -> e.expect_report, found) || !any(e -> !e.expect_report, found)
+        push!(problems, "$id.md: needs a bad style and a good style example")
+    end
+    for example in found
+        example.verified && append!(problems, check_example(id, example))
+    end
+    return problems
+end
+
+"The problems found in the pages of `rules` (all rules if empty)."
+function check_docs(rules::Vector{String}=String[])::Vector{String}
+    synopses = rule_synopses()
+    readme = read(joinpath(ROOT, "README.md"), String)
+    selected = isempty(rules) ? sort!(collect(keys(synopses))) : rules
+    problems = String[]
+    for id in selected
+        append!(problems, check_page(id, synopses[id], readme))
+    end
+    if isempty(rules)
+        for file in readdir(DOCS_DIR)
+            if endswith(file, ".md") && !haskey(synopses, chopsuffix(file, ".md"))
+                push!(problems, "$file: there is no rule with this id")
+            end
+        end
+    end
+    return problems
+end
+
+function main(args::Vector{String})::Nothing
+    problems = check_docs(args)
+    foreach(println, problems)
+    if !isempty(problems)
+        error("$(length(problems)) problems in the rule documentation")
+    end
+    println("The documentation of the rules is consistent.")
+    return nothing
+end
+
+end # module CheckRuleDocs
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    CheckRuleDocs.main(ARGS)
+end

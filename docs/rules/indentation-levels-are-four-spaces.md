@@ -1,0 +1,39 @@
+# `indentation-levels-are-four-spaces`
+
+Indentation should be a multiple of four spaces.
+
+Severity: 7
+
+## Goal
+
+One indentation width makes the structure of code visible at a glance, and avoids differences between editors. Four spaces is the width used in Julia's own code.
+
+## What is reported
+
+- A line that is indented with a number of spaces that is not a multiple of four. A tab counts as four spaces.
+- Only the width is checked, not whether the depth is right for the code on the line.
+- The report covers the indentation of the line.
+
+## Examples
+
+**Bad style:**
+
+```julia
+function greet(name::String)::Nothing
+  println("Hello, ", name)
+  return nothing
+end
+```
+
+**Good style:**
+
+```julia
+function greet(name::String)::Nothing
+    println("Hello, ", name)
+    return nothing
+end
+```
+
+## Notes
+
+- Tabs are reported by `use-spaces-instead-of-tabs`.
