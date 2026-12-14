@@ -10,7 +10,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "prefer-immutable-structs"
 Analysis.severity(::Check) = 6
-Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable structs."
+Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable structs"
 
 "Functions that change a field of a struct without the syntax `point.x = value`."
 const FIELD_SETTERS = ("setfield!", "setproperty!")
