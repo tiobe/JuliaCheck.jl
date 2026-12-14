@@ -1,0 +1,51 @@
+# The subtype operator <: as an infix operator has one space on each side.
+abstract type AbstractShape end
+
+struct Circle <: AbstractShape end
+struct Triangle <:AbstractShape end  # Bad
+struct Square<: AbstractShape end  # Bad
+struct Pentagon<:AbstractShape end  # Bad
+struct Hexagon  <:  AbstractShape end  # Bad
+struct Octagon <:	AbstractShape end  # Bad
+abstract type Rhombus<:AbstractShape end  # Bad
+
+struct Box{T <: Real} end
+struct Tray{T<: Real} end  # Bad
+struct Crate{T <:Real} end  # Bad
+struct Chest{T<:Real} end  # Bad
+
+function weigh(item::T)::Nothing where T <: Number end
+function measure(item::T)::Nothing where T<: Number end  # Bad
+function count_up(item::T)::Nothing where T <:Number end  # Bad
+function tally(item::T)::Nothing where {T<:Number} end  # Bad
+
+println(Int <: Number, Float64 <: AbstractFloat, String <: Number)
+println(Int<: Number, Float64 <:AbstractFloat, String<:Number)  # Bad
+
+# In a chain of <: the operators are checked as well.
+bounded(x::T) where {Int <: T <: Number} = x
+bounded_badly(x::T) where {Int<:T <: Number} = x  # Bad
+
+# A line break on either side of the operator is not checked.
+struct Wrapped{T <:
+               Real} end
+struct Continued{T
+                 <: Real} end
+parenthesized = (Int) <: (Number)
+commented = Int <: # the upper bound
+    Number
+
+# Not the operator: a string, a comment (Int<:Number), and the operator used as a function.
+println("Int<:Number")
+(<:)(Int, Number)
+
+# The unary operator has no whitespace around it.
+function limit(arg::Container{<:AbstractShape})::Nothing end
+function limit_first(arg::Container{ <: AbstractShape})::Nothing end  # Bad
+function limit_second(arg::Container{ <:AbstractShape})::Nothing end  # Bad
+function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
+
+# A comma is always followed by a space, also before a unary <:. A line break is not checked.
+function pair(arg::Dict{<:Number, <:AbstractString})::Nothing end
+function wrapped(arg::Dict{<:Number,
+                           <:AbstractString})::Nothing end

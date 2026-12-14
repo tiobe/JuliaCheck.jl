@@ -5,7 +5,7 @@ using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, child
 
 export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range, get_line_range,
     range_without_leading_whitespace
-export operator_token_range, green_child_ranges
+export operator_token_range, infix_operator_range, green_child_ranges
 
 "A byte range in the source code, or `nothing` if there is none."
 const NullableRange = Union{UnitRange{Int}, Nothing}
@@ -142,6 +142,21 @@ function operator_token_range(node::SyntaxNode)::NullableRange
     green_children = something(children(node.raw), GreenNode[])
     index = findfirst(c -> is_leaf(c) && kind(c) == kind(node), green_children)
     return isnothing(index) ? nothing : normalized_green_child_range(node, index)
+end
+
+"""
+Get the byte range of the operator of an infix node like `a <: b`: the token between the two
+operands. Unlike `operator_token_range` this needs no token of the node's own kind, which an
+infix `<:` does not have: its token is an identifier. Whitespace, parentheses and comments
+around it do not matter. Returns `nothing` if the node is not such an infix node.
+"""
+function infix_operator_range(node::SyntaxNode)::NullableRange
+    green_children = something(children(node.raw), GreenNode[])
+    parts = findall(c -> kind(c) ∉ KSet"Whitespace NewlineWs Comment", green_children)
+    if length(parts) != 3 || !is_leaf(green_children[parts[2]])
+        return nothing
+    end
+    return normalized_green_child_range(node, parts[2])
 end
 
 """

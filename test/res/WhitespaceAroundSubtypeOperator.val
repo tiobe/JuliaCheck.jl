@@ -1,0 +1,117 @@
+
+>> Processing file 'WhitespaceAroundSubtypeOperator.jl'...
+
+WhitespaceAroundSubtypeOperator.jl(5, 17):
+struct Triangle <:AbstractShape end  # Bad
+#               └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(6, 14):
+struct Square<: AbstractShape end  # Bad
+#            └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(7, 16):
+struct Pentagon<:AbstractShape end  # Bad
+#              └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(8, 15):
+struct Hexagon  <:  AbstractShape end  # Bad
+#             └────┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(9, 16):
+struct Octagon <:	AbstractShape end  # Bad
+#              └────┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(10, 22):
+abstract type Rhombus<:AbstractShape end  # Bad
+#                    └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(13, 14):
+struct Tray{T<: Real} end  # Bad
+#            └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(14, 16):
+struct Crate{T <:Real} end  # Bad
+#              └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(15, 15):
+struct Chest{T<:Real} end  # Bad
+#             └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(18, 43):
+function measure(item::T)::Nothing where T<: Number end  # Bad
+#                                         └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(19, 45):
+function count_up(item::T)::Nothing where T <:Number end  # Bad
+#                                           └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(20, 42):
+function tally(item::T)::Nothing where {T<:Number} end  # Bad
+#                                        └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(23, 12):
+println(Int<: Number, Float64 <:AbstractFloat, String<:Number)  # Bad
+#          └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(23, 31):
+println(Int<: Number, Float64 <:AbstractFloat, String<:Number)  # Bad
+#                             └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(23, 54):
+println(Int<: Number, Float64 <:AbstractFloat, String<:Number)  # Bad
+#                                                    └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(27, 31):
+bounded_badly(x::T) where {Int<:T <: Number} = x  # Bad
+#                             └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(44, 37):
+function limit_first(arg::Container{ <: AbstractShape})::Nothing end  # Bad
+#                                   └──┘ ── Omit whitespace around the unary subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(45, 38):
+function limit_second(arg::Container{ <:AbstractShape})::Nothing end  # Bad
+#                                    └─┘ ── Omit whitespace around the unary subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(46, 37):
+function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
+#                                   └─┘ ── Omit whitespace around the unary subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+

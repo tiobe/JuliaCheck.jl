@@ -14,8 +14,12 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
+"""
+Type assertions (`x::T`) and the unary forms of `<:` and `>:` (`{<:T}`). The infix forms
+(`A <: B`) need whitespace around them, which `whitespace-around-subtype-operator` checks.
+"""
 function _is_type_assertion_or_constraint(node)::Bool
-    return kind(node) in KSet":: <: >:"
+    return kind(node) == K"::" || (kind(node) in KSet"<: >:" && is_prefix_op_call(node))
 end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing

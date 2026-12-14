@@ -124,3 +124,4 @@ JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "
 |`use-parentheses-in-compound-boolean-expressions`|Use parentheses to clarify boolean expressions|
 |`use-spaces-instead-of-tabs`|Use spaces instead of tabs for indentation|
 |`variables-have-fixed-types`|Types of variables should not change|
+|`whitespace-around-subtype-operator`|Incorrect spacing around <:, the subtype operator|
