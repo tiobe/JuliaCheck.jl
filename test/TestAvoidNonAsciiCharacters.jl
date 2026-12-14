@@ -21,9 +21,8 @@ would convert or complete.
         positions(text) = [v.linepos for v in violations(text)]
         "The text each violation of `text` covers, sliced from the bytes of the source."
         function covered(text)
-            source = SourceFile(make(text); filename="test_file.jl")
-            vs = Analysis.run_analysis(source, Analysis.Check[Check()])
-            return [String(codeunits(source.code)[v.bufferrange]) for v in vs]
+            return [String(codeunits(v.sourcefile.code)[v.bufferrange])
+                    for v in violations(text)]
         end
 
         @testset "ASCII only" begin
@@ -84,6 +83,26 @@ would convert or complete.
             @test covered("ω") == ["ω"]
         end
 
+        # JuliaSyntax sees a byte order mark as whitespace, so it is a token like any other.
+        @testset "a byte order mark at the start of the file is exempt" begin
+            bom = string(Char(0xFEFF))
+            @test isempty(violations(bom))
+            @test isempty(violations(bom * "x = 1\n"))
+            @test isempty(violations(bom * "x = 1"))
+            @test isempty(violations(bom * "x = 1\r\ny = 2\r\n"))
+            @test isempty(violations(bom * "# café\n"))
+            # The code after it is still checked, and the mark counts as a character.
+            @test covered(bom * "ω = 1\n") == ["ω"]
+            @test positions(bom * "ω = 1\n") == [(1, 2)]
+            # Anywhere else it is a zero-width no-break space, and is reported.
+            @test covered("x = 1\n" * bom * "y = 2\n") == [bom]
+            @test positions("x = 1\n" * bom * "y = 2\n") == [(2, 1)]
+            @test covered(" " * bom * "x = 1\n") == [bom]
+            @test covered("x = 1\n" * bom) == [bom]
+            # Only the first character of the file is the byte order mark.
+            @test positions(bom * bom * "x = 1\n") == [(1, 2)]
+        end
+
         @testset "comments are exempt" begin
             @test isempty(violations("# café ∈ ≠ °C 日本語\n"))
             @test isempty(violations("x = 1  # ≈ trailing comment\n"))
@@ -135,6 +154,31 @@ would convert or complete.
             @test violation.msg == "Non-ASCII character '∈' (U+2208)"
             @test only(violations("π = 3\n")).msg == "Non-ASCII character 'π' (U+03C0)"
             @test only(violations("😀 = 3\n")).msg == "Non-ASCII character '😀' (U+1F600)"
+        end
+
+        # The characters are made from their code points: invisible ones in the source of
+        # this test would be unreadable.
+        @testset "invisible characters are never printed" begin
+            invisible = [
+                0xFEFF,  # Byte order mark, in the middle of the file.
+                0x00A0, 0x2003, 0x3000,  # No-break space, em space, ideographic space.
+                0x0085,  # Next line, a control character that counts as whitespace.
+                0x0301, 0xFE0F,  # Combining acute accent, variation selector 16.
+                0x115F, 0x1160, 0x3164, 0xFFA0,  # The Hangul fillers.
+            ]
+            for codepoint in invisible
+                hex = uppercase(string(codepoint, base=16, pad=4))
+                # Between an identifier and a space, so that it is part of valid code.
+                messages = [v.msg for v in violations("x" * Char(codepoint) * " = 1\n")]
+                @test messages == ["Non-ASCII invisible character (U+$hex)"]
+                @test all(isascii, only(messages))
+            end
+            # Visible characters are still shown.
+            for char in ('ω', '°', '😀')
+                messages = [v.msg for v in violations("x" * char * " = 1\n")]
+                @test only(messages) == "Non-ASCII character '$char' " *
+                    "(U+$(uppercase(string(UInt32(char), base=16, pad=4))))"
+            end
         end
     end
 end
