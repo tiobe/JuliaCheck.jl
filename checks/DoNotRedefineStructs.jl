@@ -29,7 +29,7 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
         end
 
         key = (_module_id(struct_node), string(name))
-        earlier = get(definitions, key, SyntaxNode[])
+        earlier = get!(definitions, key, SyntaxNode[])
         index = findfirst(node -> !_are_alternatives(node, struct_node), earlier)
         if !isnothing(index)
             line, _ = source_location(earlier[index])
@@ -37,7 +37,7 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
                 ctxt, this, name, "Struct '$name' is already defined at line $line"
             )
         end
-        definitions[key] = vcat(earlier, struct_node)
+        push!(earlier, struct_node)
     end
     return nothing
 end
