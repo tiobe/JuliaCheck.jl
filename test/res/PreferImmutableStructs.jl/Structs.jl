@@ -152,3 +152,55 @@ end
 # A bare assignment operator in quoted code is a token without operands, not an assignment.
 # The same holds for the dotted and the updating forms.
 ASSIGNMENT_OPERATORS = (:(=), :(.=), :(+=), :(-=))
+
+# Not reported: a field is the variable of a `for` loop, a comprehension or a generator, which
+# assigns it on each pass. It is not parsed as an `=`, but it changes the field.
+mutable struct Walker
+    steps::Int
+end
+function walk!(walker)
+    for walker.steps in 1:3
+    end
+end
+
+mutable struct Runner
+    laps::Int
+end
+function run!(runner)
+    for runner.laps = 1:3
+    end
+end
+
+mutable struct Spot
+    row_index::Int
+    column_index::Int
+end
+function visit!(spot)
+    for (spot.row_index, spot.column_index) in [(1, 2), (3, 4)]
+    end
+end
+
+mutable struct Gauge
+    reading::Int
+end
+sample!(gauge) = [0 for gauge.reading in 1:3]
+
+# Not reported: a splat in the targets of an assignment is assigned as well.
+mutable struct Queue
+    pending::Tuple
+end
+function drain!(queue, values)
+    (first_value, queue.pending...) = values
+    return first_value
+end
+
+# A loop variable that is not a field does not change any field, and neither does the operator
+# `in`: the struct is reported, even though a variable and a field have the same name.
+mutable struct Tally  # Bad
+    total::Int
+end
+function count_up(tally, values)
+    for total in values
+    end
+    return tally.total in values
+end

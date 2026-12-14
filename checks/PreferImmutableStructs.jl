@@ -69,9 +69,9 @@ function _is_mutability_needing_call(node)::Bool
 end
 
 """
-The names of the fields that are assigned, in the whole tree below `root`. Broadcast
-assignments (`point.x .= v`, `point.x .+= v`) are not included, as they change the contents
-of `x`, not `x` itself.
+The names of the fields that are assigned, in the whole tree below `root`, including the
+variable of a `for` loop. Broadcast assignments (`point.x .= v`, `point.x .+= v`) are not
+included, as they change the contents of `x`, not `x` itself.
 """
 function _assigned_fields(root::SyntaxNode)::Set{String}
     assignments = find_descendants(_is_reassignment, root)
@@ -80,10 +80,17 @@ function _assigned_fields(root::SyntaxNode)::Set{String}
 end
 
 """
-Whether the node is an assignment that gives a new value to its left-hand side. A bare
-operator, as in `:(=)` or `:(+=)`, has the same kind but is a token without operands.
+Whether the node is an assignment that gives a new value to its left-hand side: `=`, an
+updating assignment such as `+=`, or the `in` of a `for` loop or a comprehension, as in
+`for point.x in 1:3`, which assigns the loop variable on each pass. A loop is not parsed as an
+`=`. A bare operator, as in `:(=)` or `:(+=)`, has the same kind but is a token without operands,
+and so is the operator `in` of an expression like `x in values`. Only the `in` of a loop has an
+`iteration` as parent.
 """
 function _is_reassignment(node)::Bool
+    if kind(node) == K"in"
+        return !is_leaf(node) && !isnothing(node.parent) && kind(node.parent) == K"iteration"
+    end
     return kind(node) in KSet"= op=" && !is_leaf(node) && !is_dotted(node)
 end
 

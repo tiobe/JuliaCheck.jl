@@ -523,6 +523,10 @@ end
         @test assigned("point.x::Int = 1") == ["x"]
         @test assigned("point.x, line.slope, total = 1, 2, 3") == ["x", "slope"]
         @test assigned("(point.x, (line.slope, total)) = (1, (2, 3))") == ["x", "slope"]
+        # A splat in the targets assigns the field as well, as in `(first, point.rest...) = values`.
+        @test assigned("(point.x, line.rest...) = (1, 2, 3)") == ["x", "rest"]
+        @test assigned("(total, point.rest...) = (1, 2, 3)") == ["rest"]
+        @test isempty(assigned("(total, rest...) = (1, 2, 3)"))
         # Not a field: a variable, or the contents of a field. `point.origin.x = 1` assigns
         # `x` of the origin, not `origin`.
         @test isempty(assigned("total = 1"))

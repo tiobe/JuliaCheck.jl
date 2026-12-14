@@ -206,6 +206,7 @@ The names of the fields that the left-hand side `lhs` of an assignment gives a v
 Examples:
 * `point.x` returns `["x"]`
 * `point.x::Int, line.slope, total` returns `["x", "slope"]`
+* `point.x, line.rest...` returns `["x", "rest"]`: a splat assigns the field too.
 * `point.coordinates[1]` returns `[]` and `point.origin.x` returns `["x"]`: they change the
   contents of a field (`coordinates`, `origin`), not the field itself.
 """
@@ -214,7 +215,7 @@ function get_assigned_field_names(lhs::SyntaxNode)::Vector{String}
         return [string(last(children(lhs)))]
     elseif kind(lhs) == K"tuple"
         return mapreduce(get_assigned_field_names, vcat, children(lhs); init=String[])
-    elseif kind(lhs) == K"::"
+    elseif kind(lhs) in KSet":: ..."
         return get_assigned_field_names(first(children(lhs)))
     end
     return String[]

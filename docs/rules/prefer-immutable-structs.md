@@ -16,7 +16,7 @@ The rule cannot tell in general what a struct needs, and reporting every `mutabl
 - Not reported:
   - a struct with a `const` field, which is the way to be partially immutable, or with an `@atomic` field, which exists to be changed;
   - a struct without fields, like `mutable struct Token end`: it is an identity token or a sentinel;
-  - a struct with a field that is assigned in the same file, by `point.x = value`, `point.x += value`, `point.x::T = value`, or a tuple such as `point.x, total = 1, 2`, also inside a macro call such as `@inbounds`. Only one of the fields has to be assigned;
+  - a struct with a field that is assigned in the same file, by `point.x = value`, `point.x += value`, `point.x::T = value`, a tuple such as `point.x, total = 1, 2` (also with a splat, as in `total, point.rest... = values`), or as the variable of a loop, as in `for point.x in 1:3` (also in a comprehension), also inside a macro call such as `@inbounds`. Only one of the fields has to be assigned;
   - any struct in a file that calls `setfield!` or `setproperty!`, also as `Base.setfield!`, or one of their variants `modifyfield!`, `swapfield!`, `replacefield!`, `setfieldonce!`, `modifyproperty!`, `swapproperty!`, `replaceproperty!` and `setpropertyonce!`, because there is no telling which struct is changed. These do not need an `@atomic` field;
   - any struct in a file that calls `finalizer` or `pointer_from_objref`, because both fail on an immutable struct (`finalizer(close, handle)` is the usual way to release a resource) and the call does not say which struct it is used on;
   - a struct in quoted code (`quote` or `@eval`): it is a template, not a definition.
