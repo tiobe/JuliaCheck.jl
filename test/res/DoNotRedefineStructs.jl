@@ -84,6 +84,53 @@ end
     end
 end
 
+# Bad: nested alternatives are alternatives of each other, but not of the struct above
+struct Region
+    code::String
+end
+
+if isdefined(Main, :EXTENDED)
+    if Sys.iswindows()
+        struct Region  # Bad: redefines the struct defined above
+            code::Char
+        end
+    else
+        struct Region  # Bad: also redefines the struct defined above, and only that one
+            code::Symbol
+        end
+    end
+end
+
+# Bad: two definitions in the same branch; the else branch is an alternative to both
+if Sys.iswindows()
+    struct Zone
+        offset::Int
+    end
+
+    struct Zone  # Bad: same branch as the definition above
+        offset::Float64
+    end
+else
+    struct Zone
+        offset::Symbol
+    end
+end
+
+# Bad: a definition after an if is not an alternative to the definitions in the if
+if Sys.iswindows()
+    struct Item
+        sku::Int
+    end
+else
+    struct Item
+        sku::String
+    end
+end
+
+struct Item  # Bad: redefines the struct of the if, whichever branch was taken
+    sku::Symbol
+end
+
 # Good: every struct has one definition
 struct Product
     name::String
@@ -135,6 +182,33 @@ elseif Sys.isapple()
 else
     struct Platform
         path_separator::Symbol
+    end
+end
+
+# Good: the definition is chosen in ifs that are nested in the branches of another if
+if Sys.iswindows()
+    if Sys.WORD_SIZE == 64
+        struct Currency
+            cents::Int64
+        end
+    else
+        struct Currency
+            cents::Int32
+        end
+    end
+elseif Sys.isapple()
+    struct Currency
+        cents::Float64
+    end
+else
+    if isdefined(Main, :EXTENDED)
+        struct Currency
+            cents::BigInt
+        end
+    else
+        struct Currency
+            cents::Symbol
+        end
     end
 end
 

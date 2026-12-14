@@ -55,3 +55,27 @@ DoNotRedefineStructs.jl(82, 12):
 Do not redefine structs.
 Rule: do-not-redefine-structs. Severity: 3
 
+DoNotRedefineStructs.jl(94, 16):
+        struct Region  # Bad: redefines the struct defined above
+#              └────┘ ── Struct 'Region' is already defined at line 88.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(98, 16):
+        struct Region  # Bad: also redefines the struct defined above, and only that one
+#              └────┘ ── Struct 'Region' is already defined at line 88.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(110, 12):
+    struct Zone  # Bad: same branch as the definition above
+#          └──┘ ── Struct 'Zone' is already defined at line 106.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(130, 8):
+struct Item  # Bad: redefines the struct of the if, whichever branch was taken
+#      └──┘ ── Struct 'Item' is already defined at line 121.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
