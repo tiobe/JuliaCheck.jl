@@ -12,6 +12,7 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
 
 - A global variable with a name that is not made only of uppercase letters, digits and underscores. The report is on the declaration of the variable, once, and not on the assignments that follow.
 - Local variables, fields (`object.field = 1`) and elements (`dictionary["a"] = 1`) are not reported.
+- A named union, like `const MyUnion = Union{Int, Missing}`, is not reported: it is a type, and `unions-upper-camel-case` applies to it. Other type aliases, like `const IntVector = Vector{Int}`, are reported.
 
 ## Examples
 

@@ -119,6 +119,7 @@ Follow the link of a rule to read it.
 |[`too-many-types-in-unions`](docs/rules/too-many-types-in-unions.md)|Too many types in Unions|
 |[`type-names-upper-camel-case`](docs/rules/type-names-upper-camel-case.md)|Type names should be in "UpperCamelCase"|
 |[`underscore-prefix-for-private-functions`](docs/rules/underscore-prefix-for-private-functions.md)|Private functions are prefixed with one underscore _ character|
+|[`unions-upper-camel-case`](docs/rules/unions-upper-camel-case.md)|Unions should be implemented in UpperCamelCase|
 |[`use-american-english`](docs/rules/use-american-english.md)|Comments should be in the American-English language|
 |[`use-eachindex-to-iterate-indices`](docs/rules/use-eachindex-to-iterate-indices.md)|Use eachindex() instead of a constructed range for iteration over a collection|
 |[`use-isinf-to-check-for-infinite`](docs/rules/use-isinf-to-check-for-infinite.md)|Use isinf to check for infinite values|

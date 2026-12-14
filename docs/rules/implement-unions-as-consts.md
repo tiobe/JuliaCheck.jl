@@ -42,4 +42,4 @@ end
 
 ## Notes
 
-- The name of such an alias should be in upper camel case, like `MaybeInt`.
+- The name of such an alias should be in upper camel case, like `MaybeInt`. The rule `unions-upper-camel-case` checks it.
