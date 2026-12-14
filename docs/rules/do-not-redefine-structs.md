@@ -57,3 +57,4 @@ end
 ## Notes
 
 - The rule checks one file at a time, so a struct that is defined again in another file is not found.
+- The rule expects code that the Julia compiler accepts. A `struct` inside a function body is a syntax error in Julia (`"struct" expression not at top level`), so it is not a case the rule handles: two structs with the same name in different functions are reported as a redefinition, with a message that does not describe the real problem.
