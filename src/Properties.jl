@@ -1,7 +1,8 @@
 module Properties
 
-import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
-    head, is_dotted, is_leaf, kind, numchildren, sourcetext, span, untokenize, JuliaSyntax as JS
+import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str, MUTABLE_FLAG,
+    has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span, untokenize,
+    JuliaSyntax as JS
 
 export AnyTree, NullableNode, MAX_LINE_LENGTH,
 
@@ -12,15 +13,16 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_assignee, get_call_name_from_call_node, get_flattened_fn_arg_nodes,
     get_func_arguments, get_func_body, get_func_name,
     get_imported_pkg, get_iteration_parts, get_module_name, get_number,
-    get_string_arg, get_string_fn_args, get_struct_members, get_struct_name,
-    get_var_from_assignment,
+    get_string_arg, get_string_fn_args, get_struct_field_names, get_struct_members,
+    get_struct_name, get_var_from_assignment,
 
     haschildren, increase_counters, infix_operator_name,
     is_abstract, is_array_assignment, is_array_indx, is_assignment, is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_mutating_call, is_named_union, is_operator, is_range, is_root_node, is_separator, is_stop_point,
+    is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator, is_range,
+    is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
@@ -77,6 +79,11 @@ is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"
 is_struct(node::AnyTree)::Bool = kind(node) == K"struct"
+
+"Whether the node is a `mutable struct`, as opposed to a plain `struct`."
+function is_mutable_struct(node::AnyTree)::Bool
+    return is_struct(node) && has_flags(head(node), MUTABLE_FLAG)
+end
 is_abstract(node::AnyTree)::Bool = kind(node) == K"abstract"
 is_array_indx(node::AnyTree)::Bool = kind(node) == K"ref"
 is_vect(node::AnyTree)::Bool = kind(node) == K"vect"
@@ -325,6 +332,29 @@ function get_struct_members(node::SyntaxNode)::Vector{SyntaxNode}
     end
     # Return the children of that [block] node:
     return children(children(node)[2])
+end
+
+"""
+The names of the fields of a struct, in the order of declaration. Inner constructors are not
+fields and are left out. A field may be preceded by a docstring, by `const` or by `@atomic`,
+and followed by a type annotation or, with `@kwdef`, by a default value.
+"""
+function get_struct_field_names(node::SyntaxNode)::Vector{String}
+    names = filter(!isnothing, map(_get_field_name, get_struct_members(node)))
+    return convert(Vector{String}, names)
+end
+
+function _get_field_name(member::SyntaxNode)::NullableString
+    if kind(member) == K"Identifier"
+        return string(member)
+    elseif kind(member) in KSet"doc macrocall" && numchildren(member) >= 1
+        # The declaration comes last, after the docstring or the macro name (`@atomic`).
+        return _get_field_name(last(children(member)))
+    elseif kind(member) in KSet"const = ::" && numchildren(member) >= 1
+        # The name comes first, before the type annotation or the default value (`@kwdef`).
+        return _get_field_name(first(children(member)))
+    end
+    return nothing
 end
 
 function get_module_name(node::SyntaxNode)::NodeAndString

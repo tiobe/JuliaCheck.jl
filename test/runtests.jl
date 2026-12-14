@@ -457,6 +457,62 @@ end
     end
 end
 
+@testitem "Struct and field helpers" begin
+    using JuliaSyntax: SyntaxNode, parseall, children, kind, @K_str, @KSet_str
+    include("../src/Properties.jl"); using .Properties: get_struct_field_names, is_mutable_struct
+    include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: find_descendants,
+        get_assigned_field_names
+
+    # Parse the whole input, as the checker does: the statements then have the file as parent.
+    make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
+    "The first node in `code` that is a struct."
+    struct_node(code::String) = first(find_descendants(n -> kind(n) == K"struct", make_node(code)))
+    "The left-hand side of the first assignment (`=` or an updating operator like `+=`) in `code`."
+    function lhs_of_assignment(code::String)::SyntaxNode
+        assignment = first(find_descendants(n -> kind(n) in KSet"= op=", make_node(code)))
+        return first(children(assignment))
+    end
+
+    @testset "is_mutable_struct" begin
+        for code in ["mutable struct A end", "mutable struct A{T} <: B{T}\n x::T\nend",
+                     "Base.@kwdef mutable struct A\n x::Int = 1\nend"]
+            @test is_mutable_struct(struct_node(code))
+        end
+        for code in ["struct A end", "struct A{T} <: B{T}\n x::T\nend",
+                     "Base.@kwdef struct A\n x::Int = 1\nend"]
+            @test !is_mutable_struct(struct_node(code))
+        end
+        @test !is_mutable_struct(make_node("abstract type A end"))
+    end
+
+    @testset "get_struct_field_names" begin
+        field_names(code::String) = get_struct_field_names(struct_node(code))
+        @test field_names("struct A\n a\n b::Int\n c::Vector{T}\nend") == ["a", "b", "c"]
+        @test field_names("struct A end") == []
+        # A docstring, `const`, `@atomic` and a default value do not hide the name.
+        @test field_names("mutable struct A\n \"doc\" a::Int\n const b\n @atomic c::Int\nend") ==
+            ["a", "b", "c"]
+        @test field_names("Base.@kwdef mutable struct A\n a::Int = 1\n b = 2\n const c::Int = 3\nend") ==
+            ["a", "b", "c"]
+        # Inner constructors are not fields.
+        @test field_names("struct A\n a::Int\n A() = new(1)\n function A(x)\n new(x)\n end\nend") ==
+            ["a"]
+    end
+
+    @testset "get_assigned_field_names" begin
+        assigned(code::String) = get_assigned_field_names(lhs_of_assignment(code))
+        @test assigned("x.f = 1") == ["f"]
+        @test assigned("x.f += 1") == ["f"]
+        @test assigned("x.f::Int = 1") == ["f"]
+        @test assigned("x.f, y.g, z = 1, 2, 3") == ["f", "g"]
+        @test assigned("(x.f, (y.g, z)) = (1, (2, 3))") == ["f", "g"]
+        # Not a field: a variable, or the contents of a field. `x.f.g = 1` assigns `g`, not `f`.
+        @test isempty(assigned("x = 1"))
+        @test isempty(assigned("x.f[1] = 1"))
+        @test assigned("x.f.g = 1") == ["g"]
+    end
+end
+
 @testitem "Violation Printers" begin
     import IOCapture
 

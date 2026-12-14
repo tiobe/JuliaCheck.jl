@@ -201,6 +201,25 @@ function get_all_assignees(node::SyntaxNode)::Vector{SyntaxNode}
 end
 
 """
+The names of the fields that the left-hand side `lhs` of an assignment gives a value to.
+
+Examples:
+* `x.f` returns `["f"]`
+* `x.f::Int, y.g, z` returns `["f", "g"]`
+* `x.f[1]` and `x.f.g` return `[]` and `["g"]`: they change the contents of `f`, not `f`.
+"""
+function get_assigned_field_names(lhs::SyntaxNode)::Vector{String}
+    if kind(lhs) == K"." && numchildren(lhs) == 2 && kind(children(lhs)[2]) == K"Identifier"
+        return [string(children(lhs)[2])]
+    elseif kind(lhs) == K"tuple"
+        return reduce(vcat, map(get_assigned_field_names, children(lhs)); init=String[])
+    elseif kind(lhs) == K"::" && numchildren(lhs) >= 1
+        return get_assigned_field_names(first(children(lhs)))
+    end
+    return String[]
+end
+
+"""
 Whether this node introduces a new scope.
 See https://docs.julialang.org/en/v1/manual/variables-and-scoping/
 """
