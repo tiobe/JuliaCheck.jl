@@ -1,0 +1,31 @@
+# `single-space-after-commas-and-semicolons`
+
+Commas and semicolons are followed, but not preceded, by a space.
+
+Severity: 7
+
+## Goal
+
+A comma or semicolon that is followed by one space, and not preceded by one, is the usual typographic style. It makes lists of arguments and elements easy to read.
+
+## What is reported
+
+- Whitespace before a comma or a semicolon ("Unexpected whitespace").
+- No space, or more than one space, after a comma or a semicolon ("Expected single whitespace").
+- Commas and semicolons in strings and comments are not checked, nor is whitespace that contains a line break.
+
+## Examples
+
+**Bad style:**
+
+```julia
+print_pair(first ,second)
+print_pair("first" ;bold=true)
+```
+
+**Good style:**
+
+```julia
+print_pair(first, second)
+print_pair("first"; bold=true)
+```
