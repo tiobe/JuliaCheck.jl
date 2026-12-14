@@ -2,7 +2,7 @@ module LineHelpers
 
 using JuliaSyntax: SourceFile
 
-export source_lines, byte_range_from_char
+export source_lines, byte_range_from_char, trimmed_line_range, is_blank_line
 
 """
 Return the lines of `source` as a lazy iterator of `(line_nr, text)` tuples, to loop over
@@ -44,6 +44,22 @@ ranges are what `report_violation` expects, but rules usually reason in characte
 function byte_range_from_char(line::SubString, char_nr::Int)::UnitRange{Int}
     first_byte = nextind(line, 0, char_nr)
     return (line.offset + first_byte):(line.offset + ncodeunits(line))
+end
+
+"""
+Return the byte range in the source code of line `line_nr`, without the whitespace at its
+start and end, and without the line terminator. The range is empty if the line is blank.
+"""
+function trimmed_line_range(source::SourceFile, line_nr::Int)::UnitRange{Int}
+    starts = source.line_starts
+    line = SubString(source.code, starts[line_nr], prevind(source.code, starts[line_nr+1]))
+    first_byte = starts[line_nr] + ncodeunits(line) - ncodeunits(lstrip(line))
+    return first_byte:(first_byte + ncodeunits(strip(line)) - 1)
+end
+
+"Whether line `line_nr` of `source` is empty, or has nothing but whitespace."
+function is_blank_line(source::SourceFile, line_nr::Int)::Bool
+    return isempty(trimmed_line_range(source, line_nr))
 end
 
 end # module LineHelpers

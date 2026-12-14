@@ -1,7 +1,9 @@
 module BlankLinesNearSelectedReservedWords
 
-using JuliaSyntax: Kind, SHORT_FORM_FUNCTION_FLAG, SourceFile, first_byte, has_flags, head,
-    last_byte
+using JuliaSyntax: Kind, SHORT_FORM_FUNCTION_FLAG, first_byte, has_flags, head, last_byte,
+    source_line
+using ...LineHelpers: is_blank_line, trimmed_line_range
+using ...SyntaxNodeHelpers: spans_lines, unwrap_statement
 
 include("_common.jl")
 
@@ -46,24 +48,26 @@ function _check_pair(
     this::Check, ctxt::AnalysisContext, before::SyntaxNode, after::SyntaxNode
 )::Nothing
     source = after.source
-    last_line = _line_of(source, last_byte(before))
-    first_line = _line_of(source, first_byte(after))
+    last_line = source_line(source, last_byte(before))
+    first_line = source_line(source, first_byte(after))
     if first_line <= last_line
         return nothing  # Statements on the same line, as in `a; b`, have no gap to check.
     end
-    blanks = [_is_blank(source, line) for line in (last_line + 1):(first_line - 1)]
+    blanks = [is_blank_line(source, line) for line in (last_line + 1):(first_line - 1)]
     before_kind, after_kind = _block_kind(before), _block_kind(after)
     involves_block = before_kind != K"None" || after_kind != K"None"
 
+    message = nothing
     if !any(blanks) && _needs_empty_line(before_kind, after_kind)
         message = after_kind == K"None" ?
             "Insert an empty line after the multiline block above" :
             "Insert an empty line before this multiline block"
-        _report_first_line(this, ctxt, after, message)
-    elseif involves_block && _has_run(blanks, 2)
-        _report_first_line(
-            this, ctxt, after, "Use a single empty line around a multiline block"
-        )
+    elseif involves_block && any(blanks[1:end-1] .& blanks[2:end])
+        message = "Use a single empty line around a multiline block"
+    end
+
+    if !isnothing(message)
+        report_violation(ctxt, this, trimmed_line_range(source, first_line), message)
     end
     return nothing
 end
@@ -81,60 +85,14 @@ end
 
 """
 The kind of the block that `statement` is, or `K"None"` if it is not a multiline block.
-
-A block can be wrapped in a docstring or in macro calls, and `f() do ... end` is a `call`
-with the `do` block as its last child. A function in the short form `f(x) = x` is no block.
+A function in the short form `f(x) = x` is no block.
 """
 function _block_kind(statement::SyntaxNode)::Kind
-    source = statement.source
-    if _line_of(source, first_byte(statement)) == _line_of(source, last_byte(statement))
-        return K"None"
-    end
-
-    node = statement
-    while numchildren(node) > 0 && kind(node) in KSet"doc macrocall"
-        node = children(node)[end]
-    end
-
-    if kind(node) == K"call" && numchildren(node) > 0 && kind(children(node)[end]) == K"do"
-        node = children(node)[end]
-    end
+    node = unwrap_statement(statement)
     is_function = kind(node) == K"function"
     is_short_form = is_function && has_flags(head(node), SHORT_FORM_FUNCTION_FLAG)
-    return kind(node) in BLOCK_KINDS && !is_short_form ? kind(node) : K"None"
-end
-
-"Report the first line of the code of `node`, without the whitespace around it."
-function _report_first_line(
-    this::Check, ctxt::AnalysisContext, node::SyntaxNode, message::String
-)::Nothing
-    code = node.source.code
-    start = first_byte(node)
-    line_end = something(findnext('\n', code, start), ncodeunits(code) + 1) - 1
-    text = rstrip(SubString(code, start, line_end))
-    stop = start + ncodeunits(text) - 1
-    report_violation(ctxt, this, start:stop, message)
-    return nothing
-end
-
-_line_of(source::SourceFile, byte::Int)::Int = first(source_location(source, byte))
-
-function _is_blank(source::SourceFile, line::Int)::Bool
-    starts = source.line_starts
-    text = SubString(source.code, starts[line], prevind(source.code, starts[line+1]))
-    return all(isspace, text)
-end
-
-"Whether `flags` has at least `min_run` consecutive `true` values."
-function _has_run(flags::Vector{Bool}, min_run::Int)::Bool
-    run = 0
-    for flag in flags
-        run = flag ? run + 1 : 0
-        if run >= min_run
-            return true
-        end
-    end
-    return false
+    is_block = spans_lines(statement) && kind(node) in BLOCK_KINDS && !is_short_form
+    return is_block ? kind(node) : K"None"
 end
 
 end # module BlankLinesNearSelectedReservedWords

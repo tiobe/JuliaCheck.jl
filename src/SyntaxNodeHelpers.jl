@@ -2,11 +2,13 @@ module SyntaxNodeHelpers
 
 using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_location, is_operator,
     is_infix_op_call, is_prefix_op_call, byte_range, is_leaf
+using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator
 
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value, find_node_at_position
 export chained_operators, infix_operands, is_chain_head, leftmost_operand
+export unwrap_statement, spans_lines
 export SpecialValue
 
 const AnyTree = Union{SyntaxNode, GreenNode}
@@ -91,6 +93,31 @@ function leftmost_operand(node::SyntaxNode, is_chained::Function)::SyntaxNode
         node = first(children(node))
     end
     return node
+end
+
+"""
+Return the construct that `statement` is made of, looking through a docstring, macro calls,
+and the call of a `do` block. That is the `function` in a documented `@inline function ...`,
+the `do` node in `foreach(items) do item ... end`, and `x` in `@show x`: a macro call is
+looked through to its last argument. Any other statement is returned as it is.
+"""
+function unwrap_statement(statement::SyntaxNode)::SyntaxNode
+    node = statement
+    while numchildren(node) > 0 && kind(node) in KSet"doc macrocall"
+        node = children(node)[end]
+    end
+
+    if kind(node) == K"call" && numchildren(node) > 0 && kind(children(node)[end]) == K"do"
+        return children(node)[end]
+    end
+    return node
+end
+
+"Whether the code of `node` is on more than one line."
+function spans_lines(node::SyntaxNode)::Bool
+    first_line = source_line(node.source, first_byte(node))
+    last_line = source_line(node.source, last_byte(node))
+    return first_line < last_line
 end
 
 """ Identifiers representing Infinity. """
