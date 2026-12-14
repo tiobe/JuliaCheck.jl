@@ -134,12 +134,20 @@ Whether `node` declares a named union: a `const` assignment of a `Union{...}`, l
 `const MyUnion = Union{Int64, Missing}` or `const Optional{T} = Union{T, Nothing}`. The
 forms `global const` and `const global` count as well, and so does a union with `where`
 clauses, like `const Optional = Union{T, Nothing} where T`.
-Only a single name is recognized: `const A, B = Union{...}, Union{...}` is not.
+Only a single name is recognized: a tuple of names, as in `const A, B = Union{...}`, is not, and
+neither is a left side without a name, as in the malformed `const 1 = Union{...}`. Hence
+`get_assignee` always finds the name of a named union.
 """
 function is_named_union(node::SyntaxNode)::Bool
     # The parser gives an `=` with children a left and a right side, also in malformed code. The
     # right side is read by index below, so check it here instead of relying on the parser.
     if !is_assignment(node) || numchildren(node) != 2
+        return false
+    end
+    # Julia accepts `const 1 = ...` and `const ((),) = ...` when it parses, and rejects or fails on
+    # them later. Neither has a name to check, and a tuple has several of them.
+    target = first(children(node))
+    if kind(target) == K"tuple" || isnothing(find_lhs_of_kind(K"Identifier", target))
         return false
     end
     parent = node.parent

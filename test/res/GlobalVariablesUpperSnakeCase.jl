@@ -70,3 +70,6 @@ const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it 
 
 # The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
 ASSIGNMENT_OPERATOR = :(=) # Good
+
+# A tuple of names is not a named union, so this rule reports each of the names.
+const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a named union

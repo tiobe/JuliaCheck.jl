@@ -51,3 +51,12 @@ module Inner
     const inner_union = Union{Int64, Missing} # Bad
     const InnerUnion = Union{Int64, Missing} # Good
 end
+
+# A tuple of names is not a named union either, also when the value is a single union (it fails at
+# run time, because a union cannot be iterated). Neither is a left side without a name, which Julia
+# rejects. None of them is checked, and none of them may make the check fail.
+const tuple_first, tuple_second = Union{Int64, Missing} # Not checked
+const (paren_first, paren_second) = Union{Int64, Missing} # Not checked
+const 1 = Union{Int64, Missing} # Not checked: malformed
+const "text" = Union{Int64, Missing} # Not checked: malformed
+const ((),) = Union{Int64, Missing} # Not checked: malformed

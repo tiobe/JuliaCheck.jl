@@ -40,6 +40,6 @@ const OptionalValue{T} = Union{T, Nothing}
 ## Notes
 
 - The test for UpperCamelCase is the one of `type-names-upper-camel-case`. Like that rule, it reports a name with two capital letters in a row, such as `JSONValue`.
-- Only a single name is checked: with `const A, B = Union{...}, Union{...}`, none of the names is reported.
+- Only a single name is checked. A tuple of names, as in `const A, B = Union{...}, Union{...}`, is not: none of the names is reported.
 - `global-variables-upper-snake-case` does not report a named union, because this rule applies to it. Other type aliases, like `const IntVector = Vector{Int}`, are still reported by that rule.
 - See also `implement-unions-as-consts`, `too-many-types-in-unions` and `type-names-upper-camel-case`.

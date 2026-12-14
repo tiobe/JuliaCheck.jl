@@ -441,8 +441,17 @@ end
                      "const A = Union where T"]
             @test !is_named_union(first(equals_nodes(code)))
         end
-        # Known limitation: only a single name is recognized, not a tuple of names and values.
-        @test !is_named_union(first(equals_nodes("const A, B = Union{Int, Missing}, Union{Int, Nothing}")))
+        # Known limitation: only a single name is recognized, not a tuple of names, whatever the value.
+        for code in ["const A, B = Union{Int, Missing}, Union{Int, Nothing}",
+                     "const A, B = Union{Int, Missing}", "const (A, B) = Union{Int, Missing}",
+                     "const (A,) = Union{Int, Missing}", "global const A, B = Union{Int, Missing}"]
+            @test !is_named_union(first(equals_nodes(code)))
+        end
+        # Malformed code that parses, but has no name on the left: `get_assignee` would throw on it.
+        for code in ["const 1 = Union{Int, Missing}", "const \"s\" = Union{Int, Missing}",
+                     "const ((),) = Union{Int, Missing}"]
+            @test !is_named_union(first(equals_nodes(code)))
+        end
         # The bare `=` token has no children to look at: it must be rejected, not fail.
         @test !is_named_union(last(equals_nodes("const A = :(=)")))
     end

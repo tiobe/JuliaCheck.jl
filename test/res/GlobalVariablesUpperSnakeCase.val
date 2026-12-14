@@ -59,3 +59,15 @@ const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it 
 #     └───────────────┘ ── Variable 'not_a_union_alias' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(75, 7):
+const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a named union
+#     └──────────────┘ ── Variable 'first_union_name' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(75, 25):
+const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a named union
+#                       └───────────────┘ ── Variable 'second_union_name' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
