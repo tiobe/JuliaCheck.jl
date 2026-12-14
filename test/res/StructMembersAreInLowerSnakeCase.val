@@ -1,3 +1,4 @@
+
 >> Processing file 'StructMembersAreInLowerSnakeCase.jl'...
 
 StructMembersAreInLowerSnakeCase.jl(10, 5):
@@ -17,3 +18,34 @@ StructMembersAreInLowerSnakeCase.jl(12, 5):
 #   └────────────────┘ ── Field 'IntrafieldPosition' not in "lower_snake_case".
 Struct members should be in "lower_snake_case".
 Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(26, 5):
+    BadgeNumber::Int
+#   └─────────┘ ── Field 'BadgeNumber' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(27, 11):
+    const EmployeeName::String
+#         └──────────┘ ── Field 'EmployeeName' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(29, 11):
+    const HireDate::Int
+#         └──────┘ ── Field 'HireDate' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(30, 13):
+    @atomic VisitCount::Int
+#           └────────┘ ── Field 'VisitCount' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(33, 5):
+    RetryLimit::Int = 3
+#   └────────┘ ── Field 'RetryLimit' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+

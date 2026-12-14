@@ -10,7 +10,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
 
     fake_green_node, find_lhs_of_kind, first_child,
 
-    get_assignee, get_call_name_from_call_node, get_flattened_fn_arg_nodes,
+    get_assignee, get_call_name_from_call_node, get_field_name, get_flattened_fn_arg_nodes,
     get_func_arguments, get_func_body, get_func_name,
     get_imported_pkg, get_macro_name, get_iteration_parts, get_module_name, get_number,
     get_string_arg, get_string_fn_args, get_struct_field_names, get_struct_fields,
@@ -430,30 +430,32 @@ Examples:
 * `struct Token end` gives `[]`.
 """
 function get_struct_field_names(node::SyntaxNode)::Vector{String}
-    names = filter(!isnothing, map(_get_field_name, get_struct_fields(node)))
-    return convert(Vector{String}, names)
+    names = filter(!isnothing, map(get_field_name, get_struct_fields(node)))
+    return map(string, names)
 end
 
 """
-The name that a field declaration declares, or `nothing` when it does not declare one.
+The `Identifier` node with the name of a field, given its declaration as returned by
+`get_struct_fields`. `nothing` if the declaration has no name, such as a lone macro call.
 
-Examples:
-* `x`, `x::Int`, `const x::Int`, `@atomic x::Int` and, with `@kwdef`, `x = 1` all give `"x"`.
-* `var"odd name"::Int` gives `"odd name"`: `var"..."` writes a name that is not an identifier.
-* A function, as in an inner constructor, gives `nothing`.
+Examples, with the declaration as source text and the name that the returned node holds:
+* `x`, `x::Int`, `const x::Int`, `@atomic x::Int` and, with `@kwdef`, `x = 1` all give `x`.
+* `var"odd name"::Int` gives `odd name`: `var"..."` writes a name that is not an identifier.
+* `@atomic` alone, a macro call without a field after it, gives `nothing`, and so does a function,
+  as in an inner constructor.
 """
-function _get_field_name(declaration::SyntaxNode)::NullableString
+function get_field_name(declaration::SyntaxNode)::NullableNode
     if kind(declaration) == K"Identifier"
-        return string(declaration)
+        return declaration
     elseif kind(declaration) == K"var" && numchildren(declaration) == 1
         # `var"odd name"` wraps the name in a node of its own.
-        return _get_field_name(first(children(declaration)))
+        return get_field_name(first(children(declaration)))
     elseif kind(declaration) == K"macrocall"
         # The declaration comes after the macro name (`@atomic`).
-        return _get_field_name(last(children(declaration)))
+        return get_field_name(last(children(declaration)))
     elseif kind(declaration) in KSet"const = ::"
         # The name comes before the type annotation or the default value (`@kwdef`).
-        return _get_field_name(first(children(declaration)))
+        return get_field_name(first(children(declaration)))
     end
     return nothing
 end
