@@ -43,3 +43,13 @@ end
 Base.@kwdef struct OptionsGood
     retry_limit::Int = 3
 end
+
+# `var"..."` writes a name that is not an identifier. It is the name inside that is checked.
+mutable struct OddNamesBad
+    var"OddName"::Int
+    @atomic var"AtomicOdd"::Int
+end
+mutable struct OddNamesGood
+    var"odd_name"::Int
+    @atomic var"atomic_odd"::Int
+end

@@ -11,6 +11,7 @@ One naming style for the fields of a struct makes code easier to read, and it ma
 ## What is reported
 
 - A field of a struct with an uppercase letter in its name. The report is on the name of the field.
+- The name is found whatever surrounds it: a docstring in front of the field, `const`, `@atomic` (also `Base.@atomic`), a type annotation, a default value (with `@kwdef`), and `var"..."`, which writes a name that is not an identifier.
 - Constructors inside the struct are not fields, and are not reported.
 
 ## Examples
@@ -24,12 +25,34 @@ struct Measurement
 end
 ```
 
+**Bad style:**
+
+```julia
+mutable struct Employee
+    "The badge number."
+    BadgeNumber::Int
+    const HireDate::Int
+    @atomic VisitCount::Int
+end
+```
+
 **Good style:**
 
 ```julia
 struct Measurement
     nominal_position::Float64
     intrafield_position::Float64
+end
+```
+
+**Good style:**
+
+```julia
+mutable struct Employee
+    "The badge number."
+    badge_number::Int
+    const hire_date::Int
+    @atomic visit_count::Int
 end
 ```
 

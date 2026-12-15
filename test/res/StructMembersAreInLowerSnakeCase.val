@@ -49,3 +49,14 @@ StructMembersAreInLowerSnakeCase.jl(33, 5):
 Struct members should be in "lower_snake_case".
 Rule: struct-members-are-in-lower-snake-case. Severity: 8
 
+StructMembersAreInLowerSnakeCase.jl(49, 9):
+    var"OddName"::Int
+#       └─────┘ ── Field 'OddName' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
+
+StructMembersAreInLowerSnakeCase.jl(50, 17):
+    @atomic var"AtomicOdd"::Int
+#               └───────┘ ── Field 'AtomicOdd' not in "lower_snake_case".
+Struct members should be in "lower_snake_case".
+Rule: struct-members-are-in-lower-snake-case. Severity: 8
