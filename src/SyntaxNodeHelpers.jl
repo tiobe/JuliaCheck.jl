@@ -201,6 +201,36 @@ function get_all_assignees(node::SyntaxNode)::Vector{SyntaxNode}
 end
 
 """
+The names of the fields that the left-hand side `lhs` of an assignment gives a value to.
+
+Examples, where the left-hand side is the part before the `=`:
+* `point.x = 1` returns `["x"]`.
+* `point.x::Int, line.slope, total = 1, 2, 3` returns `["x", "slope"]`: `total` is a variable.
+* `point.x, line.rest... = 1, 2, 3` returns `["x", "rest"]`: a splat assigns the field too.
+* `point.:x = 1` and `point.var"x" = 1` return `["x"]`: they are the same field as `point.x`.
+  `var"..."` is the way to write a name that is not an identifier, so `point.var"odd name" = 1`
+  returns `["odd name"]`.
+* `point.coordinates[1] = 1` returns `[]` and `point.origin.x = 1` returns `["x"]`: they change
+  the contents of a field (`coordinates`, `origin`), not the field itself.
+* `point.:(x + 1) = 1` returns `[]`: the name is computed, so it is not known.
+"""
+function get_assigned_field_names(lhs::SyntaxNode)::Vector{String}
+    if kind(lhs) == K"." && numchildren(lhs) > 0
+        name = last(children(lhs))
+        # `point.:x` and `point.var"x"` wrap the identifier in a `quote` or a `var` node.
+        if kind(name) in KSet"quote var" && numchildren(name) == 1
+            name = first(children(name))
+        end
+        return kind(name) == K"Identifier" ? [string(name)] : String[]
+    elseif kind(lhs) == K"tuple"
+        return mapreduce(get_assigned_field_names, vcat, children(lhs); init=String[])
+    elseif kind(lhs) in KSet":: ..."
+        return get_assigned_field_names(first(children(lhs)))
+    end
+    return String[]
+end
+
+"""
 Whether this node introduces a new scope.
 See https://docs.julialang.org/en/v1/manual/variables-and-scoping/
 """

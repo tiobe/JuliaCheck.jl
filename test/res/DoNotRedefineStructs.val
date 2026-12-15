@@ -1,0 +1,81 @@
+
+>> Processing file 'DoNotRedefineStructs.jl'...
+
+DoNotRedefineStructs.jl(6, 8):
+struct Customer  # Bad: second definition
+#      └──────┘ ── Struct 'Customer' is already defined at line 2.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(15, 8):
+struct Invoice  # Bad: redefines the mutable struct above
+#      └─────┘ ── Struct 'Invoice' is already defined at line 11.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(24, 8):
+struct Account <: AbstractAccount  # Bad: same name as the parametric struct above
+#      └─────┘ ── Struct 'Account' is already defined at line 20.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(33, 8):
+struct Shipment  # Bad: second definition
+#      └──────┘ ── Struct 'Shipment' is already defined at line 29.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(37, 8):
+struct Shipment  # Bad: third definition
+#      └──────┘ ── Struct 'Shipment' is already defined at line 29.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(48, 8):
+struct Tariff  # Bad: second definition in the module
+#      └────┘ ── Struct 'Tariff' is already defined at line 44.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(60, 12):
+    struct Warehouse  # Bad: redefines the struct defined above
+#          └───────┘ ── Struct 'Warehouse' is already defined at line 55.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(71, 12):
+    struct Supplier  # Bad: redefines the struct defined above
+#          └──────┘ ── Struct 'Supplier' is already defined at line 66.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(82, 12):
+    struct Delivery  # Bad: redefines the struct defined above
+#          └──────┘ ── Struct 'Delivery' is already defined at line 77.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(94, 16):
+        struct Region  # Bad: redefines the struct defined above
+#              └────┘ ── Struct 'Region' is already defined at line 88.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(98, 16):
+        struct Region  # Bad: also redefines the struct defined above, and only that one
+#              └────┘ ── Struct 'Region' is already defined at line 88.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(110, 12):
+    struct Zone  # Bad: same branch as the definition above
+#          └──┘ ── Struct 'Zone' is already defined at line 106.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+
+DoNotRedefineStructs.jl(130, 8):
+struct Item  # Bad: redefines the struct of the if, whichever branch was taken
+#      └──┘ ── Struct 'Item' is already defined at line 121.
+Do not redefine structs.
+Rule: do-not-redefine-structs. Severity: 3
+

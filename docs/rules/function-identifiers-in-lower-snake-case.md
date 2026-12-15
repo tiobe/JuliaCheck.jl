@@ -1,0 +1,43 @@
+# `function-identifiers-in-lower-snake-case`
+
+Function name should be written in "lower_snake_case".
+
+Severity: 8
+
+## Goal
+
+One naming style for functions makes code easier to read, and it matches the style of the Julia standard library: words in lower case, separated by underscores.
+
+## What is reported
+
+- A function whose name has an uppercase letter. Functions in the short form, like `GetName() = 1`, are included.
+- A method for a function of another module, like `Base.String(x::MyType)` or `A.B.C(x)`, is not reported, because its name is not yours to choose.
+- A constructor inside a struct is not reported, because it has the name of the type.
+
+## Examples
+
+**Bad style:**
+
+```julia
+function getBacon()::Nothing
+    return nothing
+end
+
+RetrieveBacon() = nothing
+```
+
+**Good style:**
+
+```julia
+function get_bacon()::Nothing
+    return nothing
+end
+
+retrieve_bacon() = nothing
+
+Base.String(item::Bacon) = "bacon"
+```
+
+## Notes
+
+- See also `type-names-upper-camel-case`.
