@@ -69,4 +69,8 @@ println(Int <: Number)
 function limit(shapes::Vector{<:AbstractShape})
     return length(shapes)
 end
+
+function pair(values::Dict{<:Number, <:AbstractString})
+    return length(values)
+end
 ```

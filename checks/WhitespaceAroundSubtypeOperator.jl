@@ -1,8 +1,8 @@
 module WhitespaceAroundSubtypeOperator
 
 using JuliaSyntax: byte_range, is_leaf, is_prefix_op_call, sourcetext
-using ...WhitespaceHelpers: NullableRange, find_whitespace_range, infix_operator_range,
-    operator_token_range
+using ...WhitespaceHelpers: NullableRange, find_whitespace_range, follows_comma,
+    infix_operator_range, operator_token_range
 
 include("_common.jl")
 
@@ -76,7 +76,7 @@ function _is_spaced_correctly(
     if !isempty(run) && '\n' in code[run]
         return true
     elseif is_unary
-        return isempty(run) || (is_before && code[prevind(code, first(run))] == ',')
+        return isempty(run) || (is_before && follows_comma(code, first(run)))
     end
     return !isempty(run) && code[run] == " "
 end
