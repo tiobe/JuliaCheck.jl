@@ -1,0 +1,99 @@
+
+>> Processing file 'BlankLinesNearSelectedReservedWords.jl'...
+
+BlankLinesNearSelectedReservedWords.jl(101, 1):
+function write_log()::Nothing  # Bad
+└──────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(108, 1):
+for i in 1:3  # Bad
+└─────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(111, 1):
+while false  # Bad
+└────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(120, 1):
+let sensor = 1  # Bad
+└───────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(127, 1):
+sensor = Sensor("a")  # Bad
+└─────────────────────────┘ ── Insert an empty line after the multiline block above.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(130, 1):
+function check_limit()::Bool  # Bad
+└─────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(137, 1):
+"Opens the sensor."  # Bad
+└────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(146, 1):
+function calibrate_sensor()::Nothing  # Bad
+└─────────────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(153, 1):
+@inline function fast_read()::Int  # Bad
+└──────────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(160, 1):
+@sync begin  # Bad
+└────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(163, 1):
+module Inner  # Bad
+└─────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(166, 1):
+macro twice(expr)  # Bad
+└──────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(196, 1):
+function write_second()::Nothing  # Bad
+└─────────────────────────────────────┘ ── Use a single empty line around a multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(206, 1):
+function write_fourth()::Nothing  # Bad
+└─────────────────────────────────────┘ ── Use a single empty line around a multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(174, 5):
+    foreach(readings) do reading  # Bad
+#   └─────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
+BlankLinesNearSelectedReservedWords.jl(184, 5):
+    function other_helper()::Nothing  # Bad
+#   └─────────────────────────────────────┘ ── Insert an empty line before this multiline block.
+Insert one empty line around a multiline block.
+Rule: blank-lines-near-selected-reserved-words. Severity: 7
+
