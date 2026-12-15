@@ -1,7 +1,8 @@
 module Properties
 
 import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
-    head, is_dotted, is_leaf, kind, numchildren, sourcetext, span, untokenize, JuliaSyntax as JS
+    MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
+    untokenize, JuliaSyntax as JS
 
 export AnyTree, NullableNode, MAX_LINE_LENGTH,
 
@@ -11,16 +12,17 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
 
     get_assignee, get_call_name_from_call_node, get_flattened_fn_arg_nodes,
     get_func_arguments, get_func_body, get_func_name,
-    get_imported_pkg, get_iteration_parts, get_module_name, get_number,
-    get_string_arg, get_string_fn_args, get_struct_members, get_struct_name,
-    get_var_from_assignment,
+    get_imported_pkg, get_macro_name, get_iteration_parts, get_module_name, get_number,
+    get_string_arg, get_string_fn_args, get_struct_field_names, get_struct_fields,
+    get_struct_members, get_struct_name, get_var_from_assignment,
 
     haschildren, increase_counters, infix_operator_name,
     is_abstract, is_array_assignment, is_array_indx, is_assignment, is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
-    is_import, is_include, is_infix_operator, is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_mutating_call, is_named_union, is_operator, is_range, is_root_node, is_separator, is_stop_point,
+    is_import, is_include, is_infix_operator, is_interpolated, is_literal_number, is_loop, is_lower_snake, is_macro,
+    is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator,
+    is_quoted_code, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
@@ -77,6 +79,16 @@ is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"
 is_struct(node::AnyTree)::Bool = kind(node) == K"struct"
+"""
+Whether `node` is a `mutable struct`.
+
+Examples:
+* `mutable struct Counter; n::Int; end` is mutable.
+* `struct Point; x::Int; end` is not, and neither is `abstract type Shape end`.
+"""
+function is_mutable_struct(node::AnyTree)::Bool
+    return is_struct(node) && has_flags(head(node), MUTABLE_FLAG)
+end
 is_abstract(node::AnyTree)::Bool = kind(node) == K"abstract"
 is_array_indx(node::AnyTree)::Bool = kind(node) == K"ref"
 is_vect(node::AnyTree)::Bool = kind(node) == K"vect"
@@ -99,10 +111,50 @@ function is_root_node(node::AnyTree)::Bool
     return isnothing(node.parent)
 end
 
+"""
+The name of the macro that a macro call invokes, as written after the last dot: it is the same
+with and without the module that qualifies it. It is `nothing` for a node that is not a macro
+call.
+
+Examples:
+* `@eval f()` and `Base.@eval f()` both give `"@eval"`.
+* `@atomic count::Int` and `Base.@atomic count::Int` both give `"@atomic"`.
+* `Base.Threads.@spawn work()` gives `"@spawn"`.
+* `f(x)` gives `nothing`: it is a function call.
+"""
+function get_macro_name(node::AnyTree)::NullableString
+    if kind(node) != K"macrocall" || !haschildren(node)
+        return nothing
+    end
+    name = first(children(node))
+    # A qualified name is a `.` node with the name of the macro last, as in `(. Base @eval)`.
+    while kind(name) == K"." && haschildren(name)
+        name = last(children(name))
+    end
+    return string(name)
+end
+
+"""
+Whether `node` calls the macro `@eval`, qualified or not.
+
+Examples:
+* `@eval struct Point end`, `Base.@eval struct Point end` and `Core.@eval f()` are eval calls.
+* `@evalpoly x 1 2` and `eval(:(x + 1))` are not: another macro, and a function.
+"""
 function is_eval_call(node::AnyTree)::Bool
-    return kind(node) == K"macrocall" &&
-            haschildren(node) &&
-            string(children(node)[1]) == "@eval"
+    return get_macro_name(node) == "@eval"
+end
+
+"""
+Code in `quote` and `@eval` is a template, not code that runs where it is written.
+
+Examples:
+* `quote ... end` and `:(x + 1)` are quoted code.
+* `@eval struct Point end` and `Base.@eval struct Point end` are quoted code.
+* `begin ... end` and `@inbounds x[1] = 2` are not.
+"""
+function is_quoted_code(node::AnyTree)::Bool
+    return kind(node) == K"quote" || is_eval_call(node)
 end
 
 function is_mod_toplevel(node::AnyTree)::Bool
@@ -217,11 +269,33 @@ is_import(node::AnyTree)::Bool = kind(node) in KSet"import using" || is_include(
 is_export(node::AnyTree)::Bool = kind(node) == K"export"
 
 
+"""
+Whether an ancestor of `node` satisfies `predicate`. The node itself is not tested.
+
+Examples:
+* With `is_function` as predicate, `x` is inside in `function f() x end`, but not in `x = 1`
+  at the top level of a file.
+* With `n -> kind(n) == K"quote"` as predicate, `x` is inside in `quote x end`, and the `quote`
+  node itself is not.
+"""
 function inside(node::SyntaxNode, predicate::Function)::Bool
     return !isnothing(node.parent) && (     # if we reach the top, return false
         predicate(node.parent) ||           # test the node's parent
         inside(node.parent, predicate)      # if false, keep going up
     )
+end
+
+"""
+Whether `node` is part of an interpolation, `\$name` or `\$(expression)`. The code is then a
+template: the interpolated value is not known where it is written.
+
+Examples:
+* The `T` of `struct \$T end` is interpolated, and so is the `Symbol` of
+  `struct \$(Symbol(prefix, "Point")) end`.
+* The `Point` of `struct Point end` is not.
+"""
+function is_interpolated(node::SyntaxNode)::Bool
+    return inside(node, n -> kind(n) == K"$")
 end
 
 function opens_scope(node::SyntaxNode)
@@ -325,6 +399,63 @@ function get_struct_members(node::SyntaxNode)::Vector{SyntaxNode}
     end
     # Return the children of that [block] node:
     return children(children(node)[2])
+end
+
+"""
+The declarations of the fields of a struct, as written but without their docstrings:
+`a::Int`, `const b`, `@atomic c::Int` or, with `@kwdef`, `d = 1`. Inner constructors are
+not fields and are left out.
+
+Examples, as source text of the declarations that are returned:
+* `struct Point; x::Int; const y; end` gives `x::Int` and `const y`.
+* `struct Sensor; "The serial number."; serial::Int; end` gives `serial::Int`: the docstring is
+  dropped.
+* `mutable struct Account; balance::Int; Account() = new(0); end` gives `balance::Int`: the
+  inner constructor is not a field.
+* `struct Token end` gives nothing.
+"""
+function get_struct_fields(node::SyntaxNode)::Vector{SyntaxNode}
+    members = map(m -> kind(m) == K"doc" ? last(children(m)) : m, get_struct_members(node))
+    return filter(m -> kind(m) != K"function", members)
+end
+
+"""
+The names of the fields of a struct, in the order of declaration.
+
+Examples:
+* `struct Point; x::Int; y::Int; end` gives `["x", "y"]`.
+* `mutable struct Counter; const id::Int; @atomic hits::Int; end` gives `["id", "hits"]`.
+* `Base.@kwdef struct Options; retries::Int = 3; end` gives `["retries"]`.
+* `struct Odd; var"odd name"::Int; end` gives `["odd name"]`.
+* `struct Token end` gives `[]`.
+"""
+function get_struct_field_names(node::SyntaxNode)::Vector{String}
+    names = filter(!isnothing, map(_get_field_name, get_struct_fields(node)))
+    return convert(Vector{String}, names)
+end
+
+"""
+The name that a field declaration declares, or `nothing` when it does not declare one.
+
+Examples:
+* `x`, `x::Int`, `const x::Int`, `@atomic x::Int` and, with `@kwdef`, `x = 1` all give `"x"`.
+* `var"odd name"::Int` gives `"odd name"`: `var"..."` writes a name that is not an identifier.
+* A function, as in an inner constructor, gives `nothing`.
+"""
+function _get_field_name(declaration::SyntaxNode)::NullableString
+    if kind(declaration) == K"Identifier"
+        return string(declaration)
+    elseif kind(declaration) == K"var" && numchildren(declaration) == 1
+        # `var"odd name"` wraps the name in a node of its own.
+        return _get_field_name(first(children(declaration)))
+    elseif kind(declaration) == K"macrocall"
+        # The declaration comes after the macro name (`@atomic`).
+        return _get_field_name(last(children(declaration)))
+    elseif kind(declaration) in KSet"const = ::"
+        # The name comes before the type annotation or the default value (`@kwdef`).
+        return _get_field_name(first(children(declaration)))
+    end
+    return nothing
 end
 
 function get_module_name(node::SyntaxNode)::NodeAndString

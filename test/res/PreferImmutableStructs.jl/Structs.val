@@ -1,0 +1,62 @@
+
+>> Processing file 'PreferImmutableStructs.jl/Structs.jl'...
+
+PreferImmutableStructs.jl/Structs.jl(3, 16):
+mutable struct WaferSpecifications  # Bad
+#              └─────────────────┘ ── Struct 'WaferSpecifications' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(8, 16):
+mutable struct Box{T} <: AbstractContainer{T}  # Bad
+#              └─┘ ── Struct 'Box' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(12, 16):
+mutable struct Note  # Bad
+#              └──┘ ── Struct 'Note' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(17, 16):
+mutable struct Sensor  # Bad
+#              └────┘ ── Struct 'Sensor' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(22, 28):
+Base.@kwdef mutable struct Options  # Bad
+#                          └─────┘ ── Struct 'Options' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(28, 16):
+mutable struct Account  # Bad
+#              └─────┘ ── Struct 'Account' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(35, 16):
+mutable struct Playlist  # Bad
+#              └──────┘ ── Struct 'Playlist' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(47, 20):
+    mutable struct Vehicle  # Bad
+#                  └─────┘ ── Struct 'Vehicle' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(199, 16):
+mutable struct Tally  # Bad
+#              └───┘ ── Struct 'Tally' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(226, 16):
+mutable struct Scanner  # Bad
+#              └─────┘ ── Struct 'Scanner' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6

@@ -193,18 +193,6 @@ function report_violation(ctxt::AnalysisContext, check::Check,
     return nothing
 end
 
-function _stop_traversal(node::SyntaxNode)::Bool
-    if kind(node) == K"quote"
-        return true
-    elseif kind(node) == K"macrocall" &&
-            numchildren(node) >= 1 &&
-            string(children(node)[1]) == "@eval"
-        return true
-    else
-        return false
-    end
-end
-
 function dfs_traversal(ctxt::AnalysisContext, node::SyntaxNode, visitor_func::Function)::Nothing
     # 1. Update the symbol table before running on the node.
     update_symbol_table_on_node_enter!(ctxt.symboltable, node)
@@ -212,7 +200,7 @@ function dfs_traversal(ctxt::AnalysisContext, node::SyntaxNode, visitor_func::Fu
     # 2. Process the current node (Pre-order: process before children)
     visitor_func(node)
 
-    if _stop_traversal(node)
+    if is_quoted_code(node)
         return nothing
     end
 
