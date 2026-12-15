@@ -1,6 +1,6 @@
 module AvoidNonAsciiCharacters
 
-using Unicode: normalize
+using ...CharacterHelpers: codepoint_label, is_visible, non_ascii_chars
 using ...Properties: is_root_node
 
 include("_common.jl")
@@ -29,18 +29,6 @@ It is built from its code point because an invisible character in the source is 
 """
 const BYTE_ORDER_MARK = Char(0xFEFF)
 
-"""
-Whether `char` draws a glyph of its own, so that it can be shown in a message.
-Control and format characters (such as the byte order mark), spaces, characters of zero
-width (combining marks attach to the quote next to them) and the "default ignorable" ones
-of Unicode (variation selectors, the Hangul fillers, ...) do not. Showing one of them
-would put an invisible character in the message.
-"""
-function _is_visible(char::Char)::Bool
-    return isprint(char) && !isspace(char) && textwidth(char) > 0 &&
-        !isempty(normalize(string(char), stripignore=true))
-end
-
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt))
     return nothing
@@ -67,21 +55,19 @@ end
 """
 Report each non-ASCII character of `leaf`. Each gets its own violation, covering exactly
 that character. The message shows the character itself only if it is visible, see
-`_is_visible`; the code point is always given.
+`is_visible`; the code point is always given.
 """
 function _report_non_ascii(this::Check, ctxt::AnalysisContext, leaf::GreenLeaf)::Nothing
     isempty(leaf.range) && return nothing
     # The range ends at the first byte of the last character, where `SubString` can end.
     token = SubString(leaf.sourcefile.code, leaf.range.start, leaf.range.stop)
-    isascii(token) && return nothing
-    for (offset, char) in pairs(token)
-        isascii(char) && continue
-        char_start = leaf.range.start + offset - 1
-        char == BYTE_ORDER_MARK && char_start == 1 && continue
-        codepoint = uppercase(string(UInt32(char), base=16, pad=4))
-        description = _is_visible(char) ? "character '$char'" : "invisible character"
-        report_violation(ctxt, this, char_start:char_start + ncodeunits(char) - 1,
-            "Non-ASCII $description (U+$codepoint)")
+    for (token_range, char) in non_ascii_chars(token)
+        # The range is relative to the token, and the violation's is to the source code.
+        char_range = (leaf.range.start - 1) .+ token_range
+        char == BYTE_ORDER_MARK && first(char_range) == 1 && continue
+        description = is_visible(char) ? "character '$char'" : "invisible character"
+        report_violation(ctxt, this, char_range,
+            "Non-ASCII $description ($(codepoint_label(char)))")
     end
     return nothing
 end
