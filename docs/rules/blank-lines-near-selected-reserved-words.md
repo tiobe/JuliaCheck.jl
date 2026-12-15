@@ -14,12 +14,13 @@ A multiline block is a construct that ends with `end` and that spans more than o
 
 - Both statements are multiline blocks and there is no empty line between them. The message asks for an empty line before the block, as in `end` followed by `for i in 1:3`.
 - One statement is a multiline definition (`function`, `macro`, `struct` or `module`) and the other is any statement, and there is no empty line between them. The message asks for an empty line before the definition, or after it, depending on the order.
-- There is more than one empty line between the statements, and one of them is a multiline block. The message asks for a single empty line. Extra empty lines between two plain statements are not reported.
+- There are two or more consecutive empty lines between the statements, and one of them is a multiline block. The message asks for a single empty line. Extra empty lines between two plain statements are not reported. Empty lines that a comment separates are not consecutive, so they are not reported either: see below.
 
 A few details about what counts:
 
 - A docstring, a macro and the call of a `do` block belong to the block they are applied to. So `@inline function f() ... end`, a documented function, and `foreach(items) do item ... end` are blocks, and the empty line goes above the docstring or the macro.
 - A comment is not an empty line, so a comment that follows a block without an empty line before it is reported. A comment above a block belongs to that block: the empty line goes above the comment.
+- Because a comment is not an empty line, it breaks a run of empty lines. Only consecutive empty lines are too many, so an empty line, a comment and another empty line between two statements are not reported, even though the gap has two empty lines.
 - A line that has only whitespace is an empty line.
 
 Not reported:
