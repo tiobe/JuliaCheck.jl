@@ -204,3 +204,43 @@ function count_up(tally, values)
     end
     return tally.total in values
 end
+
+# Not reported: the field is assigned as `radio.:mode` or as `modem.var"mode"`, which is the same
+# field as `radio.mode`. `var"..."` also writes a name that is not an identifier.
+mutable struct Radio
+    mode::Int
+end
+tune!(radio) = radio.:mode = 1
+
+mutable struct Modem
+    mode::Int
+end
+dial!(modem) = modem.var"mode" = 2
+
+mutable struct Printer
+    var"paper size"::Int
+end
+load!(printer) = printer.var"paper size" = 3
+
+# The name of a `var"..."` field is known, so a struct whose field is never assigned is reported.
+mutable struct Scanner  # Bad
+    var"scan area"::Int
+end
+
+# Not reported: an `@atomic` field, also when the macro is qualified.
+mutable struct Visits
+    Base.@atomic count::Int
+end
+
+# Not reported: code in `Base.@eval` and `Core.@eval` is a template, like code in `@eval`.
+Base.@eval mutable struct BaseGenerated
+    payload::Int
+end
+Core.@eval mutable struct CoreGenerated
+    payload::Int
+end
+
+# Not reported: the name is interpolated, so it is only known when the template is expanded.
+@generate mutable struct $Name
+    payload::Int
+end

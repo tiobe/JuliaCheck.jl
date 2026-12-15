@@ -54,3 +54,9 @@ mutable struct Tally  # Bad
 #              └───┘ ── Struct 'Tally' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
 Immutable structs are preferred over mutable structs.
 Rule: prefer-immutable-structs. Severity: 6
+
+PreferImmutableStructs.jl/Structs.jl(226, 16):
+mutable struct Scanner  # Bad
+#              └─────┘ ── Struct 'Scanner' is mutable but none of its fields is changed in this file; consider making it an immutable 'struct'.
+Immutable structs are preferred over mutable structs.
+Rule: prefer-immutable-structs. Severity: 6

@@ -1,8 +1,8 @@
 module PreferImmutableStructs
 
 using JuliaSyntax: is_dotted, is_leaf
-using ...Properties: get_struct_field_names, get_struct_fields, get_struct_name, inside,
-    is_mutable_struct, is_quoted_code, is_root_node
+using ...Properties: get_macro_name, get_struct_field_names, get_struct_fields, get_struct_name,
+    inside, is_interpolated, is_mutable_struct, is_quoted_code, is_root_node
 using ...SyntaxNodeHelpers: find_descendants, get_assigned_field_names
 
 include("_common.jl")
@@ -41,6 +41,14 @@ the file. A file that uses one of the `NEED_MUTABILITY` functions is not checked
 
 Fields are matched by name only, as there is no type information: `point.x = value` counts
 as a change of the field `x` of every struct in the file. This favours not reporting.
+
+Examples, for a file that has these structs:
+* `mutable struct Wafer; diameter::Float64; end` is reported: nothing assigns `diameter`.
+* The same struct is not reported if the file has `wafer.diameter = 300.0`.
+* `mutable struct Employee; const id::Int; salary::Int; end` and `mutable struct Token end` are
+  not reported: a `const` field is deliberate, and a struct without fields is an identity.
+* A struct in `quote ... end`, in `@eval` or `Base.@eval`, and a struct with an interpolated
+  name, as in `@generate mutable struct \$T ... end`, are templates, so they are not reported.
 """
 function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     mutable_structs = find_descendants(is_mutable_struct, root)
@@ -51,10 +59,14 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     end
     assigned = _assigned_fields(root)
     for node in structs
+        name = get_struct_name(node)
+        # In `struct $T`, the name is only known when the template is expanded.
+        if isnothing(name) || is_interpolated(name)
+            continue
+        end
         names = get_struct_field_names(node)
         if !isempty(names) && isdisjoint(names, assigned) &&
                 !any(_is_deliberate_modifier, get_struct_fields(node))
-            name = get_struct_name(node)
             report_violation(ctxt, this, name,
                 "Struct '$name' is mutable but none of its fields is changed in this " *
                 "file; consider making it an immutable 'struct'.")
@@ -63,7 +75,14 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     return nothing
 end
 
-"Whether the node names one of the `NEED_MUTABILITY` functions, possibly qualified (`Base.setfield!`)."
+"""
+Whether the node names one of the `NEED_MUTABILITY` functions, possibly qualified.
+
+Examples:
+* The `setfield!` of `setfield!(counter, :n, 1)` and of `Base.setfield!(counter, :n, 1)` is.
+* The `finalizer` of `finalizer(close, handle)` is.
+* The `push!` of `push!(items, 1)` is not.
+"""
 function _is_mutability_needing_call(node)::Bool
     return kind(node) == K"Identifier" && string(node) in NEED_MUTABILITY
 end
@@ -72,6 +91,12 @@ end
 The names of the fields that are assigned, in the whole tree below `root`, including the
 variable of a `for` loop. Broadcast assignments (`point.x .= v`, `point.x .+= v`) are not
 included, as they change the contents of `x`, not `x` itself.
+
+Examples, for a file with these statements:
+* `point.x = 1` and `point.x += 1` give `"x"`.
+* `point.x, total = 1, 2` gives `"x"`, and `for line.slope in 1:3` gives `"slope"`.
+* `point.coordinates[1] = 1` and `point.coordinates .= 1` give nothing: they change the contents
+  of the field `coordinates`, not the field.
 """
 function _assigned_fields(root::SyntaxNode)::Set{String}
     assignments = find_descendants(_is_reassignment, root)
@@ -86,6 +111,11 @@ updating assignment such as `+=`, or the `in` of a `for` loop or a comprehension
 `=`. A bare operator, as in `:(=)` or `:(+=)`, has the same kind but is a token without operands,
 and so is the operator `in` of an expression like `x in values`. Only the `in` of a loop has an
 `iteration` as parent.
+
+Examples:
+* `point.x = 1`, `point.x += 1` and the `in` of `for point.x in 1:3` are reassignments.
+* `point.x .= 1` is not: it is broadcast, it changes the contents of `x`.
+* The `=` of `:(=)` and the `in` of `x in values` are not: they are tokens without operands.
 """
 function _is_reassignment(node)::Bool
     if kind(node) == K"in"
@@ -97,10 +127,13 @@ end
 """
 Whether the field declaration is `const`, which is the accepted way to be partially
 immutable, or `@atomic`, which only makes sense in a field that is changed.
+
+Examples:
+* `const id::Int`, `@atomic hits::Int` and `Base.@atomic hits::Int` are deliberate.
+* `salary::Int` and `@nospecialize salary` are not: a plain field, and another macro.
 """
 function _is_deliberate_modifier(field::SyntaxNode)::Bool
-    return kind(field) == K"const" ||
-        (kind(field) == K"macrocall" && string(first(children(field))) == "@atomic")
+    return kind(field) == K"const" || get_macro_name(field) == "@atomic"
 end
 
 end # module PreferImmutableStructs
