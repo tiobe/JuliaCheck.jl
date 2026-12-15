@@ -11,7 +11,7 @@ Importing one package per line, in alphabetical order, makes the list of depende
 ## What is reported
 
 - An `import` or `using` that names several packages, like `using A, B`. The message asks for one package per line.
-- A list of imported packages that is not in alphabetical order, ignoring case. This is reported once for each module, on the first line that is out of order.
+- A list of imported packages that is not in alphabetical order, ignoring case and accents. This is reported once for each module, on the first line that is out of order.
 - A list of `include` statements that is not in alphabetical order is reported once for each module as well.
 
 ## Examples
