@@ -19,15 +19,16 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 """
-Report the name of a field, given its declaration as returned by `get_struct_fields`, if it is
-not in lower_snake_case.
+Report the name of a field, given its declaration as returned by `get_struct_fields`, if
+it is not in lower_snake_case.
 
 Examples, with the declaration as source text:
 * `NominalPosition::Float64` is reported, and `nominal_position::Float64` is not.
 * The name is found whatever surrounds it: `const HireDate::Int`, `@atomic VisitCount::Int`,
-  `RetryLimit::Int = 3` (with `@kwdef`) and `"The badge number." BadgeNumber::Int` (a docstring)
-  are reported.
-* `var"OddName"::Int` is reported as `OddName`: `var"..."` writes a name that is not an identifier.
+  `RetryLimit::Int = 3` (with `@kwdef`) and `"The badge number." BadgeNumber::Int` (with a
+  docstring) are reported.
+* `var"OddName"::Int` is reported as `OddName`: `var"..."` writes a name that is not an
+  identifier.
 * A declaration without a name, such as a lone macro call, is not reported.
 """
 function _check(this::Check, ctxt::AnalysisContext, field::SyntaxNode)::Nothing

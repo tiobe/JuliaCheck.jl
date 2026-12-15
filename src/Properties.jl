@@ -441,8 +441,8 @@ The `Identifier` node with the name of a field, given its declaration as returne
 Examples, with the declaration as source text and the name that the returned node holds:
 * `x`, `x::Int`, `const x::Int`, `@atomic x::Int` and, with `@kwdef`, `x = 1` all give `x`.
 * `var"odd name"::Int` gives `odd name`: `var"..."` writes a name that is not an identifier.
-* `@atomic` alone, a macro call without a field after it, gives `nothing`, and so does a function,
-  as in an inner constructor.
+* `@atomic` alone, a macro call without a field after it, gives `nothing`, and so does a
+  function, as in an inner constructor.
 """
 function get_field_name(declaration::SyntaxNode)::NullableNode
     if kind(declaration) == K"Identifier"
