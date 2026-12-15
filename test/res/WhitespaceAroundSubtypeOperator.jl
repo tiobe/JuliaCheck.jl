@@ -49,3 +49,15 @@ function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
 function pair(arg::Dict{<:Number, <:AbstractString})::Nothing end
 function wrapped(arg::Dict{<:Number,
                            <:AbstractString})::Nothing end
+
+# A character that takes several bytes does not shift the report: columns count characters.
+struct Ω  <:AbstractShape end  # Bad
+struct Δ <:  AbstractShape end  # Bad
+struct 世界<: AbstractShape end  # Bad
+const ΩΩΩ = 1; struct Ψ  <:AbstractShape end  # Bad
+struct Φ <: AbstractShape end
+
+# Whitespace that is not a plain space is not one space either: here a no-break space (U+00A0).
+struct NoBreak <: AbstractShape end
+struct NoBreakBefore <: AbstractShape end  # Bad
+struct NoBreakAfter <: AbstractShape end  # Bad

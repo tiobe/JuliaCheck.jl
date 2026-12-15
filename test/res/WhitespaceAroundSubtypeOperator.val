@@ -115,3 +115,39 @@ function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
 Incorrect spacing around <:, the subtype operator.
 Rule: whitespace-around-subtype-operator. Severity: 8
 
+WhitespaceAroundSubtypeOperator.jl(54, 9):
+struct Ω  <:AbstractShape end  # Bad
+#       └──┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(55, 10):
+struct Δ <:  AbstractShape end  # Bad
+#        └──┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(56, 10):
+struct 世界<: AbstractShape end  # Bad
+#          └┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(57, 24):
+const ΩΩΩ = 1; struct Ψ  <:AbstractShape end  # Bad
+#                      └──┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(62, 21):
+struct NoBreakBefore <: AbstractShape end  # Bad
+#                   └─┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
+WhitespaceAroundSubtypeOperator.jl(63, 21):
+struct NoBreakAfter <: AbstractShape end  # Bad
+#                   └─┘ ── Use exactly one space on each side of the subtype operator <:.
+Incorrect spacing around <:, the subtype operator.
+Rule: whitespace-around-subtype-operator. Severity: 8
+
