@@ -459,8 +459,9 @@ end
 
 @testitem "Struct and field helpers" begin
     using JuliaSyntax: SyntaxNode, parseall, parsestmt, children, kind, @K_str
-    include("../src/Properties.jl"); using .Properties: get_macro_name, get_struct_field_names,
-        get_struct_fields, is_eval_call, is_interpolated, is_mutable_struct, is_quoted_code
+    include("../src/Properties.jl"); using .Properties: get_field_name, get_macro_name,
+        get_struct_field_names, get_struct_fields, is_eval_call, is_interpolated, is_mutable_struct,
+        is_quoted_code
     include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: find_descendants,
         get_assigned_field_names
 
@@ -539,6 +540,24 @@ end
             end"""))
         # The docstring is stripped and the inner constructors are left out.
         @test kind.(fields) == [K"::", K"const", K"macrocall"]
+    end
+
+    @testset "get_field_name" begin
+        field_name(code::String) = get_field_name(first(get_struct_fields(struct_node(code))))
+        for (declaration, name) in ["badge::Int" => "badge", "visits" => "visits",
+                                    "\"The badge.\" badge::Int" => "badge", "const badge::Int" => "badge",
+                                    "\"The badge.\" const badge" => "badge", "@atomic badge::Int" => "badge",
+                                    "badge::Int = 1" => "badge", "const badge::Int = 1" => "badge",
+                                    # `var"..."` writes a name that is not an identifier.
+                                    "var\"odd name\"::Int" => "odd name", "const var\"odd name\"" => "odd name",
+                                    "@atomic var\"odd name\"::Int" => "odd name"]
+            # The result is the identifier node itself, so a violation can point at it.
+            node = field_name("mutable struct Employee\n $declaration\nend")
+            @test kind(node) == K"Identifier"
+            @test string(node) == name
+        end
+        # A macro call without a declaration has no name.
+        @test isnothing(field_name("mutable struct Employee\n @badge\nend"))
     end
 
     @testset "get_struct_field_names" begin
