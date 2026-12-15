@@ -209,6 +209,10 @@ module NestedModulesHaveTheirOwnList
     export zulu
 end # module NestedModulesHaveTheirOwnList
 
+module StatementsSharingALine
+    export add_butter; export add_eggs
+end # module StatementsSharingALine
+
 module EmptyModule
 end # module EmptyModule
 

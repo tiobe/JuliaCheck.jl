@@ -103,6 +103,23 @@ non-ASCII characters, and to check the exact byte ranges.
         @test isempty(violations("module M\nexport a\nexport\n    b,\n    c\nexport d\nend\n"))
     end
 
+    @testset "export statements that share a line" begin
+        text = "module M\nexport a; export b\nend\n"
+        @test positions(text) == [(2, 18)]
+        @test underlined(text) == ["b"]
+
+        # The report goes from the second identifier to the last one on the line.
+        text = "module M\nexport a; export b; export c\nend\n"
+        @test positions(text) == [(2, 18)]
+        @test underlined(text) == ["b; export c"]
+
+        text = "module M\nexport a, b; export c\nend\n"
+        @test positions(text) == [(2, 11)]
+        @test underlined(text) == ["b; export c"]
+
+        @test isempty(violations("module M\nexport a;\nexport b\nend\n"))
+    end
+
     @testset "only the first identifier out of order of a module is reported" begin
         text = "module M\nexport c\nexport b\nexport a\nend\n"
         @test positions(text) == [(3, 8)]
@@ -121,6 +138,14 @@ non-ASCII characters, and to check the exact byte ranges.
     @testset "an empty module, or one without exports, is fine" begin
         @test isempty(violations("module M\nend\n"))
         @test isempty(violations("module M\nf() = 1\nend\n"))
+    end
+
+    @testset "only the exports in the body of a module are checked" begin
+        # An export inside an if or a begin block is not: the other module-* rules look at
+        # the statements of the module body only, too.
+        @test isempty(violations("module M\nif true\n    export b, a\nend\nend\n"))
+        @test isempty(violations("module M\nbegin\n    export b, a\nend\nend\n"))
+        @test isempty(violations("module M\n@static if true\n    export b, a\nend\nend\n"))
     end
 
     @testset "an export that is not in a module is not checked" begin

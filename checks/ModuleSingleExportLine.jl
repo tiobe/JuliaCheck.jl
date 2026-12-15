@@ -27,17 +27,18 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     @assert kind(children(module_node)[2]) == K"block" "The second child of a [module] node is not a [block]!"
 
     exports = filter(is_export, children(children(module_node)[2]))
+    identifiers = reduce(vcat, children.(exports); init=SyntaxNode[])
 
-    for export_node in exports
-        _check_one_identifier_per_line(this, ctxt, children(export_node))
-    end
-    _check_ordering(this, ctxt, reduce(vcat, children.(exports); init=SyntaxNode[]))
+    _check_one_identifier_per_line(this, ctxt, identifiers)
+    _check_ordering(this, ctxt, identifiers)
     return nothing
 end
 
 """
 Report, for every line that holds more than one identifier, the identifiers that follow
-the first one: those are the ones to move to a line of their own.
+the first one: those are the ones to move to a line of their own. `identifiers` are those
+of all the `export` statements of the module, in the order they are written, so
+`export a; export b` is reported as well as `export a, b`.
 """
 function _check_one_identifier_per_line(
     this::Check,
