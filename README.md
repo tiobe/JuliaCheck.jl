@@ -133,3 +133,4 @@ Follow the link of a rule to read it.
 |[`use-parentheses-in-compound-boolean-expressions`](docs/rules/use-parentheses-in-compound-boolean-expressions.md)|Use parentheses to clarify boolean expressions|
 |[`use-spaces-instead-of-tabs`](docs/rules/use-spaces-instead-of-tabs.md)|Use spaces instead of tabs for indentation|
 |[`variables-have-fixed-types`](docs/rules/variables-have-fixed-types.md)|Types of variables should not change|
+|[`whitespace-around-subtype-operator`](docs/rules/whitespace-around-subtype-operator.md)|Incorrect spacing around <:, the subtype operator|

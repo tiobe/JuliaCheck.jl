@@ -1,3 +1,4 @@
+
 >> Processing file 'NoWhitespaceAroundTypeOperators.jl'...
 
 NoWhitespaceAroundTypeOperators.jl(4, 33):
@@ -59,3 +60,22 @@ NoWhitespaceAroundTypeOperators.jl(13, 17):
 #               └─┘ ── Omit whitespace around this operator.
 Do not add whitespace around type operators.
 Rule: no-whitespace-around-type-operators. Severity: 7
+
+NoWhitespaceAroundTypeOperators.jl(14, 30):
+    function loo(arg::Vector{>: Number})::Nothing return length(arg) end
+#                            └──┘ ── Omit whitespace around this operator.
+Do not add whitespace around type operators.
+Rule: no-whitespace-around-type-operators. Severity: 7
+
+NoWhitespaceAroundTypeOperators.jl(16, 38):
+    function par(arg::Dict{<:Number, <: Number})::Nothing return length(arg) end
+#                                    └──┘ ── Omit whitespace around this operator.
+Do not add whitespace around type operators.
+Rule: no-whitespace-around-type-operators. Severity: 7
+
+NoWhitespaceAroundTypeOperators.jl(17, 29):
+    function qar(arg::Union{ <:Number, <:Number})::Nothing return length(arg) end
+#                           └──┘ ── Omit whitespace around this operator.
+Do not add whitespace around type operators.
+Rule: no-whitespace-around-type-operators. Severity: 7
+
