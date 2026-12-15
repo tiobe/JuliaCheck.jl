@@ -6,7 +6,7 @@ Severity: 2
 
 ## Goal
 
-A floating-point number is rounded when it is computed, so two values that are the same on paper are often not the same in the computer: `0.1 + 0.2 == 0.3` is `false`. A comparison with `==` is only true when every bit is the same, which depends on the order of the operations and on the platform. `isapprox`, or its operator `≈`, accepts values that are close to each other, and says what the comparison is meant to say.
+A floating-point number is rounded when it is computed, so two values that are the same on paper are often not the same in the computer: `0.1 + 0.2 == 0.3` is `false`. A comparison with `==` is only true when every bit is the same, which depends on the order of the operations and on the platform. `isapprox` accepts values that are close to each other, and says what the comparison is meant to say.
 
 ## What is reported
 
@@ -59,7 +59,7 @@ function is_done(progress::Float64)
     return isapprox(progress, 1.0)
 end
 
-if 0.1 + 0.2 ≈ 0.3
+if isapprox(0.1 + 0.2, 0.3)
     println("the sum is close enough")
 end
 ```
@@ -85,4 +85,5 @@ end
 - Julia has no static types in the code, so the rule only reports what the code shows. The comparison `first == second` of two parameters without a type annotation is not reported, and neither is the comparison with the result of a function that is written in the project, like `value == compute()`, even if they are floats when the program runs. Add a type annotation, like `first::Float64`, to have the comparison checked.
 - The rule works on one file at a time: a variable that is set in another file is not known.
 - The rule does not check the tolerance of a call of `isapprox`, so `isapprox(speed, 0.0)` is not reported. For a comparison with zero it is not enough, as explained above.
-- See also `use-isnan-to-check-for-nan` and `use-isinf-to-check-for-infinite`.
+- Julia also writes `isapprox(a, b)` as `a ≈ b`, and the rule accepts both. The examples use `isapprox` because `≈` is not ASCII, and `avoid-non-ascii-characters` reports it. Writing `isapprox` satisfies both rules.
+- See also `use-isnan-to-check-for-nan`, `use-isinf-to-check-for-infinite` and `avoid-non-ascii-characters`.

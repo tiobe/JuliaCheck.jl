@@ -1,0 +1,99 @@
+
+>> Processing file 'AvoidNonAsciiCharacters.jl'...
+
+AvoidNonAsciiCharacters.jl(4, 23):
+bad = [e for e::Int64 ∈ [1, 2, 3] if e ∉ [3, 4, 5] && e ≠ 1]
+#                     ╙ ── Non-ASCII character '∈' (U+2208).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(4, 40):
+bad = [e for e::Int64 ∈ [1, 2, 3] if e ∉ [3, 4, 5] && e ≠ 1]
+#                                      ╙ ── Non-ASCII character '∉' (U+2209).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(4, 57):
+bad = [e for e::Int64 ∈ [1, 2, 3] if e ∉ [3, 4, 5] && e ≠ 1]
+#                                                       ╙ ── Non-ASCII character '≠' (U+2260).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(10, 1):
+ω = range(0, 2π, length=100)
+╙ ── Non-ASCII character 'ω' (U+03C9).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(10, 15):
+ω = range(0, 2π, length=100)
+#             ╙ ── Non-ASCII character 'π' (U+03C0).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(11, 15):
+angle = sin.(2π * ω)
+#             ╙ ── Non-ASCII character 'π' (U+03C0).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(11, 19):
+angle = sin.(2π * ω)
+#                 ╙ ── Non-ASCII character 'ω' (U+03C9).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(12, 1):
+αβ = 1
+╙ ── Non-ASCII character 'α' (U+03B1).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(12, 2):
+αβ = 1
+#╙ ── Non-ASCII character 'β' (U+03B2).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(13, 2):
+x₁ = 2
+#╙ ── Non-ASCII character '₁' (U+2081).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(16, 25):
+less_or_equal(a, b) = a ≤ b
+#                       ╙ ── Non-ASCII character '≤' (U+2264).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(17, 25):
+approximately(a, b) = a ≈ b
+#                       ╙ ── Non-ASCII character '≈' (U+2248).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(18, 7):
+macro ∈(x) end
+#     ╙ ── Non-ASCII character '∈' (U+2208).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(21, 32):
+interpolated = "the value is $(ω ≥ 1)"
+#                              ╙ ── Non-ASCII character 'ω' (U+03C9).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(21, 34):
+interpolated = "the value is $(ω ≥ 1)"
+#                                ╙ ── Non-ASCII character '≥' (U+2265).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+
+AvoidNonAsciiCharacters.jl(25, 5):
+    Δ = 1
+#   ╙ ── Non-ASCII character 'Δ' (U+0394).
+Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥.
+Rule: avoid-non-ascii-characters. Severity: 9
+

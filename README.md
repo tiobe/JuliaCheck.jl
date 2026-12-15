@@ -72,6 +72,7 @@ Follow the link of a rule to read it.
 |[`avoid-extraneous-whitespace-between-open-and-close-characters`](docs/rules/avoid-extraneous-whitespace-between-open-and-close-characters.md)|Avoid extraneous whitespace inside parentheses, square brackets or braces|
 |[`avoid-global-variables`](docs/rules/avoid-global-variables.md)|Avoid global variables when possible|
 |[`avoid-hard-coded-numbers`](docs/rules/avoid-hard-coded-numbers.md)|Avoid hard-coded numbers|
+|[`avoid-non-ascii-characters`](docs/rules/avoid-non-ascii-characters.md)|Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥|
 |[`avoid-resizing-arrays-and-vectors-after-initialization`](docs/rules/avoid-resizing-arrays-and-vectors-after-initialization.md)|Avoid resizing arrays and vectors after initialization|
 |[`consistent-line-endings`](docs/rules/consistent-line-endings.md)|Make sure that the line endings are consistent within a file|
 |[`do-not-change-generated-indices`](docs/rules/do-not-change-generated-indices.md)|Do not change generated indices|
