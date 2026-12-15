@@ -58,4 +58,20 @@ module CaseInsensitiveOrderingForIncludes # RM-37946
 
 end # module GoodStyle2
 
+module AccentsAreIgnored
+
+    using Café
+    using École
+    using Foo
+    using Naïve
+
+end # module AccentsAreIgnored
+
+module AccentsAreIgnoredButOrderIsNot
+
+    using Naïve
+    using École
+
+end # module AccentsAreIgnoredButOrderIsNot
+
 end # module_single_import_line

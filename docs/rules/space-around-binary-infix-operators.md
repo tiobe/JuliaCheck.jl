@@ -1,0 +1,33 @@
+# `space-around-binary-infix-operators`
+
+Selected binary infix operators and the = character are followed and preceded by a single space.
+
+Severity: 7
+
+## Goal
+
+A space on each side of a binary operator separates the operands, and makes an expression easy to read. A uniform style avoids a mix of `a+b` and `a + b`.
+
+## What is reported
+
+- An infix operator, like `+`, `*`, `==`, `&&` or `.+`, and the assignment `=`, that does not have exactly one space before and after it.
+- The power operator `^` must have no space around it, and neither must an operator inside an index, as in `values[index+1]`.
+- The range operator `:`, the dot of field access, the type operators (`::`, `<:` and `>:`), and whitespace that contains a line break are not checked. A space before a comment is allowed.
+
+## Examples
+
+**Bad style:**
+
+```julia
+total=price*quantity
+area = side ^ 2
+next_item = values[index + 1]
+```
+
+**Good style:**
+
+```julia
+total = price * quantity
+area = side^2
+next_item = values[index+1]
+```
