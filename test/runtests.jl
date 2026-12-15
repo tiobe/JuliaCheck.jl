@@ -316,11 +316,11 @@ end
 end
 
 @testitem "Floating-point helpers" begin
-    using JuliaSyntax: SyntaxNode, parseall, parsestmt, children, kind, @K_str
+    using JuliaSyntax: SyntaxNode, parseall, parsestmt, children, kind, sourcetext, @K_str
     include("../src/Properties.jl"); using .Properties: infix_operator_name
     include("../src/SyntaxNodeHelpers.jl")
-    include("../src/FloatingPointHelpers.jl"); using .FloatingPointHelpers: is_float_expression,
-        is_float_type
+    include("../src/FloatingPointHelpers.jl"); using .FloatingPointHelpers: infix_call,
+        is_float_expression, is_float_type
 
     function find_first(node::SyntaxNode, predicate::Function)::Union{SyntaxNode, Nothing}
         predicate(node) && return node
@@ -387,6 +387,27 @@ end
         @test is_float(in_function("    x = rand(Float64)"))
     end
 
+    @testset "infix_call" begin
+        function parts(code::String)
+            call = infix_call(parsestmt(SyntaxNode, code))
+            return (call[1], map(strip ∘ sourcetext, call[2]))
+        end
+        @test parts("a + b") == ("+", ["a", "b"])
+        @test parts("a .+ b") == ("+", ["a", "b"])
+        # A chain of + or * is one call: the operator is only once in the children.
+        @test parts("a + b + 0.5") == ("+", ["a", "b", "0.5"])
+        @test parts("0.5 + a + b") == ("+", ["0.5", "a", "b"])
+        @test parts("a * b * c * 1.5") == ("*", ["a", "b", "c", "1.5"])
+        @test parts("a ++ b ++ c") == ("++", ["a", "b", "c"])
+        # The chains of the other operators are calls inside calls.
+        @test parts("a - b - c") == ("-", ["a - b", "c"])
+        @test parts("a + b - c") == ("-", ["a + b", "c"])
+        for code in ["a", "f(a, b)", "+(a, b, c)", "f.(a, b)", "-a", "a'", "a == b == c",
+                     "a || b", "a = b"]
+            @test isnothing(infix_call(parsestmt(SyntaxNode, code)))
+        end
+    end
+
     @testset "arithmetic" begin
         for code in ["y + 0.1", "0.1 + y", "y - 0.1", "y * 0.5", "y ^ 0.5", "2.0 ^ y", "y .+ 0.1",
                      "(y + 0.1) * 2", "-(0.5 * y)", "-0.5 * y", "+(0.5 * y)"]
@@ -399,6 +420,18 @@ end
         for code in ["y + 1", "y * 2", "y ^ 2", "y ÷ 2", "y % 2", "-y", "y // 2", "y + z"]
             @test !is_float_operand(code)
         end
+        # A chain of + or * is one call with all the operands, and any of them can be the float.
+        for code in ["a + b + 0.5", "0.5 + a + b", "a + 0.5 + b", "a + b + c + 0.5", "2 * y * 0.5",
+                     "a * b * c * 1.5", "-(a + b + 0.5)", "(a + b + 0.5) * 2", "a + b - 0.5",
+                     "a - b - 0.5"]
+            @test is_float_operand(code)
+        end
+        for code in ["a + b + 1", "a + b + c", "a * b * 2", "a * b * c", "a + b - 1",
+                     "a ++ b ++ 0.5"]
+            @test !is_float_operand(code)
+        end
+        @test is_float(in_function("    x = price * quantity * 1.1"))
+        @test !is_float(in_function("    x = price * quantity * 2"))
         # A type assertion shows the type.
         @test is_float_operand("(y::Float64)")
         @test !is_float_operand("(y::Int)")

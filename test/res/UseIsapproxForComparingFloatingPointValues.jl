@@ -488,6 +488,28 @@ function destructuring_hides_a_variable(x)
     return hidden_float == x  # Good
 end
 
+# A chain of + or * is one call with all the operands, and the other operators nest.
+function chains_of_operators(x, a, b, c, price, quantity)
+    res = x == a + b + 0.5  # Bad
+    res = x == 0.5 + a + b  # Bad
+    res = x == a + 0.5 + b  # Bad
+    res = x == a + b + c + 0.5  # Bad
+    res = x == a * b * 0.5  # Bad
+    res = x == price * quantity * 1.1  # Bad
+    res = a + b + 0.5 != x  # Bad
+    res = x == -(a + b + 0.5)  # Bad
+    res = x == a - b - 0.5  # Bad
+    res = x == a + b - 0.5  # Bad
+    total = price * quantity * 1.1
+    res = total == x  # Bad
+    res = x == a + b + 1  # Good
+    res = x == a + b + c  # Good
+    res = x == a * b * 2  # Good
+    res = x == a ++ b ++ 0.5  # Good
+    res = x == zero + a + 0.1  # Bad
+    res = x == zero(Float64) + a + 1  # Bad
+end
+
 # Text that only looks like a comparison.
 message = "x == 0.1"  # Good
 # res = x == 0.1

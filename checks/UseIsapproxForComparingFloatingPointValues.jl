@@ -1,6 +1,6 @@
 module UseIsapproxForComparingFloatingPointValues
 
-using ...FloatingPointHelpers: is_float_expression, qualified_name
+using ...FloatingPointHelpers: infix_call, is_float_expression, qualified_name
 using ...Properties: infix_operator_name
 using ...SyntaxNodeHelpers: extract_special_value
 
@@ -20,6 +20,12 @@ const ZERO_MESSAGE = "Use isapprox with an explicit atol for comparing floating 
 "The operators that compare for equality: `!=` and `≠` are the same operator."
 const EQUALITY_OPERATORS = ("==", "!=", "≠")
 
+"""
+Whether `node` is a comparison of two operands for equality, like `x == 0.5`.
+
+A chain of comparisons, like `x == 0.5 == y`, is not one: JuliaSyntax reads it as a node of its
+own, a `comparison` and not a `call`, so it is not checked. It is rare.
+"""
 is_equality_comparison(node::SyntaxNode)::Bool =
     kind(node) == K"call" && infix_operator_name(node) ∈ EQUALITY_OPERATORS
 
@@ -34,8 +40,9 @@ call of `zero`, like `zero(Float64)` or `Base.zero(Float64)`.
 """
 function _is_zero(node::SyntaxNode)::Bool
     if kind(node) == K"call"
-        # The first child of an operator like `zero + 0.1` is an operand, not the callee.
-        return isnothing(infix_operator_name(node)) &&
+        # The first child of an operator like `zero + 0.1`, or `zero + a + 0.1`, is an operand,
+        # not the callee.
+        return isnothing(infix_call(node)) &&
             qualified_name(first(children(node))) == "zero"
     end
     return node.val isa Number && iszero(node.val)

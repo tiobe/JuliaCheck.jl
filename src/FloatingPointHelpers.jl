@@ -1,10 +1,11 @@
 module FloatingPointHelpers
 
-using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_dotted, kind, numchildren
-using ..Properties: get_func_arguments, infix_operator_name
+using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_dotted, is_infix_op_call, kind,
+    numchildren
+using ..Properties: get_func_arguments
 using ..SyntaxNodeHelpers: ancestors
 
-export is_float_expression, is_float_type, qualified_name
+export infix_call, is_float_expression, is_float_type, qualified_name
 
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point
@@ -68,6 +69,9 @@ const Followed = Set{Tuple{UInt, String}}
 
 "The children of an update like `x += 1`: the variable, the operator and the value."
 const UPDATE_CHILDREN = 3
+
+"The fewest children of an infix call like `a + b`: the first operand, the operator and the rest."
+const INFIX_CALL_CHILDREN = 3
 
 """
 The nodes that have a scope of their own for variables. The scope of a loop or a `let` is
@@ -134,14 +138,31 @@ function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
         (_is_float(target, followed) || _is_float(value, followed))
 end
 
+"""
+The operator, as its name, and the operands of the infix operator call `node`, like `a + b` or
+`a .+ b`, or `nothing` for any other node, also for a call like `f(a, b)`.
+
+A chain of `+`, `*` or `++`, like `a + b + 0.5`, is one call with all the operands, and the
+operator is in the children only once, after the first operand: `a`, `+`, `b` and `0.5`.
+The chains of the other operators, like `a - b - c`, are calls inside calls.
+"""
+function infix_call(node::SyntaxNode)::Union{Tuple{String, Vector{SyntaxNode}}, Nothing}
+    is_call = kind(node) ∈ KSet"call dotcall" && is_infix_op_call(node)
+    if !is_call || numchildren(node) < INFIX_CALL_CHILDREN
+        return nothing
+    end
+    first_operand, operator, other_operands... = children(node)
+    return string(operator), [first_operand; other_operands]
+end
+
 function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
-    operator = infix_operator_name(node)
-    if !isnothing(operator)
-        lhs, _, rhs = children(node)
+    infix = infix_call(node)
+    if !isnothing(infix)
+        operator, operands = infix
         # The division of two integers is a float, and it is the one that is most often found.
         operator == "/" && return true
         return operator ∈ ARITHMETIC_OPERATORS &&
-            (_is_float(lhs, followed) || _is_float(rhs, followed))
+            any(operand -> _is_float(operand, followed), operands)
     end
 
     callee, arguments... = children(node)
