@@ -32,6 +32,45 @@
     end
 end
 
+@testitem "Infix operator range" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    include("../src/WhitespaceHelpers.jl"); using .WhitespaceHelpers: infix_operator_range
+
+    make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
+    # The text of the operator, or `nothing` if the node has none.
+    function operator_text(code::String)::Union{String, Nothing}
+        node = make_node(code)
+        range = infix_operator_range(node)
+        return isnothing(range) ? nothing : String(node.source.code[range])
+    end
+
+    # The range is that of the token alone, not of the whitespace around it.
+    @test infix_operator_range(make_node("a <: b")) == 3:4
+    @test infix_operator_range(make_node("a<:b")) == 2:3
+    @test infix_operator_range(make_node("a  <:  b")) == 4:5
+    @test infix_operator_range(make_node("a >: b")) == 3:4
+
+    # Unlike `operator_token_range`, the token does not need to be of the kind of the node:
+    # the `<:` of `a <: b` is an identifier. Parentheses, line breaks and comments around the
+    # operator do not matter.
+    for (code, operator) in ["a <: b" => "<:", "(a) <: (b)" => "<:", "a <:\n b" => "<:",
+                             "a <: # comment\n b" => "<:", "a <: b where c" => "<:",
+                             "a + b" => "+", "a && b" => "&&"]
+        @test operator_text(code) == operator
+    end
+    # Only the operator of the node itself counts, not the ones in its operands.
+    @test operator_text("a <: b <: c") === nothing  # A chain is a `comparison` of five parts.
+    @test operator_text("x = a <: b") == "="
+    @test operator_text("(a <: b) <: c") == "<:"
+    @test infix_operator_range(make_node("(a <: b) <: c")) == 10:11
+
+    # A node that is not an infix operator has no range: a unary operator has one operand, a call
+    # or an index has more than two parts, and a leaf has none.
+    for code in ["<:b", "f(a)", "f(a, b)", "T{<:B}", "(<:)(A, B)", "a"]
+        @test isnothing(infix_operator_range(make_node(code)))
+    end
+end
+
 @testitem "Green child ranges" begin
     using JuliaSyntax: SyntaxNode, parsestmt, kind, @K_str
     include("../src/WhitespaceHelpers.jl"); using .WhitespaceHelpers: green_child_ranges
