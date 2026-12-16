@@ -82,6 +82,7 @@ Follow the link of a rule to read it.
 |[`do-not-redefine-structs`](docs/rules/do-not-redefine-structs.md)|Do not redefine structs|
 |[`do-not-set-variables-to-inf`](docs/rules/do-not-set-variables-to-inf.md)|Do not set variables to Inf, Inf16, Inf32 or Inf64|
 |[`do-not-set-variables-to-nan`](docs/rules/do-not-set-variables-to-nan.md)|Do not set variables to NaN, NaN16, NaN32 or NaN64|
+|[`do-not-type-annotate-values`](docs/rules/do-not-type-annotate-values.md)|Do not type annotate values|
 |[`document-constants`](docs/rules/document-constants.md)|Constants must have a docstring|
 |[`exclamation-mark-in-function-identifier-if-mutating`](docs/rules/exclamation-mark-in-function-identifier-if-mutating.md)|Only functions postfixed with an exclamation mark can mutate an argument|
 |[`function-arguments-lower-snake-case`](docs/rules/function-arguments-lower-snake-case.md)|Function arguments must be written in "lower_snake_case"|

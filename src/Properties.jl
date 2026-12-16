@@ -13,11 +13,12 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_assignee, get_call_name_from_call_node, get_field_name, get_flattened_fn_arg_nodes,
     get_func_arguments, get_func_body, get_func_name,
     get_imported_pkg, get_macro_name, get_iteration_parts, get_module_name, get_number,
-    get_string_arg, get_string_fn_args, get_struct_field_names, get_struct_fields,
-    get_struct_members, get_struct_name, get_var_from_assignment,
+    get_parameter_nodes, get_string_arg, get_string_fn_args, get_struct_field_names,
+    get_struct_fields, get_struct_members, get_struct_name, get_var_from_assignment,
 
     haschildren, increase_counters, infix_operator_name,
-    is_abstract, is_array_assignment, is_array_indx, is_assignment, is_boolean_operator,
+    is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
+    is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_literal_number, is_loop, is_lower_snake, is_macro,
@@ -78,6 +79,32 @@ is_assignment(node::AnyTree)::Bool = kind(node) == K"=" && haschildren(node) &&
 is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"
+
+"""
+Whether `node` is an anonymous function: `(x; k = 1) -> x` or `function (x; k = 1) ... end`.
+The long form can have a `where` clause or a return type too, as in
+`function (x = 1) where {T} ... end` and `function (x = 1)::Int ... end`.
+Note that `is_function` is true for the long form too, as it is also a `function` node.
+"""
+function is_anonymous_function(node::AnyTree)::Bool
+    if kind(node) == K"->"
+        return true
+    end
+    is_long_form = kind(node) == K"function" && haschildren(node)
+    return is_long_form && kind(_function_signature(node)) == K"tuple"
+end
+
+"""
+The signature of a `function` node, without the `where` clause and the return type.
+It is a `call` for a named function and a `tuple` for an anonymous function.
+"""
+function _function_signature(function_node::AnyTree)::AnyTree
+    signature = first(children(function_node))
+    while kind(signature) in KSet":: where" && haschildren(signature)
+        signature = first(children(signature))
+    end
+    return signature
+end
 is_struct(node::AnyTree)::Bool = kind(node) == K"struct"
 """
 Whether `node` is a `mutable struct`.
@@ -344,7 +371,9 @@ function _is_exception_op_redef(node::SyntaxNode)::NullableNode
 end
 
 """
-Return a list of nodes representing the arguments of a function.
+Return a list of nodes representing the arguments of a function or a macro.
+This does not cover anonymous functions, as they have no `call` node: use
+`get_parameter_nodes` for those.
 """
 function get_func_arguments(node::SyntaxNode)::Vector{SyntaxNode}
     @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
@@ -558,9 +587,32 @@ In particular, this is used to ensure that we get just the nodes without needing
 of whether there are still named arguments in there.
 """
 function get_flattened_fn_arg_nodes(function_node::SyntaxNode)::Vector{SyntaxNode}
-    func_arguments = get_func_arguments(function_node)
+    return _flatten_parameters(get_func_arguments(function_node))
+end
+
+"""
+Gets a flat representation of the parameter nodes of a function, a macro or an anonymous
+function, with the positional and the keyword parameters together.
+
+Unlike `get_flattened_fn_arg_nodes`, this finds the parameters of an anonymous function,
+`(x; k = 1) -> x` and `function (x; k = 1) ... end`, as well.
+"""
+function get_parameter_nodes(node::SyntaxNode)::Vector{SyntaxNode}
+    if !is_anonymous_function(node)
+        return get_flattened_fn_arg_nodes(node)
+    end
+    parameter_list = is_function(node) ? _function_signature(node) : first(children(node))
+    if kind(parameter_list) != K"tuple"
+        return _flatten_parameters([parameter_list])
+    end
+    arguments = haschildren(parameter_list) ? children(parameter_list) : []
+    return _flatten_parameters(arguments)
+end
+
+"Replace the `parameters` node with the keyword parameters that it holds."
+function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
     func_arg_nodes = Vector{SyntaxNode}()
-    for arg in func_arguments
+    for arg in arguments
         # Parameters signifies keyword (also known as named) arguments.
         # All named arguments are then reported in subnodes. For now, we don't
         # treat them differently from positional arguments. This is underspecified.

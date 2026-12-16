@@ -1,0 +1,115 @@
+>> Processing file 'DoNotTypeAnnotateValues.jl'...
+
+DoNotTypeAnnotateValues.jl(2, 31):
+function connect(host, port = 5432::Int)  # Bad: positional parameter
+#                             └───────┘ ── The type annotation applies to the default value, not to parameter 'port'; write 'port::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(6, 47):
+function connect_with_timeout(host; timeout = 30.0::Float64)  # Bad: keyword parameter
+#                                             └───────────┘ ── The type annotation applies to the default value, not to parameter 'timeout'; write 'timeout::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(10, 33):
+format_price(amount, currency = "EUR"::String) = "$amount $currency"  # Bad: short form
+#                               └───────────┘ ── The type annotation applies to the default value, not to parameter 'currency'; write 'currency::String = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(12, 40):
+function open_account(owner, balance = 0::Int, active = true::Bool)  # Bad: two parameters
+#                                      └────┘ ── The type annotation applies to the default value, not to parameter 'balance'; write 'balance::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(12, 57):
+function open_account(owner, balance = 0::Int, active = true::Bool)  # Bad: two parameters
+#                                                       └────────┘ ── The type annotation applies to the default value, not to parameter 'active'; write 'active::Bool = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(16, 32):
+function ship(order, carrier = default_carrier()::Carrier) where {Carrier}  # Bad: where
+#                              └────────────────────────┘ ── The type annotation applies to the default value, not to parameter 'carrier'; write 'carrier::Carrier = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(20, 31):
+function weigh(parcel, unit = :kilogram::Symbol)::Float64  # Bad: with a return type
+#                             └───────────────┘ ── The type annotation applies to the default value, not to parameter 'unit'; write 'unit::Symbol = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(24, 34):
+macro log_event(message, level = :info::Symbol)  # Bad: macro
+#                                └───────────┘ ── The type annotation applies to the default value, not to parameter 'level'; write 'level::Symbol = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(32, 47):
+function (printer::Printer)(document, color = false::Bool)  # Bad: callable object
+#                                             └─────────┘ ── The type annotation applies to the default value, not to parameter 'color'; write 'color::Bool = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(36, 65):
+function Base.show(io::IO, ::MIME"text/plain", invoice; width = 80::Int)  # Bad: qualified
+#                                                               └─────┘ ── The type annotation applies to the default value, not to parameter 'width'; write 'width::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(43, 35):
+    function Reservation(guests = 1::Int)  # Bad: inner constructor
+#                                 └────┘ ── The type annotation applies to the default value, not to parameter 'guests'; write 'guests::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(48, 42):
+function schedule_delivery(order, days = estimate_days(order)::Int)  # Bad: default is a call
+#                                        └───────────────────────┘ ── The type annotation applies to the default value, not to parameter 'days'; write 'days::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(53, 34):
+price_with_tax = (amount; rate = 0.21::Float64) -> amount * (1 + rate)  # Bad: keyword
+#                                └───────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(55, 40):
+apply_discount = (amount, percentage = 10::Int) -> amount - percentage  # Bad: positional
+#                                      └─────┘ ── The type annotation applies to the default value, not to parameter 'percentage'; write 'percentage::Int = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(57, 45):
+shipping_label = function (order; carrier = "post"::String)  # Bad: anonymous function
+#                                           └────────────┘ ── The type annotation applies to the default value, not to parameter 'carrier'; write 'carrier::String = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(61, 43):
+map_prices = prices -> map((price; rate = 0.09::Float64) -> price * rate, prices)  # Bad: nested
+#                                         └───────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(63, 43):
+parcel_label = function (parcel, format = "short"::String) where {Label}  # Bad: where
+#                                         └─────────────┘ ── The type annotation applies to the default value, not to parameter 'format'; write 'format::String = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(67, 42):
+parcel_weight = function (parcel; unit = :kilogram::Symbol)::Float64  # Bad: return type
+#                                        └───────────────┘ ── The type annotation applies to the default value, not to parameter 'unit'; write 'unit::Symbol = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(71, 40):
+parcel_cost = function (parcel, rate = 2.5::Float64)::Float64 where {Parcel}  # Bad: both
+#                                      └──────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
