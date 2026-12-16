@@ -40,3 +40,11 @@ function extra_scope_check()::Nothing
     a = (x=5   , y=5   )
     b = (x=0.01, y=0.01)
 end
+
+# A keyword argument is not a variable: it can have another type in another call.
+function keyword_arguments_are_not_variables()::Nothing
+    request(url, timeout = 0.5)
+    request(url, timeout = 1)
+    request(url; timeout = "never")
+    return nothing
+end

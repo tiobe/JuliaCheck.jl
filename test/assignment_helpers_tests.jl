@@ -1,6 +1,7 @@
 @testitem "Assignment helpers" begin
     using JuliaSyntax: SyntaxNode, parseall, children, kind, @K_str
-    include("../src/Properties.jl"); using .Properties: haschildren, is_assignment, is_named_union
+    include("../src/Properties.jl")
+    using .Properties: haschildren, is_assignment, is_keyword_argument, is_named_union
 
     # Parse the whole input, as the checker does: the statements then have the file as parent.
     make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
@@ -21,6 +22,21 @@
         for code in ["a = 1", "a, b = 1, 2", "a .= 1", "const a = 1", "global a = 1", "x = y = 2"]
             @test all(is_assignment, equals_nodes(code))
         end
+        # A keyword argument, a default of a parameter and a field of a named tuple are not
+        # assignments. The assignment that has them on the right side is one, and so is the
+        # value of a keyword that is an assignment.
+        for code in ["f(k = 1)", "f(; k = 1)", "f(a, k = 1; j = 2)", "f.(x, k = 1)",
+                     "f.(x; k = 1)", "function f(; k = 1) end",
+                     "function f(k::Int = 1) end", "f(k = 1) = 1", "(a = 1, b = 2)",
+                     "(; a = 1)", "(a = 1,)"]
+            @test !any(is_assignment, equals_nodes(code))
+        end
+        @test map(is_assignment, equals_nodes("a = f(k = 1)")) == [true, false]
+        @test map(is_assignment, equals_nodes("a = (b = 1,)")) == [true, false]
+        @test map(is_assignment, equals_nodes("f(k = (a = 1))")) == [false, true]
+        @test map(is_assignment, equals_nodes("a = b = 1")) == [true, true]
+        @test map(is_assignment, equals_nodes("x = (b = 1) + 2")) == [true, true]
+        @test map(is_assignment, equals_nodes("f(k = 1, 3 * (a = 2))")) == [false, true]
         # The bare `=` token is a leaf, so it has no left and right side: it is not an assignment.
         # Treating it as one made the symbol table fail on `first(children(node))`.
         for code in [":(=)", "x = :(=)", "const x = :(=)"]
@@ -28,6 +44,66 @@
             @test !haschildren(token)
             @test !is_assignment(token)
         end
+    end
+
+    @testset "is_keyword_argument" begin
+        # For each `=` of the code, in source order: whether it is a keyword argument.
+        keyword_flags(code::String) = map(is_keyword_argument, equals_nodes(code))
+
+        # In a call, after a comma or after a semicolon, and in a broadcast.
+        @test keyword_flags("f(k = 1)") == [true]
+        @test keyword_flags("f(; k = 1)") == [true]
+        @test keyword_flags("f(a, k = 1)") == [true]
+        @test keyword_flags("f(a, k = 1, j = 2; i = 3)") == [true, true, true]
+        @test keyword_flags("f.(x, k = 1)") == [true]
+        @test keyword_flags("f.(x; k = 1)") == [true]
+        @test keyword_flags("Foo{T}(k = 1)") == [true]
+        @test keyword_flags("@m f(k = 1)") == [true]
+        # The parameters of a signature are the same nodes, with or without a keyword.
+        @test keyword_flags("function f(; k = 1) end") == [true]
+        @test keyword_flags("function f(k = 1) end") == [true]
+        @test keyword_flags("function f(k = 1) where T end") == [true]
+        @test keyword_flags("f(k = 1) = 1") == [true]
+        @test keyword_flags("f(; k = 1)::Int = 1") == [true]
+        # With a type, the left side is a `::` and it is the same.
+        @test keyword_flags("f(k::Int = 1)") == [true]
+        @test keyword_flags("function f(; k::Int = 1) end") == [true]
+        @test keyword_flags("f(p::Real = 1) = 1") == [true]
+        @test keyword_flags("k::Int = 1") == [false]
+        # Only a call written as `f(...)` has keyword arguments. The `=` is an operand of an
+        # operator call, also inside a call or a broadcast, and it is the function that is
+        # called in `(a = f)(2)`.
+        @test keyword_flags("(a = 1) + 2") == [false]
+        @test keyword_flags("x = (b = 1) + 2") == [false, false]
+        @test keyword_flags("f((a = 1) + 2)") == [false]
+        @test keyword_flags("f(k = 1, 3 * (a = 2))") == [true, false]
+        @test keyword_flags("-(a = 1)") == [false]
+        @test keyword_flags("!(a = 1)") == [false]
+        @test keyword_flags("(a = 1)'") == [false]
+        @test keyword_flags("a .+ (b = 1)") == [false]
+        @test keyword_flags("(a = 1) |> g") == [false]
+        @test keyword_flags("x in (a = 1)") == [false]
+        @test keyword_flags("(a = f)(2)") == [false]
+        @test keyword_flags("f(a = 1)(b = 2)") == [true, true]
+        # The assignment that has a call as its value is not one, and the value of a keyword
+        # can be an assignment.
+        @test keyword_flags("a = f(k = 1)") == [false, true]
+        @test keyword_flags("f(k = (a = 1))") == [true, false]
+        @test keyword_flags("function f(; k = (a = 1)) end") == [true, false]
+        # Not in a call: an assignment, a named tuple, a macro that is not a call, a `let`,
+        # an indexing and a field with a default.
+        @test keyword_flags("a = 1") == [false]
+        @test keyword_flags("(a = 1, b = 2)") == [false, false]
+        @test keyword_flags("(; a = 1)") == [false]
+        @test keyword_flags("@m a = 1") == [false]
+        @test keyword_flags("let a = 1 end") == [false]
+        @test keyword_flags("x[i; k = 1]") == [false]
+        @test keyword_flags("struct S\n    a::Int = 1\nend") == [false]
+        # The bare `=` token is a leaf, without a left and a right side.
+        @test keyword_flags(":(=)") == [false]
+        # Known limitation: the parentheses are not in the tree, so a parenthesized
+        # assignment that is an argument looks like a keyword argument.
+        @test keyword_flags("f((k = 1))") == [true]
     end
 
     @testset "is_named_union" begin

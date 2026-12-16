@@ -73,3 +73,9 @@ ASSIGNMENT_OPERATOR = :(=) # Good
 
 # A tuple of names is not a named union, so this rule reports each of the names.
 const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a named union
+
+# A keyword argument is not a global variable, and it does not declare one: the assignment
+# after the calls is the first declaration of the name, and it is reported.
+make_widget(widget_label = "x", Widget_Limit = 5) # Good: keyword arguments
+fetch_data(url, source_stream = IOBuffer(data)) # Good: a keyword argument
+source_stream = "text" # Bad: the keyword above did not declare it

@@ -12,6 +12,7 @@ A variable that holds values of different types is type unstable: the compiler c
 
 - A variable that is assigned a value of another type than the one it first had in the same function. The message gives both types.
 - Only types that can be seen in the code are known: literals, some constructors and some basic functions, like `string`.
+- A keyword argument of a call, like `request(url, timeout = 0.5)`, is not a variable: it can have another type in another call, and it is not reported.
 
 ## Examples
 

@@ -21,7 +21,8 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
-    is_import, is_include, is_infix_operator, is_interpolated, is_literal_number, is_loop, is_lower_snake, is_macro,
+    is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
+    is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator,
     is_quoted_code, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
@@ -70,12 +71,51 @@ end
 
 is_toplevel(node::AnyTree)::Bool = kind(node) == K"toplevel"
 is_module(node::AnyTree)::Bool = kind(node) == K"module"
+
 """
-Whether `node` is an assignment, like `a = 1`. The bare `=` token, as in `:(=)`, is not: it is a
-leaf, without a left and a right side. Keyword arguments are not assignments either.
+Whether `node` is an assignment, like `a = 1`. These are not assignments:
+- The bare `=` token, as in `:(=)`: it is a leaf, without a left and a right side.
+- A keyword argument, as in `f(a = 1)` and `f(; a = 1)`, and the default of a parameter in a
+  signature. See `is_keyword_argument`.
+- A field of a named tuple, as in `(a = 1, b = 2)` and `(; a = 1)`.
 """
-is_assignment(node::AnyTree)::Bool = kind(node) == K"=" && haschildren(node) &&
-    kind(node.parent) ∉ KSet"parameters tuple"
+function is_assignment(node::AnyTree)::Bool
+    if kind(node) != K"=" || !haschildren(node)
+        return false
+    end
+
+    return kind(node.parent) ∉ KSet"parameters tuple" && !is_keyword_argument(node)
+end
+
+"""
+Whether `node` is the `name = value` of a keyword argument in a call: `f(name = value)` and
+`f(; name = value)`, also in a broadcast, `f.(x; name = value)`.
+
+The parameters in the signature of a function are the same nodes, so
+`function f(; name = value)` and `f(name = value) = ...` count too, and so does a default of
+a parameter that is not a keyword, `function f(name = value)`.
+
+A `name = value` that is the value of another, as in `f(a = (b = 1))`, is not one, and
+neither is a field of a named tuple.
+
+Only a call written as `f(...)` has keyword arguments. In an operator call, as in
+`(a = 1) + 2`, `-(a = 1)` and `(a = 1)'`, the `=` is an operand, and in `(a = f)(2)` it is
+the function that is called.
+"""
+function is_keyword_argument(node::SyntaxNode)::Bool
+    if kind(node) != K"=" || !haschildren(node) || isnothing(node.parent)
+        return false
+    end
+
+    holder = node.parent
+    if kind(holder) == K"parameters" && !isnothing(holder.parent)
+        holder = holder.parent
+    end
+
+    is_call = kind(holder) in KSet"call dotcall"
+    return is_call && JS.is_prefix_call(holder) && first(children(holder)) !== node
+end
+
 is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"

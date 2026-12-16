@@ -1,3 +1,4 @@
+
 >> Processing file 'GlobalVariablesUpperSnakeCase.jl'...
 
 GlobalVariablesUpperSnakeCase.jl(1, 1):
@@ -71,3 +72,10 @@ const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a n
 #                       └───────────────┘ ── Variable 'second_union_name' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(81, 1):
+source_stream = "text" # Bad: the keyword above did not declare it
+└───────────┘ ── Variable 'source_stream' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+

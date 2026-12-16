@@ -18,3 +18,46 @@ const my_value = NaN32
 #                └───┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
 Do not set variables to NaN, NaN16, NaN32 or NaN64.
 Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(33, 33):
+request(url, timeout = (limit = NaN))
+#                               └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(34, 40):
+function wait_for(; maxtime = (limit = NaN)) end
+#                                      └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(35, 22):
+chained = (timeout = NaN)
+#                    └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(36, 18):
+total = (limit = NaN) + 2
+#                └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(37, 23):
+request(url, (limit = NaN) + 2)
+#                     └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(38, 27):
+request(url, 3 * (limit = NaN))
+#                         └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+
+DoNotSetVariablesToNan.jl(39, 21):
+negated = -(limit = NaN)
+#                   └─┘ ── Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Do not set variables to NaN, NaN16, NaN32 or NaN64.
+Rule: do-not-set-variables-to-nan. Severity: 3
+

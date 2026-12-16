@@ -1,3 +1,4 @@
+
 >> Processing file 'DoNotSetVariablesToInf.jl'...
 
 DoNotSetVariablesToInf.jl(2, 18):
@@ -23,3 +24,46 @@ const my_value = Inf32
 #                └───┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
 Do not set variables to Inf, Inf16, Inf32 or Inf64.
 Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(33, 33):
+request(url, timeout = (limit = Inf))
+#                               └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(34, 40):
+function wait_for(; maxtime = (limit = Inf)) end
+#                                      └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(35, 22):
+chained = (timeout = Inf)
+#                    └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(36, 18):
+total = (limit = Inf) + 2
+#                └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(37, 23):
+request(url, (limit = Inf) + 2)
+#                     └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(38, 27):
+request(url, 3 * (limit = Inf))
+#                         └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(39, 21):
+negated = -(limit = Inf)
+#                   └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
