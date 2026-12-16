@@ -21,7 +21,11 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check_function_name(this::Check, ctxt::AnalysisContext, func_name::SyntaxNode)::Nothing
-    @assert kind(func_name) == K"Identifier" "Expected an [Identifier] node, got [$(kind(func_name))]"
+    if kind(func_name) != K"Identifier"
+        # A method of an operator whose token is not an identifier, as in `(&)(a, b) = a` and
+        # `function (:)(a, b) ... end`: operators have no case to check.
+        return nothing
+    end
     if inside(func_name, is_struct)
         # Inner constructors (functions inside a type definition) must match the
         # type's name, which must follow a different naming convention than

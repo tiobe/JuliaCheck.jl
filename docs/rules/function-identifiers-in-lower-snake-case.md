@@ -13,6 +13,7 @@ One naming style for functions makes code easier to read, and it matches the sty
 - A function whose name has an uppercase letter. Functions in the short form, like `GetName() = 1`, are included.
 - A method for a function of another module, like `Base.String(x::MyType)` or `A.B.C(x)`, is not reported, because its name is not yours to choose.
 - A constructor inside a struct is not reported, because it has the name of the type.
+- A method of an operator, like `Base.:+(a::Bacon, b::Bacon)` or `(&)(a::Bacon, b::Bacon)`, is not reported, because an operator has no case.
 
 ## Examples
 
