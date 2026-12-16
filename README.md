@@ -96,6 +96,7 @@ Follow the link of a rule to read it.
 |[`indentation-of-modules`](docs/rules/indentation-of-modules.md)|Do not indent top level module body, do indent submodules|
 |[`infinite-while-loop`](docs/rules/infinite-while-loop.md)|Do not use while true|
 |[`leading-and-trailing-digits`](docs/rules/leading-and-trailing-digits.md)|Floating-point numbers should always have one digit before the decimal point and at least one after|
+|[`limit-nesting-of-open-and-close-characters`](docs/rules/limit-nesting-of-open-and-close-characters.md)|Limit the number of paired characters like (), [], "" and {}|
 |[`line-length-limit`](docs/rules/line-length-limit.md)|A line of Julia code contains 92 characters or less|
 |[`location-of-global-variables`](docs/rules/location-of-global-variables.md)|Global variables should be placed at the top of a module or file|
 |[`long-form-functions-have-a-terminating-return-statement`](docs/rules/long-form-functions-have-a-terminating-return-statement.md)|Long form functions should end with an explicit return statement|

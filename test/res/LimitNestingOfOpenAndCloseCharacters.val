@@ -1,0 +1,49 @@
+>> Processing file 'LimitNestingOfOpenAndCloseCharacters.jl'...
+
+LimitNestingOfOpenAndCloseCharacters.jl(2, 19):
+println(join(sort([abs(rand(Int64)) % 10 for i::Int64 in range(1, 5)]), ", "))
+#                 ╙ ── This expression nests 6 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(5, 22):
+println("Total: $(sum(values))")
+#                    ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(8, 35):
+result = first(sort(collect(filter(x -> abs(x) > 1, [[[1, 2], [3, 4]], [[5, 6], [7, 8]]]))))
+#                                 ╙ ── This expression nests 7 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(11, 13):
+nested = [{[(1, 2)]}]
+#           ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(12, 12):
+total = ((((1 + 2) * 3) + 4) * 5)
+#          ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(13, 52):
+function parse_all(table::Dict{String, Vector{Tuple{Int, Int}}})
+#                                                  ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(18, 23):
+run_all(first(sort(map(handler -> begin
+#                     ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
+
+LimitNestingOfOpenAndCloseCharacters.jl(19, 30):
+    first(sort(collect(unique(handler))))
+#                            ╙ ── This expression nests 4 pairs of brackets and quotation marks, but the limit is 3.
+Limit the number of paired characters like (), [], "" and {}.
+Rule: limit-nesting-of-open-and-close-characters. Severity: 5
