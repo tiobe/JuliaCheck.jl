@@ -6,9 +6,6 @@ using ...SyntaxNodeHelpers: ancestors
 
 include("_common.jl")
 
-"A call that has a function and two arguments has the callee and the two arguments."
-const CALLEE_AND_TWO_ARGUMENTS = 3
-
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-enumerate-only-if-using-element-and-index"
 Analysis.severity(::Check) = 3
@@ -68,14 +65,17 @@ function _find_bindings(node::SyntaxNode)::Vector{PairBinding}
         return _find_loop_bindings(node)
     end
     # A do-block or an anonymous function is the only one to look at the pairs of the
-    # `enumerate` call that is the other argument of the same call.
+    # `enumerate` call that is the other argument of the same call. With other arguments
+    # it cannot be told which one the function that is called gives to it.
     parent = node.parent
-    is_call_with_one_function = !isnothing(parent) && kind(parent) == K"call" &&
-        numchildren(parent) == CALLEE_AND_TWO_ARGUMENTS
-    if !is_call_with_one_function
+    if isnothing(parent) || kind(parent) != K"call"
         return PairBinding[]
     end
-    _, first_argument, second_argument = children(parent)
+    arguments = _positional_arguments(parent)
+    if length(arguments) != 2
+        return PairBinding[]
+    end
+    first_argument, second_argument = arguments
     if kind(node) == K"do"
         enumerate_call, function_argument = first_argument, second_argument
     else
@@ -87,6 +87,15 @@ function _find_bindings(node::SyntaxNode)::Vector{PairBinding}
     end
     pattern = _destructured_parameter(first(children(node)))
     return isnothing(pattern) ? PairBinding[] : [PairBinding(pattern, node)]
+end
+
+"""
+The arguments of `call` without its keyword arguments, `; init = 0` or `, init = 0`, which
+the function that is called does not give to the function that it calls.
+"""
+function _positional_arguments(call::SyntaxNode)::Vector{SyntaxNode}
+    arguments = children(call)[2:end]
+    return filter(argument -> !(kind(argument) in KSet"parameters ="), arguments)
 end
 
 "The `i, x` of `for (i, x) in enumerate(names)`, in a loop, a comprehension or a generator."
@@ -142,7 +151,8 @@ function _message(
             "itself, without enumerate()"
     end
     return "The element '$element_text' is not used: iterate over the indices of the " *
-        "collection, with eachindex() for example, and not over enumerate()"
+        "collection, with eachindex(), or with 1:length() if it has no indices, and " *
+        "not over enumerate()"
 end
 
 end # module UseEnumerateOnlyIfUsingElementAndIndex
