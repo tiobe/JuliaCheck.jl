@@ -6,7 +6,7 @@ Severity: 3
 
 ## Goal
 
-The `enumerate` function takes a collection and yields a tuple for each element, with the index of the element and the element itself. This is convenient when both are needed. If the index is not used, iterate over the collection itself; if the element is not used, iterate over the indices, with `eachindex` for example. An unused part of the pair makes the reader look for where it is used, and suggests that the code once needed it.
+The `enumerate` function takes a collection and yields a tuple for each element, with the index of the element and the element itself. This is convenient when both are needed. If the index is not used, iterate over the collection itself; if the element is not used, iterate over the indices, with `eachindex`, or with `1:length` for a collection that has no indices, like a `Set`. An unused part of the pair makes the reader look for where it is used, and suggests that the code once needed it.
 
 > Rationale: readability, maintainability and defensive programming.
 
@@ -16,6 +16,7 @@ The `enumerate` function takes a collection and yields a tuple for each element,
 - In a `for` loop, in a comprehension or a generator, in a do-block, `map(enumerate(values)) do (index, element)`, and in an anonymous function, `map(((index, element),) -> element, enumerate(values))`.
 - The function can be written `enumerate`, `Base.enumerate`, `Iterators.enumerate` or `Base.Iterators.enumerate`.
 - A part that is `_` is not used. An element that is itself a pattern, `(index, (name, value))`, is used if any of its names is used.
+- The rule does not know what the collection is, so it suggests both ways to iterate over the indices. For a lazy iterator that has no indices and no length, like `Iterators.filter(...)` or `eachline(io)`, neither applies, and an unused element is reported all the same.
 - A name is used if it appears anywhere in the loop, the generator or the function: in the body, in the condition of a filter, in the iterations that follow, in a string with `$name`, or in a nested function. The rule reports a name only when it is certainly not used, so it also accepts a name that is only the name of a keyword argument or of a field.
 
 Not reported:

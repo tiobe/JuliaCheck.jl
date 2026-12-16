@@ -142,7 +142,8 @@ function _message(
             "itself, without enumerate()"
     end
     return "The element '$element_text' is not used: iterate over the indices of the " *
-        "collection, with eachindex() for example, and not over enumerate()"
+        "collection, with eachindex(), or with 1:length() if it has no indices, and " *
+        "not over enumerate()"
 end
 
 end # module UseEnumerateOnlyIfUsingElementAndIndex
