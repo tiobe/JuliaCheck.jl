@@ -14,3 +14,14 @@ function bar()
     global YET_ANOTHER_NUMBER = 7.0
     return nothing
 end
+
+function change_globals()
+    global some_number = 2.0  # Bad: changes a global of the module
+    global SOME_NUMBER
+    return nothing
+end
+
+function create_globals()
+    global NEW_IN_FUNCTION = 1  # Good: reported by do-not-create-global-variables-in-functions
+    return nothing
+end
