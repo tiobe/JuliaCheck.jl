@@ -183,3 +183,29 @@ end
 for (key, value) in pairs(Dict(1 => 2))
     println(key)
 end
+
+# Bad: a do-block and an anonymous function, in a call that has keyword arguments too
+total_length = sum(enumerate(numbers_vec); init = 0) do (index, number)  # Bad: after a semicolon
+    length(number)
+end
+
+total_size = sum(enumerate(numbers_vec), init = 0) do (index, number)  # Bad: after a comma
+    length(number)
+end
+
+total_letters = sum(((index, number),) -> length(number), enumerate(numbers_vec); init = 0)  # Bad: anonymous
+
+# Good: keyword arguments, and both parts are used
+total_with_index = sum(enumerate(numbers_vec); init = 0) do (index, number)
+    index + length(number)
+end
+
+# Good: other arguments than the keyword arguments, so the function that is called may not
+# give the pair to the do-block
+sum_of_lengths = mapreduce(+, enumerate(numbers_vec); init = 0) do (index, number)
+    length(number)
+end
+
+sum_with_rest = sum(enumerate(numbers_vec), others...) do (index, number)
+    length(number)
+end

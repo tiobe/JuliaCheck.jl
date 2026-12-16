@@ -127,3 +127,21 @@ lengths = map(((index, number),) -> length(number), enumerate(numbers_vec))  # B
 Use enumerate only if the element and its index are used.
 Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
 
+UseEnumerateOnlyIfUsingElementAndIndex.jl(188, 57):
+total_length = sum(enumerate(numbers_vec); init = 0) do (index, number)  # Bad: after a semicolon
+#                                                       └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(192, 55):
+total_size = sum(enumerate(numbers_vec), init = 0) do (index, number)  # Bad: after a comma
+#                                                     └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(196, 22):
+total_letters = sum(((index, number),) -> length(number), enumerate(numbers_vec); init = 0)  # Bad: anonymous
+#                    └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+

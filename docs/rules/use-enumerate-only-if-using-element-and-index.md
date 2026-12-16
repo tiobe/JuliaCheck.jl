@@ -13,7 +13,7 @@ The `enumerate` function takes a collection and yields a tuple for each element,
 ## What is reported
 
 - The pattern that takes the pairs of `enumerate` apart, `(index, element)`, when the index, the element or both are not used. It is reported once for each pattern, and the message tells which part is not used.
-- In a `for` loop, in a comprehension or a generator, in a do-block, `map(enumerate(values)) do (index, element)`, and in an anonymous function, `map(((index, element),) -> element, enumerate(values))`.
+- In a `for` loop, in a comprehension or a generator, in a do-block, `map(enumerate(values)) do (index, element)`, and in an anonymous function, `map(((index, element),) -> element, enumerate(values))`. The call can have keyword arguments too, `sum(enumerate(values); init = 0) do (index, element)`.
 - The function can be written `enumerate`, `Base.enumerate`, `Iterators.enumerate` or `Base.Iterators.enumerate`.
 - A part that is `_` is not used. An element that is itself a pattern, `(index, (name, value))`, is used if any of its names is used.
 - The rule does not know what the collection is, so it suggests both ways to iterate over the indices. For a lazy iterator that has no indices and no length, like `Iterators.filter(...)` or `eachline(io)`, neither applies, and an unused element is reported all the same.
@@ -23,6 +23,7 @@ Not reported:
 
 - A pair that is not taken apart, `for pair in enumerate(values)`, as the rule cannot tell which part of `pair` is used.
 - `enumerate` as one of many iterators, `zip(enumerate(values), others)`, and a function that is not the `enumerate` of Julia.
+- A do-block or an anonymous function in a call that has other arguments than `enumerate(...)` and keyword arguments, like `mapreduce(+, enumerate(values)) do (index, element)`: the function that is called decides what it gives to the do-block, and it is not known that it is the pair.
 - A hand-written index counter, as in `index += 1` inside a loop.
 
 ## Examples
