@@ -22,6 +22,19 @@
         for code in ["a = 1", "a, b = 1, 2", "a .= 1", "const a = 1", "global a = 1", "x = y = 2"]
             @test all(is_assignment, equals_nodes(code))
         end
+        # A keyword argument, a default of a parameter and a field of a named tuple are not
+        # assignments. The assignment that has them on the right side is one, and so is the
+        # value of a keyword that is an assignment.
+        for code in ["f(k = 1)", "f(; k = 1)", "f(a, k = 1; j = 2)", "f.(x, k = 1)",
+                     "f.(x; k = 1)", "function f(; k = 1) end",
+                     "function f(k::Int = 1) end", "f(k = 1) = 1", "(a = 1, b = 2)",
+                     "(; a = 1)", "(a = 1,)"]
+            @test !any(is_assignment, equals_nodes(code))
+        end
+        @test map(is_assignment, equals_nodes("a = f(k = 1)")) == [true, false]
+        @test map(is_assignment, equals_nodes("a = (b = 1,)")) == [true, false]
+        @test map(is_assignment, equals_nodes("f(k = (a = 1))")) == [false, true]
+        @test map(is_assignment, equals_nodes("a = b = 1")) == [true, true]
         # The bare `=` token is a leaf, so it has no left and right side: it is not an assignment.
         # Treating it as one made the symbol table fail on `first(children(node))`.
         for code in [":(=)", "x = :(=)", "const x = :(=)"]

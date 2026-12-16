@@ -71,12 +71,21 @@ end
 
 is_toplevel(node::AnyTree)::Bool = kind(node) == K"toplevel"
 is_module(node::AnyTree)::Bool = kind(node) == K"module"
+
 """
-Whether `node` is an assignment, like `a = 1`. The bare `=` token, as in `:(=)`, is not: it is a
-leaf, without a left and a right side. Keyword arguments are not assignments either.
+Whether `node` is an assignment, like `a = 1`. These are not assignments:
+- The bare `=` token, as in `:(=)`: it is a leaf, without a left and a right side.
+- A keyword argument, as in `f(a = 1)` and `f(; a = 1)`, and the default of a parameter in a
+  signature. See `is_keyword_argument`.
+- A field of a named tuple, as in `(a = 1, b = 2)` and `(; a = 1)`.
 """
-is_assignment(node::AnyTree)::Bool = kind(node) == K"=" && haschildren(node) &&
-    kind(node.parent) ∉ KSet"parameters tuple"
+function is_assignment(node::AnyTree)::Bool
+    if kind(node) != K"=" || !haschildren(node)
+        return false
+    end
+
+    return kind(node.parent) ∉ KSet"parameters tuple" && !is_keyword_argument(node)
+end
 
 """
 Whether `node` is the `name = value` of a keyword argument in a call: `f(name = value)` and

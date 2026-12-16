@@ -25,7 +25,11 @@ wait_for(maxtime = NaN) = nothing
 wait_for(; maxtime = NaN)::Int = 1
 function wait_for(; maxtime::Float64 = NaN) end
 wait_for(maxtime::Real = NaN) = nothing
+config = (timeout = NaN, retries = 3)
+options = (; timeout = NaN)
+single_option = (timeout = NaN,)
 
 # Bad examples: an assignment that is the value of a keyword argument, or in a call
 request(url, timeout = (limit = NaN))
 function wait_for(; maxtime = (limit = NaN)) end
+chained = (timeout = NaN)
