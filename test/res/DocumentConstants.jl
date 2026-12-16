@@ -39,3 +39,13 @@ end
 
 # Bad: the rule still reports a constant after the structs above
 const UNDOCUMENTED_AFTER_STRUCTS = 1
+
+# A field can also be wrapped in a macro call, with or without a docstring.
+Base.@kwdef mutable struct Annotated
+    @annotate const limit::Int = 10
+    "The name."
+    @annotate const name::String = "none"
+end
+
+# Bad: a macro call around a constant that is not a field does not hide it
+@annotate const UNDOCUMENTED_MACRO_CONSTANT = 1

@@ -24,8 +24,7 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
 
     # A `const` field of a struct is not a constant of the program: it has no `=` (and
     # a docstring there is not expected), or a default value in a `@kwdef` struct.
-    parent = const_node.parent
-    if kind(parent) == K"block" && !isnothing(parent.parent) && is_struct(parent.parent)
+    if _is_struct_field(const_node)
         return nothing
     end
 
@@ -41,6 +40,21 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
         end
     end
     return nothing
+end
+
+"""
+Whether `node` is a field of a struct: a child of the body of the struct, like
+`const bits::Vector{UInt64}`. A macro call or a docstring can wrap the field, as in
+`@annotate const limit::Int = 10`, so those are looked through. A `const` inside the body of an
+inner constructor does not count: the `block` it is in belongs to a `function`.
+"""
+function _is_struct_field(node::SyntaxNode)::Bool
+    parent = node.parent
+    while !isnothing(parent) && kind(parent) in KSet"macrocall doc"
+        parent = parent.parent
+    end
+    return !isnothing(parent) && kind(parent) == K"block" &&
+           !isnothing(parent.parent) && is_struct(parent.parent)
 end
 
 end # module DocumentConstants

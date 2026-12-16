@@ -35,3 +35,9 @@ const UNDOCUMENTED_AFTER_STRUCTS = 1
 └──────────────────────────────────┘ ── Const value 'UNDOCUMENTED_AFTER_STRUCTS' has no docstring.
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
+
+DocumentConstants.jl(51, 11):
+@annotate const UNDOCUMENTED_MACRO_CONSTANT = 1
+#         └───────────────────────────────────┘ ── Const value 'UNDOCUMENTED_MACRO_CONSTANT' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
