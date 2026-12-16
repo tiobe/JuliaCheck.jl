@@ -111,6 +111,7 @@ Follow the link of a rule to read it.
 |[`multiline-comments-for-many-lines`](docs/rules/multiline-comments-for-many-lines.md)|Use multiline comments for large blocks|
 |[`nesting-of-conditional-statements`](docs/rules/nesting-of-conditional-statements.md)|Avoid deep nesting of conditional statements|
 |[`newline-at-file-end`](docs/rules/newline-at-file-end.md)|Single newline at the end of file|
+|[`no-global-in-functions-unless-changed`](docs/rules/no-global-in-functions-unless-changed.md)|Use the global keyword only in functions changing a global, non-const variable|
 |[`no-global-keyword-in-global-scope`](docs/rules/no-global-keyword-in-global-scope.md)|The keyword 'global' should not be used in global scope|
 |[`no-whitespace-around-type-operators`](docs/rules/no-whitespace-around-type-operators.md)|Do not add whitespace around type operators|
 |[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit spaces at the end of a line|

@@ -1,0 +1,49 @@
+>> Processing file 'NoGlobalInFunctionsUnlessChanged.jl'...
+
+NoGlobalInFunctionsUnlessChanged.jl(10, 12):
+    global LIMIT  # Bad: only reads the variable
+#          └───┘ ── The global variable 'LIMIT' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(16, 21):
+    global COUNTER, LIMIT  # Bad: LIMIT is only read, COUNTER is assigned
+#                   └───┘ ── The global variable 'LIMIT' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(22, 12):
+    global NAMES  # Bad: push! changes what NAMES holds, not the variable
+#          └───┘ ── The global variable 'NAMES' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(24, 12):
+    global settings  # Bad: an element is not the variable either
+#          └──────┘ ── The global variable 'settings' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(26, 12):
+    global TOTAL  # Bad: the Ref holds the value, and the variable is not assigned
+#          └───┘ ── The global variable 'TOTAL' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(32, 12):
+    global NAMES  # Bad: a broadcast updates the array in place
+#          └───┘ ── The global variable 'NAMES' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(38, 12):
+    global LIMIT  # Bad
+#          └───┘ ── The global variable 'LIMIT' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(39, 12):
+    global LIMIT  # Bad
+#          └───┘ ── The global variable 'LIMIT' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3

@@ -1,14 +1,16 @@
 module GlobalVariableHelpers
 
-using JuliaSyntax: SyntaxNode, kind, children, numchildren, @K_str, @KSet_str
-using ..Properties: get_func_name, haschildren, is_anonymous_function, is_assignment,
-    is_function, is_macro, is_module
+using JuliaSyntax: SyntaxNode, kind, children, numchildren, is_dotted, @K_str, @KSet_str
+using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
+    is_assignment, is_function, is_macro, is_module
 using ..SyntaxNodeHelpers: ancestors
 
 export created_globals
+export declared_globals
 export global_assignees
 export is_inside_function
 export module_level_names
+export unneeded_globals
 
 """
 Whether `node` is in the body of a function: a named function, an anonymous one (`x -> x`),
@@ -16,9 +18,22 @@ a `do` block or a macro. A `global` statement there is run when the function is 
 when the module is loaded.
 """
 function is_inside_function(node::SyntaxNode)::Bool
-    return any(ancestors(node)) do ancestor
-        is_function(ancestor) || is_macro(ancestor) || kind(ancestor) in KSet"-> do"
-    end
+    return any(_is_function_like, ancestors(node))
+end
+
+"Whether `node` is a function of any form, or a macro."
+function _is_function_like(node::SyntaxNode)::Bool
+    return is_function(node) || is_macro(node) || kind(node) in KSet"-> do"
+end
+
+"""
+The function that `node` is in, when it is in another function too, the outermost one. A
+`global` declaration is judged by the whole of it, as a function nested in it may change
+the variable, and a variable that the outer function has can hide the global one.
+"""
+function _outermost_function(node::SyntaxNode)::NullableNode
+    functions = filter(_is_function_like, ancestors(node))
+    return isempty(functions) ? nothing : last(functions)
 end
 
 """
@@ -49,15 +64,41 @@ Not included: a name that is only declared, `global X`, or changed by an operato
 `global const X = 1` and `const global X = 1`.
 """
 function global_assignees(statement::SyntaxNode)::Vector{SyntaxNode}
-    if kind(statement) != K"global" || kind(statement.parent) == K"const"
+    return _global_names(statement, false)
+end
+
+"""
+The identifiers that a `global` statement names, in source order: the ones that it gives a
+value to, which `global_assignees` returns, and the ones that it only declares, as in
+`global A, B`.
+
+Not included are the same as there: a name that an operator changes, a field or an
+element, and a constant.
+"""
+function declared_globals(statement::SyntaxNode)::Vector{SyntaxNode}
+    return _global_names(statement, true)
+end
+
+"The identifiers of a `global` statement that get a value, and the declared ones if `bare`."
+function _global_names(statement::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
+    if kind(statement) != K"global" || _is_constant_declaration(statement)
         return SyntaxNode[]
     end
-    assignees = SyntaxNode[]
-    for assignment in filter(is_assignment, children(statement))
-        lhs = first(children(assignment))
-        append!(assignees, _assigned_identifiers(lhs))
+    names = SyntaxNode[]
+    for child in children(statement)
+        if bare && kind(child) == K"Identifier"
+            push!(names, child)
+        elseif is_assignment(child)
+            lhs = first(children(child))
+            append!(names, _assigned_identifiers(lhs))
+        end
     end
-    return assignees
+    return names
+end
+
+"Whether `statement` is the `global` of a constant, as in `const global X = 1`."
+function _is_constant_declaration(statement::SyntaxNode)::Bool
+    return !isnothing(statement.parent) && kind(statement.parent) == K"const"
 end
 
 """
@@ -81,6 +122,123 @@ function created_globals(statement::SyntaxNode)::Vector{SyntaxNode}
     end
     bound = module_level_names(_enclosing_module(statement))
     return filter(name -> !(string(name) in bound), assignees)
+end
+
+"""
+The identifiers that a `global` statement in a function declares, and that the function does
+not need to declare: the module has a variable of that name at its level, see
+`module_level_names`, and nothing in the function gives the name a value. Reading a global
+variable and changing what it holds, `X[1] = 2`, `X.field = 2`, `X .= 2` and `push!(X, 2)`,
+do not need the statement, which is needed to assign the variable.
+
+The whole of the function is searched, with the functions that are in it, and as little as
+a possible assignment is enough for a name to stay out, see `_rebound_names`. A name that
+the module does not have is left out, as the declaration may be what makes the variable, or
+the module may get it in a file that is not known.
+
+Nothing is returned for a statement that is not in a function, as `global` has no use there,
+and for a name that is given a value in the statement itself, `global X = 1`.
+"""
+function unneeded_globals(statement::SyntaxNode)::Vector{SyntaxNode}
+    function_node = _outermost_function(statement)
+    declared = _only_declared(statement)
+    if isnothing(function_node) || isempty(declared)
+        return SyntaxNode[]
+    end
+    known = module_level_names(_enclosing_module(statement))
+    rebound = _rebound_names(function_node)
+    return filter(name -> string(name) in known && !(string(name) in rebound), declared)
+end
+
+"The identifiers of a `global` statement that it declares and gives no value."
+function _only_declared(statement::SyntaxNode)::Vector{SyntaxNode}
+    if kind(statement) != K"global" || _is_constant_declaration(statement)
+        return SyntaxNode[]
+    end
+    return filter(_is_identifier, children(statement))
+end
+
+"""
+The names that the code of `node` may give a value to, so that a `global` declaration of the
+name may be needed. It is on purpose a larger set than the variables that are assigned:
+- The assignments of a macro call are added with the name at the start of what is assigned,
+  `X` for `X.field = 1`, as a macro may assign the variable, like `@reset X.field = 1` does.
+- The variable of a `for` loop and a `catch`, a name that a function, a struct or `local`
+  defines, are in the set, although they are not always the global variable.
+Not in the set are the assignments to a field or an element, `X[1] = 2`, and the ones that
+update what is held, `X .= 2` and `X .+= 2`, as the variable is the same after them.
+"""
+function _rebound_names(node::SyntaxNode)::Set{String}
+    names = Set{String}()
+    _collect_rebound!(names, node, false)
+    return names
+end
+
+"Add the names that `node` and what is in it may give a value to."
+function _collect_rebound!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
+    in_macro = in_macro || kind(node) == K"macrocall"
+    _add_rebound_names!(names, node, in_macro)
+    for child in something(children(node), SyntaxNode[])
+        _collect_rebound!(names, child, in_macro)
+    end
+    return nothing
+end
+
+"Add the names that `node` itself may give a value to, and not the ones in its operands."
+function _add_rebound_names!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
+    node_kind = kind(node)
+    if node_kind in KSet"= op=" && haschildren(node)
+        _add_assigned_names!(names, node, in_macro)
+    elseif node_kind == K"in" && _is_loop_variable(node)
+        variable = first(children(node))
+        _add_names!(names, _assigned_identifiers(variable))
+    elseif node_kind == K"catch" && haschildren(node)
+        variable = first(children(node))
+        _add_names!(names, filter(_is_identifier, [variable]))
+    elseif node_kind in KSet"local outer"
+        _add_names!(names, filter(_is_identifier, children(node)))
+    elseif node_kind == K"::" && _is_statement(node)
+        _add_names!(names, _assigned_identifiers(node))
+    elseif is_function(node) || is_macro(node)
+        _add_function_name!(names, node)
+    elseif node_kind in DEFINITION_KINDS
+        _add_definition_name!(names, node)
+    end
+    return nothing
+end
+
+"""
+Add what an assignment, `=` or an operator like `+=`, gives a value to: the names of its
+left-hand side. A broadcast, `X .= 1`, gives none. In a macro call, the name at the start
+of the left-hand side is added too.
+"""
+function _add_assigned_names!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
+    lhs = first(children(node))
+    if !is_dotted(node) && (kind(node) == K"op=" || is_assignment(node))
+        _add_names!(names, _assigned_identifiers(lhs))
+    end
+
+    if in_macro
+        while kind(lhs) in KSet". ref" && haschildren(lhs)
+            lhs = first(children(lhs))
+        end
+        kind(lhs) == K"Identifier" && push!(names, string(lhs))
+    end
+    return nothing
+end
+
+"Add the names of `nodes`, which are identifiers."
+function _add_names!(names::Set{String}, nodes::Vector{SyntaxNode})::Nothing
+    union!(names, string.(nodes))
+    return nothing
+end
+
+"Whether `node` is an identifier."
+_is_identifier(node::SyntaxNode)::Bool = kind(node) == K"Identifier"
+
+"Whether `node` is the `i in range` of a `for` loop or a generator."
+function _is_loop_variable(node::SyntaxNode)::Bool
+    return haschildren(node) && !isnothing(node.parent) && kind(node.parent) == K"iteration"
 end
 
 "The module that `node` is in, or the root of the file if there is none."

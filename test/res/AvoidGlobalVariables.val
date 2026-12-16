@@ -19,7 +19,7 @@ Avoid global variables when possible.
 Rule: avoid-global-variables. Severity: 3
 
 AvoidGlobalVariables.jl(20, 12):
-    global SOME_NUMBER
+    global SOME_NUMBER  # Bad: the function assigns it below
 #          └─────────┘ ── Avoid global variables when possible.
 Avoid global variables when possible.
 Rule: avoid-global-variables. Severity: 3
