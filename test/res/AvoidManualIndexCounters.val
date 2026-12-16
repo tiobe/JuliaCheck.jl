@@ -61,3 +61,9 @@ AvoidManualIndexCounters.jl(65, 5):
 Do not implement your own index counter.
 Rule: avoid-manual-index-counters. Severity: 3
 
+AvoidManualIndexCounters.jl(307, 9):
+        row_index += 1  # Bad: the `continue` belongs to the inner loop
+#       └────────────┘ ── 'row_index' counts the iterations by hand: iterate with 'for (row_index, row) in enumerate(rows)' and remove the counter.
+Do not implement your own index counter.
+Rule: avoid-manual-index-counters. Severity: 3
+

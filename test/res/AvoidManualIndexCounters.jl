@@ -288,3 +288,55 @@ for number in numbers_vec
     counters[1] += 1
     println(counters[1], number)
 end
+
+# Good: the counter starts at a negative number
+below_zero = -1
+for number in numbers_vec
+    below_zero += 1
+    println(below_zero, number)
+end
+
+# Bad: a `continue` of an inner loop does not skip the increase of the outer loop
+function number_rows(rows)
+    row_index = 0
+    for row in rows
+        for cell in row
+            cell == 0 && continue
+            println(cell)
+        end
+        row_index += 1  # Bad: the `continue` belongs to the inner loop
+        println(row_index, row)
+    end
+    return nothing
+end
+
+# Good: a `continue` of the loop itself, even if there is one in an inner loop as well
+function number_non_empty_rows(rows)
+    filled_index = 0
+    for row in rows
+        for cell in row
+            cell == 0 && continue
+            println(cell)
+        end
+        isempty(row) && continue
+        filled_index += 1
+        println(filled_index, row)
+    end
+    return nothing
+end
+
+# Good: a `continue` of the loop itself, in an `if` after an inner loop that has none
+function number_big_rows(rows)
+    big_index = 0
+    for row in rows
+        for cell in row
+            println(cell)
+        end
+        if length(row) < 2
+            continue
+        end
+        big_index += 1
+        println(big_index, row)
+    end
+    return nothing
+end

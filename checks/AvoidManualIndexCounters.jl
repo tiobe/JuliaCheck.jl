@@ -5,7 +5,7 @@ using ...IterationHelpers: integer_assignment, is_enumerate_call, is_variable_re
 using ...IterationHelpers: name_mentions
 using JuliaSyntax: first_byte, last_byte, sourcetext
 using ...Properties: get_iteration_parts, is_range
-using ...SyntaxNodeHelpers: find_descendants
+using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
 
@@ -112,7 +112,7 @@ function _is_index_counter(
         return false
     end
 
-    if _is_skipped_by_continue(body, increment)
+    if _is_skipped_by_continue(for_loop, body, increment)
         return false
     end
 
@@ -136,6 +136,10 @@ function _start_of_counter(for_loop::SyntaxNode, counter::Symbol)::Int
     end
     statements = children(block)
     position = findfirst(statement -> statement === for_loop, statements)
+    if isnothing(position)
+        return NO_START
+    end
+
     for statement in Iterators.reverse(statements[1:position-1])
         assignment = integer_assignment(statement)
         if !isnothing(assignment) && first(assignment) == counter
@@ -158,10 +162,33 @@ function _is_assigned_elsewhere(
     return length(assignments) != 1 || first(assignments) !== increment
 end
 
-"Whether a `continue` is before `increment`, which then is not done in each iteration."
-function _is_skipped_by_continue(body::SyntaxNode, increment::SyntaxNode)::Bool
+"""
+Whether a `continue` of `for_loop` is before `increment`, which then is not done in each
+iteration.
+
+A `continue` that is in a loop inside `for_loop` is not one of them: it ends an iteration
+of that loop, and the increase that comes after that loop is still done.
+"""
+function _is_skipped_by_continue(
+    for_loop::SyntaxNode,
+    body::SyntaxNode,
+    increment::SyntaxNode,
+)::Bool
     continues = find_descendants(n -> kind(n) == K"continue", body)
-    return any(n -> first_byte(n) < first_byte(increment), continues)
+    return any(continues) do node
+        first_byte(node) < first_byte(increment) && _is_in_loop(node, for_loop)
+    end
+end
+
+"""
+Whether the innermost `for` or `while` loop around `node` is `for_loop`. If `node` is in no
+loop, which does not happen for a `continue` that is in the body of `for_loop`, the answer
+is yes: the counter is then not reported, which is the safe side.
+"""
+function _is_in_loop(node::SyntaxNode, for_loop::SyntaxNode)::Bool
+    enclosing = ancestors(node)
+    position = findfirst(n -> kind(n) in KSet"for while", enclosing)
+    return isnothing(position) || enclosing[position] === for_loop
 end
 
 """
@@ -197,6 +224,10 @@ until the one that sets it again without using its old value.
 function _is_used_after(for_loop::SyntaxNode, counter::Symbol)::Bool
     statements = children(for_loop.parent)
     position = findfirst(statement -> statement === for_loop, statements)
+    if isnothing(position)
+        return true
+    end
+
     for statement in statements[position+1:end]
         if _is_set_again(statement, counter)
             return false

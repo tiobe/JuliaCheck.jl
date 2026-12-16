@@ -15,7 +15,7 @@ A variable that is set to 0 before a loop and increased by one in each iteration
 The statement that increases the counter, `index += 1`, `index = index + 1` or `index = 1 + index`, in a `for` loop over a collection, when all of these hold, so that `enumerate` gives exactly the same index:
 
 - The counter is set to 0 or to 1 by a statement before the loop, in the same block, with no other use of the counter between them: `index = 0`.
-- The increase is a statement of the body of the loop, so it is done in every iteration: not inside an `if`, `try` or another loop, and no `continue` before it can skip it. It is the only assignment to the counter in the loop.
+- The increase is a statement of the body of the loop, so it is done in every iteration: not inside an `if`, `try` or another loop, and no `continue` of the loop before it can skip it. A `continue` of a loop inside the body does not count: it ends an iteration of that inner loop only. It is the only assignment to the counter in the loop.
 - The counter starts at 0 and is only used after the increase, or it starts at 1 and is only used before it: in both, it has the number of the iteration, as `enumerate` has.
 - The body reads the counter, and reads the variable of the loop.
 - The counter is not used after the loop, where `enumerate` leaves nothing to replace its last value.

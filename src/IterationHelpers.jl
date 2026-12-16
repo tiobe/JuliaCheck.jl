@@ -232,9 +232,10 @@ _is_one(node::SyntaxNode)::Bool = kind(node) == K"Integer" && node.val == 1
 
 """
 The name and the value of a statement that sets a name to an integer written in decimal,
-as in `index = 0` or `index = -1`, or `nothing` for any other statement. A name with a
-type, and a value that is not a literal in decimal, like `0x01` or `length(values)`, are
-not accepted.
+as in `index = 0` or `index = -1`, or `nothing` for any other statement. A sign written
+next to the number is part of the literal: `-1` is one, but `- 1` and `-(1)` are calls. A
+name with a type, and a value that is not a literal in decimal, like `0x01` or
+`length(values)`, are not accepted.
 """
 function integer_assignment(node::SyntaxNode)::NullableIntegerAssignment
     if kind(node) == K"=" && numchildren(node) == 2

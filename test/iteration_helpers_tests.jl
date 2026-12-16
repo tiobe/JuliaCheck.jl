@@ -282,6 +282,15 @@ end
     @test integer("counter = 42") == (:counter, 42)
     @test integer("i = 1_000") == (:i, 1000)
 
+    # A sign next to the number is part of the literal. With a space, or with parentheses,
+    # it is a call.
+    @test integer("i = -1") == (:i, -1)
+    @test integer("i = -1_000") == (:i, -1000)
+    @test integer("i = +1") == (:i, 1)
+    @test isnothing(integer("i = - 1"))
+    @test isnothing(integer("i = -(1)"))
+    @test isnothing(integer("i = -j"))
+
     @test isnothing(integer("i = 0x01"))
     @test isnothing(integer("i = 1.0"))
     @test isnothing(integer("i = length(values)"))
