@@ -1,6 +1,6 @@
 module DocumentConstants
 
-using ...Properties: find_lhs_of_kind, haschildren, is_constant
+using ...Properties: find_lhs_of_kind, haschildren, is_constant, is_struct
 using ...SyntaxNodeHelpers: find_descendants
 
 include("_common.jl")
@@ -22,10 +22,17 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
         return nothing # Nothing to report: there is a docstring already
     end
 
+    # A `const` field of a struct is not a constant of the program: it has no `=` (and
+    # a docstring there is not expected), or a default value in a `@kwdef` struct.
+    parent = const_node.parent
+    if kind(parent) == K"block" && !isnothing(parent.parent) && is_struct(parent.parent)
+        return nothing
+    end
+
     # Find first (typically only) assignment underneath [const] node
-    assignment = first(find_descendants(n -> kind(n) == K"=", const_node, true))
-    if ! isnothing(assignment) && length(children(assignment)) >= 2
-        rhs = children(assignment)[2]
+    assignments = find_descendants(n -> kind(n) == K"=", const_node, true)
+    if !isempty(assignments) && length(children(first(assignments))) >= 2
+        rhs = children(first(assignments))[2]
         if kind(rhs) != K"curly" # RM-37765: ignore Union and other parameterized type
             const_id = find_lhs_of_kind(K"Identifier", const_node)
             report_violation(ctxt, this, const_node,

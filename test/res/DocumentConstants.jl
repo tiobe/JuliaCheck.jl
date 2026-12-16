@@ -23,3 +23,19 @@ const E_VERO = true
 # RM-37765: No docstring needed for 'type aliases'
 const AnyTree = Union{SyntaxNode, GreenNode}
 const MyTuple = Tuple{SyntaxNode, GreenNode}
+
+# No docstring needed for a `const` field of a struct: it is not a constant of the program.
+mutable struct Holder
+    const bits::Vector{UInt64}
+    const count::Int
+    total::Int
+end
+
+# In a `@kwdef` struct the field has a default value, which is not a constant either.
+Base.@kwdef mutable struct Settings
+    const limit::Int = 10
+    name::String = "none"
+end
+
+# Bad: the rule still reports a constant after the structs above
+const UNDOCUMENTED_AFTER_STRUCTS = 1

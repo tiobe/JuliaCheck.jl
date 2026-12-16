@@ -29,3 +29,9 @@ const MyVector = Vector{Float64}(undef, 3)
 └────────────────────────────────────────┘ ── Const value 'MyVector' has no docstring.
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
+
+DocumentConstants.jl(41, 1):
+const UNDOCUMENTED_AFTER_STRUCTS = 1
+└──────────────────────────────────┘ ── Const value 'UNDOCUMENTED_AFTER_STRUCTS' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7

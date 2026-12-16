@@ -12,6 +12,7 @@ The name of a constant says little about its meaning, its unit or where its valu
 
 - A `const` declaration without a docstring directly above it. The message names the constant.
 - A constant with a parameterized type as its value, like `const Numbers = Union{Int, Float64}` or `const Names = Vector{String}`, is a type alias and does not need a docstring.
+- A `const` field of a struct, like `const bits::Vector{UInt64}` in a `mutable struct`, is not a constant of the program and is not reported.
 
 ## Examples
 
