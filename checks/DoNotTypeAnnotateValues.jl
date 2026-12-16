@@ -43,13 +43,17 @@ function _check(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::
     return nothing
 end
 
-"Whether `argument` is `name = value::Type`, where `name` has no annotation."
+"""
+Whether `argument` is `name = value::Type`, where `name` has no annotation.
+A prefix `::Type` is not an annotation of a value, as it has no value: it has one child.
+"""
 function _has_annotated_default(argument::SyntaxNode)::Bool
     if kind(argument) != K"=" || numchildren(argument) != 2
         return false
     end
     parameter, default = children(argument)
-    return kind(default) == K"::" && kind(parameter) != K"::"
+    is_annotated_value = kind(default) == K"::" && numchildren(default) == 2
+    return is_annotated_value && kind(parameter) != K"::"
 end
 
 end # module DoNotTypeAnnotateValues

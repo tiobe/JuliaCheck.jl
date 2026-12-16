@@ -60,6 +60,18 @@ end
 
 map_prices = prices -> map((price; rate = 0.09::Float64) -> price * rate, prices)  # Bad: nested
 
+parcel_label = function (parcel, format = "short"::String) where {Label}  # Bad: where
+    return (parcel, format)
+end
+
+parcel_weight = function (parcel; unit = :kilogram::Symbol)::Float64  # Bad: return type
+    return 1.0
+end
+
+parcel_cost = function (parcel, rate = 2.5::Float64)::Float64 where {Parcel}  # Bad: both
+    return rate
+end
+
 # Good: the parameter has the annotation
 function connect_good(host, port::Int = 5432)
     return (host, port)
@@ -115,6 +127,17 @@ price_with_tax_good = (amount; rate::Float64 = 0.21) -> amount * (1 + rate)
 apply_discount_good = (amount, percentage::Int = 10) -> amount - percentage
 default_currency = () -> "EUR"
 shipping_label_good = function (order; carrier::String = "post")
+    return (order, carrier)
+end
+parcel_label_good = function (parcel, format::String = "short") where {Label}
+    return (parcel, format)
+end
+parcel_weight_good = function (parcel; unit::Symbol = :kilogram)::Float64
+    return 1.0
+end
+
+# Good: a prefix `::` has no value to annotate, so the default is not a type assertion
+function lazy_default(order, carrier = ::Carrier)
     return (order, carrier)
 end
 

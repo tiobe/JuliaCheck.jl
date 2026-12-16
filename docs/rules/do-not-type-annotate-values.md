@@ -11,7 +11,7 @@ In a function signature, `f(port = 5432::Int)` does not restrict the type of `po
 ## What is reported
 
 - The default value of a parameter that has a type annotation, when the parameter itself has none. The annotated default value is reported, and the message gives the parameter and the type to write instead.
-- Positional and keyword parameters, in long-form and short-form functions, in macros, in methods with a `where` clause or a return type, in methods of a callable object, in inner constructors and in anonymous functions, `(x; k = 1::Int) -> x` and `function (x; k = 1::Int) ... end`.
+- Positional and keyword parameters, in long-form and short-form functions, in macros, in methods with a `where` clause or a return type, in methods of a callable object, in inner constructors and in anonymous functions, `(x; k = 1::Int) -> x` and `function (x; k = 1::Int) ... end`, also with a `where` clause or a return type.
 - A parameter with both annotations, `f(port::Int = default_port()::Int)`, is not reported: the annotation on the value is then a deliberate assertion.
 - Keyword arguments in a call, and type assertions in a statement such as `price = prices[product]::Float64`, are not reported. They check the type of a value, and are common and useful.
 

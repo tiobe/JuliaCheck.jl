@@ -82,14 +82,28 @@ is_macro(node::AnyTree)::Bool = kind(node) == K"macro"
 
 """
 Whether `node` is an anonymous function: `(x; k = 1) -> x` or `function (x; k = 1) ... end`.
-Note that `is_function` is true for the second form too, as it is also a `function` node.
+The long form can have a `where` clause or a return type too, as in
+`function (x = 1) where {T} ... end` and `function (x = 1)::Int ... end`.
+Note that `is_function` is true for the long form too, as it is also a `function` node.
 """
 function is_anonymous_function(node::AnyTree)::Bool
     if kind(node) == K"->"
         return true
     end
     is_long_form = kind(node) == K"function" && haschildren(node)
-    return is_long_form && kind(first(children(node))) == K"tuple"
+    return is_long_form && kind(_function_signature(node)) == K"tuple"
+end
+
+"""
+The signature of a `function` node, without the `where` clause and the return type.
+It is a `call` for a named function and a `tuple` for an anonymous function.
+"""
+function _function_signature(function_node::AnyTree)::AnyTree
+    signature = first(children(function_node))
+    while kind(signature) in KSet":: where" && haschildren(signature)
+        signature = first(children(signature))
+    end
+    return signature
 end
 is_struct(node::AnyTree)::Bool = kind(node) == K"struct"
 """
@@ -357,7 +371,9 @@ function _is_exception_op_redef(node::SyntaxNode)::NullableNode
 end
 
 """
-Return a list of nodes representing the arguments of a function.
+Return a list of nodes representing the arguments of a function or a macro.
+This does not cover anonymous functions, as they have no `call` node: use
+`get_parameter_nodes` for those.
 """
 function get_func_arguments(node::SyntaxNode)::Vector{SyntaxNode}
     @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
@@ -585,7 +601,7 @@ function get_parameter_nodes(node::SyntaxNode)::Vector{SyntaxNode}
     if !is_anonymous_function(node)
         return get_flattened_fn_arg_nodes(node)
     end
-    parameter_list = first(children(node))
+    parameter_list = is_function(node) ? _function_signature(node) : first(children(node))
     if kind(parameter_list) != K"tuple"
         return _flatten_parameters([parameter_list])
     end

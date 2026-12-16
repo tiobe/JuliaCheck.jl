@@ -14,12 +14,22 @@ using TestItems: @testitem
     @test anonymous("function (x) x end")
     @test anonymous("function (x; k = 1) k end")
 
+    # The long form with a `where` clause, a return type, or both.
+    @test anonymous("function (x = 1) where {T} x end")
+    @test anonymous("function (x; k = 1) where {T} k end")
+    @test anonymous("function (x = 1)::Int x end")
+    @test anonymous("function (x = 1)::Int where {T} x end")
+
     # Functions with a name, in any form, and a macro.
     @test !anonymous("function f(x) x end")
     @test !anonymous("f(x) = x")
     @test !anonymous("function stub end")
     @test !anonymous("function Base.show(io, x) end")
     @test !anonymous("function (object::Printer)(x) x end")
+    @test !anonymous("function (object::Printer)(x) where {T} x end")
+    @test !anonymous("function f(x)::Int x end")
+    @test !anonymous("function f(x)::Int where {T} x end")
+    @test !anonymous("function f end")
     @test !anonymous("macro log(x) end")
     @test !anonymous("x = 1")
 end
@@ -43,6 +53,9 @@ end
     # The same for an anonymous function, which has no name and no `call` node.
     @test parameters("(x, y = 2; k = 3) -> x") == ["x", "y = 2", "k = 3"]
     @test parameters("function (x, y = 2; k = 3) x end") == ["x", "y = 2", "k = 3"]
+    @test parameters("function (x, y = 2; k = 3) where {T} x end") == ["x", "y = 2", "k = 3"]
+    @test parameters("function (x, y = 2)::Int x end") == ["x", "y = 2"]
+    @test parameters("function (x, y = 2; k = 3)::Int where {T} x end") == ["x", "y = 2", "k = 3"]
     @test parameters("(; k = 3) -> k") == ["k = 3"]
     @test parameters("x -> x") == ["x"]
     @test parameters("() -> 1") == []

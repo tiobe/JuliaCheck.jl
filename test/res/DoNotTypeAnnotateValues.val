@@ -1,4 +1,3 @@
-
 >> Processing file 'DoNotTypeAnnotateValues.jl'...
 
 DoNotTypeAnnotateValues.jl(2, 31):
@@ -97,3 +96,20 @@ map_prices = prices -> map((price; rate = 0.09::Float64) -> price * rate, prices
 Do not type annotate values.
 Rule: do-not-type-annotate-values. Severity: 2
 
+DoNotTypeAnnotateValues.jl(63, 43):
+parcel_label = function (parcel, format = "short"::String) where {Label}  # Bad: where
+#                                         └─────────────┘ ── The type annotation applies to the default value, not to parameter 'format'; write 'format::String = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(67, 42):
+parcel_weight = function (parcel; unit = :kilogram::Symbol)::Float64  # Bad: return type
+#                                        └───────────────┘ ── The type annotation applies to the default value, not to parameter 'unit'; write 'unit::Symbol = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
+
+DoNotTypeAnnotateValues.jl(71, 40):
+parcel_cost = function (parcel, rate = 2.5::Float64)::Float64 where {Parcel}  # Bad: both
+#                                      └──────────┘ ── The type annotation applies to the default value, not to parameter 'rate'; write 'rate::Float64 = ...'.
+Do not type annotate values.
+Rule: do-not-type-annotate-values. Severity: 2
