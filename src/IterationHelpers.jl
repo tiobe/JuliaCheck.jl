@@ -1,15 +1,30 @@
 module IterationHelpers
 
-using JuliaSyntax: SyntaxNode, children, is_leaf, kind, numchildren, sourcetext
-using JuliaSyntax: @K_str
+using JuliaSyntax: SyntaxNode, children, is_dotted, is_infix_op_call, is_leaf
+using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
+using JuliaSyntax: @K_str, @KSet_str
 
+export assigns_name
 export binding_names
+export incremented_name
+export integer_assignment
 export is_enumerate_call
 export is_name_used
+export is_variable_read
+export name_mentions
 export pair_pattern
 
 "The index and the element that a pattern takes apart, or nothing if it does not."
 const NullablePair = Union{Tuple{SyntaxNode, SyntaxNode}, Nothing}
+
+"A name, or nothing."
+const NullableSymbol = Union{Symbol, Nothing}
+
+"A name and the integer that it is set to, or nothing."
+const NullableIntegerAssignment = Union{Tuple{Symbol, Integer}, Nothing}
+
+"The parts of an infix operation: the left side, the operator and the right side."
+const INFIX_PARTS = 3
 
 "The ways to write the function that pairs each element of a collection with its index."
 const ENUMERATE_NAMES = (
@@ -91,6 +106,144 @@ function is_name_used(name::Symbol, node::SyntaxNode, except::SyntaxNode)::Bool
         return kind(node) == K"Identifier" && node.val == name
     end
     return any(child -> is_name_used(name, child, except), children(node))
+end
+
+"""
+All the identifiers named `name` in `node`, in the order of the source, except the ones
+inside the subtree `except`, which is not searched.
+
+Like `is_name_used`, this is a search for the name. Use `is_variable_read` to tell which of
+the identifiers read a variable.
+"""
+function name_mentions(
+    name::Symbol,
+    node::SyntaxNode,
+    except::SyntaxNode,
+)::Vector{SyntaxNode}
+    return _mentions(name, node, except)
+end
+
+"All the identifiers named `name` in `node`, in the order of the source."
+function name_mentions(name::Symbol, node::SyntaxNode)::Vector{SyntaxNode}
+    return _mentions(name, node, nothing)
+end
+
+function _mentions(name::Symbol, node::SyntaxNode, except)::Vector{SyntaxNode}
+    if node === except
+        return SyntaxNode[]
+    elseif is_leaf(node)
+        is_mention = kind(node) == K"Identifier" && node.val == name
+        return is_mention ? [node] : SyntaxNode[]
+    end
+    mentions = SyntaxNode[]
+    for child in children(node)
+        mentions = vcat(mentions, _mentions(name, child, except))
+    end
+    return mentions
+end
+
+"""
+Whether `identifier`, a leaf found by `name_mentions`, reads a variable. It does not when it
+is the target of an assignment (`index = 1`, `index += 1`, `index::Int = 1`,
+`(index, other) = values`, and also the name of a keyword argument, `f(index = 1)`), the
+variable of an iteration (`for index in values`), the field of an object (`point.index`) or
+a symbol (`:index`).
+"""
+function is_variable_read(identifier::SyntaxNode)::Bool
+    parent = identifier.parent
+    if isnothing(parent)
+        return true
+    end
+    is_field = kind(parent) == K"." && identifier === last(children(parent))
+    return !(is_field || kind(parent) == K"quote" || _is_assignment_target(identifier))
+end
+
+"""
+Whether `node` is what is assigned to, or the variable of an iteration, possibly as a part
+of a tuple or with a type: `index` in `index = 1`, `(index, other) = values` and
+`index::Int = 1`, but not in `other = (index, 1)`.
+"""
+function _is_assignment_target(node::SyntaxNode)::Bool
+    child, parent = node, node.parent
+    while !isnothing(parent)
+        if is_prec_assignment(kind(parent)) || kind(parent) == K"in"
+            return child === first(children(parent))
+        elseif kind(parent) == K"tuple" ||
+                (kind(parent) == K"::" && child === first(children(parent)))
+            child, parent = parent, parent.parent
+        else
+            return false
+        end
+    end
+    return false
+end
+
+"""
+Whether `node` assigns to the variable `name`: `name = value`, `name += value`,
+`name::Type = value`, `(name, other) = values`, or `for name in values`. The keyword
+argument `f(name = value)` is parsed as an assignment too, and is one here.
+
+A target that is not a name does not assign to a name: `values[name] = 1` does not.
+"""
+function assigns_name(node::SyntaxNode, name::Symbol)::Bool
+    is_assignment = (is_prec_assignment(kind(node)) || kind(node) == K"in")
+    if !is_assignment || is_leaf(node)
+        return false
+    end
+    target = first(children(node))
+    return kind(target) in KSet"Identifier tuple ::" && name in binding_names(target)
+end
+
+"""
+The name that the statement `node` increases by one, or `nothing` if it is not an increase.
+The forms are `index += 1`, `index = index + 1` and `index = 1 + index`.
+
+A broadcast, `index .+= 1`, is not one, and neither is any other step or operator.
+"""
+function incremented_name(node::SyntaxNode)::NullableSymbol
+    if kind(node) == K"op=" && !is_dotted(node) && numchildren(node) == INFIX_PARTS
+        target, operator, step = children(node)
+        if kind(target) == K"Identifier" && _is_plus(operator) && _is_one(step)
+            return target.val
+        end
+    elseif kind(node) == K"=" && numchildren(node) == 2
+        target, value = children(node)
+        if kind(target) == K"Identifier" && _is_sum_with_one(value, target.val)
+            return target.val
+        end
+    end
+    return nothing
+end
+
+"Whether `node` is `name + 1` or `1 + name`."
+function _is_sum_with_one(node::SyntaxNode, name::Symbol)::Bool
+    if kind(node) != K"call" || !is_infix_op_call(node) || numchildren(node) != INFIX_PARTS
+        return false
+    end
+    left, operator, right = children(node)
+    is_name(n) = kind(n) == K"Identifier" && n.val == name
+    is_name_plus_one = is_name(left) && _is_one(right)
+    is_one_plus_name = _is_one(left) && is_name(right)
+    return _is_plus(operator) && (is_name_plus_one || is_one_plus_name)
+end
+
+_is_plus(node::SyntaxNode)::Bool = kind(node) == K"Identifier" && node.val == :+
+_is_one(node::SyntaxNode)::Bool = kind(node) == K"Integer" && node.val == 1
+
+"""
+The name and the value of a statement that sets a name to an integer written in decimal,
+as in `index = 0` or `index = -1`, or `nothing` for any other statement. A name with a
+type, and a value that is not a literal in decimal, like `0x01` or `length(values)`, are
+not accepted.
+"""
+function integer_assignment(node::SyntaxNode)::NullableIntegerAssignment
+    if kind(node) == K"=" && numchildren(node) == 2
+        target, value = children(node)
+        if kind(target) == K"Identifier" && kind(value) == K"Integer"
+            return (target.val, value.val)
+        end
+    end
+    return nothing
 end
 
 end # module IterationHelpers

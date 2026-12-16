@@ -125,3 +125,171 @@ end
         @test !is_name_used(:i, first_tuple, first_tuple)
     end
 end
+
+@testitem "Mentions of a name" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, children, first_byte
+    using .JuliaCheck.IterationHelpers: name_mentions
+
+    mentions(name::Symbol, code::String) = name_mentions(name, parsestmt(SyntaxNode, code))
+
+    @test length(mentions(:i, "f(i, j, i)")) == 2
+    @test isempty(mentions(:i, "f(index, j)"))
+    @test isempty(mentions(:i, "\"i\""))
+    @test length(mentions(:i, "\"index: \$i\"")) == 1
+    @test length(mentions(:i, "i")) == 1
+
+    @testset "in the order of the source" begin
+        positions = first_byte.(mentions(:i, "[i, [i], f(i)]"))
+        @test issorted(positions)
+        @test length(positions) == 3
+    end
+
+    @testset "the part that is left out is not searched" begin
+        node = parsestmt(SyntaxNode, "(i; i += 1; f(i))")
+        statement = children(node)[2]
+        @test length(name_mentions(:i, node)) == 3
+        @test length(name_mentions(:i, node, statement)) == 2
+    end
+end
+
+@testitem "Reads of a variable" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using .JuliaCheck.IterationHelpers: is_variable_read, name_mentions
+
+    # Whether each mention of `name` in the code reads a variable.
+    function reads(name::Symbol, code::String)
+        return is_variable_read.(name_mentions(name, parsestmt(SyntaxNode, code)))
+    end
+
+    @testset "a read" begin
+        @test reads(:i, "i") == [true]
+        @test reads(:i, "f(i)") == [true]
+        @test reads(:i, "g(i, i)") == [true, true]
+        @test reads(:i, "\"index: \$i\"") == [true]
+        @test reads(:i, "values[i]") == [true]
+        @test reads(:i, "values[i] = 1") == [true]
+        @test reads(:i, "f(; i)") == [true]
+        @test reads(:i, "i + 1") == [true]
+        @test reads(:i, "j = i") == [true]
+        @test reads(:i, "j = (i, 1)") == [true]
+        @test reads(:i, "for x in i end") == [true]
+    end
+
+    @testset "not a read" begin
+        @test reads(:i, "i = 1") == [false]
+        @test reads(:i, "i += 1") == [false]
+        @test reads(:i, "i::Int = 1") == [false]
+        @test reads(:i, "(i, j) = values") == [false]
+        @test reads(:i, "(j, (i, k)) = values") == [false]
+        @test reads(:i, "for i in values end") == [false]
+        @test reads(:i, "for (i, x) in values end") == [false]
+        @test reads(:i, "f(i = 1)") == [false]
+        @test reads(:i, "f(; i = 1)") == [false]
+        @test reads(:i, "point.i") == [false]
+        @test reads(:i, ":i") == [false]
+        @test reads(:i, "i = i + 1") == [false, true]
+        @test reads(:i, "point.i + i") == [false, true]
+    end
+end
+
+@testitem "Assignments to a name" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, children
+    using .JuliaCheck.IterationHelpers: assigns_name
+    using .JuliaCheck.SyntaxNodeHelpers: find_descendants
+
+    assigns(name::Symbol, code::String) = assigns_name(parsestmt(SyntaxNode, code), name)
+
+    @testset "an assignment to the name" begin
+        @test assigns(:i, "i = 1")
+        @test assigns(:i, "i += 1")
+        @test assigns(:i, "i -= 1")
+        @test assigns(:i, "i .+= 1")
+        @test assigns(:i, "i = i + 1")
+        @test assigns(:i, "i::Int = 1")
+        @test assigns(:i, "(i, j) = f()")
+        @test assigns(:i, "(j, i) = f()")
+        @test assigns(:i, "(j, (k, i)) = f()")
+        # A keyword argument is parsed as an assignment, so it is one here.
+        @test assigns_name(children(parsestmt(SyntaxNode, "f(i = 1)"))[2], :i)
+    end
+
+    @testset "the variable of an iteration" begin
+        # The `in` of `for i in xs`, that is the first part of the iteration of the loop.
+        spec_of(code) = first(children(first(children(parsestmt(SyntaxNode, code)))))
+        @test assigns_name(spec_of("for i in xs end"), :i)
+        @test !assigns_name(spec_of("for i in xs end"), :xs)
+        @test assigns_name(spec_of("for (i, x) in xs end"), :x)
+        @test !assigns_name(spec_of("for (i, x) in xs end"), :xs)
+    end
+
+    @testset "not an assignment to the name" begin
+        @test !assigns(:i, "j = 1")
+        @test !assigns(:i, "j = i")
+        @test !assigns(:i, "values[i] = 1")
+        @test !assigns(:i, "point.i = 1")
+        @test !assigns(:i, "f(i)")
+        @test !assigns(:i, "i")
+        @test !assigns(:i, "i == 1")
+        @test !assigns(:i, "(j, k) = f()")
+    end
+
+    @testset "a node that has no parts, like the token `=` in `:(=)`" begin
+        node = parsestmt(SyntaxNode, ":(=)")
+        nodes = find_descendants(n -> true, node)
+        @test !isempty(nodes)
+        @test !any(n -> assigns_name(n, :i), nodes)
+    end
+end
+
+@testitem "Increases by one" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using .JuliaCheck.IterationHelpers: incremented_name
+
+    incremented(code::String) = incremented_name(parsestmt(SyntaxNode, code))
+
+    @test incremented("i += 1") == :i
+    @test incremented("i = i + 1") == :i
+    @test incremented("i = 1 + i") == :i
+    @test incremented("counter_2 += 1") == :counter_2
+
+    @test isnothing(incremented("i += 2"))
+    @test isnothing(incremented("i += 1_0"))
+    @test isnothing(incremented("i += 1.0"))
+    @test isnothing(incremented("i += 0x01"))
+    @test isnothing(incremented("i -= 1"))
+    @test isnothing(incremented("i *= 1"))
+    @test isnothing(incremented("i .+= 1"))
+    @test isnothing(incremented("i = i + 2"))
+    @test isnothing(incremented("i = j + 1"))
+    @test isnothing(incremented("i = i - 1"))
+    @test isnothing(incremented("i = i + j"))
+    @test isnothing(incremented("i = f(i, 1)"))
+    @test isnothing(incremented("i = 1"))
+    @test isnothing(incremented("values[i] += 1"))
+    @test isnothing(incremented("point.i += 1"))
+    @test isnothing(incremented("i"))
+    @test isnothing(incremented("f(i)"))
+end
+
+@testitem "Assignments of an integer" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using .JuliaCheck.IterationHelpers: integer_assignment
+
+    integer(code::String) = integer_assignment(parsestmt(SyntaxNode, code))
+
+    @test integer("i = 0") == (:i, 0)
+    @test integer("i = 1") == (:i, 1)
+    @test integer("counter = 42") == (:counter, 42)
+    @test integer("i = 1_000") == (:i, 1000)
+
+    @test isnothing(integer("i = 0x01"))
+    @test isnothing(integer("i = 1.0"))
+    @test isnothing(integer("i = length(values)"))
+    @test isnothing(integer("i = j"))
+    @test isnothing(integer("i::Int = 0"))
+    @test isnothing(integer("(i, j) = (0, 1)"))
+    @test isnothing(integer("values[i] = 0"))
+    @test isnothing(integer("i += 1"))
+    @test isnothing(integer("i"))
+    @test isnothing(integer("0"))
+end
