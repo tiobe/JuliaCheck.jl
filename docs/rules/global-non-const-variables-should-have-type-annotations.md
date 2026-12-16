@@ -10,7 +10,8 @@ The type of a global variable can change at any time, so the compiler cannot ass
 
 ## What is reported
 
-- A global variable that is not a constant and has no type annotation: an assignment at the top level of a file or a module, or a `global` declaration in a function. The message names the variable.
+- A global variable that is not a constant and has no type annotation: an assignment, or a `global` statement, at the top level of a file or a module. The message names the variable.
+- A `global` statement in a function is not reported. The annotation belongs to the declaration at the top level, where the variable is created, and the function only changes it. A variable that a function creates is reported by `do-not-create-global-variables-in-functions`.
 
 ## Examples
 
@@ -18,6 +19,7 @@ The type of a global variable can change at any time, so the compiler cannot ass
 
 ```julia
 counter = 0
+total = 0.0
 
 function reset()
     global total = 0.0
@@ -29,9 +31,10 @@ end
 
 ```julia
 counter::Int = 0
+total::Float64 = 0.0
 
 function reset()
-    global total::Float64 = 0.0
+    global total = 0.0
     return nothing
 end
 ```
@@ -39,3 +42,4 @@ end
 ## Notes
 
 - The best fix is often a `const`, see `prefer-const-variables-over-non-const-global-variables`.
+- `do-not-create-global-variables-in-functions` reports the globals that a function creates.

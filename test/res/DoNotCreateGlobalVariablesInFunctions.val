@@ -1,0 +1,61 @@
+>> Processing file 'DoNotCreateGlobalVariablesInFunctions.jl'...
+
+DoNotCreateGlobalVariablesInFunctions.jl(11, 12):
+    global loaded_path = "settings.toml"
+#          └─────────┘ ── The global variable 'loaded_path' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(17, 12):
+    global PAIR_FIRST::Int64 = 1
+#          └────────┘ ── The global variable 'PAIR_FIRST' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(18, 12):
+    global pair_second, pair_third = 2, 3
+#          └─────────┘ ── The global variable 'pair_second' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(18, 25):
+    global pair_second, pair_third = 2, 3
+#                       └────────┘ ── The global variable 'pair_third' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(23, 29):
+make_global = () -> (global from_lambda = 1)
+#                           └─────────┘ ── The global variable 'from_lambda' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(24, 24):
+make_short() = (global from_short_form = 1)
+#                      └─────────────┘ ── The global variable 'from_short_form' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(26, 12):
+    global from_do_block = item
+#          └───────────┘ ── The global variable 'from_do_block' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(31, 12):
+    global SHARED_NAME = 1
+#          └─────────┘ ── The global variable 'SHARED_NAME' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(36, 12):
+    global SHARED_NAME = 2
+#          └─────────┘ ── The global variable 'SHARED_NAME' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3
+
+DoNotCreateGlobalVariablesInFunctions.jl(42, 26):
+    global current_path, brand_new = "other.toml", 1
+#                        └───────┘ ── The global variable 'brand_new' is created in a function: create it at the module level, and only change it in the function.
+Create global variables at the module level.
+Rule: do-not-create-global-variables-in-functions. Severity: 3

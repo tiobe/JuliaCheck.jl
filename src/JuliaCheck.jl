@@ -7,6 +7,7 @@ using InteractiveUtils
 include("Properties.jl")
 include("TypeHelpers.jl")
 include("SyntaxNodeHelpers.jl")
+include("GlobalVariableHelpers.jl")
 include("SymbolTable.jl")
 include("Analysis.jl")
 include("Output.jl")

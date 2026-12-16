@@ -79,6 +79,7 @@ Follow the link of a rule to read it.
 |[`consistent-line-endings`](docs/rules/consistent-line-endings.md)|Make sure that the line endings are consistent within a file|
 |[`do-not-change-generated-indices`](docs/rules/do-not-change-generated-indices.md)|Do not change generated indices|
 |[`do-not-comment-out-code`](docs/rules/do-not-comment-out-code.md)|Do not comment out code|
+|[`do-not-create-global-variables-in-functions`](docs/rules/do-not-create-global-variables-in-functions.md)|Create global variables at the module level|
 |[`do-not-nest-multiline-comments`](docs/rules/do-not-nest-multiline-comments.md)|Don't nest multiline comments|
 |[`do-not-redefine-structs`](docs/rules/do-not-redefine-structs.md)|Do not redefine structs|
 |[`do-not-set-variables-to-inf`](docs/rules/do-not-set-variables-to-inf.md)|Do not set variables to Inf, Inf16, Inf32 or Inf64|
