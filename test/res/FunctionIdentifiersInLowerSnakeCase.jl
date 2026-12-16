@@ -19,3 +19,30 @@ function Base.String(s::SomeString)
     return s
 end
 A.B.C(arg) = "bar" # Extensions in nested module
+
+# Methods of operators are not reported, and must not abort the analysis of the file.
+# The tokens `&`, `:` and `$` are not identifiers, unlike the one of `+`.
+function (&)(x::Bool, y::Bool)
+    return x
+end
+(&)(x::Missing, y::Bool) = x
+function (:)(a::Int, b::Int)
+    return a
+end
+(:)(a::Float64, b::Float64) = a
+function ($)(a::Int, b::Int)
+    return a
+end
+function Base.:(&)(x::Foo, y::Foo)
+    return x
+end
+function Base.:(:)(a::Foo, b::Foo)
+    return a
+end
+function (+)(a::Foo, b::Foo)
+    return a
+end
+(|)(a::Foo, b::Foo) = a
+Base.:(==)(a::Foo, b::Foo) = true
+# An operator method does not hide the violations that come after it.
+RetrieveSpam() = nothing

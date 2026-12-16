@@ -60,3 +60,9 @@ retrieve_Bacon() = nothing
 └────────────┘ ── Function name retrieve_Bacon should be written in lower_snake_case.
 Function name should be written in "lower_snake_case".
 Rule: function-identifiers-in-lower-snake-case. Severity: 8
+
+FunctionIdentifiersInLowerSnakeCase.jl(48, 1):
+RetrieveSpam() = nothing
+└──────────┘ ── Function name RetrieveSpam should be written in lower_snake_case.
+Function name should be written in "lower_snake_case".
+Rule: function-identifiers-in-lower-snake-case. Severity: 8
