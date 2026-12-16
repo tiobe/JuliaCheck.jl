@@ -17,6 +17,7 @@ include("FloatingPointHelpers.jl")
 include("LineHelpers.jl")
 include("OrderingHelpers.jl")
 include("CharacterHelpers.jl")
+include("IterationHelpers.jl")
 
 using .Analysis
 using .Output
