@@ -25,8 +25,14 @@
         @test assigned("global (A, B) = (1, 2)") == [["A", "B"]]
         @test assigned("global A, B::Int = 1, 2") == [["A", "B"]]
         @test assigned("global first, rest... = 1, 2, 3") == [["first", "rest"]]
-        # Only the outer assignment: `b` is not declared global.
+        # Only the outer assignment: `b` is not declared global, so it is a local variable.
         @test assigned("global a = b = 1") == [["a"]]
+        @test assigned("global a, b = c = (1, 2)") == [["a", "b"]]
+        # A `global` inside the assignment is a statement of its own, with its own names.
+        @test assigned("global a = global b = 1") == [["a"], ["b"]]
+        # Julia rejects this form, and JuliaSyntax reads it as `x = ((1, y) = 2)`: only the
+        # outer name is known, and the test keeps it that way if the syntax tree changes.
+        @test assigned("global x = 1, y = 2") == [["x"]]
         # No value, an operator, a field or an element, a constant, a name that is computed.
         @test assigned("global X") == [String[]]
         @test assigned("global A, B") == [String[]]
@@ -61,6 +67,12 @@
         @test created("module M\nA = 0\nfunction f()\n global A, B = 1, 2\nend\nend") == [["B"]]
         @test created("module M\nB = 0\nfunction f()\n global A, B = 1, 2\nend\nend") == [["A"]]
         @test created("module M\nfunction f()\n global X::Int = 1\nend\nend") == [["X"]]
+        # A chained assignment creates its first name only, the other is a local variable.
+        @test created("module M\nfunction f()\n global A = b = 1\nend\nend") == [["A"]]
+        # A nested `global` is a statement of its own, so each one is judged on its own.
+        nested = "function f()\n global A = global B = 1\nend"
+        @test created("module M\n$nested\nend") == [["A"], ["B"]]
+        @test created("module M\nB = 0\n$nested\nend") == [["A"], String[]]
     end
 
     @testset "created_globals: nothing is created" begin

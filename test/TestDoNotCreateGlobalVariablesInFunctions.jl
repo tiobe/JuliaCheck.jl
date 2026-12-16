@@ -72,6 +72,15 @@ complementary, so a global is reported by one of them and not by both.
         ("a change by an operator", "global OLD += 1", [], []),
         ("a field", "global OLD.field = 1", [], ["OLD"]),
         ("an element", "global OLD[1] = 1", [], ["OLD"]),
+        # Only the first name of a chain is global, the other is local to the function.
+        ("a chain of assignments", "global A = b = 1", ["A"], []),
+        ("a chain with an existing name", "global A = OLD = 1", ["A"], []),
+        ("a chain after a tuple", "global A, B = c = (1, 2)", ["A", "B"], []),
+        # The inner `global` is a statement of its own.
+        ("a global in a global", "global A = global B = 1", ["A", "B"], []),
+        ("a global in a global, one existing", "global A = global OLD = 1", ["A"], ["OLD"]),
+        # Julia rejects this form, `x = ((1, y) = 2)`: only the first name is known.
+        ("an assignment that Julia rejects", "global A = 1, b = 2", ["A"], []),
     ]
         text = in_module(body)
         @test covered(creating(text)) == creates
