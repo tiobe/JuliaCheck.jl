@@ -53,3 +53,19 @@ module MyModule
     end
 end # module MyModule
 ```
+
+**Good style:** a constant that holds a `Ref`, for a value that functions change
+
+```julia
+"The number of items that were processed."
+const PROCESSED = Ref{Int64}(0)
+
+function count_item()::Nothing
+    PROCESSED[] += 1
+    return nothing
+end
+```
+
+## Notes
+
+- Creating the variable at the module level, as above, gives a non-const global, which `avoid-global-variables` and `prefer-const-variables-over-non-const-global-variables` report. When a function has to change the value, a `const` that holds a `Ref` avoids both: the constant is created at the module level and never rebound, and the function changes only what it holds, with `PROCESSED[] += 1`. The type of the content is fixed too, so the compiler can optimize the code that uses it, and an assignment of another type, `PROCESSED[] = 1.5`, is an error. None of the global rules reports it. Give the constant a docstring, as `document-constants` asks.
