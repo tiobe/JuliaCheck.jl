@@ -127,6 +127,7 @@ Follow the link of a rule to read it.
 |[`unions-upper-camel-case`](docs/rules/unions-upper-camel-case.md)|Unions should be implemented in UpperCamelCase|
 |[`use-american-english`](docs/rules/use-american-english.md)|Comments should be in the American-English language|
 |[`use-eachindex-to-iterate-indices`](docs/rules/use-eachindex-to-iterate-indices.md)|Use eachindex() instead of a constructed range for iteration over a collection|
+|[`use-enumerate-only-if-using-element-and-index`](docs/rules/use-enumerate-only-if-using-element-and-index.md)|Use enumerate only if the element and its index are used|
 |[`use-isapprox-for-comparing-floating-point-values`](docs/rules/use-isapprox-for-comparing-floating-point-values.md)|Use isapprox for comparing floating point values|
 |[`use-isinf-to-check-for-infinite`](docs/rules/use-isinf-to-check-for-infinite.md)|Use isinf to check for infinite values|
 |[`use-ismissing-to-check-for-missing-values`](docs/rules/use-ismissing-to-check-for-missing-values.md)|Use ismissing to check for missing values|

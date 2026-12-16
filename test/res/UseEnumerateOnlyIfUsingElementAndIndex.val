@@ -1,0 +1,129 @@
+
+>> Processing file 'UseEnumerateOnlyIfUsingElementAndIndex.jl'...
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(4, 5):
+for (index, number) in enumerate(numbers_vec)  # Bad: loop
+#   └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(8, 5):
+for (index, number) in Base.enumerate(numbers_vec)  # Bad: qualified name
+#   └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(12, 5):
+for (index, number) in Iterators.enumerate(numbers_vec)  # Bad: qualified in Iterators
+#   └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(16, 5):
+for (_, number) in enumerate(numbers_vec)  # Bad: the index is discarded
+#   └─────────┘ ── The index '_' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(21, 5):
+for (index, number) in enumerate(numbers_vec)  # Bad: loop
+#   └─────────────┘ ── The element 'number' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(25, 5):
+for (index, _) in enumerate(numbers_vec)  # Bad: the element is discarded
+#   └────────┘ ── The element '_' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(29, 5):
+for (index, (name, value)) in enumerate(pairs_vec)  # Bad: no name of the element is used
+#   └────────────────────┘ ── The element '(name, value)' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(33, 5):
+for (index, number::String) in enumerate(numbers_vec)  # Bad: a type is not a use
+#   └─────────────────────┘ ── The element 'number::String' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(38, 5):
+for (index, number) in enumerate(numbers_vec)  # Bad: both
+#   └─────────────┘ ── Neither the index 'index' nor the element 'number' is used, so enumerate() is not needed.
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(43, 21):
+for letter in "ab", (index, number) in enumerate(numbers_vec)  # Bad: second iteration
+#                   └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(47, 15):
+@inbounds for (index, number) in enumerate(numbers_vec)  # Bad: loop in a macro
+#             └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(52, 9):
+    for (column, cell) in enumerate(row)  # Bad: inner loop
+#       └────────────┘ ── The index 'column' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(58, 22):
+labels = [number for (index, number) in enumerate(numbers_vec)]  # Bad: comprehension
+#                    └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(59, 34):
+shouted = [uppercase(number) for (index, number) in enumerate(numbers_vec) if number != ""]  # Bad: filter
+#                                └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(60, 30):
+sizes = Dict(number => 1 for (index, number) in enumerate(numbers_vec))  # Bad: generator
+#                            └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(61, 23):
+total = sum(index for (index, number) in enumerate(numbers_vec))  # Bad: element unused
+#                     └─────────────┘ ── The element 'number' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(62, 32):
+pairs_of_letters = [(a, b) for (i, a) in enumerate("ab"), (j, b) in enumerate("cd")]  # Bad: two
+#                              └────┘ ── The index 'i' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(62, 59):
+pairs_of_letters = [(a, b) for (i, a) in enumerate("ab"), (j, b) in enumerate("cd")]  # Bad: two
+#                                                         └────┘ ── The index 'j' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(65, 32):
+map(enumerate(numbers_vec)) do (index, number)  # Bad: do-block
+#                              └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(69, 36):
+foreach(enumerate(numbers_vec)) do (index, number)  # Bad: do-block, element unused
+#                                  └─────────────┘ ── The element 'number' is not used: iterate over the indices of the collection, with eachindex() for example, and not over enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
+UseEnumerateOnlyIfUsingElementAndIndex.jl(73, 16):
+lengths = map(((index, number),) -> length(number), enumerate(numbers_vec))  # Bad: anonymous
+#              └─────────────┘ ── The index 'index' is not used: iterate over the collection itself, without enumerate().
+Use enumerate only if the element and its index are used.
+Rule: use-enumerate-only-if-using-element-and-index. Severity: 3
+
