@@ -1,3 +1,4 @@
+
 >> Processing file 'DoNotSetVariablesToInf.jl'...
 
 DoNotSetVariablesToInf.jl(2, 18):
@@ -23,3 +24,16 @@ const my_value = Inf32
 #                └───┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
 Do not set variables to Inf, Inf16, Inf32 or Inf64.
 Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(30, 33):
+request(url, timeout = (limit = Inf))
+#                               └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+
+DoNotSetVariablesToInf.jl(31, 40):
+function wait_for(; maxtime = (limit = Inf)) end
+#                                      └─┘ ── Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Do not set variables to Inf, Inf16, Inf32 or Inf64.
+Rule: do-not-set-variables-to-inf. Severity: 3
+

@@ -22,6 +22,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_literal_number, is_loop, is_lower_snake, is_macro,
+    is_keyword_argument,
     is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator,
     is_quoted_code, is_range, is_root_node, is_separator, is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
@@ -76,6 +77,31 @@ leaf, without a left and a right side. Keyword arguments are not assignments eit
 """
 is_assignment(node::AnyTree)::Bool = kind(node) == K"=" && haschildren(node) &&
     kind(node.parent) ∉ KSet"parameters tuple"
+
+"""
+Whether `node` is the `name = value` of a keyword argument in a call: `f(name = value)` and
+`f(; name = value)`, also in a broadcast, `f.(x; name = value)`.
+
+The parameters in the signature of a function are the same nodes, so
+`function f(; name = value)` and `f(name = value) = ...` count too, and so does a default of
+a parameter that is not a keyword, `function f(name = value)`.
+
+A `name = value` that is the value of another, as in `f(a = (b = 1))`, is not one, and
+neither is a field of a named tuple.
+"""
+function is_keyword_argument(node::SyntaxNode)::Bool
+    if kind(node) != K"=" || !haschildren(node) || isnothing(node.parent)
+        return false
+    end
+
+    holder = node.parent
+    if kind(holder) == K"parameters" && !isnothing(holder.parent)
+        holder = holder.parent
+    end
+
+    return kind(holder) in KSet"call dotcall"
+end
+
 is_dot(node::AnyTree)::Bool = kind(node) == K"."
 is_function(node::AnyTree)::Bool = kind(node) == K"function"
 is_macro(node::AnyTree)::Bool = kind(node) == K"macro"

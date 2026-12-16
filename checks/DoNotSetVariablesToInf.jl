@@ -1,5 +1,6 @@
 module DoNotSetVariablesToInf
 
+using ...Properties: is_keyword_argument
 using ...SyntaxNodeHelpers
 
 include("_common.jl")
@@ -10,7 +11,8 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Do not set variables to Inf, Inf16, Inf32 or Inf64"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"=", node -> begin
+    is_assignment = n -> kind(n) == K"=" && !is_keyword_argument(n)
+    register_syntaxnode_action(ctxt, is_assignment, node -> begin
         if numchildren(node) != 2
             @debug "Assignment with $(numchildren(node)) children instead of 2."
             return
