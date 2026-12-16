@@ -97,6 +97,10 @@ a parameter that is not a keyword, `function f(name = value)`.
 
 A `name = value` that is the value of another, as in `f(a = (b = 1))`, is not one, and
 neither is a field of a named tuple.
+
+Only a call written as `f(...)` has keyword arguments. In an operator call, as in
+`(a = 1) + 2`, `-(a = 1)` and `(a = 1)'`, the `=` is an operand, and in `(a = f)(2)` it is
+the function that is called.
 """
 function is_keyword_argument(node::SyntaxNode)::Bool
     if kind(node) != K"=" || !haschildren(node) || isnothing(node.parent)
@@ -108,7 +112,8 @@ function is_keyword_argument(node::SyntaxNode)::Bool
         holder = holder.parent
     end
 
-    return kind(holder) in KSet"call dotcall"
+    is_call = kind(holder) in KSet"call dotcall"
+    return is_call && JS.is_prefix_call(holder) && first(children(holder)) !== node
 end
 
 is_dot(node::AnyTree)::Bool = kind(node) == K"."

@@ -33,3 +33,7 @@ single_option = (timeout = Inf,)
 request(url, timeout = (limit = Inf))
 function wait_for(; maxtime = (limit = Inf)) end
 chained = (timeout = Inf)
+total = (limit = Inf) + 2
+request(url, (limit = Inf) + 2)
+request(url, 3 * (limit = Inf))
+negated = -(limit = Inf)

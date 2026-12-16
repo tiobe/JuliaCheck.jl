@@ -33,3 +33,7 @@ single_option = (timeout = NaN,)
 request(url, timeout = (limit = NaN))
 function wait_for(; maxtime = (limit = NaN)) end
 chained = (timeout = NaN)
+total = (limit = NaN) + 2
+request(url, (limit = NaN) + 2)
+request(url, 3 * (limit = NaN))
+negated = -(limit = NaN)

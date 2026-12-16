@@ -11,7 +11,7 @@ Severity: 3
 ## What is reported
 
 - An assignment of `Inf`, `Inf16`, `Inf32` or `Inf64` (also with a minus sign) to a variable, a field or an element of an array.
-- A keyword argument of a call, like `request(url; timeout = Inf)`, a default value of a parameter in a signature, like `function wait_for(; maxtime = Inf)`, and a field of a named tuple, like `(timeout = Inf, retries = 3)`, are not reported: they give a value to a parameter of a function or to a field of a tuple, and not to a variable. An assignment inside them, like `request(url; timeout = (limit = Inf))`, is reported. A parenthesized assignment that is an argument, like `f((limit = Inf))`, looks the same in the syntax tree as a keyword argument, and is not reported either.
+- A keyword argument of a call, like `request(url; timeout = Inf)`, a default value of a parameter in a signature, like `function wait_for(; maxtime = Inf)`, and a field of a named tuple, like `(timeout = Inf, retries = 3)`, are not reported: they give a value to a parameter of a function or to a field of a tuple, and not to a variable. An assignment inside them, like `request(url; timeout = (limit = Inf))`, or in an operation, like `(limit = Inf) + 2`, is reported. A parenthesized assignment that is an argument, like `f((limit = Inf))`, looks the same in the syntax tree as a keyword argument, and is not reported either.
 
 ## Examples
 

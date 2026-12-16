@@ -35,6 +35,8 @@
         @test map(is_assignment, equals_nodes("a = (b = 1,)")) == [true, false]
         @test map(is_assignment, equals_nodes("f(k = (a = 1))")) == [false, true]
         @test map(is_assignment, equals_nodes("a = b = 1")) == [true, true]
+        @test map(is_assignment, equals_nodes("x = (b = 1) + 2")) == [true, true]
+        @test map(is_assignment, equals_nodes("f(k = 1, 3 * (a = 2))")) == [false, true]
         # The bare `=` token is a leaf, so it has no left and right side: it is not an assignment.
         # Treating it as one made the symbol table fail on `first(children(node))`.
         for code in [":(=)", "x = :(=)", "const x = :(=)"]
@@ -68,6 +70,21 @@
         @test keyword_flags("function f(; k::Int = 1) end") == [true]
         @test keyword_flags("f(p::Real = 1) = 1") == [true]
         @test keyword_flags("k::Int = 1") == [false]
+        # Only a call written as `f(...)` has keyword arguments. The `=` is an operand of an
+        # operator call, also inside a call or a broadcast, and it is the function that is
+        # called in `(a = f)(2)`.
+        @test keyword_flags("(a = 1) + 2") == [false]
+        @test keyword_flags("x = (b = 1) + 2") == [false, false]
+        @test keyword_flags("f((a = 1) + 2)") == [false]
+        @test keyword_flags("f(k = 1, 3 * (a = 2))") == [true, false]
+        @test keyword_flags("-(a = 1)") == [false]
+        @test keyword_flags("!(a = 1)") == [false]
+        @test keyword_flags("(a = 1)'") == [false]
+        @test keyword_flags("a .+ (b = 1)") == [false]
+        @test keyword_flags("(a = 1) |> g") == [false]
+        @test keyword_flags("x in (a = 1)") == [false]
+        @test keyword_flags("(a = f)(2)") == [false]
+        @test keyword_flags("f(a = 1)(b = 2)") == [true, true]
         # The assignment that has a call as its value is not one, and the value of a keyword
         # can be an assignment.
         @test keyword_flags("a = f(k = 1)") == [false, true]
