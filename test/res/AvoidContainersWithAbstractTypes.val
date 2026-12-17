@@ -35,3 +35,52 @@ const POWERS_OF_WRONG_TYPE = Set{Integer}([2^i for i in 1:20])
 #                                └─────┘ ── Type 'Integer' is an abstract number type and should not be used as a container type.
 Avoid containers with abstract types.
 Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(24, 19):
+after_empty = Set{Integer}()
+#                 └─────┘ ── Type 'Integer' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(27, 27):
+mixed_dict = Dict{String, Real}()
+#                         └──┘ ── Type 'Real' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(28, 34):
+nested_dict = Dict{String, Array{Number}}()
+#                                └────┘ ── Type 'Number' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(29, 22):
+both_abstract = Dict{Real, Number}()
+#                    └──┘ ── Type 'Real' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(29, 28):
+both_abstract = Dict{Real, Number}()
+#                          └────┘ ── Type 'Number' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(30, 30):
+pair_list = Vector{NTuple{2, Integer}}()
+#                            └─────┘ ── Type 'Integer' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(31, 30):
+maybe_numbers = Vector{Union{Real, Nothing}}()
+#                            └──┘ ── Type 'Real' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(32, 45):
+named_list = Vector{NamedTuple{(:a,), Tuple{Integer}}}()
+#                                           └─────┘ ── Type 'Integer' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+
