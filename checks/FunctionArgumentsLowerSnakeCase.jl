@@ -12,7 +12,7 @@ Analysis.synopsis(::Check) = "Function arguments must be written in \"lower_snak
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
         fname = get_func_name(node)
-        fname_str = string(fname)
+        fname_str = isnothing(fname) ? "<unnamed>" : string(fname)
         for arg in get_func_arguments(node)
             if kind(arg) == K"parameters"
                 if ! haschildren(arg)

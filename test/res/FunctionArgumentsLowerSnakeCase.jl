@@ -18,3 +18,8 @@ far(; NamedArg::Int) = named_arg
 # (~)(x::Bool) = !x
 # (&)(x::Bool, y::Bool) = and_int(x, y)
 # (|)(x::Bool, y::Bool) = or_int(x, y)
+
+# The arguments of a method of a callable object are checked, but it has no name to show.
+struct Printer end
+(::Printer)(BadArgument) = BadArgument
+(::Printer)(good_argument) = good_argument

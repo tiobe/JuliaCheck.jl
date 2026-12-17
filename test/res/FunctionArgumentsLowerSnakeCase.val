@@ -18,3 +18,9 @@ far(; NamedArg::Int) = named_arg
 #     └──────┘ ── Argument 'NamedArg' of function 'far' must be written in "lower_snake_case".
 Function arguments must be written in "lower_snake_case".
 Rule: function-arguments-lower-snake-case. Severity: 7
+
+FunctionArgumentsLowerSnakeCase.jl(24, 13):
+(::Printer)(BadArgument) = BadArgument
+#           └─────────┘ ── Argument 'BadArgument' of function '<unnamed>' must be written in "lower_snake_case".
+Function arguments must be written in "lower_snake_case".
+Rule: function-arguments-lower-snake-case. Severity: 7

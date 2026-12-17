@@ -163,3 +163,36 @@ end
         @test !is_global_after("x += 1", "x")
     end
 end
+
+@testitem "Symbols Table: methods of a callable object" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, kind, @K_str
+    using JuliaCheck: SymbolTable
+    using .SymbolTable: SymbolTableStruct, enter_main_module!, update_symbol_table_on_node_enter!,
+        _exit_scope!, is_declared
+    using .JuliaCheck.SyntaxNodeHelpers: find_descendants
+
+    """
+    Whether an identifier `name` of the function in `code` is declared in the module after the
+    function is processed. What the function declares for its own body is not visible then.
+    """
+    function declared_after(code::String, name::String)::Bool
+        table = SymbolTableStruct()
+        enter_main_module!(table)
+        function_node = parsestmt(SyntaxNode, code)
+        update_symbol_table_on_node_enter!(table, function_node)
+        _exit_scope!(table)
+        identifiers = find_descendants(n -> kind(n) == K"Identifier" && string(n) == name, function_node)
+        @assert !isempty(identifiers) "There is no identifier $name in: $code"
+        return any(id -> is_declared(table, id), identifiers)
+    end
+
+    # A function declares its name.
+    @test declared_after("function f(x) x end", "f")
+    @test declared_after("f(x) = x", "f")
+    # A method of a callable object has no name to declare: the type and the receiver
+    # variable are not names of functions of the module.
+    @test !declared_after("function (::Foo)(x) x end", "Foo")
+    @test !declared_after("(::Foo)(x) = x", "Foo")
+    @test !declared_after("function (Self::Foo)(x) x end", "Self")
+    @test !declared_after("function (::Type{T})(x) where {T} x end", "Type")
+end

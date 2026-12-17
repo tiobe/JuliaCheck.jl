@@ -377,10 +377,17 @@ function closes_module(node::SyntaxNode)
 end
 
 """
-Return the node carrying the function's name.
+Return the node carrying the function's name, or `nothing` when it has none.
+
+A method of a callable object, `(::Foo)(x)`, `(f::Foo)(x)`, and a method that makes an object of
+a type that is a parameter, `(::Type{T})(x)`, have no name: what comes first in the signature is
+a type or the variable that holds the object, and not the name of a function.
 """
 function get_func_name(node::SyntaxNode)::NullableNode
     @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
+    if _is_callable_object_method(node)
+        return nothing
+    end
     fname = find_lhs_of_kind(K"Identifier", node)
     if isnothing(fname)
         # We give it one more chance to find the function's name: it will return
@@ -394,6 +401,13 @@ function get_func_name(node::SyntaxNode)::NullableNode
         fname = children(fname)[1]
     end
     return fname
+end
+
+# Whether what is called in the signature is a `::`, as in `function (f::Foo)(x)`: the object
+# of the type is called, instead of a function of a name.
+function _is_callable_object_method(node::SyntaxNode)::Bool
+    call = find_lhs_of_kind(K"call", children(node)[1])
+    return !isnothing(call) && kind(children(call)[1]) == K"::"
 end
 
 function _is_exception_op_redef(node::SyntaxNode)::NullableNode

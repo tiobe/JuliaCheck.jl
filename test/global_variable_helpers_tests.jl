@@ -139,6 +139,16 @@
             Set(["A", "B"])
     end
 
+    @testset "module_level_names: a method of a callable object defines no name" begin
+        # The type of the object, the variable that holds it and the `Type` of a constructor
+        # method are not names that the module defines, as the method has none.
+        @test isempty(names("module M\nfunction (::Foo)(x) x end\nend"))
+        @test isempty(names("module M\n(Self::Foo)(x) = x\nend"))
+        @test isempty(names("module M\n(::Type{T})(x::Foo) where {T<:Number} = T(1)\nend"))
+        # A function defines its own name.
+        @test names("module M\nfunction f(x) x end\nend") == Set(["f"])
+    end
+
     @testset "module_level_names: definitions" begin
         code = """
         module M
