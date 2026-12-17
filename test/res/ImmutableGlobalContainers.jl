@@ -13,6 +13,8 @@ const BYTES = UInt8[0x01, 0x02]  # Bad: use a tuple
 const NAMES::Vector{String} = ["a", "b"]  # Bad: use a tuple
 const PAIRS = Tuple{Int, Int}[(1, 2), (3, 4)]  # Bad: use a tuple
 const ROWS = Vector{Int}[[1, 2], [3]]  # Bad: use a tuple
+const HANDLERS = Function[sin, cos]  # Bad: use a tuple
+const ELEMENT_TYPES = Type[Int, Float64]  # Bad: use a tuple
 
 # Bad: elements that are computed, or an array with only some elements written out
 const SQUARES = [1, 4, 9, 16 + 0]  # Bad: use a tuple
@@ -95,6 +97,8 @@ const ROW = [1 2 3]
 const COLUMN = [1; 2; 3]
 const COMPREHENSION = [index^2 for index in 1:5]
 const ELEMENT = table[1]
+const FIRST_QUEUE = Workqueues[1]
+const FIRST_POINT = Point[Point(1, 2)]
 const FUNCTION_RESULT = make_table()
 
 # Good: types are not containers

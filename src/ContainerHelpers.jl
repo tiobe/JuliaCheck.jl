@@ -11,16 +11,29 @@ const NullableString = Union{String, Nothing}
 const NullableKind = Union{Symbol, Nothing}
 
 """
-The element types that can be written in front of the brackets of an array, `Int[1, 2]`.
-The name of any other variable in front of brackets is an index, `table[1]`, and the code
-does not tell the two apart, so only the types of Julia itself are known. A type with
+The names of the types of `Core` and `Base` that are used as the element type of an array,
+as in `Int[1, 2]` and `Function[sin, cos]`. A name in front of brackets can also be a
+variable that is indexed, `table[1]`, even when it is written like a type, as
+`Workqueues[i]` in Julia's own `task.jl`, and the code does not tell the two apart. So only
+this list is known, and a type that the program defines, `Point[...]`, is not. A type with
 parameters, as in `Vector{Int}[[1]]`, cannot be indexed, and is always an array.
 """
 const ARRAY_ELEMENT_TYPES = (
-    "Any", "Bool", "Char", "String", "Symbol", "Number", "Real", "Integer", "Float16",
-    "Float32", "Float64", "ComplexF32", "ComplexF64", "BigInt", "BigFloat", "Int", "Int8",
-    "Int16", "Int32", "Int64", "Int128", "UInt", "UInt8", "UInt16", "UInt32", "UInt64",
-    "UInt128",
+    # Numbers
+    "Number", "Real", "Integer", "Signed", "Unsigned", "AbstractFloat", "Bool", "Int",
+    "Int8", "Int16", "Int32", "Int64", "Int128", "UInt", "UInt8", "UInt16", "UInt32",
+    "UInt64", "UInt128", "Float16", "Float32", "Float64", "BigInt", "BigFloat", "Rational",
+    "Complex", "ComplexF16", "ComplexF32", "ComplexF64",
+    # The types of C
+    "Cchar", "Cuchar", "Cshort", "Cushort", "Cint", "Cuint", "Clong", "Culong", "Clonglong",
+    "Culonglong", "Cfloat", "Cdouble", "Csize_t", "Cssize_t",
+    # Text
+    "Char", "String", "Symbol", "AbstractChar", "AbstractString", "SubString", "Regex",
+    # Other types that are used as the type of an element
+    "Any", "Nothing", "Missing", "Function", "Type", "DataType", "Module", "Expr", "Tuple",
+    "NamedTuple", "Pair", "Vector", "Matrix", "Array", "AbstractArray", "AbstractVector",
+    "Dict", "AbstractDict", "Set", "AbstractSet", "UnitRange", "StepRange", "Cmd", "IO",
+    "Task", "Exception", "VersionNumber",
 )
 
 "The constructors of a dictionary that take the entries as arguments."

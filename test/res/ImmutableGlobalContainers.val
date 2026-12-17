@@ -43,109 +43,121 @@ const ROWS = Vector{Int}[[1, 2], [3]]  # Bad: use a tuple
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(18, 7):
+ImmutableGlobalContainers.jl(16, 7):
+const HANDLERS = Function[sin, cos]  # Bad: use a tuple
+#     └──────┘ ── Global container 'HANDLERS' is a mutable array; use an immutable container, such as a tuple.
+Global container variables should be immutable.
+Rule: immutable-global-containers. Severity: 8
+
+ImmutableGlobalContainers.jl(17, 7):
+const ELEMENT_TYPES = Type[Int, Float64]  # Bad: use a tuple
+#     └───────────┘ ── Global container 'ELEMENT_TYPES' is a mutable array; use an immutable container, such as a tuple.
+Global container variables should be immutable.
+Rule: immutable-global-containers. Severity: 8
+
+ImmutableGlobalContainers.jl(20, 7):
 const SQUARES = [1, 4, 9, 16 + 0]  # Bad: use a tuple
 #     └─────┘ ── Global container 'SQUARES' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(19, 7):
+ImmutableGlobalContainers.jl(21, 7):
 const WITH_REST = [0, DAYS_PER_MONTH...]  # Bad: use a tuple
 #     └───────┘ ── Global container 'WITH_REST' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(22, 7):
+ImmutableGlobalContainers.jl(24, 7):
 const ABBREVIATIONS = Dict("Mon" => "Monday", "Tue" => "Tuesday")  # Bad: use an immutable container
 #     └───────────┘ ── Global container 'ABBREVIATIONS' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(23, 7):
+ImmutableGlobalContainers.jl(25, 7):
 const COUNTS = Dict{String, Int}("a" => 1)  # Bad: use an immutable container
 #     └────┘ ── Global container 'COUNTS' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(24, 7):
+ImmutableGlobalContainers.jl(26, 7):
 const BY_NAME = Base.Dict("a" => 1)  # Bad: use an immutable container
 #     └─────┘ ── Global container 'BY_NAME' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(25, 7):
+ImmutableGlobalContainers.jl(27, 7):
 const BUILT = Dict(zip(WEEKDAYS, 1:7))  # Bad: use an immutable container
 #     └───┘ ── Global container 'BUILT' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(26, 7):
+ImmutableGlobalContainers.jl(28, 7):
 const KEYWORD_ENTRIES = Dict(; one = 1)  # Bad: use an immutable container
 #     └─────────────┘ ── Global container 'KEYWORD_ENTRIES' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(27, 7):
+ImmutableGlobalContainers.jl(29, 7):
 const NEXT_TO_SPLAT = Dict("a" => 1, extra...)  # Bad: use an immutable container
 #     └───────────┘ ── Global container 'NEXT_TO_SPLAT' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(28, 7):
+ImmutableGlobalContainers.jl(30, 7):
 const NEXT_TO_KEYWORD_SPLAT = Dict(; one = 1, extra...)  # Bad: use an immutable container
 #     └───────────────────┘ ── Global container 'NEXT_TO_KEYWORD_SPLAT' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(29, 7):
+ImmutableGlobalContainers.jl(31, 7):
 const SQUARES_BY_NUMBER = Dict(index => index^2 for index in 1:5)  # Bad: use an immutable container
 #     └───────────────┘ ── Global container 'SQUARES_BY_NUMBER' is a mutable dictionary; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(32, 7):
+ImmutableGlobalContainers.jl(34, 7):
 const VOWELS = Set(['a', 'e', 'i', 'o', 'u'])  # Bad: use an immutable container
 #     └────┘ ── Global container 'VOWELS' is a mutable set; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(33, 7):
+ImmutableGlobalContainers.jl(35, 7):
 const SMALL = Set{Int}([1, 2, 3])  # Bad: use an immutable container
 #     └───┘ ── Global container 'SMALL' is a mutable set; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(36, 14):
+ImmutableGlobalContainers.jl(38, 14):
 const global GLOBAL_LIST = [1, 2]  # Bad: use a tuple
 #            └─────────┘ ── Global container 'GLOBAL_LIST' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(37, 14):
+ImmutableGlobalContainers.jl(39, 14):
 global const OTHER_GLOBAL_LIST = [1, 2]  # Bad: use a tuple
 #            └───────────────┘ ── Global container 'OTHER_GLOBAL_LIST' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(42, 7):
+ImmutableGlobalContainers.jl(44, 7):
 const MONTHS = ["Jan", "Feb"]  # Bad: use a tuple
 #     └────┘ ── Global container 'MONTHS' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(45, 11):
+ImmutableGlobalContainers.jl(47, 11):
     const SEPARATOR = [';']  # Bad: use a tuple
 #         └───────┘ ── Global container 'SEPARATOR' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(49, 18):
+ImmutableGlobalContainers.jl(51, 18):
     const global LEAP_YEARS = [2000, 2004]  # Bad: use a tuple
 #                └────────┘ ── Global container 'LEAP_YEARS' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.
 Rule: immutable-global-containers. Severity: 8
 
-ImmutableGlobalContainers.jl(55, 7):
+ImmutableGlobalContainers.jl(57, 7):
 const QUEUE = [1]  # Bad: use a tuple, or hold the changing value in a Ref
 #     └───┘ ── Global container 'QUEUE' is a mutable array; use an immutable container, such as a tuple.
 Global container variables should be immutable.

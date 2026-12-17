@@ -18,12 +18,23 @@
                      "Tuple{Int, Int}[(1, 2)]", "Pair{String, Int}[\"a\" => 1]", "Int[0, xs...]"]
             @test container(code) == :array
         end
+        # The types of Core and Base that are used as the type of an element.
+        for code in ["Function[sin, cos]", "Type[Int, Float64]", "Tuple[(1, 2)]", "Module[Base, Core]",
+                     "AbstractString[\"a\"]", "AbstractFloat[1.0]", "Signed[1]", "Unsigned[1]",
+                     "Complex[1im]", "Rational[1//2]", "Cint[1, 2]", "Vector[[1], [2]]", "Dict[a, b]",
+                     "Nothing[nothing]", "Pair[1 => 2]", "Complex{Float64}[1.0im]"]
+            @test container(code) == :array
+        end
         # Without elements, or with only a splat that can be empty.
         for code in ["Int[]", "String[]", "Vector{Int}[]", "Int[xs...]"]
             @test isnothing(container(code))
         end
         # The name of a variable before brackets is an index: the code does not say otherwise.
         for code in ["table[1]", "TABLE[1, 2]", "Rows[1]", "table[:a]", "Module.table[1]", "f(x)[1]"]
+            @test isnothing(container(code))
+        end
+        # That includes a name that is written like a type, and a type that the program defines.
+        for code in ["Workqueues[1]", "Point[Point(1, 2)]", "RegistrySpec[spec]", "Base.Int[1]"]
             @test isnothing(container(code))
         end
     end
