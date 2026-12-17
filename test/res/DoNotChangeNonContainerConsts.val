@@ -1,0 +1,147 @@
+
+>> Processing file 'DoNotChangeNonContainerConsts.jl'...
+
+DoNotChangeNonContainerConsts.jl(3, 7):
+const ORIGIN_X = 2.0  # Bad: second definition
+#     └──────┘ ── Constant 'ORIGIN_X' is already defined at line 2.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(7, 7):
+const TIMEOUT = 20  # Bad: second definition
+#     └─────┘ ── Constant 'TIMEOUT' is already defined at line 6.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(8, 7):
+const TIMEOUT = 30  # Bad: third definition
+#     └─────┘ ── Constant 'TIMEOUT' is already defined at line 6.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(12, 7):
+const LIMIT = "one"  # Bad: another type
+#     └───┘ ── Constant 'LIMIT' is already defined at line 11.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(13, 7):
+const LIMIT::Int = 2  # Bad: with a type annotation
+#     └───┘ ── Constant 'LIMIT' is already defined at line 11.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(17, 7):
+const WEEKDAYS = ["Sat", "Sun"]  # Bad: second definition
+#     └──────┘ ── Constant 'WEEKDAYS' is already defined at line 16.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(21, 7):
+const Alias = Union{Float64, Nothing}  # Bad: second definition
+#     └───┘ ── Constant 'Alias' is already defined at line 20.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(25, 7):
+const SECOND = 3  # Bad: SECOND is defined above
+#     └────┘ ── Constant 'SECOND' is already defined at line 24.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(26, 7):
+const FIRST, THIRD = 4, 5  # Bad: FIRST is defined above, THIRD is new
+#     └───┘ ── Constant 'FIRST' is already defined at line 24.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(30, 14):
+const global GLOBAL_A = 2  # Bad: second definition
+#            └──────┘ ── Constant 'GLOBAL_A' is already defined at line 29.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(31, 14):
+global const GLOBAL_A = 3  # Bad: third definition
+#            └──────┘ ── Constant 'GLOBAL_A' is already defined at line 29.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(37, 7):
+const RATE = 0.3  # Bad: second definition in the module
+#     └──┘ ── Constant 'RATE' is already defined at line 36.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(45, 11):
+    const CAPACITY = 20  # Bad: redefines the constant defined above
+#         └──────┘ ── Constant 'CAPACITY' is already defined at line 42.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(52, 11):
+    const DELIVERY = 2  # Bad: redefines the constant defined above
+#         └──────┘ ── Constant 'DELIVERY' is already defined at line 49.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(60, 15):
+        const REGION = 2  # Bad: redefines the constant defined above
+#             └────┘ ── Constant 'REGION' is already defined at line 56.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(62, 15):
+        const REGION = 3  # Bad: also redefines the constant defined above, and only that one
+#             └────┘ ── Constant 'REGION' is already defined at line 56.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(69, 11):
+    const ZONE = 2  # Bad: same branch as the definition above
+#         └──┘ ── Constant 'ZONE' is already defined at line 68.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(81, 7):
+const ITEM = 3  # Bad: redefines the constant of the if, whichever branch was taken
+#     └──┘ ── Constant 'ITEM' is already defined at line 76.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(87, 18):
+    const global COUNTER = index  # Bad: defined above, and again at every iteration
+#                └─────┘ ── Constant 'COUNTER' is already defined at line 84.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(87, 18):
+    const global COUNTER = index  # Bad: defined above, and again at every iteration
+#                └─────┘ ── Constant 'COUNTER' is defined again at every iteration of the loop.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(94, 18):
+    const global ATTEMPT = index  # Bad: defined again at every iteration
+#                └─────┘ ── Constant 'ATTEMPT' is defined again at every iteration of the loop.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(103, 18):
+    const global STEP = index  # Bad: defined above, and again at every iteration
+#                └──┘ ── Constant 'STEP' is already defined at line 100.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(103, 18):
+    const global STEP = index  # Bad: defined above, and again at every iteration
+#                └──┘ ── Constant 'STEP' is defined again at every iteration of the loop.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
+DoNotChangeNonContainerConsts.jl(201, 18):
+    const global ATTEMPTED = 2  # Bad: redefines the constant of the try body
+#                └───────┘ ── Constant 'ATTEMPTED' is already defined at line 199.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+
