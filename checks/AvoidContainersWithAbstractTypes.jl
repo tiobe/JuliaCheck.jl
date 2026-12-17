@@ -1,7 +1,7 @@
 module AvoidContainersWithAbstractTypes
 
 using JuliaSyntax: is_leaf
-using ...Properties: is_assignment, NullableNode
+using ...Properties: is_assignment
 
 include("_common.jl")
 
@@ -37,6 +37,16 @@ const ABSTRACT_NUMBER_TYPES = Set([
     "AbstractIrrational",
 ])
 
+"""
+Names of the types that only say which values are accepted, and hold no elements of their
+own: a `Union` is one of its types, and a tuple is covariant, so a `Tuple{Integer, Integer}`
+holds two values of any concrete integer type. As the whole right-hand side of an assignment
+they are an alias to use in signatures, as in `const DimOrInd = Union{Integer, Colon}`, and
+not a container. Inside another container they still count: `Vector{Union{Real, Nothing}}`
+stores values of an abstract type.
+"""
+const TYPE_BOUNDS = Set(["Union", "Tuple", "NTuple"])
+
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-containers-with-abstract-types"
 Analysis.severity(::Check) = 6
@@ -63,8 +73,7 @@ end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     assignment_rhs = children(node)[2]
-    id_type_node = _get_identifier_node_to_check(assignment_rhs)
-    if !isnothing(id_type_node)
+    for id_type_node in _get_identifier_nodes_to_check(assignment_rhs)
         type_to_check = String(id_type_node.val)
         if type_to_check ∈ ABSTRACT_NUMBER_TYPES
             report_violation(
@@ -80,33 +89,51 @@ end
 
 #=
 Curly braces notations get translated like this:
-- Array{Number}[] => (curly Array Number)
+- Array{Number}[] => (ref (curly Array Number))
 - Array{Array}{Number}[] => (curly Array (curly Array Number))
-As such, to find the type of multidimensional arrays, it's convenient to be able
-to walk down the tree until an identifier is found.
+- Dict{String, Real}() => (call (curly Dict String Real))
+- Tuple{} => (curly Tuple), with no parameters at all
+As such, to find the types of multidimensional arrays and of containers with more than
+one type parameter, it's convenient to be able to walk down the tree and collect every
+identifier that is a type parameter.
 =#
-function _get_identifier_node_to_check(node::SyntaxNode)::NullableNode
-    while _search_further(node)
-        node = _get_next_search_node(node)
+function _get_identifier_nodes_to_check(node::SyntaxNode)::Vector{SyntaxNode}
+    found = SyntaxNode[]
+    if !_is_type_bound(node)
+        _collect_identifier_nodes!(found, node)
     end
-    if !isnothing(node) && kind(node) == K"Identifier"
-        return node
-    end
-    return nothing
+    return found
 end
 
-function _search_further(node::NullableNode)::Bool
-    if isnothing(node) || is_leaf(node) || kind(node) == K"Identifier"
+# Whether the container in `node` is a `Union` or a tuple, see `TYPE_BOUNDS`.
+function _is_type_bound(node::SyntaxNode)::Bool
+    while kind(node) ∈ KSet"ref call"
+        node = children(node)[1]
+    end
+    if kind(node) != K"curly"
         return false
     end
-    return true
+    name = children(node)[1]
+    return kind(name) == K"Identifier" && String(name.val) ∈ TYPE_BOUNDS
 end
 
-function _get_next_search_node(node::SyntaxNode)::NullableNode
-    if kind(node) ∈ KSet"ref call"
-        return children(node)[1]
+function _collect_identifier_nodes!(found::Vector{SyntaxNode}, node::SyntaxNode)::Nothing
+    if kind(node) == K"Identifier"
+        push!(found, node)
+    elseif kind(node) == K"ref"
+        _collect_identifier_nodes!(found, children(node)[1])
+    elseif kind(node) == K"call"
+        # `Integer(x)` calls the type like a function: it converts a value and creates no
+        # container. Only a call of a type with parameters, as in `Set{Integer}()`, has any.
+        callee = children(node)[1]
+        if kind(callee) != K"Identifier"
+            _collect_identifier_nodes!(found, callee)
+        end
     elseif kind(node) == K"curly"
-        return children(node)[2]
+        # The first child is the name of the container: only the parameters are types.
+        for parameter in children(node)[2:end]
+            _collect_identifier_nodes!(found, parameter)
+        end
     end
     return nothing
 end
