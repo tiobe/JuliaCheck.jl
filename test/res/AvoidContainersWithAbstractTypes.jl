@@ -29,17 +29,19 @@ nested_dict = Dict{String, Array{Number}}()
 both_abstract = Dict{Real, Number}()
 pair_list = Vector{NTuple{2, Integer}}()
 maybe_numbers = Vector{Union{Real, Nothing}}()
+named_list = Vector{NamedTuple{(:a,), Tuple{Integer}}}()
 
 # Good: concrete types in every position.
 string_dict = Dict{String, Int}()
 matrix_array = Array{Int, 2}[]
 sized_ints = NTuple{3, Int}
 
-# Good: a Union or a tuple as a whole is a type for signatures, it holds no elements.
+# Good: a Union, tuple or named tuple as a whole is a type for signatures: no elements.
 const INTEGER_OR_NOTHING = Union{Integer, Nothing}
 const INTEGER_OR_PAIR = Union{Integer, Tuple{Integer, Integer}}
 const POINT = Tuple{Real, Real}
 DimsInteger{N} = NTuple{N, Integer}
+const NAMED_POINT = NamedTuple{(:x, :y), Tuple{Real, Real}}
 
 # Good: calling a type converts a value, it does not create a container.
 converted = Integer(2.0)

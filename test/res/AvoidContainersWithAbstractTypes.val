@@ -77,3 +77,10 @@ maybe_numbers = Vector{Union{Real, Nothing}}()
 #                            └──┘ ── Type 'Real' is an abstract number type and should not be used as a container type.
 Avoid containers with abstract types.
 Rule: avoid-containers-with-abstract-types. Severity: 6
+
+AvoidContainersWithAbstractTypes.jl(32, 45):
+named_list = Vector{NamedTuple{(:a,), Tuple{Integer}}}()
+#                                           └─────┘ ── Type 'Integer' is an abstract number type and should not be used as a container type.
+Avoid containers with abstract types.
+Rule: avoid-containers-with-abstract-types. Severity: 6
+

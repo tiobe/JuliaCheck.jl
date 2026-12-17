@@ -39,13 +39,13 @@ const ABSTRACT_NUMBER_TYPES = Set([
 
 """
 Names of the types that only say which values are accepted, and hold no elements of their
-own: a `Union` is one of its types, and a tuple is covariant, so a `Tuple{Integer, Integer}`
-holds two values of any concrete integer type. As the whole right-hand side of an assignment
-they are an alias to use in signatures, as in `const DimOrInd = Union{Integer, Colon}`, and
-not a container. Inside another container they still count: `Vector{Union{Real, Nothing}}`
-stores values of an abstract type.
+own: a `Union` is one of its types, and a tuple or a named tuple is covariant, so a
+`Tuple{Integer, Integer}` holds two values of any concrete integer type. As the whole
+right-hand side of an assignment they are an alias to use in signatures, as in
+`const DimOrInd = Union{Integer, Colon}`, and not a container. Inside another container they
+still count: `Vector{Union{Real, Nothing}}` stores values of an abstract type.
 """
-const TYPE_BOUNDS = Set(["Union", "Tuple", "NTuple"])
+const TYPE_BOUNDS = Set(["Union", "Tuple", "NTuple", "NamedTuple"])
 
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-containers-with-abstract-types"
@@ -105,7 +105,7 @@ function _get_identifier_nodes_to_check(node::SyntaxNode)::Vector{SyntaxNode}
     return found
 end
 
-# Whether the container in `node` is a `Union` or a tuple, see `TYPE_BOUNDS`.
+# Whether the container in `node` is a `Union` or a (named) tuple, see `TYPE_BOUNDS`.
 function _is_type_bound(node::SyntaxNode)::Bool
     while kind(node) ∈ KSet"ref call"
         node = children(node)[1]
