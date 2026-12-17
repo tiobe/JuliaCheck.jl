@@ -1,8 +1,8 @@
 module RedefinitionHelpers
 
-using ..GlobalVariableHelpers: assigned_identifiers
-using JuliaSyntax: SyntaxNode, children, first_byte, kind, @K_str, @KSet_str
-using ..Properties: haschildren, is_module
+using ..GlobalVariableHelpers: assigned_identifiers, constant_assignments
+using JuliaSyntax: SyntaxNode, children, first_byte, kind, @KSet_str
+using ..Properties: is_module
 using ..SyntaxNodeHelpers: ancestors
 
 export are_alternatives
@@ -46,27 +46,11 @@ Nor is the `const` of a field of a struct, `const bits::Vector{UInt64}`, which h
 """
 function constant_names(node::SyntaxNode)::Vector{SyntaxNode}
     names = SyntaxNode[]
-    if kind(node) != K"const" || !haschildren(node)
-        return names
-    end
-
-    for child in children(node)
-        _add_constant_names!(names, child)
+    for assignment in constant_assignments(node)
+        left_side = first(children(assignment))
+        append!(names, assigned_identifiers(left_side))
     end
     return names
-end
-
-"Add the names of the assignment in `node`, which is it, or the `global` that has it."
-function _add_constant_names!(names::Vector{SyntaxNode}, node::SyntaxNode)::Nothing
-    if kind(node) == K"=" && haschildren(node)
-        left_side = first(children(node))
-        append!(names, assigned_identifiers(left_side))
-    elseif kind(node) == K"global" && haschildren(node)
-        for child in children(node)
-            _add_constant_names!(names, child)
-        end
-    end
-    return nothing
 end
 
 end # module RedefinitionHelpers

@@ -6,9 +6,11 @@ using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_funct
 using ..SyntaxNodeHelpers: ancestors
 
 export assigned_identifiers
+export constant_assignments
 export created_globals
 export declared_globals
 export global_assignees
+export is_global_constant
 export is_inside_function
 export module_level_names
 export unneeded_globals
@@ -20,6 +22,50 @@ when the module is loaded.
 """
 function is_inside_function(node::SyntaxNode)::Bool
     return any(_is_function_like, ancestors(node))
+end
+
+"""
+Whether `node` is a `const` statement that defines a constant of a module, or of the file
+outside any module. A `const` in a function is a syntax error in Julia, and one in a struct
+is the field of a struct, which is not a constant of the program. Nor is one in quoted code,
+`quote` and `@eval`, which does not run where it is written.
+"""
+function is_global_constant(node::SyntaxNode)::Bool
+    return kind(node) == K"const" && !any(_is_not_at_module_level, ancestors(node))
+end
+
+"Whether `node` is a construct that holds code that is not at the level of a module."
+function _is_not_at_module_level(node::SyntaxNode)::Bool
+    return _is_function_like(node) || kind(node) == K"struct" || is_quoted_code(node)
+end
+
+"""
+The assignments of the `const` node `node`, in source order: `A = 1` in `const A = 1`,
+`const global A = 1` and `global const A = 1`. It is empty for a node that is not a `const`,
+and for a `const` without a value, like the field `const bits::Vector{UInt64}` of a struct.
+"""
+function constant_assignments(node::SyntaxNode)::Vector{SyntaxNode}
+    assignments = SyntaxNode[]
+    if kind(node) == K"const" && haschildren(node)
+        for child in children(node)
+            _add_constant_assignments!(assignments, child)
+        end
+    end
+    return assignments
+end
+
+"Add the assignment in `node`, which is it, or the `global` that has it."
+function _add_constant_assignments!(
+        assignments::Vector{SyntaxNode}, node::SyntaxNode
+    )::Nothing
+    if kind(node) == K"=" && haschildren(node)
+        push!(assignments, node)
+    elseif kind(node) == K"global" && haschildren(node)
+        for child in children(node)
+            _add_constant_assignments!(assignments, child)
+        end
+    end
+    return nothing
 end
 
 "Whether `node` is a function of any form, or a macro."

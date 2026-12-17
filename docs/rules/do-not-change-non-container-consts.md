@@ -86,5 +86,5 @@ end
 
 - The rule checks one file at a time, so a constant that is defined again in another file, like a file that the module includes, is not found.
 - A constant that is defined with `@eval`, `Core.eval` or `setglobal!` is not covered.
-- A `const Ref` or another container is the way to have a global that functions can change. Its content is what changes, so none of the global rules reports it. See `do-not-create-global-variables-in-functions` and `no-global-in-functions-unless-changed`.
+- A `const Ref` is the way to have a global that functions can change. Its content is what changes, so none of the global rules reports it. A `const` array, dictionary or set with elements is reported by `immutable-global-containers` instead. See `do-not-create-global-variables-in-functions` and `no-global-in-functions-unless-changed`.
 - See also `do-not-redefine-structs`, the same rule for structs, and `document-constants`.
