@@ -1,6 +1,7 @@
 module DoNotChangeNonContainerConsts
 
-using ...Properties: inside, is_quoted_code, is_root_node
+using ...GlobalVariableHelpers: is_global_constant
+using ...Properties: inside, is_root_node
 using ...RedefinitionHelpers: are_alternatives, constant_names, module_identity
 using ...SyntaxNodeHelpers: find_descendants
 
@@ -23,7 +24,7 @@ the source, so those that are in `definitions` come before the current one.
 """
 function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     definitions = Dict{Tuple{Int, String}, Vector{SyntaxNode}}()
-    for const_node in find_descendants(_is_defined_here, root)
+    for const_node in find_descendants(is_global_constant, root)
         for name in constant_names(const_node)
             key = (module_identity(const_node), string(name))
             earlier = get!(definitions, key, SyntaxNode[])
@@ -45,21 +46,6 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
         end
     end
     return nothing
-end
-
-"""
-Whether `node` is a `const` statement that defines a constant of a module. One in a function
-or in a struct is not: Julia only accepts `const` there as the field of a struct, which is
-not a constant of the program. Nor is one in quoted code, which does not run where it is
-written.
-"""
-function _is_defined_here(node::SyntaxNode)::Bool
-    return kind(node) == K"const" && !inside(node, _is_not_at_module_level)
-end
-
-"Whether `node` is a construct that holds code that is not at the level of a module."
-function _is_not_at_module_level(node::SyntaxNode)::Bool
-    return kind(node) in KSet"function -> do macro struct" || is_quoted_code(node)
 end
 
 "Whether `node` is a `for` or `while` loop."

@@ -1,0 +1,77 @@
+@testitem "Container helpers" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using .JuliaCheck.ContainerHelpers: container_with_contents
+
+    "The kind of container that the expression of the code creates, or `nothing`."
+    container(code::String) = container_with_contents(parsestmt(SyntaxNode, code))
+
+    @testset "an array with elements" begin
+        for code in ["[1, 2]", "[1]", "[\"a\", \"b\"]", "[x, y]", "[f(1), g(2)]", "[(1, 2), (3, 4)]",
+                     "[[1], [2]]", "[0, xs...]", "[xs..., 0]", "[:a, :b]", "[1,\n2,\n3]"]
+            @test container(code) == :array
+        end
+    end
+
+    @testset "an array with the type of its elements" begin
+        for code in ["Int[1, 2]", "UInt8[0x01]", "String[\"a\"]", "Float64[1.0, 2.0]", "Any[1, \"a\"]",
+                     "Symbol[:a]", "Char['a']", "Bool[true]", "Vector{Int}[[1], [2]]",
+                     "Tuple{Int, Int}[(1, 2)]", "Pair{String, Int}[\"a\" => 1]", "Int[0, xs...]"]
+            @test container(code) == :array
+        end
+        # Without elements, or with only a splat that can be empty.
+        for code in ["Int[]", "String[]", "Vector{Int}[]", "Int[xs...]"]
+            @test isnothing(container(code))
+        end
+        # The name of a variable before brackets is an index: the code does not say otherwise.
+        for code in ["table[1]", "TABLE[1, 2]", "Rows[1]", "table[:a]", "Module.table[1]", "f(x)[1]"]
+            @test isnothing(container(code))
+        end
+    end
+
+    @testset "what is not an array that can be reported" begin
+        for code in ["[]", "[xs...]", "[xs..., ys...]", "[1 2 3]", "[1 2; 3 4]", "[1; 2; 3]",
+                     "[x for x in 1:3]", "(1, 2)", "()", "(a = 1, b = 2)", "zeros(3)", "collect(1:3)",
+                     "copy(xs)", "Vector{Int}(undef, 3)", "Array{Int}(undef, 2, 2)", "1:3", "xs"]
+            @test isnothing(container(code))
+        end
+    end
+
+    @testset "a dictionary with entries" begin
+        for code in ["Dict(\"a\" => 1)", "Dict(\"a\" => 1, \"b\" => 2)", "Dict{String, Int}(\"a\" => 1)",
+                     "Base.Dict(\"a\" => 1)", "Dict(zip(keys, values))", "Dict(x => 1 for x in xs)",
+                     "Dict([\"a\" => 1])", "Dict(; a = 1)", "Dict(pairs)", "IdDict{Symbol, Int}(:a => 1)",
+                     "OrderedDict(\"a\" => 1)", "LittleDict(:a => 1)", "Dict{Int, Int}(a)"]
+            @test container(code) == :dictionary
+        end
+        for code in ["Dict()", "Dict{String, Int}()", "Dict(;)", "Dict([])", "Dict(String[])",
+                     "Dict(())", "IdDict()", "Dict{String, Int}(Pair{String, Int}[])"]
+            @test isnothing(container(code))
+        end
+    end
+
+    @testset "a set with elements" begin
+        for code in ["Set([1, 2])", "Set(xs)", "Set{Int}([1, 2])", "Set((1, 2))", "Base.Set([1])",
+                     "Set(split(text))", "OrderedSet([1])", "IdSet{Int}([1])", "Set(Int[1])"]
+            @test container(code) == :set
+        end
+        for code in ["Set()", "Set{Int}()", "Set([])", "Set(Int[])", "Set(())", "OrderedSet()"]
+            @test isnothing(container(code))
+        end
+    end
+
+    @testset "what is not a container that can be changed" begin
+        # A Ref is how a value that functions change is held, and a lock holds no elements.
+        for code in ["Ref(0)", "Ref{Int}(0)", "Base.RefValue{Int}(0)", "ReentrantLock()",
+                     "Threads.Atomic{Int}(0)", "Channel{Int}(1)"]
+            @test isnothing(container(code))
+        end
+        # A function that is not a constructor of a container, whatever it returns.
+        for code in ["make_dict(\"a\" => 1)", "Dictionary(\"a\" => 1)", "dict(\"a\" => 1)", "f(Set([1]))"]
+            @test isnothing(container(code))
+        end
+        # Types and literals.
+        for code in ["Vector{Int}", "Union{Int, Nothing}", "1", "\"text\"", ":a", "nothing"]
+            @test isnothing(container(code))
+        end
+    end
+end

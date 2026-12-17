@@ -409,3 +409,64 @@
         @test unneeded_in("global X\ne = :(Y = 1)\nprintln(X)") == ["X"]
     end
 end
+
+@testitem "Constant helpers" begin
+    using JuliaSyntax: SyntaxNode, parseall, kind, sourcetext, @K_str
+    using .JuliaCheck.GlobalVariableHelpers: constant_assignments, is_global_constant
+    using .JuliaCheck.SyntaxNodeHelpers: find_descendants
+
+    make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
+    "The `const` nodes of the code, in source order."
+    constants(code::String) = find_descendants(n -> kind(n) == K"const", make_node(code))
+    "Whether each `const` of the code is a constant of a module, in source order."
+    global_flags(code::String) = [is_global_constant(c) for c in constants(code)]
+    "The source text of the assignments of each `const` of the code."
+    assignments(code::String) = [strip.(sourcetext.(constant_assignments(c))) for c in constants(code)]
+
+    @testset "is_global_constant" begin
+        # The file, a module, and the statements that do not open a scope in them.
+        @test global_flags("const A = 1") == [true]
+        @test global_flags("module M\nconst A = 1\nend") == [true]
+        @test global_flags("if a\nconst A = 1\nend") == [true]
+        @test global_flags("begin\nconst A = 1\nend") == [true]
+        @test global_flags("for i in 1:3\nconst global A = i\nend") == [true]
+        @test global_flags("global const A = 1") == [true]
+        @test global_flags("const A = 1\nconst B = 2") == [true, true]
+
+        # A function of any form, a macro, and the field of a struct are not at the module level.
+        @test global_flags("function f()\nconst A = 1\nend") == [false]
+        @test global_flags("f() = (const A = 1)") == [false]
+        @test global_flags("g = () -> (const A = 1)") == [false]
+        @test global_flags("h() do\nconst A = 1\nend") == [false]
+        @test global_flags("macro m()\nconst A = 1\nend") == [false]
+        @test global_flags("mutable struct S\nconst items::Int\nend") == [false]
+        @test global_flags("Base.@kwdef struct S\nconst items::Int = 1\nend") == [false]
+
+        # Quoted code does not run where it is written.
+        @test global_flags("q = quote\nconst A = 1\nend") == [false]
+        @test global_flags("q = :(const A = 1)") == [false]
+        @test global_flags("@eval const A = 1") == [false]
+        @test global_flags("for n in (:A,)\n@eval const \$n = 1\nend") == [false]
+
+        # Only a const statement is one.
+        @test !is_global_constant(make_node("A = 1"))
+        @test !is_global_constant(make_node("global A = 1"))
+    end
+
+    @testset "constant_assignments" begin
+        @test assignments("const A = 1") == [["A = 1"]]
+        @test assignments("const A::Int = 1") == [["A::Int = 1"]]
+        @test assignments("const A, B = 1, 2") == [["A, B = 1, 2"]]
+        @test assignments("const A = [1, 2]") == [["A = [1, 2]"]]
+        # The keyword global is allowed on either side of const.
+        @test assignments("const global A = 1") == [["A = 1"]]
+        @test assignments("global const A = 1") == [["A = 1"]]
+        @test assignments("const A = 1\nconst B = 2") == [["A = 1"], ["B = 2"]]
+        # No value, no assignment: the field of a struct.
+        @test assignments("mutable struct S\nconst bits::Vector{UInt64}\nend") == [String[]]
+        # Not a const.
+        @test isempty(constant_assignments(make_node("A = 1")))
+        @test isempty(constant_assignments(make_node("global A = 1")))
+        @test isempty(constant_assignments(make_node("")))
+    end
+end
