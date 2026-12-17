@@ -18,7 +18,7 @@ A constant that has to change should hold a container, as in `const COUNT = Ref(
 - The value does not matter: the rule reports the constant that is bound again, whatever it holds. A different type, a type annotation, a type alias, a number, an array: all of them are reported.
 - All the forms of a definition count: `const A = 1`, `const A::Int = 1`, `const global A = 1`, `global const A = 1`, and each name in `const A, B = 1, 2`. In a list, only the name that is defined again is reported.
 - Every later definition is reported, also when there are more than two.
-- A constant that a `for` or `while` loop defines, as in `const global LIMIT = i`, is defined again at every iteration. It is reported once more, with a message about the loop, also when the loop has the only definition of the name: Julia allows `const` in a loop at the top level only with the keyword `global`.
+- A constant that a `for` or `while` loop defines, as in `const global LIMIT = i`, is defined again at every iteration. It is reported with a message about the loop, even when the loop has no other definition of the name; if an earlier definition exists, the name gets a second report for it. Julia allows `const` in a loop at the top level only with the keyword `global`.
 - Constants with the same name in different modules are not reported.
 - Constants in different branches of an `if`, `elseif` or `else` are not reported: they are alternatives, and only one of them is defined.
 
