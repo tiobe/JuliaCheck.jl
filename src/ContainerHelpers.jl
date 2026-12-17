@@ -97,14 +97,18 @@ function _constructor_name(callee::SyntaxNode)::NullableString
 end
 
 """
-Whether the argument `node` of a constructor can fill the container. It cannot if it is an
-empty array, `[]` and `String[]`, an empty tuple, or a list of keyword arguments with none.
+Whether the argument `node` of a constructor can fill the container. It cannot if it is
+empty: an empty array, `[]` and `String[]`, an empty tuple, or a list of keyword arguments
+with none. A splat can be empty too, as in `Set(xs...)`, `Dict(; options...)` and
+`Dict([pairs...])`, so only what is not a splat counts, as in `[xs...]`.
 """
 function _has_contents(node::SyntaxNode)::Bool
-    if kind(node) in KSet"vect tuple parameters"
-        return numchildren(node) > 0
+    if kind(node) == K"..."
+        return false
+    elseif kind(node) in KSet"vect tuple parameters"
+        return _has_elements(children(node))
     elseif kind(node) == K"ref"
-        return numchildren(node) > 1
+        return _has_elements(children(node)[2:end])
     end
     return true
 end

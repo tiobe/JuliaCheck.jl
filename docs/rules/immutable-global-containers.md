@@ -22,7 +22,7 @@ A constant at the level of a file or a module that is given a container that can
 Not reported:
 
 - A `Ref`, as in `const PROCESSED = Ref(0)`. It is the way to hold a value that functions change: the constant is created at the module level and never bound again, and the functions only change what it holds, with `PROCESSED[] += 1`. See `do-not-create-global-variables-in-functions` and `no-global-in-functions-unless-changed`.
-- A container without elements, like `Dict{String, Int}()`, `Function[]`, `[]` and `Set{Int}()`. The code fills it later, and a tuple cannot be filled, so there is nothing to suggest.
+- A container without elements, like `Dict{String, Int}()`, `Function[]`, `[]` and `Set{Int}()`. The code fills it later, and a tuple cannot be filled, so there is nothing to suggest. A container that only gets splatted elements, `[items...]`, `Set(items...)`, `Dict(pairs...)` and `Dict(; options...)`, is not reported either: a splat can be empty, and the code does not show that there is something to fill it with. An element or an entry next to the splat, `Dict("a" => 1, pairs...)`, is.
 - A matrix, `[1 2; 3 4]`, a row, `[1 2 3]`, a column, `[1; 2; 3]`, and a comprehension, `[x^2 for x in 1:5]`. A matrix is made to be used in linear algebra, and a tuple does not do that.
 - A value that is created by any other function, like `zeros(3)` and `collect(1:3)`: the code does not show that it is a container with elements. A tuple, a named tuple, a `Ref`, a type, and a number, a string or a symbol, as well.
 - A global that is not a constant, as in `weekdays = ["Mon"]`: `avoid-global-variables` and `prefer-const-variables-over-non-const-global-variables` report it. Once it is a constant, this rule does.

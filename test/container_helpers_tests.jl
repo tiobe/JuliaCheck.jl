@@ -49,6 +49,22 @@
         end
     end
 
+    @testset "a splat can be empty" begin
+        # As in an array, `[xs...]`: the code does not show that there is anything to fill it.
+        for code in ["Dict(; kw...)", "Dict(pairs...)", "Dict([pairs...])", "Dict(pairs..., more...)",
+                     "Set(xs...)", "Set([xs...])", "Set((xs...,))", "Set(String[xs...])",
+                     "Dict{String, Int}(; kw...)", "OrderedDict(pairs...)"]
+            @test isnothing(container(code))
+        end
+        # Something that is not a splat next to it fills the container.
+        @test container("Dict(\"a\" => 1, rest...)") == :dictionary
+        @test container("Dict(; a = 1, kw...)") == :dictionary
+        @test container("Dict(; kw..., a = 1)") == :dictionary
+        @test container("Dict(pairs..., \"a\" => 1)") == :dictionary
+        @test container("Set([1, xs...])") == :set
+        @test container("Set(0, xs...)") == :set
+    end
+
     @testset "a set with elements" begin
         for code in ["Set([1, 2])", "Set(xs)", "Set{Int}([1, 2])", "Set((1, 2))", "Base.Set([1])",
                      "Set(split(text))", "OrderedSet([1])", "IdSet{Int}([1])", "Set(Int[1])"]

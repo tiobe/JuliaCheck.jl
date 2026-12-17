@@ -24,6 +24,8 @@ const COUNTS = Dict{String, Int}("a" => 1)  # Bad: use an immutable container
 const BY_NAME = Base.Dict("a" => 1)  # Bad: use an immutable container
 const BUILT = Dict(zip(WEEKDAYS, 1:7))  # Bad: use an immutable container
 const KEYWORD_ENTRIES = Dict(; one = 1)  # Bad: use an immutable container
+const NEXT_TO_SPLAT = Dict("a" => 1, extra...)  # Bad: use an immutable container
+const NEXT_TO_KEYWORD_SPLAT = Dict(; one = 1, extra...)  # Bad: use an immutable container
 const SQUARES_BY_NUMBER = Dict(index => index^2 for index in 1:5)  # Bad: use an immutable container
 
 # Bad: a set with elements
@@ -83,6 +85,11 @@ const TABLE_ROW = DAYS_PER_MONTH_TUPLE[1]
 const ZEROS = zeros(3)
 const COPY = copy(WEEKDAYS_TUPLE)
 const SPLAT_ONLY = [WEEKDAYS_TUPLE...]
+const FROM_KEYWORDS = Dict(; keywords...)
+const FROM_PAIRS = Dict(pairs...)
+const FROM_PAIRS_ARRAY = Dict([pairs...])
+const FROM_ELEMENTS = Set(elements...)
+const FROM_ELEMENTS_ARRAY = Set([elements...])
 const MATRIX = [1 2; 3 4]
 const ROW = [1 2 3]
 const COLUMN = [1; 2; 3]
