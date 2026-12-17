@@ -46,3 +46,19 @@ end
 Base.:(==)(a::Foo, b::Foo) = true
 # An operator method does not hide the violations that come after it.
 RetrieveSpam() = nothing
+
+# A method of a callable object has no name: the type and the receiver are not function names.
+struct Printer end
+function (::Printer)(x)
+    return x
+end
+(::Printer)(x, y) = x + y
+function (Receiver::Printer)(x, y, z)
+    return x + y + z
+end
+function (::Type{T})(x::Printer) where {T<:Number}
+    return T(1)
+end
+(::Type{Foo})(x::Printer, y) = Foo()
+# A callable object does not hide the violations that come after it.
+RetrieveEggs() = nothing

@@ -66,3 +66,9 @@ RetrieveSpam() = nothing
 └──────────┘ ── Function name RetrieveSpam should be written in lower_snake_case.
 Function name should be written in "lower_snake_case".
 Rule: function-identifiers-in-lower-snake-case. Severity: 8
+
+FunctionIdentifiersInLowerSnakeCase.jl(64, 1):
+RetrieveEggs() = nothing
+└──────────┘ ── Function name RetrieveEggs should be written in lower_snake_case.
+Function name should be written in "lower_snake_case".
+Rule: function-identifiers-in-lower-snake-case. Severity: 8

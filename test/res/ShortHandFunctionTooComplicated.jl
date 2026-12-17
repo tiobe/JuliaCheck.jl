@@ -15,3 +15,6 @@ expr_depth(node) = haschildren(node) ?
     (1 + max(expr_depth.(children(node)))) : 0
 
 function empty_function end
+
+# A callable object has no name to show in the message.
+(::Printer)(values) = sort([abs((rand(Int64)) % 5) for i::Int64 in range(1, length(values))])

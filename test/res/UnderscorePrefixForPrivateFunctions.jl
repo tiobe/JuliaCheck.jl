@@ -47,3 +47,22 @@ function Base.extension_method_should_be_ignored()::Bool # Good: extension of a 
 end
 
 end
+
+module CallableObjects
+
+struct Printer end
+
+# Good: a method of a callable object has no name, so it needs no underscore.
+function (::Printer)(x)
+    return x
+end
+(Receiver::Printer)(x, y) = x + y
+function (::Type{T})(x::Printer) where {T<:Number}
+    return T(1)
+end
+
+function not_prefixed_after_a_callable_object()::Bool # Bad: still reported
+    return true
+end
+
+end
