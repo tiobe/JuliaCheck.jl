@@ -23,3 +23,9 @@ AvoidGlobalVariables.jl(20, 12):
 #          └─────────┘ ── Avoid global variables when possible.
 Avoid global variables when possible.
 Rule: avoid-global-variables. Severity: 3
+
+AvoidGlobalVariables.jl(36, 12):
+    global some_number += 1  # Bad: changes a global of the module
+#          └─────────┘ ── Avoid global variables when possible.
+Avoid global variables when possible.
+Rule: avoid-global-variables. Severity: 3

@@ -69,7 +69,7 @@ complementary, so a global is reported by one of them and not by both.
         ("a typed new name", "global TYPED::Int = 1", ["TYPED"], []),
         ("a constant", "global const CONSTANT = 1", [], []),
         ("a constant, the other way round", "const global CONSTANT = 1", [], []),
-        ("a change by an operator", "global OLD += 1", [], []),
+        ("a change by an operator", "global OLD += 1", [], ["OLD"]),
         ("a field", "global OLD.field = 1", [], ["OLD"]),
         ("an element", "global OLD[1] = 1", [], ["OLD"]),
         # Only the first name of a chain is global, the other is local to the function.

@@ -31,3 +31,8 @@ function read_globals()
     global some_number  # Good: reported by no-global-in-functions-unless-changed
     return some_number
 end
+
+function increase_globals()
+    global some_number += 1  # Bad: changes a global of the module
+    return nothing
+end

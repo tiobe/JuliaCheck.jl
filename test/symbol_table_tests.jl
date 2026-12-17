@@ -116,3 +116,50 @@ end
     make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
     @test get_number(make_node("4.493_775_893_684_088e16")) == 4.493775893684088e16
 end
+
+@testitem "Symbol table: global statements" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, kind, @K_str
+    include("../src/Properties.jl")
+    include("../src/TypeHelpers.jl")
+    include("../src/SyntaxNodeHelpers.jl")
+    include("../src/SymbolTable.jl"); using .SymbolTable: enter_main_module!, is_global,
+        SymbolTableStruct, update_symbol_table_on_node_enter!
+    using .SyntaxNodeHelpers: find_descendants
+
+    """
+    Whether the identifier `name` of the statement `code` is a global variable, after the
+    symbol table has seen the statement. The name must be in the statement.
+    """
+    function is_global_after(code::String, name::String)::Bool
+        table = SymbolTableStruct()
+        enter_main_module!(table)
+        statement = parsestmt(SyntaxNode, code)
+        update_symbol_table_on_node_enter!(table, statement)
+        identifiers = find_descendants(n -> kind(n) == K"Identifier" && string(n) == name,
+                                       statement)
+        @assert !isempty(identifiers) "There is no identifier `$name` in `$code`."
+        return all(identifier -> is_global(table, identifier), identifiers)
+    end
+
+    @testset "the variables of a global statement are global" begin
+        @test is_global_after("global x", "x")
+        @test is_global_after("global x, y", "y")
+        @test is_global_after("global x = 1", "x")
+        @test is_global_after("global x::Int = 1", "x")
+        @test is_global_after("global x, y = 1, 2", "y")
+    end
+
+    @testset "so is the variable that an operator changes" begin
+        @test is_global_after("global x += 1", "x")
+        @test is_global_after("global x -= 1", "x")
+        @test is_global_after("global x *= 2", "x")
+        @test is_global_after("global x ÷= 2", "x")
+        @test is_global_after("global x |= y", "x")
+    end
+
+    @testset "and nothing else is" begin
+        @test !is_global_after("global x += y", "y")
+        @test !is_global_after("global x = y", "y")
+        @test !is_global_after("x += 1", "x")
+    end
+end

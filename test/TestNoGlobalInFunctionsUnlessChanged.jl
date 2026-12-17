@@ -81,6 +81,9 @@ global in a function is reported by one of them and not by two.
     @testset "needed or not: $name" for (name, body, unneeds, avoids, creates) in [
         ("a read", "global OLD\nprintln(OLD)", ["OLD"], [], []),
         ("an assignment", "global OLD\nOLD = 1", [], ["OLD"], []),
+        ("an operator in the statement", "global OLD += 1", [], ["OLD"], []),
+        ("an operator in the statement, a name that the module does not have", "global NEW += 1",
+         [], ["NEW"], []),
         ("an operator", "global OLD\nOLD += 1", [], ["OLD"], []),
         ("an element", "global OLD\nOLD[1] = 1", ["OLD"], [], []),
         ("a field", "global OLD\nOLD.field = 1", ["OLD"], [], []),
