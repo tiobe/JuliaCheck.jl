@@ -17,11 +17,22 @@ end
 
 function change_globals()
     global some_number = 2.0  # Bad: changes a global of the module
-    global SOME_NUMBER
+    global SOME_NUMBER  # Bad: the function assigns it below
+    SOME_NUMBER = 3.0
     return nothing
 end
 
 function create_globals()
     global NEW_IN_FUNCTION = 1  # Good: reported by do-not-create-global-variables-in-functions
+    return nothing
+end
+
+function read_globals()
+    global some_number  # Good: reported by no-global-in-functions-unless-changed
+    return some_number
+end
+
+function increase_globals()
+    global some_number += 1  # Bad: changes a global of the module
     return nothing
 end

@@ -1,6 +1,6 @@
 module AvoidGlobalVariables
 
-using ...GlobalVariableHelpers: created_globals, global_assignees
+using ...GlobalVariableHelpers: created_globals, declared_globals, unneeded_globals
 using ...Properties: is_global_decl, is_constant, find_lhs_of_kind, NullableNode
 using ...SymbolTable
 using ...SyntaxNodeHelpers
@@ -41,19 +41,19 @@ end
 
 """
 The identifier that a global declaration is reported on: the first one that it names, or the
-first one that is not created by a function. A variable that a function creates is reported
-by the rule `do-not-create-global-variables-in-functions`, and not by this one, so that each
-global is reported by one of the two. In `global A, B = 1, 2`, with a global `A` at the
-module level and no `B`, only `A` is left to this rule. Without an identifier, nothing is
-reported.
+first one that is left to this rule. A variable that a function creates is reported by the
+rule `do-not-create-global-variables-in-functions`, and one that it declares and does not
+assign by `no-global-in-functions-unless-changed`, so that each global is reported by one of
+the rules. In `global A, B = 1, 2`, with a global `A` at the module level and no `B`, only
+`A` is left to this rule. Without an identifier, nothing is reported.
 """
 function _first_identifier_to_report(node::SyntaxNode)::NullableNode
-    created = created_globals(node)
-    if isempty(created)
+    taken = vcat(created_globals(node), unneeded_globals(node))
+    if isempty(taken)
         return find_lhs_of_kind(K"Identifier", node)
     end
 
-    left = filter(name -> !any(other -> other === name, created), global_assignees(node))
+    left = filter(name -> !any(other -> other === name, taken), declared_globals(node))
     return isempty(left) ? nothing : first(left)
 end
 

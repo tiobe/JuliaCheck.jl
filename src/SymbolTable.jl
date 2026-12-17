@@ -282,9 +282,19 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
         _process_assignment!(_global_scope(table), assignment)
     end
 
+    # Handle statements like `global x += 1`: the variable that is changed is global.
+    # An operator is not an `is_assignment`, so it is not one of the assignments above.
+    changes = filter(c -> kind(c) == K"op=", something(node.children, SyntaxNode[]))
+    for change in changes
+        variable = first(children(change))
+        if kind(variable) == K"Identifier"
+            _declare_global!(table, variable)
+        end
+    end
+
     # Handle statements like 'global x, y'
     if length(assignments) == 0
-        for c in something(node.children, [])
+        for c in setdiff(something(node.children, SyntaxNode[]), changes)
             _declare_global!(table, c)
         end
     end

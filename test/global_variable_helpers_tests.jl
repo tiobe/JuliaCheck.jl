@@ -1,7 +1,7 @@
 @testitem "Global variable helpers" begin
     using JuliaSyntax: SyntaxNode, parseall, children, kind, @K_str
-    using .JuliaCheck.GlobalVariableHelpers: created_globals, global_assignees,
-        is_inside_function, module_level_names
+    using .JuliaCheck.GlobalVariableHelpers: created_globals, declared_globals,
+        global_assignees, is_inside_function, module_level_names, unneeded_globals
     using .JuliaCheck.SyntaxNodeHelpers: find_descendants
 
     make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
@@ -11,6 +11,18 @@
     created(code::String) = [string.(created_globals(s)) for s in global_statements(code)]
     "The names that each `global` statement of the code gives a value to."
     assigned(code::String) = [string.(global_assignees(s)) for s in global_statements(code)]
+    "The names that each `global` statement of the code names, with a value or without."
+    declared(code::String) = [string.(declared_globals(s)) for s in global_statements(code)]
+    "The names that each `global` statement of the code declares and does not need."
+    unneeded(code::String) = [string.(unneeded_globals(s)) for s in global_statements(code)]
+    "A function with `body`, in a module that has `X`, `Y` and `K`, a `const` that holds a `Ref`."
+    function in_function(body::String)::String
+        return "module M\nX = 0\nY = 0\nconst K = Ref(0)\nfunction f()\n$body\nend\nend"
+    end
+    "The names that the one `global` statement of a function with `body` does not need."
+    unneeded_in(body::String) = only(unneeded(in_function(body)))
+    "The names that each `global` statement of a function with `body` does not need."
+    unneeded_each(body::String) = unneeded(in_function(body))
     "The names at the level of the first module of the code, or of the file if there is none."
     function names(code::String)
         root = make_node(code)
@@ -170,5 +182,220 @@
         # A module is a name in the file, and what it has is not.
         root_names = module_level_names(make_node("module M\ninner = 1\nend\nA = 1"))
         @test root_names == Set(["M", "A"])
+    end
+
+    @testset "declared_globals: what a statement names" begin
+        @test declared("global A") == [["A"]]
+        @test declared("global A, B") == [["A", "B"]]
+        @test declared("global A = 1") == [["A"]]
+        @test declared("global A, B = 1, 2") == [["A", "B"]]
+        @test declared("global A::Int = 1") == [["A"]]
+        @test declared("global A = b = 1") == [["A"]]
+        @test declared("global A = global B = 1") == [["A"], ["B"]]
+        # What is not a variable, or is a constant, or is changed by an operator, is not named.
+        @test declared("global A.b = 1") == [String[]]
+        @test declared("global A[1] = 1") == [String[]]
+        @test declared("global A += 1") == [String[]]
+        @test declared("global const A = 1") == [String[]]
+        @test declared("const global A = 1") == [String[]]
+    end
+
+    @testset "unneeded_globals: a declaration that the function does not use" begin
+        # Reading is allowed without the keyword.
+        @test unneeded_in("global X\nprintln(X)") == ["X"]
+        @test unneeded_in("global X\nreturn X + 1") == ["X"]
+        # A call with a keyword argument called `X` is not an assignment of `X`.
+        @test unneeded_in("global X\nprintln(X; sep = 1)\ng(X = 2)") == ["X"]
+        # A field of a named tuple is not an assignment either.
+        @test unneeded_in("global X\nt = (X = 1, b = 2)\nt") == ["X"]
+        # Changing what the variable holds does not assign it.
+        @test unneeded_in("global X\nX[1] = 1") == ["X"]
+        @test unneeded_in("global X\nX.field = 1") == ["X"]
+        @test unneeded_in("global X\nX.a.b[1].c = 1") == ["X"]
+        @test unneeded_in("global X\npush!(X, 1)") == ["X"]
+        @test unneeded_in("global K\nK[] += 1") == ["K"]
+        # Nor does an update in place: the variable is the same after it.
+        @test unneeded_in("global X\nX .= 1") == ["X"]
+        @test unneeded_in("global X\nX .+= 1") == ["X"]
+        @test unneeded_in("global X\nX[1:2] .= 1") == ["X"]
+        # A name that is only used in a macro call.
+        @test unneeded_in("global X\n@show X") == ["X"]
+        @test unneeded_in("global X\n@info \"x\" value = X") == ["X"]
+        # A local variable with another name.
+        @test unneeded_in("global X\nz = 1\nz += X") == ["X"]
+        # Each name of a statement is judged on its own, in source order.
+        @test unneeded_in("global X, Y\nY = 1") == ["X"]
+        @test unneeded_in("global X, Y\nX = 1") == ["Y"]
+        @test unneeded_in("global X, Y\nprintln(X, Y)") == ["X", "Y"]
+        @test unneeded_in("global X, Y\nX, Y = 1, 2") == String[]
+        # Two statements, with different names.
+        @test unneeded_each("global X\nglobal Y\nY = 1") == [["X"], String[]]
+    end
+
+    @testset "unneeded_globals: what assigns the variable" begin
+        for (what, body) in [
+            "an assignment" => "X = 1",
+            "an assignment with a type" => "X::Int = 1",
+            "an assignment of a chain" => "Z = X = 1",
+            "an operator" => "X += 1",
+            "an operator, the other kinds" => "X *= 2",
+            "a tuple" => "X, Z = 1, 2",
+            "a tuple, the other name" => "Z, X = 1, 2",
+            "a tuple in parentheses" => "(X, Z) = (1, 2)",
+            "a tuple with a splat" => "Z, X... = 1, 2, 3",
+            "a loop" => "for X in 1:3\nend",
+            "a loop with `=`" => "for X = 1:3\nend",
+            "a second loop variable" => "for i in 1:3, X in 1:3\nend",
+            "a generator" => "Z = [X for X in 1:3]",
+            "a catch" => "try\nerror(\"a\")\ncatch X\nend",
+            "a local variable" => "local X",
+            "a local variable with a value" => "local X = 1",
+            "a function that is defined" => "function X()\nend",
+            "a function that is defined, short form" => "X() = 1",
+            "a function that is defined, with a type" => "X(a::Int)::Int = a",
+            "a declaration of the type" => "X::Int",
+            "an assignment in a condition" => "if true\nX = 1\nend",
+            "an assignment in a loop" => "while false\nX = 1\nend",
+            "an assignment in a nested function" => "g() = (X = 1)",
+            "an assignment in a nested function, long form" => "function g()\nX = 1\nend",
+            "an assignment in an anonymous function" => "g = () -> (X = 1)",
+            "an assignment in a do block" => "foreach(1:2) do i\nX = i\nend",
+            "an assignment in a let block" => "let\nX = 1\nend",
+            "a global statement that assigns" => "global X = 1",
+            "a global statement that assigns, typed" => "global X::Int = 1",
+            "a global statement with an operator" => "global X += 1",
+            "a global statement of a tuple" => "global X, Z = 1, 2",
+            "an assignment before the declaration, as local" => "X = 1\nglobal X",
+        ]
+            # `global X` is declared, and `body` is in the same function. A `body` that has
+            # a `global` statement of its own is a second statement: neither reports a name.
+            @test all(isempty, unneeded_each("global X\n$body"))
+        end
+    end
+
+    @testset "unneeded_globals: a macro call may assign anything it is given" begin
+        for (what, body) in [
+            "an assignment" => "@change X = 1",
+            "an operator" => "@change X += 1",
+            "a field" => "@change X.field = 1",
+            "an element" => "@change X[1] = 1",
+            "a field of an element" => "@change X[1].field = 1",
+            "an update in place" => "@change X .= 1",
+            "a call with parentheses" => "@change(X.field = 1)",
+            "a macro call in a macro call" => "@outer @inner X.field = 1",
+            "a block in a macro call" => "@change begin\nX.field = 1\nend",
+            "a loop in a macro call" => "@change for i in 1:2\nX.field = i\nend",
+        ]
+            @test unneeded_in("global X\n$body") == String[]
+        end
+        # The name is read in the arguments, or only in a part that is not assigned.
+        @test unneeded_in("global X\n@change Y = X") == ["X"]
+        @test unneeded_in("global X\n@change Y.field = X") == ["X"]
+        @test unneeded_in("global X\n@change Y[X] = 1") == ["X"]
+    end
+
+    @testset "unneeded_globals: the module has the name" begin
+        function_with(global_statement) =
+            "function f()\n $global_statement\n println(NAME)\nend"
+        @test unneeded("module M\nNAME = 0\n$(function_with("global NAME"))\nend") == [["NAME"]]
+        # The order does not matter.
+        @test unneeded("module M\n$(function_with("global NAME"))\nNAME = 0\nend") == [["NAME"]]
+        # A name that the module does not have is not reported.
+        @test unneeded("module M\n$(function_with("global NAME"))\nend") == [String[]]
+        # The name is in another module, or in a function, and not at the level of the module.
+        other = "module A\nNAME = 0\nend\nmodule M\n$(function_with("global NAME"))\nend"
+        @test unneeded(other) == [String[]]
+        local_name = "module M\nfunction g()\nNAME = 0\nend\n$(function_with("global NAME"))\nend"
+        @test unneeded(local_name) == [String[]]
+        # The nested module is the one that counts, and the file if there is no module.
+        nested = "module M\nNAME = 0\nmodule N\nNAME = 1\n$(function_with("global NAME"))\nend\nend"
+        @test unneeded(nested) == [["NAME"]]
+        @test unneeded("NAME = 0\n$(function_with("global NAME"))") == [["NAME"]]
+        @test unneeded(function_with("global NAME")) == [String[]]
+        # Every way that a module has a name is good enough.
+        for definition in ["const NAME = 1", "NAME::Int = 1", "NAME::Int", "function NAME()\nend",
+                           "NAME() = 1", "struct NAME\nend", "abstract type NAME end",
+                           "import Other: NAME", "using Other: NAME", "@enum Color NAME other",
+                           "global NAME", "global NAME = 1"]
+            # The last statement is the one in the function: a definition may be a statement.
+            code = "module M\n$definition\n$(function_with("global NAME"))\nend"
+            @test last(unneeded(code)) == ["NAME"]
+        end
+    end
+
+    @testset "unneeded_globals: the function" begin
+        # A function that does not assign the variable is reported even if another does.
+        @test unneeded_each("global X\nprintln(X)\nend\nfunction g()\nglobal X\nX = 1") ==
+              [["X"], String[]]
+        # Every form of function.
+        for code in ["function f()\n global X\n println(X)\nend",
+                     "f() = (global X; X)",
+                     "f = () -> (global X; X)",
+                     "f = x -> begin\n global X\n x + X\nend",
+                     "f = function ()\n global X\n X\nend",
+                     "foreach(1:2) do i\n global X\n println(X + i)\nend",
+                     "macro m()\n global X\n X\nend",
+                     "function f(ok)\n if ok\n global X\n end\n println(X)\nend",
+                     "function f()\n for i in 1:2\n global X\n println(X)\n end\nend"]
+            @test unneeded("module M\nX = 0\n$code\nend") == [["X"]]
+        end
+        # A function that is in another is judged with the whole of the outer one.
+        outer(inner, before = "", after = "") =
+            "module M\nX = 0\nfunction f()\n$before\n$inner\n$after\nend\nend"
+        inner = "g() = (global X; X)"
+        @test unneeded(outer(inner)) == [["X"]]
+        @test unneeded(outer(inner, "X = 1")) == [String[]]
+        @test unneeded(outer(inner, "", "X = 1")) == [String[]]
+        @test unneeded(outer("function g()\nglobal X\nX\nend", "", "foreach(1:2) do i\nX = i\nend")) ==
+              [String[]]
+        # The outer function declares, and the one in it assigns.
+        @test unneeded(outer("global X\ng() = (X = 1)")) == [String[]]
+        @test unneeded(outer("global X\ng() = X")) == [["X"]]
+    end
+
+    @testset "unneeded_globals: nothing to report" begin
+        # Not in a function.
+        @test unneeded("module M\nX = 0\nglobal X\nend") == [String[]]
+        @test unneeded("module M\nX = 0\nfor i in 1:2\nglobal X\nend\nend") == [String[]]
+        @test unneeded("module M\nX = 0\n@testset \"t\" begin\nglobal X\nend\nend") == [String[]]
+        @test unneeded("X = 0\nglobal X") == [String[]]
+        # What is not a declaration of a name.
+        @test unneeded("module M\nX = 0\nfunction f()\nglobal X = 1\nend\nend") == [String[]]
+        @test unneeded("module M\nX = 0\nfunction f()\nglobal X.field = 1\nend\nend") == [String[]]
+        @test unneeded("module M\nX = 0\nfunction f()\nglobal X[1] = 1\nend\nend") == [String[]]
+        @test unneeded("module M\nX = 0\nfunction f()\nglobal const X = 1\nend\nend") == [String[]]
+        @test unneeded("module M\nX = 0\nfunction f()\nconst global X = 1\nend\nend") == [String[]]
+    end
+
+    @testset "unneeded_globals: a template does not assign" begin
+        # Code in a template does not run where it is written, and `@eval` assigns the
+        # variable of the module without the statement.
+        for (what, body) in [
+            "a quote block" => "g() = quote X = 1 end",
+            "a quote block with an operator" => "e = quote\n X += 1\n end",
+            "a quote with a colon" => "e = :(X = 1)",
+            "@eval" => "@eval X = 1",
+            "@eval with a block" => "@eval begin\n X = 1\n end",
+            "Core.eval of a quote" => "Core.eval(@__MODULE__, :(X = 1))",
+            "a quote in a quote" => "quote\n quote X = 1 end\n end",
+            "a quote that is interpolated" => "quote \$(quote X = 1 end) end",
+        ]
+            @test unneeded_in("global X\n$body") == ["X"]
+        end
+        # A real assignment next to a template still counts.
+        @test unneeded_in("global X\ne = :(X = 1)\nX = 2") == String[]
+        # What is interpolated in a template is run in the function.
+        for (what, body) in [
+            "a quote" => "e = quote \$(X = 1) end",
+            "a quote with a colon" => "e = :(\$(X = 1))",
+            "a quote with a block" => "e = quote \$(begin\n X = 1\n end) end",
+            "a quote with an operator" => "e = quote \$(X += 1) end",
+            "@eval" => "@eval Y = \$(X = 1)",
+        ]
+            @test unneeded_in("global X\n$body") == String[]
+        end
+        # The name of another variable in a template does not matter, nor does a template
+        # that is not about the variable.
+        @test unneeded_in("global X\ne = :(Y = 1)\nprintln(X)") == ["X"]
     end
 end

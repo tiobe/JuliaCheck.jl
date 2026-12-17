@@ -21,7 +21,7 @@ The usual way to create a global variable is to define it at the module level. J
 Not reported:
 
 - A function that changes a global that the module has, `global counter = 2` or `global counter += 1`. Nothing is created, so the global is left to the rule `avoid-global-variables`.
-- A `global` statement that gives no value, `global counter`, and one that changes a field or an element, `global settings.path = "a"`, `global values[1] = 2`.
+- A `global` statement that gives no value, `global counter`, and one that changes a field or an element, `global settings.path = "a"`, `global values[1] = 2`. The rule `no-global-in-functions-unless-changed` reports a declaration of a global that the module has, when the function does not assign it.
 - A constant, `global const LIMIT = 1` and `const global LIMIT = 1`. Julia does not allow either in a function, so there is nothing to report.
 - A `global` statement that is not in a function: it is at the module level already, as in a loop at the top level of the file. The rule `no-global-keyword-in-global-scope` reports the keyword there.
 - A global that is created with `@eval`, `Core.eval` or `setglobal!`.
