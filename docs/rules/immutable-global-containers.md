@@ -17,6 +17,7 @@ A constant at the level of a file or a module that is given a container that can
 - **An array** that is written out: `["Mon", "Tue"]`, and with the type of its elements, `Int[2, 3, 5]`, `String["a", "b"]`, `Function[sin, cos]`, `Vector{Int}[[1], [2]]`. Also with a type annotation, `const NAMES::Vector{String} = ["a"]`, and with the keyword `global`.
 - **A dictionary** that is created with entries: `Dict("a" => 1)`, `Dict{String, Int}("a" => 1)`, `Dict(zip(keys, values))` and `Dict(key => value for ...)`. The same for `IdDict`, `OrderedDict` and `LittleDict`.
 - **A set** that is created with elements: `Set([1, 2])` and `Set{Int}([1, 2])`. The same for `OrderedSet` and `IdSet`.
+- A chained assignment, `const A = B = [1, 2]`, reports `A`, the constant: `B` is an ordinary global that holds the same array.
 - The constant is reported also when the code changes it, with `push!(NAMES, "c")` or `NAMES[1] = "z"`: that is the container that can be changed, and a tuple would not allow the change.
 
 Not reported:

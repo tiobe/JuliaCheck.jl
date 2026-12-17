@@ -60,6 +60,22 @@
         end
     end
 
+    @testset "a chained assignment has the container of its last value" begin
+        @test container("b = [1, 2]") == :array
+        @test container("b = c = [1, 2]") == :array
+        @test container("b = Dict(\"a\" => 1)") == :dictionary
+        @test container("b = Set([1])") == :set
+        @test container("b = Int[1]") == :array
+        # Without a container with elements, whatever is assigned.
+        for code in ["b = []", "b = c = Dict()", "b = zeros(3)", "b = Ref(0)", "b = 1", "b = (1, 2)"]
+            @test isnothing(container(code))
+        end
+        # A broadcast and an operator update an array that is there, and create none.
+        for code in ["b .= [1, 2]", "b += [1, 2]", "b .+= [1, 2]"]
+            @test isnothing(container(code))
+        end
+    end
+
     @testset "a splat can be empty" begin
         # As in an array, `[xs...]`: the code does not show that there is anything to fill it.
         for code in ["Dict(; kw...)", "Dict(pairs...)", "Dict([pairs...])", "Dict(pairs..., more...)",

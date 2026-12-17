@@ -34,6 +34,10 @@ const SQUARES_BY_NUMBER = Dict(index => index^2 for index in 1:5)  # Bad: use an
 const VOWELS = Set(['a', 'e', 'i', 'o', 'u'])  # Bad: use an immutable container
 const SMALL = Set{Int}([1, 2, 3])  # Bad: use an immutable container
 
+# Bad: a chained assignment gives the constant the container of the last value
+const CHAINED = chained_copy = [1, 2]  # Bad: use a tuple
+const CHAINED_DICTIONARY = first_copy = second_copy = Dict("a" => 1)  # Bad: use an immutable container
+
 # Bad: the keyword global changes nothing, in either order
 const global GLOBAL_LIST = [1, 2]  # Bad: use a tuple
 global const OTHER_GLOBAL_LIST = [1, 2]  # Bad: use a tuple
@@ -97,6 +101,8 @@ const ROW = [1 2 3]
 const COLUMN = [1; 2; 3]
 const COMPREHENSION = [index^2 for index in 1:5]
 const ELEMENT = table[1]
+const BROADCAST = (existing_list .= [1, 2])
+const CHAINED_EMPTY = chained_empty_copy = Int[]
 const FIRST_QUEUE = Workqueues[1]
 const FIRST_POINT = Point[Point(1, 2)]
 const FUNCTION_RESULT = make_table()
