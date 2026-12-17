@@ -12,7 +12,7 @@ A `const` fixes which object a name refers to, not what the object holds. A glob
 
 ## What is reported
 
-A constant at the level of a file or a module that is given a container that can be changed, and that has elements. The constant is reported on its name, and the message says what the container is.
+A constant at the level of a file or a module that is given a container that can be changed, and that has elements. The constant is reported on its name, and the message says what the container is and what to use instead: a tuple for an array or a set, a `NamedTuple` or a `Base.ImmutableDict` for a dictionary.
 
 - **An array** that is written out: `["Mon", "Tue"]`, and with the type of its elements, `Int[2, 3, 5]`, `String["a", "b"]`, `Function[sin, cos]`, `Vector{Int}[[1], [2]]`. Also with a type annotation, `const NAMES::Vector{String} = ["a"]`, and with the keyword `global`.
 - **A dictionary** that is created with entries: `Dict("a" => 1)`, `Dict{String, Int}("a" => 1)`, `Dict(zip(keys, values))` and `Dict(key => value for ...)`. The same for `IdDict`, `OrderedDict` and `LittleDict`.

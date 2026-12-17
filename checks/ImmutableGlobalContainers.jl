@@ -29,10 +29,11 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
         if length(names) == 1 && kind(left_side) != K"tuple" && !isnothing(container)
             name = only(names)
             noun = _noun(container)
+            example = _example(container)
             report_violation(
                 ctxt, this, name,
                 "Global container '$name' is a mutable $noun; " *
-                "use an immutable container, such as a tuple."
+                "use an immutable container, such as $example."
             )
         end
     end
@@ -42,6 +43,17 @@ end
 "The word for the kind of container that `container_with_contents` gives."
 function _noun(container::Symbol)::String
     return container == :dictionary ? "dictionary" : string(container)
+end
+
+"""
+An immutable container to use instead. A tuple does it for an array, and for a set that is
+only searched with `in`, but it is not a lookup by key like a dictionary is.
+"""
+function _example(container::Symbol)::String
+    if container == :dictionary
+        return "a NamedTuple or a Base.ImmutableDict"
+    end
+    return "a tuple"
 end
 
 end # module ImmutableGlobalContainers
