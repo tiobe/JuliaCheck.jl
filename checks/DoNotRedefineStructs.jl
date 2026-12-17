@@ -1,8 +1,8 @@
 module DoNotRedefineStructs
 
-using JuliaSyntax: first_byte
-using ...Properties: get_struct_name, inside, is_interpolated, is_module, is_root_node
-using ...SyntaxNodeHelpers: ancestors, find_descendants
+using ...Properties: get_struct_name, inside, is_interpolated, is_root_node
+using ...RedefinitionHelpers: are_alternatives, module_identity
+using ...SyntaxNodeHelpers: find_descendants
 
 include("_common.jl")
 
@@ -28,9 +28,9 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
             continue
         end
 
-        key = (_module_id(struct_node), string(name))
+        key = (module_identity(struct_node), string(name))
         earlier = get!(definitions, key, SyntaxNode[])
-        index = findfirst(node -> !_are_alternatives(node, struct_node), earlier)
+        index = findfirst(node -> !are_alternatives(node, struct_node), earlier)
         if !isnothing(index)
             line, _ = source_location(earlier[index])
             report_violation(
@@ -45,33 +45,6 @@ end
 "Whether `node` is a struct that the file defines: a struct in quoted code is not."
 function _is_defined_here(node::SyntaxNode)::Bool
     return kind(node) == K"struct" && !inside(node, n -> kind(n) == K"quote")
-end
-
-"The identity of the module of `node`: where it starts, or 0 for the file itself."
-function _module_id(node::SyntaxNode)::Int
-    modules = filter(is_module, ancestors(node))
-    return isempty(modules) ? 0 : first_byte(first(modules))
-end
-
-"Whether `node` is a branch of an `if`: its body, or the `elseif` or `else` after it."
-function _is_branch(node::SyntaxNode)::Bool
-    return !isnothing(node.parent) && kind(node.parent) in KSet"if elseif"
-end
-
-"""
-Whether only one of the two nodes can run, as they are in different branches of an `if`,
-like `if Sys.iswindows() ... else ... end`. That is a way to choose a definition, and not
-to change it.
-"""
-function _are_alternatives(earlier_node::SyntaxNode, later_node::SyntaxNode)::Bool
-    later_chain = ancestors(later_node; include_self=true)
-    is_in_later(node::SyntaxNode) = any(other -> other === node, later_chain)
-    for branch in filter(_is_branch, ancestors(earlier_node; include_self=true))
-        if is_in_later(branch.parent) && !is_in_later(branch)
-            return true
-        end
-    end
-    return false
 end
 
 end # module DoNotRedefineStructs

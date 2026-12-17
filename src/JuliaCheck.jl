@@ -19,6 +19,7 @@ include("LineHelpers.jl")
 include("OrderingHelpers.jl")
 include("CharacterHelpers.jl")
 include("IterationHelpers.jl")
+include("RedefinitionHelpers.jl")
 
 using .Analysis
 using .Output

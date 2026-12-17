@@ -78,6 +78,7 @@ Follow the link of a rule to read it.
 |[`blank-lines-near-selected-reserved-words`](docs/rules/blank-lines-near-selected-reserved-words.md)|Insert one empty line around a multiline block|
 |[`consistent-line-endings`](docs/rules/consistent-line-endings.md)|Make sure that the line endings are consistent within a file|
 |[`do-not-change-generated-indices`](docs/rules/do-not-change-generated-indices.md)|Do not change generated indices|
+|[`do-not-change-non-container-consts`](docs/rules/do-not-change-non-container-consts.md)|Do not change non-container constants|
 |[`do-not-comment-out-code`](docs/rules/do-not-comment-out-code.md)|Do not comment out code|
 |[`do-not-create-global-variables-in-functions`](docs/rules/do-not-create-global-variables-in-functions.md)|Create global variables at the module level|
 |[`do-not-nest-multiline-comments`](docs/rules/do-not-nest-multiline-comments.md)|Don't nest multiline comments|

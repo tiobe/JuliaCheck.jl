@@ -5,6 +5,7 @@ using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_funct
     is_assignment, is_function, is_macro, is_module, is_quoted_code
 using ..SyntaxNodeHelpers: ancestors
 
+export assigned_identifiers
 export created_globals
 export declared_globals
 export global_assignees
@@ -44,13 +45,13 @@ and `a::Int = 1`, and each name in `a, b = 1, 2`, `(a, b::Int) = 1, 2` and
 A field or an element, as in `a.b = 1` and `a[1] = 1`, changes what a variable holds, and no
 variable gets a value, so it has no identifiers. Neither has a name that is computed.
 """
-function _assigned_identifiers(lhs::SyntaxNode)::Vector{SyntaxNode}
+function assigned_identifiers(lhs::SyntaxNode)::Vector{SyntaxNode}
     if kind(lhs) == K"Identifier"
         return [lhs]
     elseif kind(lhs) in KSet":: ..." && haschildren(lhs)
-        return _assigned_identifiers(first(children(lhs)))
+        return assigned_identifiers(first(children(lhs)))
     elseif kind(lhs) == K"tuple"
-        return reduce(vcat, map(_assigned_identifiers, children(lhs)); init=SyntaxNode[])
+        return reduce(vcat, map(assigned_identifiers, children(lhs)); init=SyntaxNode[])
     end
     return SyntaxNode[]
 end
@@ -90,7 +91,7 @@ function _global_names(statement::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
             push!(names, child)
         elseif is_assignment(child)
             lhs = first(children(child))
-            append!(names, _assigned_identifiers(lhs))
+            append!(names, assigned_identifiers(lhs))
         end
     end
     return names
@@ -217,14 +218,14 @@ function _add_rebound_names!(names::Set{String}, node::SyntaxNode, in_macro::Boo
         _add_assigned_names!(names, node, in_macro)
     elseif node_kind == K"in" && _is_loop_variable(node)
         variable = first(children(node))
-        _add_names!(names, _assigned_identifiers(variable))
+        _add_names!(names, assigned_identifiers(variable))
     elseif node_kind == K"catch" && haschildren(node)
         variable = first(children(node))
         _add_names!(names, filter(_is_identifier, [variable]))
     elseif node_kind in KSet"local outer"
         _add_names!(names, filter(_is_identifier, children(node)))
     elseif node_kind == K"::" && _is_statement(node)
-        _add_names!(names, _assigned_identifiers(node))
+        _add_names!(names, assigned_identifiers(node))
     elseif is_function(node) || is_macro(node)
         _add_function_name!(names, node)
     elseif node_kind in DEFINITION_KINDS
@@ -241,7 +242,7 @@ of the left-hand side is added too.
 function _add_assigned_names!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
     lhs = first(children(node))
     if !is_dotted(node) && (kind(node) == K"op=" || is_assignment(node))
-        _add_names!(names, _assigned_identifiers(lhs))
+        _add_names!(names, assigned_identifiers(lhs))
     end
 
     if in_macro
@@ -338,9 +339,9 @@ function _add_binding_names!(names::Set{String}, node::SyntaxNode)::Nothing
         union!(names, string.(bare))
     elseif is_assignment(node)
         lhs = first(children(node))
-        union!(names, string.(_assigned_identifiers(lhs)))
+        union!(names, string.(assigned_identifiers(lhs)))
     elseif kind(node) == K"::" && _is_statement(node)
-        union!(names, string.(_assigned_identifiers(node)))
+        union!(names, string.(assigned_identifiers(node)))
     end
     return nothing
 end
