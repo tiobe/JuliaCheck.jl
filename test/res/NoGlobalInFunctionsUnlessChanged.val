@@ -47,3 +47,15 @@ NoGlobalInFunctionsUnlessChanged.jl(39, 12):
 #          └───┘ ── The global variable 'LIMIT' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
 Use the global keyword only in functions changing a global, non-const variable.
 Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(93, 12):
+    global COUNTER  # Bad: the quoted code does not run in the function
+#          └─────┘ ── The global variable 'COUNTER' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3
+
+NoGlobalInFunctionsUnlessChanged.jl(99, 12):
+    global COUNTER  # Bad: @eval assigns the variable of the module without the keyword
+#          └─────┘ ── The global variable 'COUNTER' is declared in a function that does not assign it: remove the declaration, as reading it or changing what it holds does not need the `global` keyword.
+Use the global keyword only in functions changing a global, non-const variable.
+Rule: no-global-in-functions-unless-changed. Severity: 3

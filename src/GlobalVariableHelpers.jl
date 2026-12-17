@@ -2,7 +2,7 @@ module GlobalVariableHelpers
 
 using JuliaSyntax: SyntaxNode, kind, children, numchildren, is_dotted, @K_str, @KSet_str
 using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
-    is_assignment, is_function, is_macro, is_module
+    is_assignment, is_function, is_macro, is_module, is_quoted_code
 using ..SyntaxNodeHelpers: ancestors
 
 export created_globals
@@ -132,9 +132,11 @@ variable and changing what it holds, `X[1] = 2`, `X.field = 2`, `X .= 2` and `pu
 do not need the statement, which is needed to assign the variable.
 
 The whole of the function is searched, with the functions that are in it, and as little as
-a possible assignment is enough for a name to stay out, see `_rebound_names`. A name that
-the module does not have is left out, as the declaration may be what makes the variable, or
-the module may get it in a file that is not known.
+a possible assignment is enough for a name to stay out, see `_rebound_names`. Code in a
+template, `quote` and `@eval`, is not searched: it does not run where it is written, and
+what it assigns, it does without the statement. A name that the module does not have is left
+out, as the declaration may be what makes the variable, or the module may get it in a file
+that is not known.
 
 Nothing is returned for a statement that is not in a function, as `global` has no use there,
 and for a name that is given a value in the statement itself, `global X = 1`.
@@ -166,7 +168,10 @@ name may be needed. It is on purpose a larger set than the variables that are as
 - The variable of a `for` loop and a `catch`, a name that a function, a struct or `local`
   defines, are in the set, although they are not always the global variable.
 Not in the set are the assignments to a field or an element, `X[1] = 2`, and the ones that
-update what is held, `X .= 2` and `X .+= 2`, as the variable is the same after them.
+update what is held, `X .= 2` and `X .+= 2`, as the variable is the same after them. Nor are
+the assignments in a template, `quote X = 1 end`, `:(X = 1)` and `@eval X = 1`: they are not
+run in the function, and `@eval` assigns the variable of the module without the statement.
+What is interpolated in a template with `\$` is run in the function, and is in the set.
 """
 function _rebound_names(node::SyntaxNode)::Set{String}
     names = Set{String}()
@@ -177,9 +182,30 @@ end
 "Add the names that `node` and what is in it may give a value to."
 function _collect_rebound!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
     in_macro = in_macro || kind(node) == K"macrocall"
+    if is_quoted_code(node)
+        _collect_template!(names, node, in_macro)
+        return nothing
+    end
+
     _add_rebound_names!(names, node, in_macro)
     for child in something(children(node), SyntaxNode[])
         _collect_rebound!(names, child, in_macro)
+    end
+    return nothing
+end
+
+"""
+Add the names that the parts of a template that are run in the function may give a value to.
+They are the ones that are interpolated with `\$`, as in `quote \$(X = 1) end`.
+"""
+function _collect_template!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
+    if kind(node) == K"$"
+        _collect_rebound!(names, node, in_macro)
+        return nothing
+    end
+
+    for child in something(children(node), SyntaxNode[])
+        _collect_template!(names, child, in_macro)
     end
     return nothing
 end

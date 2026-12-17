@@ -366,4 +366,36 @@
         @test unneeded("module M\nX = 0\nfunction f()\nglobal const X = 1\nend\nend") == [String[]]
         @test unneeded("module M\nX = 0\nfunction f()\nconst global X = 1\nend\nend") == [String[]]
     end
+
+    @testset "unneeded_globals: a template does not assign" begin
+        # Code in a template does not run where it is written, and `@eval` assigns the
+        # variable of the module without the statement.
+        for (what, body) in [
+            "a quote block" => "g() = quote X = 1 end",
+            "a quote block with an operator" => "e = quote\n X += 1\n end",
+            "a quote with a colon" => "e = :(X = 1)",
+            "@eval" => "@eval X = 1",
+            "@eval with a block" => "@eval begin\n X = 1\n end",
+            "Core.eval of a quote" => "Core.eval(@__MODULE__, :(X = 1))",
+            "a quote in a quote" => "quote\n quote X = 1 end\n end",
+            "a quote that is interpolated" => "quote \$(quote X = 1 end) end",
+        ]
+            @test unneeded_in("global X\n$body") == ["X"]
+        end
+        # A real assignment next to a template still counts.
+        @test unneeded_in("global X\ne = :(X = 1)\nX = 2") == String[]
+        # What is interpolated in a template is run in the function.
+        for (what, body) in [
+            "a quote" => "e = quote \$(X = 1) end",
+            "a quote with a colon" => "e = :(\$(X = 1))",
+            "a quote with a block" => "e = quote \$(begin\n X = 1\n end) end",
+            "a quote with an operator" => "e = quote \$(X += 1) end",
+            "@eval" => "@eval Y = \$(X = 1)",
+        ]
+            @test unneeded_in("global X\n$body") == String[]
+        end
+        # The name of another variable in a template does not matter, nor does a template
+        # that is not about the variable.
+        @test unneeded_in("global X\ne = :(Y = 1)\nprintln(X)") == ["X"]
+    end
 end

@@ -89,6 +89,24 @@ function unknown_name()::Nothing
     return nothing
 end
 
+function change_in_a_template()::Nothing
+    global COUNTER  # Bad: the quoted code does not run in the function
+    expression = :(COUNTER = 1)
+    return nothing
+end
+
+function change_with_eval()::Nothing
+    global COUNTER  # Bad: @eval assigns the variable of the module without the keyword
+    @eval COUNTER = 1
+    return nothing
+end
+
+function change_in_an_interpolation()::Nothing
+    global COUNTER  # Good: what is interpolated runs in the function
+    expression = :($(COUNTER = 1))
+    return nothing
+end
+
 global COUNTER  # Good: not in a function
 
 end # module GlobalsOfTheModule
