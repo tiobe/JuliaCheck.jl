@@ -192,3 +192,11 @@ module Neutral
 const STEP = 5
 
 end # module Neutral
+
+# Bad: a try body and its catch body are not alternatives, as the try body may bind the name
+# before it fails
+try
+    const global ATTEMPTED = 1
+catch
+    const global ATTEMPTED = 2  # Bad: redefines the constant of the try body
+end

@@ -139,3 +139,9 @@ DoNotChangeNonContainerConsts.jl(103, 18):
 Do not change non-container constants.
 Rule: do-not-change-non-container-consts. Severity: 3
 
+DoNotChangeNonContainerConsts.jl(201, 18):
+    const global ATTEMPTED = 2  # Bad: redefines the constant of the try body
+#                └───────┘ ── Constant 'ATTEMPTED' is already defined at line 199.
+Do not change non-container constants.
+Rule: do-not-change-non-container-consts. Severity: 3
+

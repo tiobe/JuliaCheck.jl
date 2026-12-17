@@ -21,6 +21,7 @@ A constant that has to change should hold a container, as in `const COUNT = Ref(
 - A constant that a `for` or `while` loop defines, as in `const global LIMIT = i`, is defined again at every iteration. It is reported with a message about the loop, even when the loop has no other definition of the name; if an earlier definition exists, the name gets a second report for it. Julia allows `const` in a loop at the top level only with the keyword `global`.
 - Constants with the same name in different modules are not reported.
 - Constants in different branches of an `if`, `elseif` or `else` are not reported: they are alternatives, and only one of them is defined.
+- A `try` body and its `catch` body are not alternatives, so a constant in both is reported: the `try` body may bind the name before it fails, and then the `catch` body defines it again. Julia accepts `const` there only with the keyword `global`.
 
 Not reported:
 
