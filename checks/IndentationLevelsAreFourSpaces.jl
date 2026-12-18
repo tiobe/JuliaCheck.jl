@@ -1,6 +1,7 @@
 module IndentationLevelsAreFourSpaces
 
 using ...Properties: is_root_node
+using ...IndentationHelpers: TAB_WIDTH
 
 include("_common.jl")
 
@@ -22,8 +23,10 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             indenttext = replace(text, r" *\r?\n(.*)" => s"\1")
 
             # Tabs are flagged by another rule. To prevent double report, account for
-            # their presence here, counting 4-1 extra spaces for each tab.
-            indentation::Int = length(indenttext) + 3 * count(r"\t", indenttext)
+            # their presence here, counting TAB_WIDTH-1 extra spaces for each tab, which is
+            # what the helpers of the other indentation rules do.
+            extra_per_tab = TAB_WIDTH - 1
+            indentation::Int = length(indenttext) + extra_per_tab * count(r"\t", indenttext)
             if rem(indentation, 4) > 0
                 rng = range(gl.range.stop - length(indenttext) + 1; length=length(indenttext))
                 pos = source_location(n.source, rng.start)

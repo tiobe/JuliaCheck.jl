@@ -22,6 +22,26 @@ using TestItems: @testitem
     @test indentation_width("    ") == 4
 end
 
+@testitem "The width rule counts a tab like the helpers" begin
+    using JuliaCheck: Analysis, IndentationHelpers
+    using JuliaSyntax: SourceFile
+    using .Analysis.IndentationLevelsAreFourSpaces: Check
+    using .IndentationHelpers: indentation_width
+
+    "Whether `indentation-levels-are-four-spaces` reports the line `<indentation>x = 1`."
+    function reported(indentation)
+        source = SourceFile("begin\n$(indentation)x = 1\nend\n"; filename="test_file.jl")
+        return !isempty(Analysis.run_analysis(source, Analysis.Check[Check()]))
+    end
+
+    # The rule reports an indentation that is not a multiple of four columns, with a tab
+    # counting for the columns that `indentation_width` gives it, in any mix with spaces.
+    for before in 0:5, tabs in 0:2, after in 0:5
+        indentation = " "^before * "\t"^tabs * " "^after
+        @test reported(indentation) == (rem(indentation_width(indentation), 4) != 0)
+    end
+end
+
 @testitem "Indentation of a line" begin
     using JuliaSyntax: SourceFile
     using JuliaCheck: IndentationHelpers
