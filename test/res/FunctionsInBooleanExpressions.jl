@@ -24,6 +24,18 @@ res = x isa Int && y in values && z !== nothing  # Good
 res = a.b && c.d && e[1]  # Good
 res = x .> 1 && y .== 2 && z'  # Good
 
+# The functions that are also written as operators are not function calls.
+res = isa(x, Int) && in(y, values) && !isa(z, Nothing)  # Good
+res = p && q && isa(x, Int)  # Good
+res = isa(x, Int) && in(y, values) && a(z)  # Bad
+res = isa(x, Int) && a(y) && in(z, values)  # Bad
+res = isa(x, Int) && isa(a(y), Int) && q  # Bad
+res = p && q && Base.isa(x, Int)  # Bad
+res = p && q && x.in(y)  # Bad
+res = p && q && isa.(xs, Int)  # Bad
+res = p && q && isempty(x)  # Bad
+res = p && q && isnothing(x)  # Bad
+
 # The function can be in any operand: the first one, the last, or one in the middle.
 res = a(x) && p && q  # Bad
 res = p && a(x) && q  # Bad

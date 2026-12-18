@@ -168,6 +168,17 @@
                      "!a", "-a", "a'", "a |> f", "a ∈ b"]
             @test !is_function_call(make_node(code))
         end
+        # The functions that have an operator spelling are written as operators too.
+        for code in ["isa(a, T)", "in(a, b)"]
+            @test kind(make_node(code)) == K"call"
+            @test !is_function_call(make_node(code))
+        end
+        # But only the plain name: a qualified one, a method of a field, a broadcast, and
+        # the other functions that are like operators.
+        for code in ["Base.isa(a, T)", "a.in(b)", "a.isa(b)", "isa.(a, T)", "in.(a, b)",
+                     "isequal(a, b)", "isnothing(a)", "isempty(a)", "xor(a, b)"]
+            @test is_function_call(make_node(code))
+        end
         # What is not a call at all.
         for code in ["a", "1", "a.b", "a[b]", "a && b", "a || b", "(a, b)", "a = f(b)", "@f(a)",
                      "x -> f(x)"]
@@ -184,10 +195,11 @@
                      "begin; a; f(b) end", "g(x -> x, f(a))", "a == b ? c : d(e)"]
             @test calls_function(make_node(code))
         end
-        # Operators are not functions.
+        # Operators are not functions, and neither are the functions written like them.
         for code in ["a", "1", "a + b", "a == b", "!a", "a && b", "a || !b || c", "a.b[c]",
                      "a in b && c isa T", "x > 1 && y < 2", "a .+ b", "a'", "[a for a in b]",
-                     "\"x \$a\"", "a ? b : c", "a:b"]
+                     "\"x \$a\"", "a ? b : c", "a:b", "isa(a, T) && in(b, c)",
+                     "!isa(a, T) || in(b, isa(c, T) ? d : e)"]
             @test !calls_function(make_node(code))
         end
         # Code that is only defined or built is not called.
@@ -197,6 +209,10 @@
                      "a && @inbounds f(x)"]
             @test !calls_function(make_node(code))
         end
+        # A call next to them, or around them, is a call.
+        @test calls_function(make_node("isa(a, T) && f(b)"))
+        @test calls_function(make_node("f(isa(a, T))"))
+        @test calls_function(make_node("isa(f(a), T)"))
         # But a call around such code is a call.
         @test calls_function(make_node("map(x -> x, a)"))
         @test calls_function(make_node("eval(:(f(x)))"))

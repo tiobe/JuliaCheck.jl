@@ -310,12 +310,24 @@ is_type_op(node::AnyTree)::Bool = kind(node) in KSet":: <: >:"
 is_boolean_operator(node::AnyTree)::Bool = kind(node) in KSet"&& ||"
 
 """
+The functions that are also written as an operator: `isa(a, T)` is `a isa T`, and `in(a, b)`
+is `a in b`.
+"""
+const OPERATOR_FUNCTIONS = ("isa", "in")
+
+"""
 Whether `node` is a call of a function, like `f(a)`, `Base.f(a)`, `T{Int}(a)` or `f.(a)`. An
 operator is not: `a + b`, `a == b`, `a .> b`, `!a`, `-a`, `a'`, `a isa T` and `a in b` are
-calls in the syntax tree, but they are written as operators.
+calls in the syntax tree, but they are written as operators. The call of a function that has
+an operator spelling, `isa(a, T)` and `in(a, b)`, is not either, when the name is not
+qualified: `a.in(b)` is the call of a method.
 """
-function is_function_call(node::AnyTree)::Bool
-    return kind(node) in KSet"call dotcall" && !is_operator(node)
+function is_function_call(node::SyntaxNode)::Bool
+    if !(kind(node) in KSet"call dotcall") || is_operator(node)
+        return false
+    end
+    name = kind(node) == K"call" ? get_call_name_from_call_node(node) : nothing
+    return !(name in OPERATOR_FUNCTIONS)
 end
 
 function is_eq_neq_comparison(node::AnyTree)::Bool

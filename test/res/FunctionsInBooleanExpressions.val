@@ -13,247 +13,295 @@ res = p && q && c(x)  # Bad
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(28, 17):
+FunctionsInBooleanExpressions.jl(30, 36):
+res = isa(x, Int) && in(y, values) && a(z)  # Bad
+#                                  └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(31, 27):
+res = isa(x, Int) && a(y) && in(z, values)  # Bad
+#                         └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(32, 37):
+res = isa(x, Int) && isa(a(y), Int) && q  # Bad
+#                                   └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(33, 14):
+res = p && q && Base.isa(x, Int)  # Bad
+#            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(34, 14):
+res = p && q && x.in(y)  # Bad
+#            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(35, 14):
+res = p && q && isa.(xs, Int)  # Bad
+#            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(36, 14):
+res = p && q && isempty(x)  # Bad
+#            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(37, 14):
+res = p && q && isnothing(x)  # Bad
+#            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
+Only one boolean operator is allowed if the expression calls one or more functions.
+Rule: functions-in-boolean-expressions. Severity: 5
+
+FunctionsInBooleanExpressions.jl(40, 17):
 res = a(x) && p && q  # Bad
 #               └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(29, 17):
+FunctionsInBooleanExpressions.jl(41, 17):
 res = p && a(x) && q  # Bad
 #               └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(30, 14):
+FunctionsInBooleanExpressions.jl(42, 14):
 res = p && q && a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(31, 14):
+FunctionsInBooleanExpressions.jl(43, 14):
 res = p || q && a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(32, 17):
+FunctionsInBooleanExpressions.jl(44, 17):
 res = a(x) && p || q  # Bad
 #               └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(33, 16):
+FunctionsInBooleanExpressions.jl(45, 16):
 res = (p || q) && a(x)  # Bad
 #              └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(34, 15):
+FunctionsInBooleanExpressions.jl(46, 15):
 res = p && (q || a(x))  # Bad
 #             └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(37, 14):
+FunctionsInBooleanExpressions.jl(49, 14):
 res = p && q && !a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(38, 14):
+FunctionsInBooleanExpressions.jl(50, 14):
 res = p && q && x > a(y)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(39, 14):
+FunctionsInBooleanExpressions.jl(51, 14):
 res = p && q && v[a(x)]  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(40, 14):
+FunctionsInBooleanExpressions.jl(52, 14):
 res = p && q && x.y(z)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(41, 14):
+FunctionsInBooleanExpressions.jl(53, 14):
 res = p && q && Base.a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(42, 14):
+FunctionsInBooleanExpressions.jl(54, 14):
 res = p && q && T{Int}(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(43, 14):
+FunctionsInBooleanExpressions.jl(55, 14):
 res = p && q && a.(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(44, 14):
+FunctionsInBooleanExpressions.jl(56, 14):
 res = p && q && (r = a(x))  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(45, 14):
+FunctionsInBooleanExpressions.jl(57, 14):
 res = p && q && "$(a(x))"  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(46, 14):
+FunctionsInBooleanExpressions.jl(58, 14):
 res = p && q && [a(x) for x in xs]  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(47, 14):
+FunctionsInBooleanExpressions.jl(59, 14):
 res = p && q && foreach(xs) do x  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(50, 14):
+FunctionsInBooleanExpressions.jl(62, 14):
 res = p && q && a(x)(y)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(59, 20):
+FunctionsInBooleanExpressions.jl(71, 20):
 res = a(x) && b(x) && c(x) && d(x) && e(x)  # Bad
 #                  └┘ ── This boolean expression calls a function and has 4 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(60, 20):
+FunctionsInBooleanExpressions.jl(72, 20):
 res = a(x) || b(x) && c(x) || d(x)  # Bad
 #                  └┘ ── This boolean expression calls a function and has 3 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(66, 17):
+FunctionsInBooleanExpressions.jl(78, 17):
 if a(x) && b(x) && c(x)  # Bad
 #               └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(68, 15):
+FunctionsInBooleanExpressions.jl(80, 15):
 elseif p && q && a(x)  # Bad
 #             └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(71, 14):
+FunctionsInBooleanExpressions.jl(83, 14):
 while p || q || a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(74, 14):
+FunctionsInBooleanExpressions.jl(86, 14):
 res = p && q && a(x) ? 1 : 2  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(76, 21):
+FunctionsInBooleanExpressions.jl(88, 21):
 res = p ? q && a(x) && r : 1  # Bad
 #                   └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(81, 12):
+FunctionsInBooleanExpressions.jl(93, 12):
     p && q && println(x)  # Bad
 #          └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(82, 19):
+FunctionsInBooleanExpressions.jl(94, 19):
     return p || q || a(x)  # Bad
 #                 └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(85, 34):
+FunctionsInBooleanExpressions.jl(97, 34):
 short_function(p, q, x) = p && q && a(x)  # Bad
 #                                └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(89, 7):
+FunctionsInBooleanExpressions.jl(101, 7):
     q &&  # Bad
 #     └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(94, 7):
+FunctionsInBooleanExpressions.jl(106, 7):
     p ||  # Bad
 #     └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(99, 19):
+FunctionsInBooleanExpressions.jl(111, 19):
 res = func(p && q && a(x))  # Bad
 #                 └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(101, 33):
+FunctionsInBooleanExpressions.jl(113, 33):
 res = func(p && q && r) || a(x) || s  # Bad
 #                               └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(102, 15):
+FunctionsInBooleanExpressions.jl(114, 15):
 res = [p && q && a(x)]  # Bad
 #             └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(104, 21):
+FunctionsInBooleanExpressions.jl(116, 21):
 res = values[p && q && a(x)]  # Bad
 #                   └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(116, 14):
+FunctionsInBooleanExpressions.jl(128, 14):
 @test p && q && a(x)  # Bad
 #            └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(122, 27):
+FunctionsInBooleanExpressions.jl(134, 27):
 res = a(x) & b(x) && c(x) && d(x)  # Bad
 #                         └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(127, 34):
+FunctionsInBooleanExpressions.jl(139, 34):
 isfile(path) && isreadable(path) && include(path)  # Bad
 #                                └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(128, 8):
+FunctionsInBooleanExpressions.jl(140, 8):
 p && q && include(path)  # Bad
 #      └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(130, 16):
+FunctionsInBooleanExpressions.jl(142, 16):
 x > 0 || y > 0 || return a(x)  # Bad
 #              └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
 Rule: functions-in-boolean-expressions. Severity: 5
 
-FunctionsInBooleanExpressions.jl(131, 23):
+FunctionsInBooleanExpressions.jl(143, 23):
 isnothing(x) || x > 0 || throw(ArgumentError("negative"))  # Bad
 #                     └┘ ── This boolean expression calls a function and has 2 boolean operators, but the limit is 1.
 Only one boolean operator is allowed if the expression calls one or more functions.
