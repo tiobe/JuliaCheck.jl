@@ -27,7 +27,8 @@ include("RedefinitionHelpers.jl")
 
 using .Analysis
 using .Output
-using .RuleOptions: parse_rule_arguments, rule_settings, create_check
+using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
+    rule_settings, create_check
 
 export main
 
@@ -40,7 +41,10 @@ function _parse_commandline(args::Vector{String})
             epilog = """
             If you '--enable' a list of rules, separate it from the list of input files with '--'.
             An option of a rule is set with 'rule-id:option=value', as in
-            'line-length-limit:max_line_length=100'.
+            'line-length-limit:max_line_length=100', with '--enable' or with '--option',
+            which does not select the rule. Several options of a rule are separated by
+            commas, and a flag can be given more than once. Separate the list of an
+            '--option' from the list of input files with '--' as well.
             """,
             add_version = true, version = project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
@@ -49,10 +53,18 @@ function _parse_commandline(args::Vector{String})
     @add_arg_table! s begin
         "--enable"
             help = "List of rules to check on the given files. A rule can be followed " *
-                "by settings, as in rule-id:option=value."
+                "by settings, as in rule-id:option=value,option=value."
             arg_type = String
             nargs = '+'
+            action = :append_arg
             dest_name = "rules"
+        "--option"
+            help = "Settings of rules, as in rule-id:option=value,option=value. It does " *
+                "not select the rules that are checked, see --enable."
+            arg_type = String
+            nargs = '+'
+            action = :append_arg
+            dest_name = "options"
         "--verbose", "-v"
             help = "Print debugging information."
             action = :store_true
@@ -79,6 +91,9 @@ function _parse_commandline(args::Vector{String})
     return parse_args(args, s)
 end
 
+"The values of a flag that can be given more than once, as one list."
+_flatten(lists::Vector{Vector{String}})::Vector{String} = reduce(vcat, lists; init=String[])
+
 "The settings of a rule that is enabled without any setting."
 const NO_SETTINGS = Dict{Symbol, String}()
 
@@ -102,13 +117,15 @@ function @main(args::Vector{String})::Nothing
     violation_printer = select_violation_printer(arguments["output"])
     output_file_arg = parse_output_file_arg(violation_printer, arguments["outputfile"])
 
-    rule_arguments = parse_rule_arguments(arguments["rules"])
-    rules_arg = Set(keys(rule_arguments))
+    enabled_arguments = parse_rule_arguments(_flatten(arguments["rules"]))
+    option_arguments = parse_option_arguments(_flatten(arguments["options"]))
+    rules_arg = Set(keys(enabled_arguments))
     available_checks = map(c -> c(), subtypes(Analysis.Check))
-    intersect = setdiff(rules_arg, map(id, available_checks))
-    if !isempty(intersect)
-        throw("Unknown rules: $intersect")
+    unknown = setdiff(union(rules_arg, keys(option_arguments)), map(id, available_checks))
+    if !isempty(unknown)
+        throw("Unknown rules: $unknown")
     end
+    rule_arguments = merge_settings(enabled_arguments, option_arguments)
     checks_to_run = filter(c -> isempty(rules_arg) || id(c) in rules_arg, available_checks)
     settings = Dict(
         id(c) => rule_settings(typeof(c), get(rule_arguments, id(c), NO_SETTINGS))

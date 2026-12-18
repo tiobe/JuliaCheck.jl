@@ -18,7 +18,8 @@ Pkg.add(url="https://github.com/tiobe/JuliaCheck.jl")
 
 JuliaCheck supports the following arguments:
 ```
-usage: julia -m JuliaCheck [--enable RULES [RULES...]] [-v] [--ast] [--llt]
+usage: julia -m JuliaCheck [--enable RULES [RULES...]]
+                 [--option OPTIONS [OPTIONS...]] [-v] [--ast] [--llt]
                  [--output OUTPUT] [--outputfile OUTPUTFILE]
                  [--version] [-h] infiles...
 
@@ -30,9 +31,14 @@ positional arguments:
 
 optional arguments:
   --enable RULES [RULES...]
-                        List of rules to check on the given files. A rule
-                        can be followed by settings, as in
-                        rule-id:option=value.
+                        List of rules to check on the given files. A
+                        rule can be followed by settings, as in
+                        rule-id:option=value,option=value.
+  --option OPTIONS [OPTIONS...]
+                        Settings of rules, as in
+                        rule-id:option=value,option=value. It does not
+                        select the rules that are checked, see
+                        --enable.
   -v, --verbose         Print debugging information.
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
@@ -50,11 +56,19 @@ When providing a list of enabled rules, you must use `--` to separate that list 
 
 If the `--enable` option is not provided, all rules are checked.
 
-A rule can have options. An option is set with `rule-id:option=value` in the list of rules, for example:
+A rule can have options. An option is set with `rule-id:option=value`, either in the list of `--enable`, which selects the rule, or in the list of `--option`, which does not. The two calls below set the same option of the same rule, and check only that rule:
 ```
-julia -m JuliaCheck --enable line-length-limit:max_line_length=100 module-name-casing -- file_to_check.jl
+julia -m JuliaCheck --enable line-length-limit:max_line_length=100 -- file_to_check.jl
+julia -m JuliaCheck --enable line-length-limit --option line-length-limit:max_line_length=100 -- file_to_check.jl
 ```
-A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options. A rule that has no such option, a value of another type than the option's, or an option that is given twice is an error, which is reported before any file is checked. A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
+`--option` is the way to set an option and check all rules: without `--enable`, every rule is checked, and the rule with the option gets it.
+```
+julia -m JuliaCheck --option line-length-limit:max_line_length=100 -- file_to_check.jl
+```
+- Several options of a rule are separated by commas, `rule-id:option=value,other=value`, and so a value cannot have a comma in it. A flag can have more than one value, as in `--option rule-id:a=1 other-rule:b=2`, and can be given more than once, as in `--enable rule-id --enable other-rule`: the values of all of them count. Use `--` to separate the list of the last flag from the list of files to be checked.
+- A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options.
+- A rule that has no such option, a value of another type than the option's, an option that is given twice (also once in `--enable` and once in `--option`), a setting of `--option` for a rule that is not in the list of `--enable` (when there is one), or an `--option` that is not `rule-id:option=value`, is an error, which is reported before any file is checked.
+- A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
 
 Example:
 ```
