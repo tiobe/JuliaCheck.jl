@@ -506,6 +506,22 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test only(violations(text)).msg == "Comment is indented 8 columns instead of 4."
     end
 
+    @testset "a comment that ends in a character of more than one byte" begin
+        # The range of the violation is the text of the line, with its last character.
+        for last_character in ("e", "é", "日", "🙂")
+            text = code("x = 1", "  # caf$last_character", "y = 2")
+            violation = only(violations(text))
+            @test violation.linepos == (2, 3)
+            @test text[violation.bufferrange] == "# caf$last_character"
+        end
+        # And the lines of a comment between `#=` and `=#`.
+        text = code(
+            "function f()", "    #= first", "  second é", "    =#", "    return 1", "end",
+        )
+        violation = only(violations(text))
+        @test text[violation.bufferrange] == "second é"
+    end
+
     @testset "line terminators" begin
         text = code("function f()", "# c", "    # d", "    return 1", "end")
         for eol in ("\n", "\r\n")

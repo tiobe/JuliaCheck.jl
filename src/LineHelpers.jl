@@ -40,21 +40,33 @@ Return the byte range in the source code of the part of `line` that starts at ch
 `line` must come from `source_lines`, and `char_nr` must not exceed `length(line)`.
 Characters and bytes differ for non-ASCII text, which is why this conversion exists: byte
 ranges are what `report_violation` expects, but rules usually reason in characters.
+
+The range ends on the first byte of the last character, so it is a valid index range of the
+source code, as the ranges of the green leaves are: `source.code[range]` is the text.
 """
 function byte_range_from_char(line::SubString, char_nr::Int)::UnitRange{Int}
     first_byte = nextind(line, 0, char_nr)
-    return (line.offset + first_byte):(line.offset + ncodeunits(line))
+    return (line.offset + first_byte):(line.offset + thisind(line, ncodeunits(line)))
 end
 
 """
 Return the byte range in the source code of line `line_nr`, without the whitespace at its
 start and end, and without the line terminator. The range is empty if the line is blank.
+
+The range ends on the first byte of the last character, so it is a valid index range of the
+source code, as the ranges of the green leaves are: `source.code[range]` is the text.
 """
 function trimmed_line_range(source::SourceFile, line_nr::Int)::UnitRange{Int}
+    code = source.code
     starts = source.line_starts
-    line = SubString(source.code, starts[line_nr], prevind(source.code, starts[line_nr+1]))
+    line = SubString(code, starts[line_nr], prevind(code, starts[line_nr+1]))
     first_byte = starts[line_nr] + ncodeunits(line) - ncodeunits(lstrip(line))
-    return first_byte:(first_byte + ncodeunits(strip(line)) - 1)
+    trimmed_bytes = ncodeunits(strip(line))
+    if trimmed_bytes == 0
+        return first_byte:(first_byte - 1)
+    end
+    # The last byte of the text may be in the middle of its last character.
+    return first_byte:thisind(code, first_byte + trimmed_bytes - 1)
 end
 
 "Whether line `line_nr` of `source` is empty, or has nothing but whitespace."
