@@ -1,6 +1,7 @@
 module IndentationLevelsAreFourSpaces
 
-using ...IndentationHelpers: INDENT_WIDTH, TAB_WIDTH
+using ...CharacterHelpers: without_byte_order_mark
+using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width
 using ...LineHelpers: is_blank_line
 using ...Properties: is_root_node
 
@@ -13,11 +14,16 @@ Analysis.synopsis(::Check) = "Indentation should be a multiple of four spaces"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> begin
+        last_leaf_start = lastindex(n.source.code)
         for gl in ctxt.greenleaves
+            # The first line of the file has no line break before it: its indentation is
+            # the [Whitespace] leaf at the very start of the file, if something follows it.
+            starts_file = gl.range.start == 1 && gl.range.stop < last_leaf_start
+            first_line = kind(gl) == K"Whitespace" && starts_file
             # We will inspect nodes of kind [NewlineWs] containing indentation spaces
             # and possibly (most of the time, in fact) starting with a line break, but
             # not ending with one.
-            if kind(gl) != K"NewlineWs"
+            if kind(gl) != K"NewlineWs" && !first_line
                 continue
             end
             text = sourcetext(gl)
@@ -25,16 +31,20 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             # space before it: trailing white space of the previous line.
             line_break = something(findlast('\n', text), 0)
             indenttext = SubString(text, line_break + 1)
+            if first_line
+                # A byte order mark at the start of the file is not indentation.
+                indenttext = without_byte_order_mark(indenttext)
+            end
 
             # Tabs are flagged by another rule. To prevent double report, a tab counts as
-            # one level of indentation, like in the helpers of the other indentation rules.
-            # Other white space (a no-break space, say) counts as one column, which
-            # `indentation_width` does not do: it stops at the first other character.
-            indentation = sum(char -> char == '\t' ? TAB_WIDTH : 1, indenttext; init=0)
+            # one level of indentation in `indentation_width`, like in the helpers of the
+            # other indentation rules. Only spaces and tabs are indentation: other white
+            # space, like a no-break space, is not, and another rule reports it too.
+            indentation = indentation_width(indenttext)
             if rem(indentation, INDENT_WIDTH) > 0
-                # The range ends on the last character of the leaf, in bytes.
+                # The range covers the spaces and tabs, which take one byte each.
                 first_byte = gl.range.start + ncodeunits(text) - ncodeunits(indenttext)
-                rng = first_byte:gl.range.stop
+                rng = range(first_byte; length=indentation_length(indenttext))
                 pos = source_location(n.source, rng.start)
                 # A line of white space only has no indentation: its white space is trailing
                 # white space, which `omit-trailing-white-space` reports.

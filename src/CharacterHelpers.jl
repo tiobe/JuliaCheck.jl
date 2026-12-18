@@ -2,7 +2,27 @@ module CharacterHelpers
 
 using Unicode: normalize
 
+export BYTE_ORDER_MARK
 export codepoint_label, is_visible, non_ascii_chars
+export without_byte_order_mark
+
+"""
+The byte order mark. Some editors write it at the start of a file; nobody types it, and
+JuliaSyntax sees it as white space. At the start of a file it is not a character of the
+code. Anywhere else it is a zero-width no-break space. It is built from its code point
+because an invisible character in the source is unreadable.
+"""
+const BYTE_ORDER_MARK = Char(0xFEFF)
+
+"""
+A view on `text` without the byte order mark at its start, if there is one. Only the first
+character is looked at, and only one mark is removed: the rules that call this pass the
+text that starts at the start of the file, where a mark is not part of the code.
+"""
+function without_byte_order_mark(text::AbstractString)::SubString
+    first_byte = startswith(text, BYTE_ORDER_MARK) ? nextind(text, 1) : 1
+    return SubString(text, first_byte)
+end
 
 """
 Return the non-ASCII characters of `text`, in order, as `(byte_range, char)` tuples, where

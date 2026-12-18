@@ -4,9 +4,10 @@ instead of files: the indentations are built from spaces, tabs and other white s
 a test file with indented lines could not show clearly.
 =#
 @testitem "IndentationLevelsAreFourSpaces.jl" begin
-    using JuliaCheck: Analysis, IndentationHelpers
+    using JuliaCheck: Analysis, CharacterHelpers, IndentationHelpers
     using JuliaSyntax: SourceFile
     using .Analysis.IndentationLevelsAreFourSpaces: Check
+    using .CharacterHelpers: BYTE_ORDER_MARK
     using .IndentationHelpers: indentation_width
 
     "The violations of the rule in `code`."
@@ -64,33 +65,43 @@ a test file with indented lines could not show clearly.
         @test reported(indentations) == sort(expected)
     end
 
-    @testset "other white space counts for one column" begin
+    @testset "only spaces and tabs are indentation" begin
         for eol in eols
-            # A no-break space (2 bytes), an ideographic space (3 bytes) and a form feed.
-            single = ["\u00a0", "\u3000", "\f", "\u00a0 ", " \u3000", "\u00a0\u3000\f"]
-            @test reported(single; eol) == sort(single)
-            mixed = ["\t\u00a0", "\u00a0\t", "\u00a0  ", "\t\u3000 "]
-            @test reported(mixed; eol) == sort(mixed)
-            four = [
-                "\u00a0\u00a0\u00a0\u00a0", "\u3000\u3000\u3000\u3000", "   \u00a0",
-                "\u00a0\u3000 \f", "\t\u00a0\u00a0\u00a0\u00a0",
-                "\u00a0\t\u00a0\u00a0\u00a0",
-            ]
-            @test reported(four; eol) == []
+            # White space that is not a space or a tab (a no-break space of 2 bytes, an
+            # ideographic space of 3 bytes, a form feed) does not count, and it ends the
+            # indentation. The first of them is reported by `avoid-non-ascii-characters`.
+            others = ["\u00a0", "\u3000", "\f", "\u00a0\u00a0\u00a0", "\u00a0  "]
+            @test reported(others; eol) == []
+            wrong = ["  \u00a0", "  \f", " \u3000   ", "\t \u00a0"]
+            @test reported(wrong; eol) == sort(wrong)
+            right = ["    \u00a0", "\t\u00a0", "        \u3000  ", "    \f  "]
+            @test reported(right; eol) == []
         end
     end
 
-    @testset "the range is the indentation, in bytes" begin
+    @testset "like indentation_width, whatever the characters" begin
+        characters = [" ", "\t", "\u00a0", "\u3000", "\f"]
+        indentations = unique([
+            join(chars) for n in 0:4 for chars in Iterators.product(fill(characters, n)...)
+        ])
+        expected = [i for i in indentations if rem(indentation_width(i), 4) != 0]
+        @test !isempty(expected)
         for eol in eols
-            # A character of several bytes ends the indentation, starts it or fills it.
-            multibyte = [
-                "\u00a0  ", "  \u00a0", "\u3000", " \u3000 ", "\u00a0\u3000", "\t\u00a0",
-            ]
-            for indentation in multibyte
-                code = "begin$eol$(indentation)x = 1$(eol)end$eol"
-                violation = only(violations_of(code))
-                @test violation.linepos == (2, 1)
-                @test code[violation.bufferrange] == indentation
+            @test reported(indentations; eol) == sort(expected)
+        end
+    end
+
+    @testset "the range is the spaces and tabs, in bytes" begin
+        for eol in eols
+            # Characters of 2, 3 and 4 bytes before the line, and after the indentation.
+            before = "s = \"é∈😀\"$eol"
+            for indentation in [" ", "  ", "   ", "\t ", "     "]
+                for after in ["", "\u00a0", "\u3000", "\u00a0  "]
+                    code = "begin$eol$(before)$(indentation)$(after)x = 1$(eol)end$eol"
+                    violation = only(violations_of(code))
+                    @test violation.linepos == (3, 1)
+                    @test code[violation.bufferrange] == indentation
+                end
             end
         end
     end
@@ -123,6 +134,46 @@ a test file with indented lines could not show clearly.
             end
             # A comment line is indentation too.
             @test lines_of("begin$eol    x = 1\f$eol  # comment$(eol)end$eol") == [3]
+        end
+    end
+
+    @testset "the first line of the file" begin
+        for eol in eols
+            for indentation in ["", "    ", "\t", "        ", "\t    "]
+                @test lines_of("$(indentation)x = 1$(eol)begin$(eol)end$eol") == []
+            end
+            for indentation in [" ", "  ", "   ", "     ", " \t", "\t "]
+                @test lines_of("$(indentation)x = 1$(eol)begin$(eol)end$eol") == [1]
+            end
+            # The line of a comment is indented as well, and the range is its indentation.
+            code = "  # comment$(eol)x = 1$eol"
+            @test lines_of(code) == [1]
+            @test code[only(violations_of(code)).bufferrange] == "  "
+            # The other lines are still checked, and a line without code has no indentation.
+            @test lines_of("  x = 1$(eol)begin$(eol)  y = 2$(eol)end$eol") == [1, 3]
+            @test lines_of("  ") == []
+            @test lines_of("   $eol    x = 1$eol") == []
+            @test lines_of("   $eol  x = 1$eol") == [2]
+        end
+    end
+
+    @testset "a byte order mark at the start of the file is not indentation" begin
+        mark = string(BYTE_ORDER_MARK)
+        for eol in eols
+            @test lines_of(mark * "x = 1$(eol)begin$(eol)end$eol") == []
+            @test lines_of(mark * "    x = 1$eol") == []
+            @test lines_of(mark * "\tx = 1$eol") == []
+            @test lines_of(mark) == []
+            @test lines_of(mark * "  ") == []
+            # The indentation after it is checked, and the range does not include the mark.
+            for indentation in [" ", "  ", "   ", "\t ", "     "]
+                code = mark * indentation * "x = 1$eol"
+                violation = only(violations_of(code))
+                @test violation.linepos[1] == 1
+                @test code[violation.bufferrange] == indentation
+            end
+            # The other lines are checked as before.
+            @test lines_of(mark * "x = 1$(eol)begin$(eol)  y = 2$(eol)end$eol") == [3]
         end
     end
 end
