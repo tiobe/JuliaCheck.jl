@@ -226,6 +226,7 @@ which is what the rule is about, is not changed by the indentation of the test i
         shallow = code("function f()", "# c", "  x = 1", "end")
         @test reported(shallow; body_indentation=8) == [2]
         # The default, and what is not a width.
+        @test Analysis.options(Check) == (body_indentation=Int,)
         @test Check().body_indentation == 4
         @test Check(body_indentation=2).body_indentation == 2
         @test_throws ArgumentError Check(body_indentation=0)
