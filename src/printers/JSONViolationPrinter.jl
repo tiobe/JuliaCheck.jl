@@ -28,9 +28,9 @@ last byte of its text, which is inside the last character if it takes more than 
 and the column of that byte is the one of the next character.
 """
 function _last_character(violation::Violation)::Int
-    code = violation.sourcefile.code
-    last_byte = violation.bufferrange.stop
-    return 1 <= last_byte <= ncodeunits(code) ? thisind(code, last_byte) : last_byte
+    # `thisind` of a `SourceFile` takes the indices of the file, which start at
+    # `first_index` and not at 1, as `source_location` does.
+    return thisind(violation.sourcefile, violation.bufferrange.stop)
 end
 
 function Output.print_violations(this::ViolationPrinter, outputfile::String, violations::Vector{Violation})::Nothing
