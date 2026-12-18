@@ -1,0 +1,394 @@
+#=
+This test is separate from the goldenfile tests because it uses in-code strings as input
+instead of files. The lines are written one by one, so that the indentation of each of them,
+which is what the rule is about, is not changed by the indentation of the test itself.
+=#
+@testitem "IndentationLevelOfComments.jl" begin
+    using .JuliaCheck.Analysis
+    using JuliaSyntax: SourceFile
+    using .JuliaCheck.Analysis.IndentationLevelOfComments: Check
+
+    "The lines joined with a line break after each of them, as the text of a file."
+    code(lines...) = join(lines, "\n") * "\n"
+
+    function violations(text)
+        source = SourceFile(text; filename="test_file.jl")
+        return Analysis.run_analysis(source, Analysis.Check[Check()])
+    end
+    "The numbers of the lines that are reported."
+    reported(text) = [v.linepos[1] for v in violations(text)]
+
+    @testset "the rule" begin
+        @test Analysis.id(Check()) == "indentation-level-of-comments"
+        @test Analysis.severity(Check()) == 9
+        @test Analysis.synopsis(Check()) == "Indent comments like the surrounding code"
+    end
+
+    @testset "a comment is indented like the code that follows it" begin
+        shallow = code(
+            "function foo()::Nothing",
+            "# This comment is not indented like",
+            "# code on this line would be.",
+            "    return nothing",
+            "end",
+        )
+        @test reported(shallow) == [2, 3]
+
+        deep = code(
+            "function bar()::Nothing",
+            "        # This comment is not indented like",
+            "        # code on this line would be.",
+            "    return nothing",
+            "end",
+        )
+        @test reported(deep) == [2, 3]
+
+        good = code(
+            "function bar()::Nothing",
+            "    # This comment is indented just like code",
+            "    # on this line would be.",
+            "    return nothing",
+            "end",
+        )
+        @test isempty(violations(good))
+    end
+
+    @testset "where and what is reported" begin
+        text = code("f()", "    # deep", "g()")
+        violation = only(violations(text))
+        @test violation.linepos == (2, 5)
+        @test violation.msg == "Comment is indented 4 columns instead of 0."
+        @test text[violation.bufferrange] == "# deep"
+
+        # The violation of a comment that is not indented at all covers the comment.
+        text = code("function f()", "# shallow  ", "    return 1", "end")
+        violation = only(violations(text))
+        @test violation.linepos == (2, 1)
+        @test violation.msg == "Comment is indented 0 columns instead of 4."
+        @test text[violation.bufferrange] == "# shallow"
+
+        text = code("function f()", " # one", "    return 1", "end")
+        @test only(violations(text)).msg == "Comment is indented 1 column instead of 4."
+    end
+
+    @testset "only the code that follows counts, not the code before" begin
+        # The comment is indented like the line before it, but that line does not matter.
+        @test reported(code("x = foo(", "    1)", "    # c", "y = 2")) == [3]
+        @test reported(code("x = foo(", "    1)", "# c", "y = 2")) == []
+        # Blank lines and other comments are skipped to find the code.
+        text = code(
+            "function f()",
+            "# a",
+            "",
+            "    # b",
+            "   ",
+            "    return 1",
+            "end",
+        )
+        @test reported(text) == [2]
+        # A comment aligned with the continuation line that follows it.
+        text = code("x = foo(1,", "        # aligned with the arguments", "        2)")
+        @test isempty(violations(text))
+        text = code("result =", "    # aligned with the value", "    bar(1)")
+        @test isempty(violations(text))
+        text = code("result =", "# not aligned with the value", "    bar(1)")
+        @test reported(text) == [2]
+        # The indentation of the code is what counts, whatever it is.
+        @test isempty(violations(code("function f()", "  # c", "  return 1", "end")))
+        # A comment at the start of the file.
+        @test isempty(violations(code("# top", "x = 1")))
+        @test reported(code("  # top", "x = 1")) == [1]
+    end
+
+    @testset "the body of a module is not indented" begin
+        text = code(
+            "module M",
+            "# comment",
+            "x = 1",
+            "# another",
+            "",
+            "function f()",
+            "    # in the body",
+            "    return x",
+            "end",
+            "end",
+        )
+        @test isempty(violations(text))
+    end
+
+    @testset "a comment before a closer follows the closer or the code before" begin
+        # Each case: the closer, and the lines of code with `{}` where the comment goes.
+        blocks = [
+            ("end", ["function f()", "    x = 1", "{}", "end"]),
+            ("else", ["if a", "    x = 1", "{}", "else", "    y = 2", "end"]),
+            ("elseif", ["if a", "    x = 1", "{}", "elseif b", "    y = 2", "end"]),
+            ("catch", ["try", "    x = 1", "{}", "catch e", "    y = 2", "end"]),
+            ("finally", ["try", "    x = 1", "{}", "finally", "    y = 2", "end"]),
+            (")", ["f(", "    a", "{}", ")"]),
+            ("]", ["x = [", "    1", "{}", "]"]),
+            ("}", ["x = Foo{", "    A", "{}", "}"]),
+        ]
+        for (closer, lines) in blocks
+            @testset "$closer" begin
+                text(indentation) = code(replace(lines, "{}" => " "^indentation * "# c")...)
+                @test isempty(violations(text(0)))  # Like the closer.
+                @test isempty(violations(text(4)))  # Like the code before.
+                @test reported(text(2)) == [3]
+                @test reported(text(8)) == [3]
+            end
+        end
+
+        # Each comment of a block of comments is checked.
+        text = code("function f()", "    x = 1", "    # a", "# b", "      # c", "end")
+        @test reported(text) == [5]
+        # The line of the opening bracket is indented like the closer, so the body is one
+        # level deeper.
+        @test isempty(violations(code("x = [", "# c", "]")))
+        @test isempty(violations(code("x = [", "    # c", "]")))
+        @test reported(code("x = [", "  # c", "]")) == [2]
+        @test reported(code("x = [", "        # c", "]")) == [2]
+        # A comment before another statement is not before a closer.
+        @test reported(code("if a", "    x", "    # c", "    y", "end")) == []
+        @test reported(code(
+            "function f()",
+            "    if a",
+            "        x",
+            "    end",
+            "# c",
+            "    y",
+            "end",
+        )) == [5]
+    end
+
+    @testset "a block that holds nothing but comments" begin
+        # The body is one level deeper than the closer, as the code would be.
+        blocks = [
+            ["if a", "    x", "else", "{}", "end"],
+            ["if a", "{}", "else", "    y", "end"],
+            ["if a", "    x", "elseif b", "{}", "end"],
+            ["try", "{}", "catch e", "    y", "end"],
+            ["try", "    x", "catch e", "{}", "end"],
+            ["try", "    x", "finally", "{}", "end"],
+            ["function f()", "{}", "end"],
+            ["foreach(xs) do x", "{}", "end"],
+            ["begin", "{}", "end"],
+            ["for x in xs", "{}", "end"],
+            ["f(", "{}", ")"],
+            ["module M", "{}", "end"],
+        ]
+        for lines in blocks
+            comment(indentation) = " "^indentation * "# nothing to do"
+            text(indentation) = code(replace(lines, "{}" => comment(indentation))...)
+            line = findfirst(contains("{}"), lines)
+            @test isempty(violations(text(4)))
+            @test isempty(violations(text(0)))
+            @test reported(text(2)) == [line]
+            @test reported(text(8)) == [line]
+        end
+        # Nested, so that the body of the inner block is at 8.
+        text = code("function f()", "    if a", "        # nothing to do", "    end", "end")
+        @test isempty(violations(text))
+        @test reported(code(
+            "function f()",
+            "    if a",
+            "    # nothing to do",
+            "    end",
+            "end",
+        )) == []
+        @test reported(code(
+            "function f()",
+            "    if a",
+            "  # nothing to do",
+            "    end",
+            "end",
+        )) == [3]
+    end
+
+    @testset "a comment after a statement that takes several lines" begin
+        # The last line of the statement is deeper than the body, but the body is where the
+        # comment belongs, as it does before the closer.
+        text = code("function f()", "    x = foo(1,", "            2)", "    # c", "end")
+        @test isempty(violations(text))
+        text = code(
+            "function f()",
+            "    x = foo(1,",
+            "            2)",
+            "            # c",
+            "end",
+        )
+        @test isempty(violations(text))
+        text = code(
+            "function f()",
+            "    x = foo(1,",
+            "            2)",
+            "        # c",
+            "end",
+        )
+        @test reported(text) == [4]
+    end
+
+    @testset "a comment that goes on under a comment after code" begin
+        # The comment of several lines after code is aligned under its first line.
+        text = code(
+            "function f()",
+            "    x = 1  # A comment after code",
+            "           # that goes on",
+            "           # and on",
+            "    return x",
+            "end",
+        )
+        @test isempty(violations(text))
+        # In another column, after a blank line, or after a comment on a line of its own, it
+        # is not.
+        text = code(
+            "function f()",
+            "    x = 1  # A comment",
+            "            # in another column",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [3]
+        text = code(
+            "function f()",
+            "    x = 1  # A comment",
+            "",
+            "           # after a blank line",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [4]
+        text = code(
+            "function f()",
+            "    x = 1",
+            "    # A comment on a line of its own",
+            "                  # aligned with nothing",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [4]
+        # The comment on the first line of the chain has to be after code.
+        text = code(
+            "function f()",
+            "    # A comment on a line of its own",
+            "    # and another",
+            "    return x",
+            "end",
+        )
+        @test isempty(violations(text))
+        # The same before a closer, and at the end of the file.
+        text = code(
+            "function f()",
+            "    x = foo(1)  # A comment",
+            "                # that goes on",
+            "end",
+        )
+        @test isempty(violations(text))
+        text = code("x = 1  # A comment", "       # that goes on")
+        @test isempty(violations(text))
+    end
+
+    @testset "a comment with no code after it" begin
+        # At the start of the line, or like the last line of code.
+        @test isempty(violations(code("function f()", "    x = 1", "end", "# c")))
+        @test isempty(violations(code("x = foo(1,", "    2)", "    # c")))
+        @test reported(code("x = foo(1,", "    2)", "  # c")) == [3]
+        @test reported(code("function f()", "    x = 1", "end", "    # c")) == [4]
+        # More comments after it are no code.
+        @test reported(code("x = 1", "# a", "  # b", "# c")) == [3]
+        # Only comments in the file.
+        @test isempty(violations(code("# a", "# b")))
+        @test reported(code("# a", "  # b")) == [2]
+        @test isempty(violations(""))
+    end
+
+    @testset "comments after code are not on a line of their own" begin
+        text = code(
+            "function f()",
+            "    x = 1 # trailing",
+            "end # after end",
+            "#= a =# y = 2",
+            "    z = 3 #= c =#",
+            "w = 4 #= multiple",
+            "         lines =#",
+        )
+        @test isempty(violations(text))
+        # A comment between `#=` and `=#` that is followed by code is not a line of its own
+        # either.
+        text = code("function f()", "#= a", "  b =# x = 1", "end")
+        @test isempty(violations(text))
+    end
+
+    @testset "every line of a comment between #= and =#" begin
+        text = code(
+            "function f()",
+            "    #= first",
+            "  second",
+            "",
+            "        third",
+            "    =#",
+            "    return 1",
+            "end",
+        )
+        @test reported(text) == [3, 5]
+        # The lines that are only whitespace are not reported.
+        text = code(
+            "function f()",
+            "    #= first",
+            "      ",
+            "    =#",
+            "    return 1",
+            "end",
+        )
+        @test isempty(violations(text))
+        # The end of the comment, on its own line, is a line of the comment.
+        text = code("function f()", "    #= first", "second =#", "    return 1", "end")
+        @test reported(text) == [3]
+        # Before a closer, either indentation is accepted for each line of the comment.
+        text = code("function f()", "    x = 1", "#= a", "    b =#", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "    x = 1", "#= a", "  b =#", "end")
+        @test reported(text) == [4]
+        # The comment is one line, as `#= ... =#` can be.
+        @test reported(code("function f()", "#= a =#", "    return 1", "end")) == [2]
+        # A character of several bytes at the end of a line of the comment.
+        text = code("function f()", "    #= é", "  é =#", "    return 1", "end")
+        @test reported(text) == [3]
+    end
+
+    @testset "what looks like a comment but is not one" begin
+        text = code(
+            "x = \"# not a comment\"",
+            "y = \"\"\"",
+            "# neither",
+            "      # nor this",
+            "\"\"\"",
+            "z = '#'",
+            "\"\"\"",
+            "      # a docstring",
+            "\"\"\"",
+            "function f() end",
+        )
+        @test isempty(violations(text))
+    end
+
+    @testset "tabs count for four columns" begin
+        @test isempty(violations(code("function f()", "\t# c", "\treturn 1", "end")))
+        @test isempty(violations(code("function f()", "\t# c", "    return 1", "end")))
+        @test isempty(violations(code("function f()", "    # c", "\treturn 1", "end")))
+        text = code("function f()", "\t\t# c", "    return 1", "end")
+        @test only(violations(text)).msg == "Comment is indented 8 columns instead of 4."
+    end
+
+    @testset "line terminators" begin
+        text = code("function f()", "# c", "    # d", "    return 1", "end")
+        for eol in ("\n", "\r\n")
+            crlf = replace(text, "\n" => eol)
+            @test [v.linepos for v in violations(crlf)] == [(2, 1)]
+            violation = only(violations(crlf))
+            @test crlf[violation.bufferrange] == "# c"
+        end
+        # The last line may lack a line terminator.
+        @test reported("x = foo(1,\n    2)\n  # c") == [3]
+        @test isempty(violations("x = foo(1,\n    2)\n    # c"))
+    end
+end

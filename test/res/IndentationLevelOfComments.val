@@ -1,0 +1,85 @@
+>> Processing file 'IndentationLevelOfComments.jl'...
+
+IndentationLevelOfComments.jl(5, 1):
+# This comment is not indented like  # Bad
+└────────────────────────────────────────┘ ── Comment is indented 0 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(6, 1):
+# code on this line would be.  # Bad
+└──────────────────────────────────┘ ── Comment is indented 0 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(11, 9):
+        # This comment is not indented like  # Bad
+#       └────────────────────────────────────────┘ ── Comment is indented 8 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(12, 9):
+        # code on this line would be.  # Bad
+#       └──────────────────────────────────┘ ── Comment is indented 8 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(26, 5):
+    # Indented like the end below, but the code after it is not  # Bad
+#   └────────────────────────────────────────────────────────────────┘ ── Comment is indented 4 columns instead of 8.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(41, 7):
+      # Like neither the code before the end nor the end  # Bad
+#     └───────────────────────────────────────────────────────┘ ── Comment is indented 6 columns instead of 4 or 8.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(56, 7):
+      # Like neither the code before the end nor the end  # Bad
+#     └───────────────────────────────────────────────────────┘ ── Comment is indented 6 columns instead of 4 or 8.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(69, 9):
+        # Like neither the element nor the closing parenthesis  # Bad
+#       └───────────────────────────────────────────────────────────┘ ── Comment is indented 8 columns instead of 0 or 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(100, 16):
+               # goes on in another column  # Bad
+#              └────────────────────────────────┘ ── Comment is indented 15 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(109, 1):
+# Not aligned with the second value  # Bad
+└────────────────────────────────────────┘ ── Comment is indented 0 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(114, 1):
+# First  # Bad
+└────────────┘ ── Comment is indented 0 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(128, 3):
+  but this line is not  # Bad
+# └─────────────────────────┘ ── Comment is indented 2 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(129, 9):
+        and neither is this line  # Bad
+#       └─────────────────────────────┘ ── Comment is indented 8 columns instead of 4.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
+
+IndentationLevelOfComments.jl(142, 9):
+        # Indented like nothing  # Bad
+#       └────────────────────────────┘ ── Comment is indented 8 columns instead of 0.
+Indent comments like the surrounding code.
+Rule: indentation-level-of-comments. Severity: 9
