@@ -34,6 +34,12 @@ A check that has options has a keyword constructor with a keyword for each of th
 the default is what the rule needs without any setting, so `Check()` is the check with the
 default of every option. `--enable rule-id:name=value` sets an option from the command line,
 see `RuleOptions`.
+
+The name of an option is the name of a keyword of the constructor and of the field of the
+check that holds it, and the type is the type of that field. The constructor refuses a value
+that the check cannot use, with an `ArgumentError`: the command line creates each check once
+before it reads the first file, which is how a wrong setting is reported at the start, and
+not for the first file that the check reaches.
 """
 options(::Type{<:Check}) = NamedTuple()
 

@@ -78,7 +78,8 @@ end
     @test occursin("has no options", error.msg)
 
     # A value that is not of the type of the option.
-    for value in ("many", "", "1.5", "1e2", "10x", "1,000")
+    for value in ("many", "", "1.5", "1e2", "10x", "1,000", " 10", "10 ", "10\n", "0x10",
+                  "0b11", "1_000", "+", "--5", "+-5", "٣", "9999999999999999999999")
         error = try
             rule_settings(line_length, Dict(:max_line_length => value))
         catch exception
@@ -87,6 +88,12 @@ end
         @test error isa ArgumentError
         @test occursin("Int", error.msg)
         @test occursin("'$value'", error.msg)
+    end
+
+    # A whole number is a sign that may be left out and decimal digits, and nothing else.
+    for (value, number) in (("100", 100), ("+5", 5), ("-3", -3), ("007", 7), ("0", 0))
+        settings = rule_settings(line_length, Dict(:max_line_length => value))
+        @test settings[:max_line_length] === number
     end
 
     # A value that the check does not accept.
@@ -104,13 +111,20 @@ end
     @test _convert(Int8, "12", "a-rule", :count) === Int8(12)
     @test _convert(Float64, "2.5", "a-rule", :ratio) === 2.5
     @test _convert(Float64, "3", "a-rule", :ratio) === 3.0
+    for (value, number) in (("-1e3", -1000.0), (".5", 0.5), ("5.", 5.0), ("+2.5E-1", 0.25))
+        @test _convert(Float64, value, "a-rule", :ratio) === number
+    end
     @test _convert(Bool, "true", "a-rule", :strict) === true
     @test _convert(Bool, "false", "a-rule", :strict) === false
     @test _convert(String, "a b", "a-rule", :label) == "a b"
     @test _convert(String, "", "a-rule", :label) == ""
 
     for (type, value) in ((Int, "2.5"), (Int8, "300"), (Float64, "a lot"), (Bool, "yes"),
-                          (Bool, "True"), (Bool, ""))
+                          (Bool, "True"), (Bool, ""), (Int, " 1"), (Int, "0x10"),
+                          (Float64, " 2.5"), (Float64, "2.5 "), (Float64, "Inf"),
+                          (Float64, "NaN"), (Float64, "-Inf"), (Float64, "0x1p3"),
+                          (Float64, "1e"), (Float64, "."), (Float64, "1,5"),
+                          (Float64, "1_0"), (Float64, "2.5\n"))
         error = try
             _convert(type, value, "a-rule", :option)
         catch exception
@@ -128,6 +142,24 @@ end
     end
     @test error isa ArgumentError
     @test occursin("Vector{Int64}", error.msg)
+end
+
+@testitem "The options of a check are its fields and its keywords" begin
+    using JuliaCheck: Analysis
+    using InteractiveUtils: subtypes
+
+    # What `Analysis.options` documents, for every check that has options: the name is a
+    # field of the check and a keyword of its constructor, and the type is the type of the
+    # field. The constructor with the value of the field gives the same check.
+    with_options = [type for type in subtypes(Analysis.Check)
+                    if !isempty(Analysis.options(type))]
+    @test length(with_options) >= 3
+    for type in with_options, (name, option_type) in pairs(Analysis.options(type))
+        @test hasfield(type, name)
+        @test fieldtype(type, name) == option_type
+        default = getfield(type(), name)
+        @test getfield(type(; name => default), name) == default
+    end
 end
 
 @testitem "Options on the command line" begin
@@ -228,5 +260,12 @@ end
         @test output.error
         @test occursin("Unknown rules", output.value)
         @test occursin("no-such-rule", output.value)
+        # What is not even a setting is a mistake of the syntax, whatever the rule is: the
+        # arguments are read before the rules are looked up.
+        output = IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(["--enable", "no-such-rule:bad", "--", file])
+        end
+        @test output.value isa ArgumentError
+        @test occursin("rule-id:option=value", output.value.msg)
     end
 end

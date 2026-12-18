@@ -54,7 +54,7 @@ A rule can have options. An option is set with `rule-id:option=value` in the lis
 ```
 julia -m JuliaCheck --enable line-length-limit:max_line_length=100 module-name-casing -- file_to_check.jl
 ```
-A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options. A rule that has no such option, a value of another type than the option's, or an option that is given twice is an error, which is reported before any file is checked.
+A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options. A rule that has no such option, a value of another type than the option's, or an option that is given twice is an error, which is reported before any file is checked. A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
 
 Example:
 ```

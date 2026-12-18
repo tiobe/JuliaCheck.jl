@@ -69,11 +69,30 @@ function _convert(::Type{String}, text::AbstractString, rule, name)::String
     return String(text)
 end
 
-function _convert(type::Type{<:Union{Integer, AbstractFloat}}, text, rule, name)
-    value = tryparse(type, text)
+"The text of a whole number: an optional sign and decimal digits, and nothing else."
+const WHOLE_NUMBER = r"\A[+-]?[0-9]+\z"
+
+"The text of a decimal number: a whole number, or with a fraction and an exponent."
+const DECIMAL_NUMBER = r"\A[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?\z"
+
+# A number is written in decimal digits and nothing else, so that what a setting accepts is
+# one thing that is simple to document, and not what `tryparse` accepts: it also takes
+# whitespace around the number, `0x10`, `Inf` and `NaN`, which would become part of what
+# the command line accepts for ever.
+function _convert(type::Type{<:Integer}, text, rule, name)
+    return _number(type, WHOLE_NUMBER, text, rule, name)
+end
+
+function _convert(type::Type{<:AbstractFloat}, text, rule, name)
+    return _number(type, DECIMAL_NUMBER, text, rule, name)
+end
+
+function _number(type::Type{<:Number}, pattern::Regex, text, rule, name)
+    value = occursin(pattern, text) ? tryparse(type, text) : nothing
     if isnothing(value)
         throw(ArgumentError(
-            "Option '$name' of rule '$rule' needs a value of type $type, not '$text'."))
+            "Option '$name' of rule '$rule' needs a value of type $type, not '$text'. " *
+            "Write it with decimal digits and no spaces."))
     end
     return value
 end
