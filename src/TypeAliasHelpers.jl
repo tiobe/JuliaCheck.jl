@@ -2,7 +2,7 @@ module TypeAliasHelpers
 
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: find_lhs_of_kind, haschildren, is_assignment, is_constant
+using ..Properties: haschildren, is_assignment, is_constant
 using ..SyntaxNodeHelpers: ancestors
 
 export BASE_TYPE_NAMES
@@ -119,7 +119,7 @@ Walk the tree of `node` once, and collect what `known_type_names` needs in `coll
 """
 function _collect!(collected::Collected, node::SyntaxNode, at_module_level::Bool)::Nothing
     if _is_type_declaration(node)
-        name = find_lhs_of_kind(K"Identifier", node)
+        name = _declared_name(node)
         if !isnothing(name)
             push!(collected.declared, string(name))
         end
@@ -156,6 +156,24 @@ function _uses_name(node::SyntaxNode, known::Set{String})::Bool
         return string(node) in known
     end
     return haschildren(node) && any(child -> _uses_name(child, known), children(node))
+end
+
+"""
+The identifier that is the name which the declaration `node` of a struct, an abstract type
+or a primitive type gives, or nothing if the head of the declaration is not a plain name:
+`Foo` in `struct Foo`, `struct Foo{T}` and `struct Foo <: Bar`, and nothing in
+`struct \$name` and `struct \$(esc(name))`, which quoted code has: they do not say what the
+name is.
+"""
+function _declared_name(node::SyntaxNode)::NullableNode
+    if !haschildren(node)
+        return nothing
+    end
+    head = first(children(node))
+    while kind(head) in KSet"<: curly" && haschildren(head)
+        head = first(children(head))
+    end
+    return kind(head) == K"Identifier" ? head : nothing
 end
 
 "Whether `node` declares a type: a struct, an abstract type or a primitive type."

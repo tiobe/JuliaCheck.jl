@@ -133,6 +133,28 @@
         @test !uses_known_type(root, known)
     end
 
+    @testset "the name that a declaration gives" begin
+        # The name is the one that is written in the head, with `{...}` and `<: ...` left out.
+        for code in ["struct Foo end", "mutable struct Foo end", "struct Foo{T} end",
+                     "struct Foo <: Bar end", "struct Foo{T<:Number} <: Bar{T} end",
+                     "abstract type Foo end", "abstract type Foo{T} <: Bar end",
+                     "primitive type Foo 8 end", "primitive type Foo <: Bar 8 end",
+                     "Base.@kwdef struct Foo\n x::Int = 1\nend"]
+            @test known_type_names(parseall(SyntaxNode, code)) == Set(["Foo"])
+        end
+        # A name that is interpolated, or that is qualified, is not a name that is written: the
+        # first identifier of the head is a variable, or a module, and it is not a type.
+        for code in ["@eval struct \$name end", "quote\n struct \$T end\nend",
+                     "@eval struct \$(esc(typename)){T} <: Bar end",
+                     "@eval struct \$(name){T} end", "@eval abstract type \$name end",
+                     "@eval primitive type \$(Symbol(\"X\", i)) 8 end",
+                     "struct Base.Foo end", "abstract type Base.Foo end"]
+            @test isempty(known_type_names(parseall(SyntaxNode, code)))
+        end
+        # So a constant whose value is that name is not an alias of a type.
+        @test aliases("@eval struct \$name end\nconst A = name") == [false]
+    end
+
     @testset "the names that the walk of the file collects" begin
         # A type is known wherever it is declared: in a function and in quoted code too.
         known = known_type_names(parseall(SyntaxNode,
