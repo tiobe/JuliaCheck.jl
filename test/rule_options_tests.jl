@@ -182,6 +182,23 @@ end
         @test occursin("but the limit is 3.", output)
         @test occursin("nests 4 pairs", output)
 
+        # An option that is the width of an indentation: the comment is the body of the
+        # `if`, which is indented by two columns, one level deeper than the `end`.
+        two = joinpath(dir, "two_columns.jl")
+        write(two, "function f()\n  if a\n    # nothing to do\n  end\nend\n")
+        rule = "indentation-level-of-comments"
+        output = run_main(["--enable", rule, "--", two]).output
+        @test occursin("Comment is indented 4 columns instead of 2 or 6.", output)
+        output = run_main(["--enable", rule * ":body_indentation=2", "--", two]).output
+        @test !occursin("Comment is indented", output)
+        output = run_main(["--enable", rule * ":body_indentation=4", "--", two]).output
+        @test occursin("Comment is indented 4 columns instead of 2 or 6.", output)
+        output = IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(["--enable", rule * ":body_indentation=0", "--", two])
+        end
+        @test output.value isa ArgumentError
+        @test occursin("body_indentation must be 1 or more", output.value.msg)
+
         # Without `--enable`, every rule runs with its defaults.
         output = run_main([file]).output
         @test occursin("Line is 120 characters long, the limit is 92.", output)
