@@ -2,12 +2,12 @@
 
 OmitTrailingWhiteSpace.jl(3, 36):
 const MAG_THRESHOLD::Float64 = 3e-6  
-#                                  └┘ ── Omit spaces at the end of a line.
-Omit spaces at the end of a line.
+#                                  └┘ ── Omit white space at the end of a line.
+Omit white space at the end of a line.
 Rule: omit-trailing-white-space. Severity: 7
 
 OmitTrailingWhiteSpace.jl(6, 59):
 The Answer to the Ultimate Question of Life, the Universe, 
-#                                                         ╙ ── Omit spaces at the end of a line.
-Omit spaces at the end of a line.
+#                                                         ╙ ── Omit white space at the end of a line.
+Omit white space at the end of a line.
 Rule: omit-trailing-white-space. Severity: 7

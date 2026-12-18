@@ -64,13 +64,69 @@ VSCode would convert.
         end
     end
 
-    # Only spaces are reported, as the message says.
-    @testset "other white space is not reported" begin
-        @test isempty(violations("x = 1\t\n"))
-        @test isempty(violations("x = 1 \t\n"))
-        @test isempty(violations("x = 1\u00a0\n"))
-        @test isempty(violations("x = 1\u3000\n"))
-        # The spaces before a no-break space are not at the end of the line.
-        @test isempty(violations("x = 1 \u00a0\n"))
+    @testset "tabs and the other white space that does not end a line" begin
+        for eol in ("\n", "\r\n")
+            @test positions("x = 1\t" * eol) == [(1, 6)]
+            @test covered("x = 1\t\t" * eol) == ["\t\t"]
+            @test covered("x = 1\u00a0" * eol) == ["\u00a0"]     # No-break space.
+            @test covered("x = 1\u3000" * eol) == ["\u3000"]     # Ideographic space.
+            @test covered("x = 1\u2003" * eol) == ["\u2003"]     # Em space.
+            # A run of them, with spaces, is one report.
+            @test covered("x = 1 \t\u00a0 " * eol) == [" \t\u00a0 "]
+            @test positions("a" * eol * "b \t\u00a0" * eol) == [(2, 2)]
+        end
+        # In the middle of a line they are not at the end of it.
+        @test isempty(violations("x\t=\t1\n"))
+        @test isempty(violations("x\u00a0=\u00a01\n"))
+        @test isempty(violations("x = 1 \u00a0; y = 2\n"))
+        # A character that ends a line is not white space at the end of it.
+        @test isempty(violations("# a line\u2028separator\n"))
+        @test isempty(violations("# a line\u2029\n"))
+    end
+
+    # The column counts characters: a no-break space takes two bytes, an ideographic space three.
+    @testset "white space of two and three bytes" begin
+        for eol in ("\n", "\r\n")
+            @test positions("# é\u00a0" * eol) == [(1, 4)]
+            @test positions("# 日\u3000 " * eol * "x = 1\u00a0\u00a0" * eol) == [(1, 4), (2, 6)]
+            @test positions("# 🙂\u00a0\u3000" * eol * "y\u00a0" * eol) == [(1, 4), (2, 2)]
+        end
+        # The range ends on the first byte of its last character, like the range of a leaf,
+        # so the text can be indexed with it: no-break space is the bytes 6 and 7.
+        text = "x = 1\u00a0\ny = 2 \u3000\n"
+        @test [v.bufferrange for v in violations(text)] == [6:6, 14:15]
+        @test covered(text) == ["\u00a0", " \u3000"]
+    end
+
+    @testset "the last line has no line terminator" begin
+        @test positions("x = 1  ") == [(1, 6)]
+        @test covered("x = 1  ") == ["  "]
+        @test positions("x = 1\ny = 2  ") == [(2, 6)]
+        @test covered("x = 1\ny = 2 ") == [" "]
+        @test positions("x = 1\r\ny = 2  ") == [(2, 6)]
+        @test positions("x = 1\t") == [(1, 6)]
+        @test covered("x = 1\u00a0") == ["\u00a0"]
+        @test covered("x = 1 \u3000") == [" \u3000"]
+        @test positions("# é\u00a0") == [(1, 4)]
+        # Nothing but white space, in the file or on the last line.
+        @test positions("  ") == [(1, 1)]
+        @test positions("x = 1\n  ") == [(2, 1)]
+        @test positions("x = 1\r\n\t") == [(2, 1)]
+        # With and without a terminator at the end, and with a trailing space before it.
+        @test positions("x = 1  \n") == [(1, 6)]
+        @test positions("x = 1  \ny = 2  ") == [(1, 6), (2, 6)]
+        @test isempty(violations("x = 1\n"))
+        @test isempty(violations("x = 1\n\n"))
+        @test isempty(violations("x = 1"))
+    end
+
+    # The text of comments and strings is checked as well: it is not code, but the white
+    # space at the end of its lines is as invisible and as noisy in a diff.
+    @testset "comments and strings" begin
+        @test positions("# a comment  \nx = 1\n") == [(1, 12)]
+        @test positions("x = 1  # a comment \n") == [(1, 19)]
+        @test positions("#= a block\n comment =#  \n") == [(2, 12)]
+        @test positions("s = \"\"\"\nsome text \nmore\n\"\"\"\n") == [(2, 10)]
+        @test positions("\"\"\"\nA docstring\t\n\"\"\"\nf() = 1\n") == [(2, 12)]
     end
 end

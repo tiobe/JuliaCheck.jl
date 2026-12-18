@@ -7,7 +7,15 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "omit-trailing-white-space"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Omit spaces at the end of a line"
+Analysis.synopsis(::Check) = "Omit white space at the end of a line"
+
+"""
+A run of horizontal white space at the end of a line: the spaces and tabs, and the other
+characters that are white space but do not end a line, such as the no-break space. The line
+ends with `\\n` or `\\r\\n`, or with the end of the file, so the last line is checked even if
+it has no line terminator.
+"""
+const TRAILING_WHITE_SPACE = r"\h+(?=\r?\n|\z)"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))
@@ -15,14 +23,16 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 """
-Report each run of spaces that is followed by a line terminator, `\\n` or `\\r\\n`. The range
-is the spaces alone, without the terminator. They are ASCII, one byte each, so the range
-ends on the last space and its end needs no care for multi-byte characters. The line and
-the column, in characters, are computed from the start of the range.
+Report each run of white space at the end of a line, see `TRAILING_WHITE_SPACE`. The range
+is the white space alone, without the line terminator, and ends on the first byte of its
+last character, which is where it ends if that character takes one byte, as a space and a
+tab do. The line and the column, in characters, are computed from the start of the range.
 """
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    for m in eachmatch(r" +(?=\r?\n)", node.source.code)
-        report_violation(ctxt, this, m.offset:m.offset + ncodeunits(m.match) - 1, synopsis(this))
+    code = node.source.code
+    for m in eachmatch(TRAILING_WHITE_SPACE, code)
+        last_character = thisind(code, m.offset + ncodeunits(m.match) - 1)
+        report_violation(ctxt, this, m.offset:last_character, synopsis(this))
     end
     return nothing
 end
