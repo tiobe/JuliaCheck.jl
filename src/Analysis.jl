@@ -9,6 +9,7 @@ export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, rep
 export Check, id, synopsis, severity, init
 export GreenLeaf, find_greenleaf, kind, sourcetext
 export dfs_traversal, find_syntaxnode_at_position, source_location
+export known_types
 
 
 # Here to keep Properties importable as ..Properties by SymbolTable.
@@ -16,6 +17,7 @@ export dfs_traversal, find_syntaxnode_at_position, source_location
 # production code and tests.
 using ..Properties
 using ..SymbolTable
+using ..TypeAliasHelpers: known_type_names
 
 "The abstract base type for all checks."
 abstract type Check end
@@ -46,6 +48,9 @@ source_location(gl::GreenLeaf) = source_location(gl.sourcefile, gl.range.start)
 const NullableGreenLeaf = Union{GreenLeaf, Nothing}
 const NullableSyntaxNode = Union{SyntaxNode, Nothing}
 
+"The names of the types of a file, or nothing before they are collected."
+const NullableTypeNames = Union{Set{String}, Nothing}
+
 struct CheckRegistration
     predicate::Function # A predicate function that determines if the action applies to a SyntaxNode
     action::Function # The action to be performed on SyntaxNode when the predicate applies
@@ -57,10 +62,29 @@ struct AnalysisContext
     registrations::Vector{CheckRegistration} # Holds registrations of syntax node actions.
     violations::Vector{Violation}
     symboltable::SymbolTableStruct
+    # The names of the types of the file, filled the first time that a check asks for them.
+    known_type_names::Ref{NullableTypeNames}
 
     function AnalysisContext(node::SyntaxNode, greenLeaves::Vector{GreenLeaf})
-        return new(node, greenLeaves, CheckRegistration[], Violation[], SymbolTableStruct())
+        return new(
+            node, greenLeaves, CheckRegistration[], Violation[], SymbolTableStruct(),
+            Ref{NullableTypeNames}(nothing)
+        )
     end
+end
+
+"""
+The names that are known to be types in the file of `ctxt`, see `known_type_names`. The
+tree is walked the first time that a check asks, and the checks that analyse the file after
+that share the result.
+"""
+function known_types(ctxt::AnalysisContext)::Set{String}
+    known = ctxt.known_type_names[]
+    if isnothing(known)
+        known = known_type_names(ctxt.rootNode)
+        ctxt.known_type_names[] = known
+    end
+    return known
 end
 
 "Finds GreenLeaf containing given position."
