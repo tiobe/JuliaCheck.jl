@@ -1,0 +1,271 @@
+using TestItems: @testitem
+
+@testitem "The arguments of --enable" begin
+    using JuliaCheck: RuleOptions
+    using .RuleOptions: parse_rule_arguments
+
+    # A rule alone has no setting, and the order does not matter.
+    @test parse_rule_arguments(String[]) == Dict{String, Dict{Symbol, String}}()
+    @test parse_rule_arguments(["a-rule", "other-rule"]) ==
+        Dict("a-rule" => Dict{Symbol, String}(), "other-rule" => Dict{Symbol, String}())
+
+    # A setting is `rule-id:option=value`, and a rule can have more than one.
+    @test parse_rule_arguments(["a-rule:limit=3"]) == Dict("a-rule" => Dict(:limit => "3"))
+    parsed = parse_rule_arguments(["a-rule:limit=3", "other-rule", "a-rule:name=x"])
+    @test parsed == Dict(
+        "a-rule" => Dict(:limit => "3", :name => "x"),
+        "other-rule" => Dict{Symbol, String}(),
+    )
+    # A rule that is given with and without a setting is one rule.
+    @test parse_rule_arguments(["a-rule", "a-rule:limit=3"]) ==
+        Dict("a-rule" => Dict(:limit => "3"))
+
+    # The value is everything after the first `=`, and may be empty or have a `:` in it.
+    @test parse_rule_arguments(["a-rule:name=a=b"])["a-rule"][:name] == "a=b"
+    @test parse_rule_arguments(["a-rule:name=a:b"])["a-rule"][:name] == "a:b"
+    @test parse_rule_arguments(["a-rule:name="])["a-rule"][:name] == ""
+    @test parse_rule_arguments(["a-rule:name=é"])["a-rule"][:name] == "é"
+    @test parse_rule_arguments(["é-rule:x=é"])["é-rule"][:x] == "é"
+
+    # What is not a rule or a setting of a rule.
+    for argument in ("a-rule:", "a-rule:limit", ":limit=3", "a-rule:=3", ":")
+        @test_throws ArgumentError parse_rule_arguments([argument])
+    end
+    @test_throws ArgumentError parse_rule_arguments(["a-rule:limit=3", "a-rule:limit=4"])
+    error = try
+        parse_rule_arguments(["a-rule:limit"])
+    catch exception
+        exception
+    end
+    @test occursin("'a-rule:limit'", error.msg)
+    @test occursin("rule-id:option=value", error.msg)
+end
+
+@testitem "The settings of a rule" begin
+    using JuliaCheck: Analysis, RuleOptions
+    using .RuleOptions: rule_settings, create_check
+
+    line_length = Analysis.LineLengthLimit.Check
+
+    # The text of a setting becomes the type of the option, and is not changed otherwise.
+    settings = rule_settings(line_length, Dict(:max_line_length => "100"))
+    @test settings == Dict{Symbol, Any}(:max_line_length => 100)
+    @test settings[:max_line_length] isa Int
+    @test rule_settings(line_length, Dict{Symbol, String}()) == Dict{Symbol, Any}()
+
+    # The check is created with them, and with the defaults for the others.
+    @test create_check(line_length, settings).max_line_length == 100
+    @test create_check(line_length, Dict{Symbol, Any}()).max_line_length == 92
+
+    # An option that the rule does not have, with the options that it has.
+    error = try
+        rule_settings(line_length, Dict(:max_length => "100"))
+    catch exception
+        exception
+    end
+    @test error isa ArgumentError
+    @test occursin("'line-length-limit'", error.msg)
+    @test occursin("'max_length'", error.msg)
+    @test occursin("max_line_length", error.msg)
+
+    # A rule that has no options at all.
+    error = try
+        rule_settings(Analysis.ModuleNameCasing.Check, Dict(:limit => "1"))
+    catch exception
+        exception
+    end
+    @test error isa ArgumentError
+    @test occursin("has no options", error.msg)
+
+    # A value that is not of the type of the option.
+    for value in ("many", "", "1.5", "1e2", "10x", "1,000", " 10", "10 ", "10\n", "0x10",
+                  "0b11", "1_000", "+", "--5", "+-5", "٣", "9999999999999999999999")
+        error = try
+            rule_settings(line_length, Dict(:max_line_length => value))
+        catch exception
+            exception
+        end
+        @test error isa ArgumentError
+        @test occursin("Int", error.msg)
+        @test occursin("'$value'", error.msg)
+    end
+
+    # A whole number is a sign that may be left out and decimal digits, and nothing else.
+    for (value, number) in (("100", 100), ("+5", 5), ("-3", -3), ("007", 7), ("0", 0))
+        settings = rule_settings(line_length, Dict(:max_line_length => value))
+        @test settings[:max_line_length] === number
+    end
+
+    # A value that the check does not accept.
+    settings = rule_settings(line_length, Dict(:max_line_length => "0"))
+    @test_throws ArgumentError create_check(line_length, settings)
+end
+
+@testitem "Option types" begin
+    using JuliaCheck: RuleOptions
+    using .RuleOptions: _convert
+
+    # The types that a setting can give. A check of a type for each of them is not defined
+    # here: every run of JuliaCheck without `--enable` would find it.
+    @test _convert(Int, "-3", "a-rule", :count) === -3
+    @test _convert(Int8, "12", "a-rule", :count) === Int8(12)
+    @test _convert(Float64, "2.5", "a-rule", :ratio) === 2.5
+    @test _convert(Float64, "3", "a-rule", :ratio) === 3.0
+    for (value, number) in (("-1e3", -1000.0), (".5", 0.5), ("5.", 5.0), ("+2.5E-1", 0.25))
+        @test _convert(Float64, value, "a-rule", :ratio) === number
+    end
+    @test _convert(Bool, "true", "a-rule", :strict) === true
+    @test _convert(Bool, "false", "a-rule", :strict) === false
+    @test _convert(String, "a b", "a-rule", :label) == "a b"
+    @test _convert(String, "", "a-rule", :label) == ""
+
+    for (type, value) in ((Int, "2.5"), (Int8, "300"), (Float64, "a lot"), (Bool, "yes"),
+                          (Bool, "True"), (Bool, ""), (Int, " 1"), (Int, "0x10"),
+                          (Float64, " 2.5"), (Float64, "2.5 "), (Float64, "Inf"),
+                          (Float64, "NaN"), (Float64, "-Inf"), (Float64, "0x1p3"),
+                          (Float64, "1e"), (Float64, "."), (Float64, "1,5"),
+                          (Float64, "1_0"), (Float64, "2.5\n"))
+        error = try
+            _convert(type, value, "a-rule", :option)
+        catch exception
+            exception
+        end
+        @test error isa ArgumentError
+        @test occursin("'option' of rule 'a-rule'", error.msg)
+    end
+
+    # A type that a setting cannot give.
+    error = try
+        _convert(Vector{Int}, "1,2", "a-rule", :other)
+    catch exception
+        exception
+    end
+    @test error isa ArgumentError
+    @test occursin("Vector{Int64}", error.msg)
+end
+
+@testitem "The options of a check are its fields and its keywords" begin
+    using JuliaCheck: Analysis
+    using InteractiveUtils: subtypes
+
+    # What `Analysis.options` documents, for every check that has options: the name is a
+    # field of the check and a keyword of its constructor, and the type is the type of the
+    # field. The constructor with the value of the field gives the same check.
+    with_options = [type for type in subtypes(Analysis.Check)
+                    if !isempty(Analysis.options(type))]
+    @test length(with_options) >= 3
+    for type in with_options, (name, option_type) in pairs(Analysis.options(type))
+        @test hasfield(type, name)
+        @test fieldtype(type, name) == option_type
+        default = getfield(type(), name)
+        @test getfield(type(; name => default), name) == default
+    end
+end
+
+@testitem "Options on the command line" begin
+    import IOCapture
+    using JuliaCheck: Analysis
+
+    "The output of `JuliaCheck.main` with the arguments `args`."
+    function run_main(args)
+        return IOCapture.capture() do
+            JuliaCheck.main(args)
+        end
+    end
+
+    mktempdir() do dir
+        file = joinpath(dir, "long_lines.jl")
+        # A line of 30 characters, and one of 120, then a nest of 4 pairs.
+        write(file, "# " * "a"^28 * "\n# " * "b"^118 * "\nx = f(g(h(i(1))))\n")
+
+        # Without a setting the defaults apply.
+        output = run_main(["--enable", "line-length-limit", "--", file]).output
+        @test occursin("Line is 120 characters long, the limit is 92.", output)
+        @test !occursin("Line is 30", output)
+
+        # A setting changes the limit, for every file.
+        other = joinpath(dir, "other.jl")
+        write(other, "# " * "c"^38 * "\n")
+        args = ["--enable", "line-length-limit:max_line_length=20", "--", file, other]
+        output = run_main(args).output
+        @test occursin("Line is 30 characters long, the limit is 20.", output)
+        @test occursin("Line is 120 characters long, the limit is 20.", output)
+        @test occursin("Line is 40 characters long, the limit is 20.", output)
+        @test occursin("contains 20 characters or less", output)
+
+        args = ["--enable", "line-length-limit:max_line_length=100", "--", file, other]
+        output = run_main(args).output
+        @test occursin("Line is 120 characters long, the limit is 100.", output)
+        @test !occursin("Line is 30", output)
+        @test !occursin("Line is 40", output)
+
+        # Rules with and without settings, in any order and more than once.
+        nesting = "limit-nesting-of-open-and-close-characters"
+        for rules in (
+            [nesting * ":max_nesting=2", "line-length-limit"],
+            ["line-length-limit", nesting * ":max_nesting=2"],
+            ["line-length-limit", nesting, nesting * ":max_nesting=2"],
+        )
+            output = run_main(["--enable", rules..., "--", file]).output
+            @test occursin("the limit is 92.", output)
+            @test occursin("but the limit is 2.", output)
+        end
+        output = run_main(["--enable", "line-length-limit", nesting, "--", file]).output
+        @test occursin("but the limit is 3.", output)
+        @test occursin("nests 4 pairs", output)
+
+        # An option that is the width of an indentation: the comment is the body of the
+        # `if`, which is indented by two columns, one level deeper than the `end`.
+        two = joinpath(dir, "two_columns.jl")
+        write(two, "function f()\n  if a\n    # nothing to do\n  end\nend\n")
+        rule = "indentation-level-of-comments"
+        output = run_main(["--enable", rule, "--", two]).output
+        @test occursin("Comment is indented 4 columns instead of 2 or 6.", output)
+        output = run_main(["--enable", rule * ":body_indentation=2", "--", two]).output
+        @test !occursin("Comment is indented", output)
+        output = run_main(["--enable", rule * ":body_indentation=4", "--", two]).output
+        @test occursin("Comment is indented 4 columns instead of 2 or 6.", output)
+        output = IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(["--enable", rule * ":body_indentation=0", "--", two])
+        end
+        @test output.value isa ArgumentError
+        @test occursin("body_indentation must be 1 or more", output.value.msg)
+
+        # Without `--enable`, every rule runs with its defaults.
+        output = run_main([file]).output
+        @test occursin("Line is 120 characters long, the limit is 92.", output)
+
+        # What is wrong is reported before any file is read.
+        for (arguments, message) in (
+            (["line-length-limit:max_line_length=many"], "needs a value of type Int"),
+            (["line-length-limit:max_line_length=0"], "must be 1 or more"),
+            (["line-length-limit:max_length=20"], "has no option 'max_length'"),
+            (["module-name-casing:limit=2"], "has no options"),
+            (["line-length-limit:max_line_length"], "rule-id:option=value"),
+            (["line-length-limit:max_line_length=2", "line-length-limit:max_line_length=3"],
+                "more than once"),
+        )
+            output = IOCapture.capture(rethrow=Union{}) do
+                JuliaCheck.main(["--enable", arguments..., "--", file])
+            end
+            @test output.error
+            @test output.value isa ArgumentError
+            @test occursin(message, output.value.msg)
+            @test !occursin("Processing file", output.output)
+        end
+        # A rule that does not exist is still an unknown rule, also with a setting.
+        output = IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(["--enable", "no-such-rule:limit=2", "--", file])
+        end
+        @test output.error
+        @test occursin("Unknown rules", output.value)
+        @test occursin("no-such-rule", output.value)
+        # What is not even a setting is a mistake of the syntax, whatever the rule is: the
+        # arguments are read before the rules are looked up.
+        output = IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(["--enable", "no-such-rule:bad", "--", file])
+        end
+        @test output.value isa ArgumentError
+        @test occursin("rule-id:option=value", output.value.msg)
+    end
+end

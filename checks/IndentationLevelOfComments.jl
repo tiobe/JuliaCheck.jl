@@ -34,7 +34,8 @@ The check has one option, `body_indentation`: the width in columns by which the 
 block is indented relative to the code that opens it, which is where a comment goes in a
 block that holds nothing else. It is the width of one level of indentation of the code,
 so it is to be set for code that is not indented by four spaces, as in
-`Check(body_indentation=2)`.
+`Check(body_indentation=2)`, or from the command line with
+`--enable indentation-level-of-comments:body_indentation=2`.
 """
 struct Check<:Analysis.Check
     body_indentation::Int
@@ -48,6 +49,7 @@ struct Check<:Analysis.Check
 end
 Analysis.id(::Check) = "indentation-level-of-comments"
 Analysis.severity(::Check) = 9
+Analysis.options(::Type{Check}) = (body_indentation=Int,)
 Analysis.synopsis(::Check) = "Indent comments like the surrounding code"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
