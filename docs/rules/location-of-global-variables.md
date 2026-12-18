@@ -11,7 +11,7 @@ A reader looks for the constants and settings of a module at its top, before the
 ## What is reported
 
 - A global declaration, like `const MAX_ITEMS = 10`, at the top level of a module or a file, that comes after code other than `import`, `using`, `export` and other global declarations.
-- A type alias that names a type that the file declares, like `const Points = Vector{Point}` after `struct Point ... end`, is not reported: it is not a variable, and it cannot be placed above the declaration that it uses. A type alias that uses only the types of Julia, like `const Numbers = Vector{Int}`, can be at the top, and is reported as any other global.
+- A type alias that names a type that the file declares, like `const Points = Vector{Point}` after `struct Point ... end`, is not reported: it is not a variable, and it cannot be placed above the declaration that it uses. A type alias that uses only the types of Julia, like `const Numbers = Vector{Int}`, can be at the top, and is reported as any other global. The name of the type is looked up in the whole file, and not in the module or before the alias: an alias that uses a type that another module of the file declares is not reported either, even if the type is imported and the alias could be moved up.
 
 ## Examples
 

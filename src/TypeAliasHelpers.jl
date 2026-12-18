@@ -142,6 +142,12 @@ type that the file declares, or an alias that it defines, as `Point` in
 `const Points = Vector{Point}`. The value cannot be given before that type, so code that
 moves the assignment up, above the declaration, does not work. The names of `Base` are not
 in `known`, and the assignment can be above anything when only those are used.
+
+The name is looked up in the whole file: where the declaration is, and in which module, is
+not looked at. So an alias that is written before the type that it names, which does not
+load, and one that uses an imported type whose name another module of the file declares, are
+both counted as using a known type. That keeps the check quiet when it is not sure, as a
+declaration can be inside a macro call or a block.
 """
 function uses_known_type(node::SyntaxNode, known::Set{String})::Bool
     if !is_assignment(node) || numchildren(node) != 2
