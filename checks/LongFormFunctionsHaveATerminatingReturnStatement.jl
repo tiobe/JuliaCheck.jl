@@ -47,8 +47,11 @@ function _ends_with_return(node::SyntaxNode)::Bool
         end
         return _ends_with_return(children(node)[end])
     elseif kind(node) ∈ KSet"if elseif"
-        # The first child of the [if] is the condition,
-        # the rest are either [block] or [elseif]
+        # A 2-child [if]/[elseif] has no [else] branch, so it can fall through without returning.
+        if numchildren(node) < 3
+            return false
+        end
+        # The first child is the condition; the rest are [block] or [elseif].
         return all(_ends_with_return, children(node)[2:end])
     elseif kind(node) == K"return"
         return true
