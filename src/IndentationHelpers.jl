@@ -37,10 +37,13 @@ function line_indentation(source::SourceFile, line_nr::Int)::Int
 end
 
 """
-The column, counting from 1, of the character that starts at byte `byte` of `source`, as the
-reader of the code sees it: a tab counts for `TAB_WIDTH` columns, as in `indentation_width`,
-and any other character for one. `source_location` counts a tab for one column, so a
-comment that follows code that is indented with tabs is in another column than it looks.
+The column, counting from 1, of the character that starts at byte `byte` of `source`, where
+a tab counts for `TAB_WIDTH` columns wherever it is, as in `indentation_width`, and any
+other character for one. It is a flat width, not the column that an editor shows: a tab
+does not go on to the next tab stop, so after code a tab can take fewer columns than
+`TAB_WIDTH` in the editor, and two comments that look aligned there can be in other
+columns here. `source_location` counts a tab for one column, so a comment that follows
+code that is indented with tabs is in another column than it looks.
 """
 function visual_column(source::SourceFile, byte::Int)::Int
     line_nr = source_location(source, byte)[1]
