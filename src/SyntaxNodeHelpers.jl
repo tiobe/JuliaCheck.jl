@@ -4,10 +4,10 @@ using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_lo
     is_infix_op_call, is_prefix_op_call, byte_range, is_leaf
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
-using ..Properties: is_boolean_operator
+using ..Properties: is_boolean_operator, is_function_call
 
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value, find_node_at_position
-export chained_operators, infix_operands, is_chain_head, leftmost_operand
+export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
 export SpecialValue
 
@@ -85,6 +85,24 @@ end
 "Whether `node` is the operator that heads its chain: it is not an operand of another one."
 function is_chain_head(node::SyntaxNode, is_chained::Function)::Bool
     return is_chained(node) && (isnothing(node.parent) || !is_chained(node.parent))
+end
+
+"""
+Whether the code of `node` calls a function, in `node` itself or anywhere inside it:
+`f(a)`, `!f(a)`, `x > f(a)`, `v[f(a)]` and `"\$(f(a))"` do, and `a + b` and `!a` do not, as
+operators are not functions here (see `is_function_call`).
+
+The code that `node` only defines or builds is not looked into, as it is not run where it
+is written: an anonymous function (`x -> f(x)`), quoted code (`:(f(x))`), and the arguments
+of a macro call (`@info f(x)`), which a macro may use in any way.
+"""
+function calls_function(node::SyntaxNode)::Bool
+    if is_function_call(node)
+        return true
+    elseif is_leaf(node) || kind(node) in KSet"-> function quote macrocall"
+        return false
+    end
+    return any(calls_function, children(node))
 end
 
 "The first operand of the chain headed by `node`, that is, of its leftmost operator."

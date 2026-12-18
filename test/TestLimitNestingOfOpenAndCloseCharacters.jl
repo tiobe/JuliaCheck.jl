@@ -7,9 +7,9 @@ instead of files. That makes it easy to check exact positions, byte ranges and l
     using JuliaSyntax: SourceFile
     using .JuliaCheck.Analysis.LimitNestingOfOpenAndCloseCharacters: Check, MAX_NESTING
 
-    function violations(text)
+    function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
     end
     positions(text) = [v.linepos for v in violations(text)]
     "The text each violation of `text` covers, sliced from the bytes of the source."
@@ -22,6 +22,25 @@ instead of files. That makes it easy to check exact positions, byte ranges and l
 
     @testset "the limit is three pairs" begin
         @test MAX_NESTING == 3
+    end
+
+    @testset "the option max_nesting" begin
+        @test Check().max_nesting == MAX_NESTING
+        @test Analysis.options(Check) == (max_nesting=Int,)
+        deep = "f(g(h(i(1))))\n"
+        # The limit is the deepest level that is fine, and the message gives it.
+        @test isempty(violations(deep; max_nesting=4))
+        @test length(violations(deep; max_nesting=3)) == 1
+        @test length(violations(deep; max_nesting=2)) == 1
+        message(limit) = "This expression nests 4 pairs of brackets and quotation marks, " *
+            "but the limit is $limit."
+        @test only(violations(deep; max_nesting=2)).msg == message(2)
+        @test only(violations(deep; max_nesting=1)).msg == message(1)
+        # The first character that opens a pair that is too deep moves with the limit.
+        @test [v.linepos for v in violations(deep; max_nesting=1)] == [(1, 4)]
+        @test [v.linepos for v in violations(deep; max_nesting=2)] == [(1, 6)]
+        @test [v.linepos for v in violations(deep; max_nesting=3)] == [(1, 8)]
+        @test_throws ArgumentError Check(max_nesting=0)
     end
 
     @testset "up to three pairs are fine, the fourth is reported" begin

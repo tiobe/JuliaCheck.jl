@@ -8,15 +8,18 @@ include("Properties.jl")
 include("TypeHelpers.jl")
 include("SyntaxNodeHelpers.jl")
 include("GlobalVariableHelpers.jl")
+include("TypeAliasHelpers.jl")
 include("ContainerHelpers.jl")
 include("SymbolTable.jl")
 include("Analysis.jl")
+include("RuleOptions.jl")
 include("Output.jl")
 include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
 include("CommentHelpers.jl")
 include("FloatingPointHelpers.jl")
 include("LineHelpers.jl")
+include("IndentationHelpers.jl")
 include("OrderingHelpers.jl")
 include("CharacterHelpers.jl")
 include("IterationHelpers.jl")
@@ -24,6 +27,7 @@ include("RedefinitionHelpers.jl")
 
 using .Analysis
 using .Output
+using .RuleOptions: parse_rule_arguments, rule_settings, create_check
 
 export main
 
@@ -35,6 +39,8 @@ function _parse_commandline(args::Vector{String})
             description = "Code checker for Julia programming language.",
             epilog = """
             If you '--enable' a list of rules, separate it from the list of input files with '--'.
+            An option of a rule is set with 'rule-id:option=value', as in
+            'line-length-limit:max_line_length=100'.
             """,
             add_version = true, version = project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
@@ -42,7 +48,8 @@ function _parse_commandline(args::Vector{String})
     printer_string = join(shorthand_ids, ", ")
     @add_arg_table! s begin
         "--enable"
-            help = "List of rules to check on the given files."
+            help = "List of rules to check on the given files. A rule can be followed " *
+                "by settings, as in rule-id:option=value."
             arg_type = String
             nargs = '+'
             dest_name = "rules"
@@ -72,6 +79,9 @@ function _parse_commandline(args::Vector{String})
     return parse_args(args, s)
 end
 
+"The settings of a rule that is enabled without any setting."
+const NO_SETTINGS = Dict{Symbol, String}()
+
 function @main(args::Vector{String})::Nothing
     if isempty(args)
         _parse_commandline(["-h"])
@@ -92,13 +102,21 @@ function @main(args::Vector{String})::Nothing
     violation_printer = select_violation_printer(arguments["output"])
     output_file_arg = parse_output_file_arg(violation_printer, arguments["outputfile"])
 
-    rules_arg = Set(arguments["rules"])
+    rule_arguments = parse_rule_arguments(arguments["rules"])
+    rules_arg = Set(keys(rule_arguments))
     available_checks = map(c -> c(), subtypes(Analysis.Check))
     intersect = setdiff(rules_arg, map(id, available_checks))
     if !isempty(intersect)
         throw("Unknown rules: $intersect")
     end
     checks_to_run = filter(c -> isempty(rules_arg) || id(c) in rules_arg, available_checks)
+    settings = Dict(
+        id(c) => rule_settings(typeof(c), get(rule_arguments, id(c), NO_SETTINGS))
+        for c in checks_to_run
+    )
+    # A check refuses a setting that is not good for it, which is to be known before the
+    # first file is read, and not after the first file has been processed.
+    foreach(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
     violations::Vector{Violation} = []
     for in_file::String in _get_files_to_analyze(arguments["infiles"])
         if !(isfile(in_file))
@@ -111,7 +129,8 @@ function @main(args::Vector{String})::Nothing
             sourcefile::SourceFile = SourceFile(; filename=in_file)
 
             # Reinstantiate Checks to clear any variables they might have
-            fresh_checks::Vector{Check} = map(type -> typeof(type)(), checks_to_run)
+            fresh_checks::Vector{Check} =
+                map(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
 
             new_violations = Analysis.run_analysis(sourcefile, fresh_checks;
                 print_ast=arguments["ast"],

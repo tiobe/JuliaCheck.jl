@@ -6,9 +6,10 @@ import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 import InteractiveUtils: subtypes
 
 export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, report_violation
-export Check, id, synopsis, severity, init
+export Check, id, synopsis, severity, init, options
 export GreenLeaf, find_greenleaf, kind, sourcetext
 export dfs_traversal, find_syntaxnode_at_position, source_location
+export known_types
 
 
 # Here to keep Properties importable as ..Properties by SymbolTable.
@@ -16,6 +17,7 @@ export dfs_traversal, find_syntaxnode_at_position, source_location
 # production code and tests.
 using ..Properties
 using ..SymbolTable
+using ..TypeAliasHelpers: known_type_names
 
 "The abstract base type for all checks."
 abstract type Check end
@@ -23,6 +25,23 @@ id(this::Check)::String = error("id() not implemented for this check")
 synopsis(this::Check)::String = error("synopsis() not implemented for this check")
 severity(this::Check)::Int = error("severity() not implemented for this check")
 init(this::Check, ctxt) = error("init() not implemented for this check")
+
+"""
+The options of a type of check: a `NamedTuple` with the name and the type of the value of
+each option, `(max_line_length=Int,)`. A check without options gives an empty one.
+
+A check that has options has a keyword constructor with a keyword for each of them, where
+the default is what the rule needs without any setting, so `Check()` is the check with the
+default of every option. `--enable rule-id:name=value` sets an option from the command line,
+see `RuleOptions`.
+
+The name of an option is the name of a keyword of the constructor and of the field of the
+check that holds it, and the type is the type of that field. The constructor refuses a value
+that the check cannot use, with an `ArgumentError`: the command line creates each check once
+before it reads the first file, which is how a wrong setting is reported at the start, and
+not for the first file that the check reaches.
+"""
+options(::Type{<:Check}) = NamedTuple()
 
 struct Violation
     check::Check
@@ -46,6 +65,9 @@ source_location(gl::GreenLeaf) = source_location(gl.sourcefile, gl.range.start)
 const NullableGreenLeaf = Union{GreenLeaf, Nothing}
 const NullableSyntaxNode = Union{SyntaxNode, Nothing}
 
+"The names of the types of a file, or nothing before they are collected."
+const NullableTypeNames = Union{Set{String}, Nothing}
+
 struct CheckRegistration
     predicate::Function # A predicate function that determines if the action applies to a SyntaxNode
     action::Function # The action to be performed on SyntaxNode when the predicate applies
@@ -57,10 +79,29 @@ struct AnalysisContext
     registrations::Vector{CheckRegistration} # Holds registrations of syntax node actions.
     violations::Vector{Violation}
     symboltable::SymbolTableStruct
+    # The names of the types of the file, filled the first time that a check asks for them.
+    known_type_names::Ref{NullableTypeNames}
 
     function AnalysisContext(node::SyntaxNode, greenLeaves::Vector{GreenLeaf})
-        return new(node, greenLeaves, CheckRegistration[], Violation[], SymbolTableStruct())
+        return new(
+            node, greenLeaves, CheckRegistration[], Violation[], SymbolTableStruct(),
+            Ref{NullableTypeNames}(nothing)
+        )
     end
+end
+
+"""
+The names that are known to be types in the file of `ctxt`, see `known_type_names`. The
+tree is walked the first time that a check asks, and the checks that analyse the file after
+that share the result.
+"""
+function known_types(ctxt::AnalysisContext)::Set{String}
+    known = ctxt.known_type_names[]
+    if isnothing(known)
+        known = known_type_names(ctxt.rootNode)
+        ctxt.known_type_names[] = known
+    end
+    return known
 end
 
 "Finds GreenLeaf containing given position."

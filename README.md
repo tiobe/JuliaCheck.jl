@@ -30,7 +30,9 @@ positional arguments:
 
 optional arguments:
   --enable RULES [RULES...]
-                        List of rules to check on the given files.
+                        List of rules to check on the given files. A rule
+                        can be followed by settings, as in
+                        rule-id:option=value.
   -v, --verbose         Print debugging information.
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
@@ -47,6 +49,12 @@ optional arguments:
 When providing a list of enabled rules, you must use `--` to separate that list from the list of files to be checked.
 
 If the `--enable` option is not provided, all rules are checked.
+
+A rule can have options. An option is set with `rule-id:option=value` in the list of rules, for example:
+```
+julia -m JuliaCheck --enable line-length-limit:max_line_length=100 module-name-casing -- file_to_check.jl
+```
+A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options. A rule that has no such option, a value of another type than the option's, or an option that is given twice is an error, which is reported before any file is checked. A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
 
 Example:
 ```
@@ -90,11 +98,13 @@ Follow the link of a rule to read it.
 |[`exclamation-mark-in-function-identifier-if-mutating`](docs/rules/exclamation-mark-in-function-identifier-if-mutating.md)|Only functions postfixed with an exclamation mark can mutate an argument|
 |[`function-arguments-lower-snake-case`](docs/rules/function-arguments-lower-snake-case.md)|Function arguments must be written in "lower_snake_case"|
 |[`function-identifiers-in-lower-snake-case`](docs/rules/function-identifiers-in-lower-snake-case.md)|Function name should be written in "lower_snake_case"|
+|[`functions-in-boolean-expressions`](docs/rules/functions-in-boolean-expressions.md)|Only one boolean operator is allowed if the expression calls one or more functions|
 |[`functions-mutate-only-zero-or-one-arguments`](docs/rules/functions-mutate-only-zero-or-one-arguments.md)|Functions should change only one or zero argument(s)|
 |[`global-non-const-variables-should-have-type-annotations`](docs/rules/global-non-const-variables-should-have-type-annotations.md)|Global non-const variables should have type annotations|
 |[`global-variables-upper-snake-case`](docs/rules/global-variables-upper-snake-case.md)|Casing of globals|
 |[`immutable-global-containers`](docs/rules/immutable-global-containers.md)|Global container variables should be immutable|
 |[`implement-unions-as-consts`](docs/rules/implement-unions-as-consts.md)|Implement Unions as const|
+|[`indentation-level-of-comments`](docs/rules/indentation-level-of-comments.md)|Indent comments like the surrounding code|
 |[`indentation-levels-are-four-spaces`](docs/rules/indentation-levels-are-four-spaces.md)|Indentation should be a multiple of four spaces|
 |[`indentation-of-modules`](docs/rules/indentation-of-modules.md)|Do not indent top level module body, do indent submodules|
 |[`infinite-while-loop`](docs/rules/infinite-while-loop.md)|Do not use while true|
