@@ -1,7 +1,8 @@
 module IndentationLevelOfComments
 
 using JuliaSyntax: SourceFile
-using ...IndentationHelpers: line_indentation, starts_line, ends_line, comment_line_numbers
+using ...IndentationHelpers: line_indentation, visual_column, starts_line, ends_line,
+    comment_line_numbers
 using ...LineHelpers: trimmed_line_range
 using ...Properties: is_root_node
 
@@ -85,9 +86,9 @@ end
 """
 Whether the comment `leaves[i]`, which is on a line of its own, goes on with the comment
 that ends the line before it: that line holds code followed by a comment, or is itself such
-a continuation, and the comment starts in the same column. A comment that takes several
-lines after code is written like that, aligned under its first line, and it is not indented
-like code.
+a continuation, and the comment starts in the same column, where a tab counts for four
+columns as it does in the indentation. A comment that takes several lines after code is
+written like that, aligned under its first line, and it is not indented like code.
 
 A comment after a closer is not the start of such a comment: `end # module Foo` labels the
 closer, and its `#` is where a level of indentation ends, as `end` and a space take four
@@ -97,14 +98,14 @@ checked like one.
 function _continues_trailing_comment(
     source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
 )::Bool
-    column = source_location(source, first(leaves[i].range))[2]
+    column = visual_column(source, first(leaves[i].range))
     while i > 2
         # A line break with the indentation of the comment, and the comment before it.
         line_break, previous = leaves[i - 1], leaves[i - 2]
         if kind(line_break) != K"NewlineWs" || kind(previous) != K"Comment"
             return false
         end
-        if source_location(source, first(previous.range))[2] != column
+        if visual_column(source, first(previous.range)) != column
             return false
         end
         if !starts_line(source, first(previous.range))

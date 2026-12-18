@@ -506,6 +506,36 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test only(violations(text)).msg == "Comment is indented 8 columns instead of 4."
     end
 
+    @testset "tabs count for four columns where a comment goes on under a comment" begin
+        # The `#` of `# A` is in column 11 when the tab takes four, and in column 8 when it
+        # takes one. The comment under it is aligned with ten spaces, with a tab and six
+        # spaces, and with two tabs and two spaces.
+        for alignment in (" "^10, "\t" * " "^6, "\t\t" * "  ")
+            text = code("function f()", "\tx = 1 # A", alignment * "# B", "end")
+            @test isempty(violations(text))
+        end
+        # It is not in the column that it has when a tab counts for one, or in another.
+        for alignment in (" "^7, " "^9, " "^11, "\t" * " "^3, "\t" * " "^5, "\t" * " "^7)
+            text = code("function f()", "\tx = 1 # A", alignment * "# B", "end")
+            @test reported(text) == [3]
+        end
+        # The chain goes on in the same column.
+        text = code("function f()", "\tx = 1 # A", "\t      # B", " "^10 * "# C", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "\tx = 1 # A", "\t      # B", " "^7 * "# C", "end")
+        @test reported(text) == [4]
+        # A tab after code counts for four columns too: the `#` of `# A` is in column 14.
+        text = code("function f()", "    x = 1\t# A", " "^13 * "# B", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "    x = 1\t# A", " "^9 * "# B", "end")
+        @test reported(text) == [3]
+        # Spaces only.
+        text = code("function f()", "    x = 1 # A", " "^10 * "# B", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "    x = 1 # A", " "^9 * "# B", "end")
+        @test reported(text) == [3]
+    end
+
     @testset "line terminators" begin
         text = code("function f()", "# c", "    # d", "    return 1", "end")
         for eol in ("\n", "\r\n")
