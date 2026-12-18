@@ -11,7 +11,7 @@ A line that holds only a comment follows the same indentation rules as a line of
 ## What is reported
 
 - A line that holds nothing but a comment, which is not indented like the code that follows it. The code that follows is the first line after the comment that is not empty and does not hold only a comment.
-- A comment in front of a line that starts with `end`, `else`, `elseif`, `catch`, `finally`, `)`, `]` or `}` may also be indented like the last line of code before the comment, or one level (four spaces) deeper than that line that starts with the closer. A comment in front of such a line can belong to the body that the line ends as well as to the line itself, and the second case makes a block that holds only a comment, or a comment after a statement of several lines, fine.
+- A comment in front of a line that starts with `end`, `else`, `elseif`, `catch`, `finally`, `)`, `]` or `}` may also be indented like the last line of code before the comment, or one level deeper than the line that starts with the closer (4 columns, see the option `body_indentation`). A comment in front of such a line can belong to the body that the line ends as well as to the line itself, and the second case makes a block that holds only a comment, or a comment after a statement of several lines, fine.
 - A comment at the end of the file, with no code after it, may be at the start of the line or be indented like the last line of code.
 - Every line of a comment between `#=` and `=#` is checked, except for the lines that are empty or hold only whitespace.
 - The report covers the text of the line, without its indentation, and gives the width of the indentation that was found and the width that is expected.
@@ -78,6 +78,10 @@ end
 
 - A comment after code on the same line is not reported, and neither is a comment between `#=` and `=#` that is followed by code on the line where it ends.
 - A comment of several lines after code is written with the next lines aligned under the first one, and it is not reported: a comment that starts in the same column as the comment after code on the line before it, or as a comment that continues it, goes on with that comment.
-- The indentation of the code is what counts, whatever its width is. The width of the indentation is the business of `indentation-levels-are-four-spaces`, which also reports a comment whose indentation is not a multiple of four, so such a comment can be reported by both rules.
+- The indentation of the code is what counts, whatever its width is. Only the body of a block that holds nothing but a comment is placed by a width, the option `body_indentation`. The width of the indentation is the business of `indentation-levels-are-four-spaces`, which also reports a comment whose indentation is not a multiple of four, so such a comment can be reported by both rules.
 - A tab counts for four spaces. Tabs are reported by `use-spaces-instead-of-tabs`.
 - Text that looks like a comment but is part of a string or a docstring is not a comment.
+
+## Options
+
+- `body_indentation` (default 4): the width in columns by which the body of a block is indented relative to the code that opens it. It decides where a comment goes in a block that holds nothing else, one level deeper than the closer. Set it for code that is indented by another width, as in `Check(body_indentation=2)`. The command line has no settings for rules, so the option can only be set where the check is created, for example in a test or by a program that runs the analysis; the check that the command line runs uses the default.

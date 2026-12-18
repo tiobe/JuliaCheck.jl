@@ -11,12 +11,13 @@ which is what the rule is about, is not changed by the indentation of the test i
     "The lines joined with a line break after each of them, as the text of a file."
     code(lines...) = join(lines, "\n") * "\n"
 
-    function violations(text)
+    "The violations in `text`, with the options of the check."
+    function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
     end
     "The numbers of the lines that are reported."
-    reported(text) = [v.linepos[1] for v in violations(text)]
+    reported(text; options...) = [v.linepos[1] for v in violations(text; options...)]
 
     @testset "the rule" begin
         @test Analysis.id(Check()) == "indentation-level-of-comments"
@@ -202,6 +203,33 @@ which is what the rule is about, is not changed by the indentation of the test i
             "    end",
             "end",
         )) == [3]
+    end
+
+    @testset "the option body_indentation" begin
+        # The body of a block that holds only a comment is `body_indentation` columns deeper
+        # than the closer: the default is 4, and the code may be indented by another width.
+        two = code("function f()", "  if a", "{}", "  end", "end")
+        comment(indentation) = " "^indentation * "# nothing to do"
+        text(indentation) = replace(two, "{}" => comment(indentation))
+        @test reported(text(2)) == []
+        @test reported(text(4); body_indentation=2) == []
+        @test reported(text(2); body_indentation=2) == []
+        @test reported(text(4)) == [3]
+        @test reported(text(6)) == []
+        @test reported(text(6); body_indentation=2) == [3]
+        @test reported(text(3); body_indentation=2) == [3]
+        # The other widths do not change.
+        full = code("function f()", "  x = 1", "  # c", "end")
+        @test reported(full; body_indentation=8) == []
+        before = code("function f()", "  # c", "  x = 1", "end")
+        @test reported(before; body_indentation=8) == []
+        shallow = code("function f()", "# c", "  x = 1", "end")
+        @test reported(shallow; body_indentation=8) == [2]
+        # The default, and what is not a width.
+        @test Check().body_indentation == 4
+        @test Check(body_indentation=2).body_indentation == 2
+        @test_throws ArgumentError Check(body_indentation=0)
+        @test_throws ArgumentError Check(body_indentation=-4)
     end
 
     @testset "a comment after a statement that takes several lines" begin

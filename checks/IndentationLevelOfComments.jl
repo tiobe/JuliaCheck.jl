@@ -15,13 +15,29 @@ the line itself, see `_accepted_indentations`.
 """
 const CLOSERS = KSet"end else elseif catch finally ) ] }"
 
-"The indentation of the body of a block, relative to the code that opened it."
-const BODY_INDENTATION = 4
+"The default of the option `body_indentation`: four columns, as in the other rules."
+const DEFAULT_BODY_INDENTATION = 4
 
 "The tokens that hold no code: whitespace, line breaks with the indentation, and comments."
 const TRIVIA = KSet"Whitespace NewlineWs Comment"
 
-struct Check<:Analysis.Check end
+"""
+The check has one option, `body_indentation`: the width in columns by which the body of a
+block is indented relative to the code that opens it, which is where a comment goes in a
+block that holds nothing else. It is the width of one level of indentation of the code,
+so it is to be set for code that is not indented by four spaces, as in
+`Check(body_indentation=2)`.
+"""
+struct Check<:Analysis.Check
+    body_indentation::Int
+
+    function Check(; body_indentation::Int=DEFAULT_BODY_INDENTATION)
+        if body_indentation < 1
+            throw(ArgumentError("body_indentation must be 1 or more: $body_indentation"))
+        end
+        return new(body_indentation)
+    end
+end
 Analysis.id(::Check) = "indentation-level-of-comments"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Indent comments like the surrounding code"
@@ -53,7 +69,7 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
         if _continues_trailing_comment(source, leaves, i)
             continue
         end
-        accepted = _accepted_indentations(source, leaves, i)
+        accepted = _accepted_indentations(this, source, leaves, i)
         for line_nr in comment_line_numbers(source, leaf.range)
             found = line_indentation(source, line_nr)
             if found ∉ accepted
@@ -100,11 +116,12 @@ The comment belongs to the code that follows it, so it is indented like the firs
 it that holds code. If that line starts with a closer, the comment may also be at the end
 of the body that the closer ends, which is indented like the last line of code before the
 comment or, if the last line of code is part of a longer statement or the body holds
-nothing but comments, one level deeper than the closer. A comment with no code after it,
-at the end of a file, may be at the start of the line, or indented like the code before it.
+nothing but comments, one level deeper than the closer, as the option `body_indentation`
+says. A comment with no code after it, at the end of a file, may be at the start of the
+line, or indented like the code before it.
 """
 function _accepted_indentations(
-    source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
+    this::Check, source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
 )::Vector{Int}
     next_index = findnext(leaf -> kind(leaf) ∉ TRIVIA, leaves, i + 1)
     accepted = Int[]
@@ -115,7 +132,7 @@ function _accepted_indentations(
             line_indentation(source, _line_of(source, first(leaves[next_index].range)))
         push!(accepted, next_indentation)
         if kind(leaves[next_index]) ∈ CLOSERS
-            push!(accepted, next_indentation + BODY_INDENTATION)
+            push!(accepted, next_indentation + this.body_indentation)
         end
     end
     if isnothing(next_index) || kind(leaves[next_index]) ∈ CLOSERS
