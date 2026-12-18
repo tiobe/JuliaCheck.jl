@@ -90,6 +90,7 @@ Follow the link of a rule to read it.
 |[`exclamation-mark-in-function-identifier-if-mutating`](docs/rules/exclamation-mark-in-function-identifier-if-mutating.md)|Only functions postfixed with an exclamation mark can mutate an argument|
 |[`function-arguments-lower-snake-case`](docs/rules/function-arguments-lower-snake-case.md)|Function arguments must be written in "lower_snake_case"|
 |[`function-identifiers-in-lower-snake-case`](docs/rules/function-identifiers-in-lower-snake-case.md)|Function name should be written in "lower_snake_case"|
+|[`functions-in-boolean-expressions`](docs/rules/functions-in-boolean-expressions.md)|Only one boolean operator is allowed if the expression calls one or more functions|
 |[`functions-mutate-only-zero-or-one-arguments`](docs/rules/functions-mutate-only-zero-or-one-arguments.md)|Functions should change only one or zero argument(s)|
 |[`global-non-const-variables-should-have-type-annotations`](docs/rules/global-non-const-variables-should-have-type-annotations.md)|Global non-const variables should have type annotations|
 |[`global-variables-upper-snake-case`](docs/rules/global-variables-upper-snake-case.md)|Casing of globals|
