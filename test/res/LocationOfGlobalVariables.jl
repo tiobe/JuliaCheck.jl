@@ -97,4 +97,15 @@ module TypeAliasStylePackage
 
 end # module TypeAliasStylePackage
 
+# `global const` and `const global` are one declaration: it is reported once, and not once
+# for each of its two nodes.
+module GlobalKeywordStylePackage
+
+    struct Marker end
+
+    global const LIMIT = 20  # Bad: reported once
+    const global OTHER_LIMIT = 30  # Bad: reported once
+
+end # module GlobalKeywordStylePackage
+
 end # module module_include_location

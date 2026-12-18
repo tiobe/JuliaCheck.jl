@@ -25,6 +25,11 @@ function _check(
         this::Check, ctxt::AnalysisContext, glob_decl::SyntaxNode, known::Set{String}
     )::Nothing
     @assert is_global_decl(glob_decl) "Expected a global declaration node, got $(kind(glob_decl))"
+    if _is_part_of_declaration(glob_decl)
+        # `global const A = 1` and `const global A = 1` have two nodes that match, and the
+        # outer one is the declaration that is checked.
+        return nothing
+    end
     toplevel = glob_decl.parent
     if !is_mod_toplevel(toplevel)
         # If the global declaration is not at the top level of a module, we
@@ -53,6 +58,15 @@ function _check(
         report_violation(ctxt, this, glob_decl, synopsis(this))
     end
     return nothing
+end
+
+"Whether `node` is the `const` of `global const`, or the `global` of `const global`."
+function _is_part_of_declaration(node::SyntaxNode)::Bool
+    parent = node.parent
+    if isnothing(parent)
+        return false
+    end
+    return kind(node) in KSet"global const" && kind(parent) in KSet"global const"
 end
 
 """

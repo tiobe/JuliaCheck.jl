@@ -55,3 +55,15 @@ LocationOfGlobalVariables.jl(95, 5):
 Global variables should be placed at the top of a module or file.
 Rule: location-of-global-variables. Severity: 7
 
+LocationOfGlobalVariables.jl(106, 5):
+    global const LIMIT = 20  # Bad: reported once
+#   └─────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(107, 5):
+    const global OTHER_LIMIT = 30  # Bad: reported once
+#   └───────────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
