@@ -6,7 +6,7 @@ which is what the rule is about, is not changed by the indentation of the test i
 @testitem "IndentationLevelOfComments.jl" begin
     using .JuliaCheck.Analysis
     using JuliaSyntax: SourceFile
-    using .JuliaCheck.Analysis.IndentationLevelOfComments: Check
+    using .JuliaCheck.Analysis.IndentationLevelOfComments: Check, BLOCK_KEYWORDS, CLOSERS
 
     "The lines joined with a line break after each of them, as the text of a file."
     code(lines...) = join(lines, "\n") * "\n"
@@ -362,6 +362,14 @@ which is what the rule is about, is not changed by the indentation of the test i
         # The same with the other closers.
         text = code("if a", "    x = 1", "else # trailing", "     # c", "    y = 2", "end")
         @test reported(text) == [4]
+        # A `catch` that has no variable is followed by a leaf without text, then the
+        # comment.
+        text = code("try", "    x = 1", "catch # trailing", "      # c", "    y = 2", "end")
+        @test reported(text) == [4]
+        text = code(
+            "try", "    x = 1", "catch e # trailing", "        # c", "    y = 2", "end",
+        )
+        @test reported(text) == [4]
         text = code("f(", "    1", ") # trailing", "  # c", "y = 2")
         @test reported(text) == [4]
         text = code("x = [", "    1", "] # trailing", "  # c", "y = 2")
@@ -384,8 +392,9 @@ which is what the rule is about, is not changed by the indentation of the test i
         # A comment that is indented like the code that follows is fine, as it is anyway.
         text = code("function f()", "    x = 1", "end # trailing", "# c")
         @test isempty(violations(text))
-        # The line of the comment has to start with the closer. A closer that ends a call
-        # is part of code that goes on, and the comment under its comment goes on with it.
+        # The line of the comment has to start with a closer, or its code has to end with a
+        # keyword that ends a block. A bracket that ends a call is part of code that goes
+        # on, and the comment under its comment goes on with it.
         text = code(
             "function f()",
             "    x = foo(1)  # A comment",
@@ -410,9 +419,155 @@ which is what the rule is about, is not changed by the indentation of the test i
             "y = 3",
         )
         @test isempty(violations(text))
+        # A word that is a closer is not one where it is not a keyword.
+        for last in ("a[end]", "a[1:end]", ":end", "a.end", "\"end\"", "@end")
+            text = code(
+                "function f(a)",
+                "    x = $last  # A comment",
+                "    " * " "^length("x = $last  ") * "# that goes on",
+                "    return x",
+                "end",
+            )
+            @test isempty(violations(text))
+        end
         # Nothing but a comment follows a closer, it is a label whatever is under it.
         text = code("begin", "    x = 1", "end # a", "    # b", "    # c")
         @test reported(text) == [4, 5]
+    end
+
+    @testset "a comment after code that ends with a keyword of a block is a label" begin
+        # The `end` is not at the start of the line, and the comment labels it as well. The
+        # comment under it is in the column of the `#`, which is not a continuation.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a",
+            "        x = 1; end # trailing",
+            "                   # aligned",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [5]
+        text = code(
+            "function f(a)",
+            "    map(a) do y",
+            "        y + 1 end # trailing",
+            "                  # aligned",
+            "    return a",
+            "end",
+        )
+        @test reported(text) == [4]
+        # The comments that go on under it are not continuations either.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a",
+            "        x = 1; end # trailing",
+            "                   # aligned",
+            "                   # and another",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [5, 6]
+        # The other keywords of a block.
+        for (opening, keyword) in (
+            ("if a; x = 1 ", "else"), ("try; x = 1 ", "catch"), ("try; x = 1 ", "finally"),
+        )
+            text = code(
+                "function f(a)",
+                "    " * opening * keyword * " # trailing",
+                " "^(length(opening) + length(keyword) + 5) * "# aligned",
+                "        y = 2",
+                "    end",
+                "end",
+            )
+            @test reported(text) == [3]
+        end
+        # A comment that is indented like the code is fine, as it is anyway.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a",
+            "        x = 1; end # trailing",
+            "    # c",
+            "    return x",
+            "end",
+        )
+        @test isempty(violations(text))
+        # With tabs, a tab counts for four columns.
+        text = code(
+            "function f(a)",
+            "\tif a",
+            "\t\tx = 1; end # trailing",
+            " "^19 * "# aligned",
+            "end",
+        )
+        @test reported(text) == [4]
+        # The block keywords are some of the closers, the others are the brackets.
+        @test all(keyword -> keyword in CLOSERS, BLOCK_KEYWORDS)
+        @test length(CLOSERS) == length(BLOCK_KEYWORDS) + 3
+    end
+
+    @testset "a construct that is complete on its line has no end to label" begin
+        # The comment under the comment after such a line goes on with it, as after any
+        # code. The lines of the file, with the second comment aligned under the
+        # `# A comment` of `line`.
+        function aligned(head, line, tail=())
+            column = first(findfirst("# A comment", line))
+            return code(head..., line, " "^(column - 1) * "# that goes on", tail...)
+        end
+        for line in (
+            "abstract type Foo end # A comment",
+            "struct Empty end # A comment",
+            "mutable struct Empty end # A comment",
+            "function f end # A comment",
+            "function foo() end # A comment",
+            "module M end # A comment",
+        )
+            @test isempty(violations(aligned((), line)))
+        end
+        for line in (
+            "    if a return end # A comment",
+            "    if a x = 1 end # A comment",
+            "    x = begin 1 end # A comment",
+            "    map(a) do y y end # A comment",
+            "    while a break end # A comment",
+            "    for i in a continue end # A comment",
+        )
+            text = aligned(("function f(a)",), line, ("    return a", "end"))
+            @test isempty(violations(text))
+        end
+        # A block that is complete on the line, in a call that takes several lines.
+        text = aligned(
+            ("function f(a)", "    map(a,"), "        a) do y y end # A comment",
+            ("    return a", "end"),
+        )
+        @test isempty(violations(text))
+        # With a tab: the `if` and its `end` are on the same line.
+        text = code(
+            "function f(a)",
+            "\tif a return end # A comment",
+            " "^20 * "# that goes on",
+            "\treturn a",
+            "end",
+        )
+        @test isempty(violations(text))
+        # The same keyword ends a block that starts on an earlier line: it is a label.
+        for (head, line, tail) in (
+            (("function f(a)", "    x = begin"), "        1 end # A comment",
+                ("    return x", "end")),
+            (("struct S", "    x::Int"), "    y::Int end # A comment", ()),
+            (("function f(a)", "    let b = a"), "        b + 1 end # A comment",
+                ("    return a", "end")),
+            (("function f(a)", "    try", "        f(a)", "    catch"),
+                "        nothing end # A comment", ("    return a", "end")),
+            (("function f(a)", "    if a"), "        if a return end; end # A comment",
+                ("    return 1", "end")),
+            (("function f(a)", "    if a", "        if a return end"),
+                "    end # A comment", ("    return 1", "end")),
+        )
+            @test length(violations(aligned(head, line, tail))) == 1
+        end
     end
 
     @testset "a comment with no code after it" begin
@@ -505,6 +660,36 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test isempty(violations(code("function f()", "    # c", "\treturn 1", "end")))
         text = code("function f()", "\t\t# c", "    return 1", "end")
         @test only(violations(text)).msg == "Comment is indented 8 columns instead of 4."
+    end
+
+    @testset "tabs count for four columns where a comment goes on under a comment" begin
+        # The `#` of `# A` is in column 11 when the tab takes four, and in column 8 when it
+        # takes one. The comment under it is aligned with ten spaces, with a tab and six
+        # spaces, and with two tabs and two spaces.
+        for alignment in (" "^10, "\t" * " "^6, "\t\t" * "  ")
+            text = code("function f()", "\tx = 1 # A", alignment * "# B", "end")
+            @test isempty(violations(text))
+        end
+        # It is not in the column that it has when a tab counts for one, or in another.
+        for alignment in (" "^7, " "^9, " "^11, "\t" * " "^3, "\t" * " "^5, "\t" * " "^7)
+            text = code("function f()", "\tx = 1 # A", alignment * "# B", "end")
+            @test reported(text) == [3]
+        end
+        # The chain goes on in the same column.
+        text = code("function f()", "\tx = 1 # A", "\t      # B", " "^10 * "# C", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "\tx = 1 # A", "\t      # B", " "^7 * "# C", "end")
+        @test reported(text) == [4]
+        # A tab after code counts for four columns too: the `#` of `# A` is in column 14.
+        text = code("function f()", "    x = 1\t# A", " "^13 * "# B", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "    x = 1\t# A", " "^9 * "# B", "end")
+        @test reported(text) == [3]
+        # Spaces only.
+        text = code("function f()", "    x = 1 # A", " "^10 * "# B", "end")
+        @test isempty(violations(text))
+        text = code("function f()", "    x = 1 # A", " "^9 * "# B", "end")
+        @test reported(text) == [3]
     end
 
     @testset "line terminators" begin

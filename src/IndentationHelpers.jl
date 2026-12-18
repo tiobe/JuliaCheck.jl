@@ -3,7 +3,8 @@ module IndentationHelpers
 using JuliaSyntax: SourceFile, source_location
 using ..LineHelpers: is_blank_line
 
-export indentation_width, line_indentation, starts_line, ends_line, comment_line_numbers
+export indentation_width, line_indentation, visual_column, starts_line, ends_line,
+    comment_line_numbers
 
 "The number of columns that a tab counts for, as in `indentation-levels-are-four-spaces`."
 const TAB_WIDTH = 4
@@ -33,6 +34,25 @@ The width in columns of the indentation of line `line_nr` of `source`, see
 function line_indentation(source::SourceFile, line_nr::Int)::Int
     first_byte = source.line_starts[line_nr]
     return indentation_width(SubString(source.code, first_byte))
+end
+
+"""
+The column, counting from 1, of the character that starts at byte `byte` of `source`, where
+a tab counts for `TAB_WIDTH` columns wherever it is, as in `indentation_width`, and any
+other character for one. It is a flat width, not the column that an editor shows: a tab
+does not go on to the next tab stop, so after code a tab can take fewer columns than
+`TAB_WIDTH` in the editor, and two comments that look aligned there can be in other
+columns here. `source_location` counts a tab for one column, so a comment that follows
+code that is indented with tabs is in another column than it looks.
+"""
+function visual_column(source::SourceFile, byte::Int)::Int
+    line_nr = source_location(source, byte)[1]
+    first_byte = source.line_starts[line_nr]
+    column = 1
+    for char in SubString(source.code, first_byte, prevind(source.code, byte))
+        column += char == '\t' ? TAB_WIDTH : 1
+    end
+    return column
 end
 
 "Whether `char` is a space or a tab: the whitespace that indentation is made of."

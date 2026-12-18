@@ -22,6 +22,32 @@ using TestItems: @testitem
     @test indentation_width("    ") == 4
 end
 
+@testitem "Column of a character" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: IndentationHelpers
+    using .IndentationHelpers: visual_column
+
+    text = "ab\n\tx = 1 # c\r\n  é # d\n\t\t#\nx\t# e\n  \t# f"
+    source = SourceFile(text)
+    "The column of the first `#` that is followed by `letter`."
+    column(letter) = visual_column(source, first(findfirst("# $letter", text)))
+
+    # The first character of a line is in column 1, and then each character takes one.
+    @test visual_column(source, 1) == 1
+    @test visual_column(source, 2) == 2
+    @test visual_column(source, first(findfirst("x = 1", text))) == 5
+    # A tab counts for four columns, at the start of a line and after code.
+    @test column('c') == 11
+    @test column('e') == 6
+    @test visual_column(source, first(findfirst("#\nx", text))) == 9
+    @test column('f') == 7
+    # A character that takes more than one byte counts for one.
+    @test column('d') == 5
+    # The start of the line after a line break of either kind.
+    @test visual_column(source, first(findfirst("\tx", text))) == 1
+    @test visual_column(source, first(findfirst("  é", text))) == 1
+end
+
 @testitem "Indentation of a line" begin
     using JuliaSyntax: SourceFile
     using JuliaCheck: IndentationHelpers
