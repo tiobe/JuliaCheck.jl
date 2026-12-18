@@ -47,7 +47,10 @@ struct Violation
     check::Check
     sourcefile::SourceFile
     linepos::Tuple{Int, Int} # The line and column of the violation
-    bufferrange::UnitRange{Integer} # The character range in the source code
+    # The byte range in the source code. It ends on the last byte of the text, as the range of
+    # a syntax node does, or on the first byte of the last character, as the range of a green
+    # leaf does, which is the same unless that character takes more than one byte.
+    bufferrange::UnitRange{Integer}
     msg::String
 end
 
