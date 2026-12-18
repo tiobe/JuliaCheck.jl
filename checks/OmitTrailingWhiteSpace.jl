@@ -14,13 +14,15 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
+"""
+Report each run of spaces that is followed by a line terminator, `\\n` or `\\r\\n`. The range
+is the spaces alone, without the terminator. They are ASCII, one byte each, so the range
+ends on the last space and its end needs no care for multi-byte characters. The line and
+the column, in characters, are computed from the start of the range.
+"""
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    code = node.source.code
-    for m in eachmatch(r"( +)\r?\n", code)
-        line::Int = count("\n", code[1:m.offset]) + 1
-        col::Int = m.offset - something(findprev('\n', code, m.offset), 1) + 1
-        bufferrange = m.offset:m.offset + length(m.captures[1])
-        report_violation(ctxt, this, (line, col), bufferrange, synopsis(this))
+    for m in eachmatch(r" +(?=\r?\n)", node.source.code)
+        report_violation(ctxt, this, m.offset:m.offset + ncodeunits(m.match) - 1, synopsis(this))
     end
     return nothing
 end
