@@ -11,6 +11,7 @@ A `Union` type that is repeated in several places has to be changed in all of th
 ## What is reported
 
 - A `Union{...}` anywhere except as the value of a `const` declaration, for example in a field, a function argument or a return type.
+- The value of a `const` can have `where` clauses, `const Optional = Union{T, Nothing} where T`, and the keyword `global` before or after `const`: it is a named union all the same, and it is not reported.
 
 ## Examples
 
