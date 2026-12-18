@@ -2,40 +2,95 @@ module RuleOptions
 
 using ..Analysis: Check, id, options
 
-export parse_rule_arguments, rule_settings, create_check
+export parse_rule_arguments, parse_option_arguments, merge_settings, rule_settings,
+    create_check
 
 """
 Split the arguments of `--enable`, `rule-id` or `rule-id:name=value`, into the settings of
-each rule. The settings are not checked against the options of the rule, see
-`rule_settings`. A rule that is given more than once gets all its settings, and a rule that
-is given without a setting has an empty one.
+each rule. More than one setting of a rule can be in an argument, separated by commas,
+`rule-id:name=value,other=value`, so a value cannot have a comma in it. The settings are not
+checked against the options of the rule, see `rule_settings`. A rule that is given more than
+once gets all its settings, and a rule that is given without a setting has an empty one,
+unless `require_settings` says that it is an error.
 """
 function parse_rule_arguments(
-        arguments::AbstractVector{<:AbstractString}
+        arguments::AbstractVector{<:AbstractString}; require_settings::Bool=false
     )::Dict{String, Dict{Symbol, String}}
     parsed = Dict{String, Dict{Symbol, String}}()
     for argument in arguments
         colon = findfirst(':', argument)
-        if isnothing(colon)
+        if isnothing(colon) && !require_settings
             get!(parsed, String(argument), Dict{Symbol, String}())
             continue
+        elseif isnothing(colon) || colon == 1
+            throw(_malformed(argument, require_settings))
         end
-        rule = argument[1:prevind(argument, colon)]
-        setting = argument[nextind(argument, colon):end]
-        equals = findfirst('=', setting)
-        if isempty(rule) || isnothing(equals) || equals == 1
-            throw(ArgumentError(
-                "'$argument' is not a rule or a setting of a rule: use rule-id or " *
-                "rule-id:option=value."))
+        rule = String(argument[1:prevind(argument, colon)])
+        settings = get!(parsed, rule, Dict{Symbol, String}())
+        for setting in split(argument[nextind(argument, colon):end], ',')
+            equals = findfirst('=', setting)
+            if isnothing(equals) || equals == 1
+                throw(_malformed(argument, require_settings))
+            end
+            name = Symbol(setting[1:prevind(setting, equals)])
+            text = String(setting[nextind(setting, equals):end])
+            _add_setting!(settings, rule, name, text)
         end
-        name = Symbol(setting[1:prevind(setting, equals)])
-        settings = get!(parsed, String(rule), Dict{Symbol, String}())
-        if haskey(settings, name)
-            throw(ArgumentError("Option '$name' of rule '$rule' is given more than once."))
-        end
-        settings[name] = setting[nextind(setting, equals):end]
     end
     return parsed
+end
+
+"""
+Split the arguments of `--option`, `rule-id:name=value`, like `parse_rule_arguments`, but
+each of them has to give at least one setting: `--option` sets an option, it does not
+enable a rule.
+"""
+function parse_option_arguments(
+        arguments::AbstractVector{<:AbstractString}
+    )::Dict{String, Dict{Symbol, String}}
+    return parse_rule_arguments(arguments; require_settings=true)
+end
+
+"""
+The settings of `enabled`, from the rules of `--enable`, and of `extra`, from `--option`, as
+one for each rule. An option that is given twice is an error, in one of them or in both. If
+there are rules in `enabled`, they are the rules that run, and it is an error to set an
+option of another rule; if there are none, every rule runs, so any rule can have settings.
+"""
+function merge_settings(
+        enabled::AbstractDict{String, Dict{Symbol, String}},
+        extra::AbstractDict{String, Dict{Symbol, String}}
+    )::Dict{String, Dict{Symbol, String}}
+    merged = Dict{String, Dict{Symbol, String}}(rule => copy(s) for (rule, s) in enabled)
+    for (rule, settings) in extra
+        if !isempty(enabled) && !haskey(enabled, rule)
+            throw(ArgumentError(
+                "Rule '$rule' has settings with --option, but it is not in the list of " *
+                "--enable."))
+        end
+        target = get!(merged, rule, Dict{Symbol, String}())
+        for (name, text) in settings
+            _add_setting!(target, rule, name, text)
+        end
+    end
+    return merged
+end
+
+function _add_setting!(
+        settings::Dict{Symbol, String}, rule::AbstractString, name::Symbol, text::String
+    )::Nothing
+    if haskey(settings, name)
+        throw(ArgumentError("Option '$name' of rule '$rule' is given more than once."))
+    end
+    settings[name] = text
+    return nothing
+end
+
+function _malformed(argument::AbstractString, require_settings::Bool)::ArgumentError
+    use = require_settings ? "rule-id:option=value[,option=value...]" :
+        "rule-id or rule-id:option=value[,option=value...]"
+    kind = require_settings ? "a setting of a rule" : "a rule or a setting of a rule"
+    return ArgumentError("'$argument' is not $kind: use $use.")
 end
 
 """
