@@ -24,6 +24,24 @@ const E_VERO = true
 const AnyTree = Union{SyntaxNode, GreenNode}
 const MyTuple = Tuple{SyntaxNode, GreenNode}
 
+# RM-39311: so is a type alias with `where` clauses, and the name of a type that is known: a type
+# of Base, a type that the file declares (`Holder`, below), and another alias.
+const OptionalValue = Union{Float64, Nothing} where T
+const Vectors = Vector{T} where T
+const Scalar = Float64
+const QualifiedScalar = Base.Float64
+const HolderAlias = Holder
+const ScalarAlias = Scalar
+const Qualified = Base.Dict{String, Int}
+
+# A parameterized type is not documented whatever the names are, as it was before RM-39311.
+const FIRST_UNION, SECOND_UNION = Union{Int64, Missing}
+const (FIRST_PAIR, SECOND_PAIR) = Union{Int64, Missing}
+
+# Bad: what is not known to be a type is a constant, and has to be documented
+const NOT_A_TYPE = other_name
+const COMPUTED_TYPE = typeof(1)
+
 # No docstring needed for a `const` field of a struct: it is not a constant of the program.
 mutable struct Holder
     const bits::Vector{UInt64}
