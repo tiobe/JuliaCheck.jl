@@ -315,6 +315,39 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test isempty(violations(text))
     end
 
+    @testset "a blank line ends the chain of comments under a comment after code" begin
+        # A blank line in the middle of the chain ends it: the comment after the blank line
+        # is not a continuation, and the comments aligned under that one are not either.
+        text = code("x = 1  # a", "       # b", "", "       # c", "       # d", "y = 2")
+        @test reported(text) == [4, 5]
+        # The comment before the blank line is still a continuation.
+        text = code("x = 1  # a", "       # b", "       # c", "", "# d", "y = 2")
+        @test isempty(violations(text))
+        # A blank line right after the comment that starts the chain.
+        text = code("x = 1  # a", "", "       # b", "y = 2")
+        @test reported(text) == [3]
+        # Whitespace on the line that is blank does not matter.
+        text = code("x = 1  # a", "       # b", "    ", "       # c", "y = 2")
+        @test reported(text) == [4]
+    end
+
+    @testset "a comment between #= and =# after code starts a chain too" begin
+        # The comment under it is aligned with the start of the comment, `#=`.
+        text = code("x = 1  #= a =#", "       # b", "       # c", "y = 2")
+        @test isempty(violations(text))
+        # A comment that takes more than one line: the next line is aligned with its start.
+        text = code("x = 1  #= a", "   more =#", "       # b", "y = 2")
+        @test isempty(violations(text))
+        # The comment is followed by code on the next line, as in an argument list.
+        text = code("x = foo(1,  #= a =#", "            # b", "    2)")
+        @test isempty(violations(text))
+        # In another column, or after a blank line, it is not a continuation.
+        text = code("x = 1  #= a =#", "     # b", "y = 2")
+        @test reported(text) == [2]
+        text = code("x = 1  #= a =#", "       # b", "", "       # c", "y = 2")
+        @test reported(text) == [4]
+    end
+
     @testset "a comment after a closer is a label, and nothing goes on under it" begin
         # `end` and a space take four columns, so a comment under the comment of `end` is
         # where a comment indented by a level is. It is not a continuation.
@@ -480,6 +513,42 @@ which is what the rule is about, is not changed by the indentation of the test i
             @test [v.linepos for v in violations(crlf)] == [(2, 1)]
             violation = only(violations(crlf))
             @test crlf[violation.bufferrange] == "# c"
+        end
+        # Every line of a comment between `#=` and `=#` is checked, with either terminator,
+        # and the range of the violation is the text of the line, without the terminator.
+        text = code(
+            "function f()",
+            "    #= first",
+            "  second",
+            "",
+            "        third",
+            "    =#",
+            "    return 1",
+            "end",
+        )
+        for eol in ("\n", "\r\n")
+            crlf = replace(text, "\n" => eol)
+            @test reported(crlf) == [3, 5]
+            @test [crlf[v.bufferrange] for v in violations(crlf)] == ["second", "third"]
+            @test [v.msg for v in violations(crlf)] == [
+                "Comment is indented 2 columns instead of 4.",
+                "Comment is indented 8 columns instead of 4.",
+            ]
+        end
+        # A file that has both of them.
+        mixed = join(
+            ["function f()\n", "    #= first\r\n", "  second\n", "   third\r\n", "    =#\n",
+             "    return 1\n", "end\n"],
+        )
+        @test reported(mixed) == [3, 4]
+        # The comments that go on under a comment after code, and the one after a closer.
+        chain = code("x = 1  # a", "       # b", "       # c", "y = 2")
+        label = code("function f()", "    x = 1", "end # trailing", "    # c")
+        blank = code("x = 1  # a", "       # b", "", "       # c", "y = 2")
+        for eol in ("\n", "\r\n")
+            @test isempty(violations(replace(chain, "\n" => eol)))
+            @test reported(replace(label, "\n" => eol)) == [4]
+            @test reported(replace(blank, "\n" => eol)) == [4]
         end
         # The last line may lack a line terminator.
         @test reported("x = foo(1,\n    2)\n  # c") == [3]
