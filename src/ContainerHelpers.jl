@@ -1,6 +1,7 @@
 module ContainerHelpers
 
 using JuliaSyntax: SyntaxNode, children, is_dotted, kind, numchildren, @K_str, @KSet_str
+using ..TypeAliasHelpers: BASE_TYPE_NAMES
 
 export container_with_contents
 
@@ -9,32 +10,6 @@ const NullableString = Union{String, Nothing}
 
 "A kind of container, or nothing."
 const NullableKind = Union{Symbol, Nothing}
-
-"""
-The names of the types of `Core` and `Base` that are used as the element type of an array,
-as in `Int[1, 2]` and `Function[sin, cos]`. A name in front of brackets can also be a
-variable that is indexed, `table[1]`, even when it is written like a type, as
-`Workqueues[i]` in Julia's own `task.jl`, and the code does not tell the two apart. So only
-this list is known, and a type that the program defines, `Point[...]`, is not. A type with
-parameters, as in `Vector{Int}[[1]]`, cannot be indexed, and is always an array.
-"""
-const ARRAY_ELEMENT_TYPES = (
-    # Numbers
-    "Number", "Real", "Integer", "Signed", "Unsigned", "AbstractFloat", "Bool", "Int",
-    "Int8", "Int16", "Int32", "Int64", "Int128", "UInt", "UInt8", "UInt16", "UInt32",
-    "UInt64", "UInt128", "Float16", "Float32", "Float64", "BigInt", "BigFloat", "Rational",
-    "Complex", "ComplexF16", "ComplexF32", "ComplexF64",
-    # The types of C
-    "Cchar", "Cuchar", "Cshort", "Cushort", "Cint", "Cuint", "Clong", "Culong", "Clonglong",
-    "Culonglong", "Cfloat", "Cdouble", "Csize_t", "Cssize_t",
-    # Text
-    "Char", "String", "Symbol", "AbstractChar", "AbstractString", "SubString", "Regex",
-    # Other types that are used as the type of an element
-    "Any", "Nothing", "Missing", "Function", "Type", "DataType", "Module", "Expr", "Tuple",
-    "NamedTuple", "Pair", "Vector", "Matrix", "Array", "AbstractArray", "AbstractVector",
-    "Dict", "AbstractDict", "Set", "AbstractSet", "UnitRange", "StepRange", "Cmd", "IO",
-    "Task", "Exception", "VersionNumber",
-)
 
 "The constructors of a dictionary that take the entries as arguments."
 const DICTIONARY_CONSTRUCTORS = ("Dict", "IdDict", "OrderedDict", "LittleDict")
@@ -74,13 +49,18 @@ function _has_elements(nodes::Vector{SyntaxNode})::Bool
     return any(node -> kind(node) != K"...", nodes)
 end
 
-"Whether the `ref` `node` is an array written with the type of its elements, with elements."
+"""
+Whether the `ref` `node` is an array written with the type of its elements, with elements.
+A type with parameters, as in `Vector{Int}[[1]]`, cannot be indexed, and is always an array.
+The name of a type in front of the brackets is also one that can be indexed, `table[1]`, so
+only the names of `BASE_TYPE_NAMES` are known, and not a type that the program defines.
+"""
 function _is_array_with_type(node::SyntaxNode)::Bool
     nodes = children(node)
     type_node = first(nodes)
     elements = nodes[2:end]
     is_type = kind(type_node) == K"curly" ||
-        (kind(type_node) == K"Identifier" && string(type_node) in ARRAY_ELEMENT_TYPES)
+        (kind(type_node) == K"Identifier" && string(type_node) in BASE_TYPE_NAMES)
     return is_type && _has_elements(elements)
 end
 
