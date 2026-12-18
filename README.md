@@ -30,7 +30,9 @@ positional arguments:
 
 optional arguments:
   --enable RULES [RULES...]
-                        List of rules to check on the given files.
+                        List of rules to check on the given files. A rule
+                        can be followed by settings, as in
+                        rule-id:option=value.
   -v, --verbose         Print debugging information.
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
@@ -47,6 +49,12 @@ optional arguments:
 When providing a list of enabled rules, you must use `--` to separate that list from the list of files to be checked.
 
 If the `--enable` option is not provided, all rules are checked.
+
+A rule can have options. An option is set with `rule-id:option=value` in the list of rules, for example:
+```
+julia -m JuliaCheck --enable line-length-limit:max_line_length=100 module-name-casing -- file_to_check.jl
+```
+A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options. A rule that has no such option, a value of another type than the option's, or an option that is given twice is an error, which is reported before any file is checked.
 
 Example:
 ```
