@@ -40,6 +40,8 @@ function _check(this::Check, ctxt::AnalysisContext, glob_decl::SyntaxNode)::Noth
             end
         end
         report_violation(ctxt, this, glob_decl, synopsis(this))
+
+        return nothing
     end
     return nothing
 end
