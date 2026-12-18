@@ -72,4 +72,29 @@ module AnotherGoodStylePackage
 
 end # module AnotherGoodStylePackage
 
+# RM-39311: a type alias is not a variable. One that names a type that the file declares has to
+# be written after it, so it is not reported. One of the types of Base could be at the top.
+module TypeAliasStylePackage
+
+    struct Point
+        x::Int
+    end
+
+    abstract type AbstractShape end
+
+    const Points = Vector{Point}  # Good: it names `Point`, declared above
+    const Segment = Tuple{Point, Point}  # Good
+    const MaybePoint = Union{Point, Nothing}  # Good
+    const MaybeShape = Union{AbstractShape, Nothing} where T  # Good: names `AbstractShape`
+    const Cloud = Points  # Good: an alias of an alias that is declared in the file
+    global const GlobalPoints = Vector{Point}  # Good
+    const global OtherGlobalPoints = Vector{Point}  # Good
+
+    const Numbers = Vector{Int}  # Bad: only the types of Base, it can go to the top
+    const MAX_POINTS = 10  # Bad: not a type alias
+    const ORIGIN = Point(0)  # Bad: not a type alias, and so reported, as before
+    const PointOrNothing = Point  # Good: the name of a type that the file declares
+
+end # module TypeAliasStylePackage
+
 end # module module_include_location

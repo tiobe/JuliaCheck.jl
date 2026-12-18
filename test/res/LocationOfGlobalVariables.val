@@ -1,3 +1,4 @@
+
 >> Processing file 'LocationOfGlobalVariables.jl'...
 
 LocationOfGlobalVariables.jl(16, 5):
@@ -17,3 +18,40 @@ LocationOfGlobalVariables.jl(34, 5):
 #   └────────────────┘ ── Global variables should be placed at the top of a module or file.
 Global variables should be placed at the top of a module or file.
 Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(93, 5):
+    const Numbers = Vector{Int}  # Bad: only the types of Base, it can go to the top
+#   └─────────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(93, 5):
+    const Numbers = Vector{Int}  # Bad: only the types of Base, it can go to the top
+#   └─────────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(94, 5):
+    const MAX_POINTS = 10  # Bad: not a type alias
+#   └───────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(94, 5):
+    const MAX_POINTS = 10  # Bad: not a type alias
+#   └───────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(95, 5):
+    const ORIGIN = Point(0)  # Bad: not a type alias, and so reported, as before
+#   └─────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
+LocationOfGlobalVariables.jl(95, 5):
+    const ORIGIN = Point(0)  # Bad: not a type alias, and so reported, as before
+#   └─────────────────────┘ ── Global variables should be placed at the top of a module or file.
+Global variables should be placed at the top of a module or file.
+Rule: location-of-global-variables. Severity: 7
+
