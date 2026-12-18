@@ -1,7 +1,8 @@
 module IndentationLevelsAreFourSpaces
 
+using ...IndentationHelpers: INDENT_WIDTH, TAB_WIDTH
+using ...LineHelpers: is_blank_line
 using ...Properties: is_root_node
-using ...IndentationHelpers: INDENT_WIDTH, indentation_width
 
 include("_common.jl")
 
@@ -20,16 +21,26 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 continue
             end
             text = sourcetext(gl)
-            indenttext = replace(text, r" *\r?\n(.*)" => s"\1")
+            # The indentation is what follows the last line break of the leaf, not the white
+            # space before it: trailing white space of the previous line.
+            line_break = something(findlast('\n', text), 0)
+            indenttext = SubString(text, line_break + 1)
 
-            # Tabs are flagged by another rule. To prevent double report, `indentation_width`
-            # counts a tab as one level of indentation, like the helpers of the other
-            # indentation rules do.
-            indentation = indentation_width(indenttext)
+            # Tabs are flagged by another rule. To prevent double report, a tab counts as
+            # one level of indentation, like in the helpers of the other indentation rules.
+            # Other white space (a no-break space, say) counts as one column, which
+            # `indentation_width` does not do: it stops at the first other character.
+            indentation = sum(char -> char == '\t' ? TAB_WIDTH : 1, indenttext; init=0)
             if rem(indentation, INDENT_WIDTH) > 0
-                rng = range(gl.range.stop - length(indenttext) + 1; length=length(indenttext))
+                # The range ends on the last character of the leaf, in bytes.
+                first_byte = gl.range.start + ncodeunits(text) - ncodeunits(indenttext)
+                rng = first_byte:gl.range.stop
                 pos = source_location(n.source, rng.start)
-                report_violation(ctxt, this, pos, rng, synopsis(this))
+                # A line of white space only has no indentation: its white space is trailing
+                # white space, which `omit-trailing-white-space` reports.
+                if !is_blank_line(n.source, pos[1])
+                    report_violation(ctxt, this, pos, rng, synopsis(this))
+                end
             end
         end
     end)
