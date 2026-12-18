@@ -51,11 +51,8 @@ function _frisk_for_modification(this::Check, ctxt::AnalysisContext, body::Synta
                 report_violation(ctxt, this, lhs_node, synopsis(this))
             end
 
-        elseif is_flow_cntrl(expr)
-            next_victim = findfirst(x -> kind(x) == K"block", children(expr))
-            if ! isnothing(next_victim)
-                _frisk_for_modification(this, ctxt, children(expr)[next_victim], var_name)
-            end
+        elseif is_flow_cntrl(expr) || kind(expr) ∈ KSet"block elseif catch finally"
+            _frisk_for_modification(this, ctxt, expr, var_name)
         end
     end
     return nothing
