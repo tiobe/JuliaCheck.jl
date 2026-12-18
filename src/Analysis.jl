@@ -6,7 +6,7 @@ import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 import InteractiveUtils: subtypes
 
 export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, report_violation
-export Check, id, synopsis, severity, init
+export Check, id, synopsis, severity, init, options
 export GreenLeaf, find_greenleaf, kind, sourcetext
 export dfs_traversal, find_syntaxnode_at_position, source_location
 export known_types
@@ -26,11 +26,31 @@ synopsis(this::Check)::String = error("synopsis() not implemented for this check
 severity(this::Check)::Int = error("severity() not implemented for this check")
 init(this::Check, ctxt) = error("init() not implemented for this check")
 
+"""
+The options of a type of check: a `NamedTuple` with the name and the type of the value of
+each option, `(max_line_length=Int,)`. A check without options gives an empty one.
+
+A check that has options has a keyword constructor with a keyword for each of them, where
+the default is what the rule needs without any setting, so `Check()` is the check with the
+default of every option. `--enable rule-id:name=value` sets an option from the command line,
+see `RuleOptions`.
+
+The name of an option is the name of a keyword of the constructor and of the field of the
+check that holds it, and the type is the type of that field. The constructor refuses a value
+that the check cannot use, with an `ArgumentError`: the command line creates each check once
+before it reads the first file, which is how a wrong setting is reported at the start, and
+not for the first file that the check reaches.
+"""
+options(::Type{<:Check}) = NamedTuple()
+
 struct Violation
     check::Check
     sourcefile::SourceFile
     linepos::Tuple{Int, Int} # The line and column of the violation
-    bufferrange::UnitRange{Integer} # The character range in the source code
+    # The byte range in the source code. It ends on the last byte of the text, as the range of
+    # a syntax node does, or on the first byte of the last character, as the range of a green
+    # leaf does, which is the same unless that character takes more than one byte.
+    bufferrange::UnitRange{Integer}
     msg::String
 end
 

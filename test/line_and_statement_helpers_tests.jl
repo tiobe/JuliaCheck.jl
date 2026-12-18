@@ -16,6 +16,16 @@ using TestItems: @testitem
     @test text(6) == "last"
     @test trimmed_line_range(source, 1) == 1:5
 
+    # A line that ends in a character of two, three or four bytes: the range ends on the
+    # first byte of that character, so it can index the text, and it covers the whole text.
+    unicode = SourceFile("x = café\n  日本語  \r\n\t# 🙂\nlast é")
+    for (line_nr, line) in ((1, "x = café"), (2, "日本語"), (3, "# 🙂"), (4, "last é"))
+        range = trimmed_line_range(unicode, line_nr)
+        @test unicode.code[range] == line
+        @test isvalid(unicode.code, last(range))
+        @test nextind(unicode.code, last(range)) == first(range) + ncodeunits(line)
+    end
+
     # An empty line, a line with whitespace only, and a line that has a terminator only.
     for line_nr in (2, 3)
         @test isempty(trimmed_line_range(source, line_nr))
