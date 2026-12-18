@@ -5,8 +5,14 @@ using ..LineHelpers: is_blank_line
 
 export indentation_width, line_indentation, starts_line, ends_line, comment_line_numbers
 
-"The number of columns that a tab counts for, as in `indentation-levels-are-four-spaces`."
-const TAB_WIDTH = 4
+"The number of columns of one level of indentation, as in `indentation-levels-are-four-spaces`."
+const INDENT_WIDTH = 4
+
+"""
+The number of columns that a tab counts for in the indentation rules: one level of indentation,
+so that a tab is reported by `use-spaces-instead-of-tabs` and not also as a wrong indentation.
+"""
+const TAB_WIDTH = INDENT_WIDTH
 
 """
 The width in columns of the whitespace at the start of `text`: a space counts for one column
