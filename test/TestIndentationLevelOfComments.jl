@@ -361,6 +361,14 @@ which is what the rule is about, is not changed by the indentation of the test i
         # The same with the other closers.
         text = code("if a", "    x = 1", "else # trailing", "     # c", "    y = 2", "end")
         @test reported(text) == [4]
+        # A `catch` that has no variable is followed by a leaf without text, then the
+        # comment.
+        text = code("try", "    x = 1", "catch # trailing", "      # c", "    y = 2", "end")
+        @test reported(text) == [4]
+        text = code(
+            "try", "    x = 1", "catch e # trailing", "        # c", "    y = 2", "end",
+        )
+        @test reported(text) == [4]
         text = code("f(", "    1", ") # trailing", "  # c", "y = 2")
         @test reported(text) == [4]
         text = code("x = [", "    1", "] # trailing", "  # c", "y = 2")
@@ -383,8 +391,9 @@ which is what the rule is about, is not changed by the indentation of the test i
         # A comment that is indented like the code that follows is fine, as it is anyway.
         text = code("function f()", "    x = 1", "end # trailing", "# c")
         @test isempty(violations(text))
-        # The line of the comment has to start with the closer. A closer that ends a call
-        # is part of code that goes on, and the comment under its comment goes on with it.
+        # The line of the comment has to start with a closer, or its code has to end with a
+        # keyword that ends a block. A bracket that ends a call is part of code that goes
+        # on, and the comment under its comment goes on with it.
         text = code(
             "function f()",
             "    x = foo(1)  # A comment",
@@ -409,9 +418,94 @@ which is what the rule is about, is not changed by the indentation of the test i
             "y = 3",
         )
         @test isempty(violations(text))
+        # A word that is a closer is not one where it is not a keyword.
+        for last in ("a[end]", "a[1:end]", ":end", "a.end", "\"end\"", "@end")
+            text = code(
+                "function f(a)",
+                "    x = $last  # A comment",
+                "    " * " "^length("x = $last  ") * "# that goes on",
+                "    return x",
+                "end",
+            )
+            @test isempty(violations(text))
+        end
         # Nothing but a comment follows a closer, it is a label whatever is under it.
         text = code("begin", "    x = 1", "end # a", "    # b", "    # c")
         @test reported(text) == [4, 5]
+    end
+
+    @testset "a comment after code that ends with a keyword of a block is a label" begin
+        # The `end` is not at the start of the line, and the comment labels it as well. The
+        # comment under it is in the column of the `#`, which is not a continuation.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a",
+            "        x = 1; end # trailing",
+            "                   # aligned",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [5]
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a x = 1 end # trailing",
+            "                   # aligned",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [4]
+        text = code(
+            "function f(a)",
+            "    map(a) do y",
+            "        y + 1 end # trailing",
+            "                  # aligned",
+            "    return a",
+            "end",
+        )
+        @test reported(text) == [4]
+        # The comments that go on under it are not continuations either.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a",
+            "        x = 1; end # trailing",
+            "                   # aligned",
+            "                   # and another",
+            "    return x",
+            "end",
+        )
+        @test reported(text) == [5, 6]
+        # The other keywords of a block.
+        for (opening, keyword) in (
+            ("if a; x = 1 ", "else"), ("try; x = 1 ", "catch"), ("try; x = 1 ", "finally"),
+        )
+            text = code(
+                "function f(a)",
+                "    " * opening * keyword * " # trailing",
+                " "^(length(opening) + length(keyword) + 5) * "# aligned",
+                "        y = 2",
+                "    end",
+                "end",
+            )
+            @test reported(text) == [3]
+        end
+        # A comment that is indented like the code is fine, as it is anyway.
+        text = code(
+            "function f(a)",
+            "    x = 0",
+            "    if a x = 1 end # trailing",
+            "    # c",
+            "    return x",
+            "end",
+        )
+        @test isempty(violations(text))
+        # With tabs, a tab counts for four columns.
+        text = code(
+            "function f(a)", "\tif a x = 1 end # trailing", " "^19 * "# aligned", "end",
+        )
+        @test reported(text) == [3]
     end
 
     @testset "a comment with no code after it" begin

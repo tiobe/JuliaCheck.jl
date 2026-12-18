@@ -16,6 +16,13 @@ the line itself, see `_accepted_indentations`.
 """
 const CLOSERS = KSet"end else elseif catch finally ) ] }"
 
+"""
+The keywords of `CLOSERS` that end a block or a part of it, without the brackets. A comment
+after code that ends with one of them labels the end of the block wherever the line starts,
+see `_labels_closer`.
+"""
+const BLOCK_KEYWORDS = KSet"end else elseif catch finally"
+
 "The default of the option `body_indentation`: four columns, as in the other rules."
 const DEFAULT_BODY_INDENTATION = 4
 
@@ -53,8 +60,8 @@ Report the lines that hold nothing but a comment, or a part of a comment between
 `=#`, and that are not indented like the code around them, see `_accepted_indentations`.
 A comment after code on the same line, or one that is followed by code on the line where it
 ends, is not about the layout of a line of its own and is left alone. So is a comment that
-goes on under such a comment, see `_continues_trailing_comment`, unless the line of that
-comment starts with a closer, as in `end # module Foo`.
+goes on under such a comment, see `_continues_trailing_comment`, unless that comment labels
+a closer, as in `end # module Foo` or `x = 1; end # done`.
 The violation covers the text of the line, without its indentation, which is empty for a
 comment that is not indented at all.
 """
@@ -90,10 +97,11 @@ a continuation, and the comment starts in the same column, where a tab counts fo
 columns as it does in the indentation. A comment that takes several lines after code is
 written like that, aligned under its first line, and it is not indented like code.
 
-A comment after a closer is not the start of such a comment: `end # module Foo` labels the
-closer, and its `#` is where a level of indentation ends, as `end` and a space take four
-columns. The comment under it is in the column of any other indented comment, and it is
-checked like one.
+A comment that labels a closer is not the start of such a comment, see `_labels_closer`.
+After `end # module Foo` the `#` is where a level of indentation ends, as `end` and a space
+take four columns, so the comment under it is in the column of any other indented comment,
+and it is checked like one. After `x = 1; end # done` the `#` is in any column, but the
+comment labels the end of the block as well, and what is under it is not a continuation.
 """
 function _continues_trailing_comment(
     source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
@@ -109,7 +117,7 @@ function _continues_trailing_comment(
             return false
         end
         if !starts_line(source, first(previous.range))
-            return !_starts_with_closer(source, leaves, i - 2)
+            return !_labels_closer(source, leaves, i - 2)
         end
         i -= 2
     end
@@ -117,25 +125,42 @@ function _continues_trailing_comment(
 end
 
 """
-Whether the line of the comment `leaves[comment_index]`, which follows code, starts with a
-closer: the first leaf of the line that holds code is one of `CLOSERS`.
+Whether the comment `leaves[comment_index]`, which follows code, labels a closer: the first
+leaf of the line that holds code is one of `CLOSERS`, as in `end # module Foo`, or the last
+leaf of code before the comment is one of `BLOCK_KEYWORDS`, as in `x = 1; end # done`. A
+bracket that is the last code of a line that starts with something else ends a call or a
+collection, and the comment after it goes on with code like any other: `foo(1) # a`.
 """
-function _starts_with_closer(
+function _labels_closer(
     source::SourceFile, leaves::Vector{GreenLeaf}, comment_index::Int
 )::Bool
     line = _line_of(source, first(leaves[comment_index].range))
     first_code = nothing
+    last_code = nothing
     index = comment_index - 1
     # The leaves that end on the line, back to the line break. A string that takes several
-    # lines and ends on this line is a leaf that is not a closer, and it ends the walk.
-    while index >= 1 && !isempty(leaves[index].range) &&
-            _line_of(source, last(leaves[index].range)) == line
-        if kind(leaves[index]) ∉ TRIVIA
-            first_code = index
+    # lines and ends on this line is a leaf that is not a closer, and it ends the walk. A
+    # leaf that has no text is not code: the placeholder that is put between `catch` and a
+    # comment is one, and `catch # trailing` is a closer with a comment all the same.
+    while index >= 1
+        leaf = leaves[index]
+        if !isempty(leaf.range)
+            if _line_of(source, last(leaf.range)) != line
+                break
+            end
+            if kind(leaf) ∉ TRIVIA
+                first_code = index
+                if isnothing(last_code)
+                    last_code = index
+                end
+            end
         end
         index -= 1
     end
-    return !isnothing(first_code) && kind(leaves[first_code]) ∈ CLOSERS
+    if isnothing(first_code)
+        return false
+    end
+    return kind(leaves[first_code]) ∈ CLOSERS || kind(leaves[last_code]) ∈ BLOCK_KEYWORDS
 end
 
 """
