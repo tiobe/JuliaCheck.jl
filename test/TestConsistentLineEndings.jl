@@ -87,4 +87,21 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
     for (text, exp) in TEST_CASES
         test(text, exp)
     end
+
+    @testset "empty lines and file boundaries" begin
+        # Leading LF in an otherwise CRLF file.
+        v1 = Analysis.run_analysis(SourceFile("\nx = 1\r\ny = 2\r\n"; filename="test_file.jl"), Analysis.Check[Check()])
+        @test length(v1) == 1
+        @test v1[1].linepos == (1, 0)
+
+        # Empty LF line after CRLF should report line 2, not line 1.
+        v2 = Analysis.run_analysis(SourceFile("a = 1\r\n\nb = 2\r\n"; filename="test_file.jl"), Analysis.Check[Check()])
+        @test length(v2) == 1
+        @test v2[1].linepos == (2, 0)
+
+        # Trailing CR at EOF in an otherwise LF file.
+        v3 = Analysis.run_analysis(SourceFile("a = 1\nb = 2\r"; filename="test_file.jl"), Analysis.Check[Check()])
+        @test length(v3) == 1
+        @test v3[1].linepos == (2, 0)
+    end
 end
