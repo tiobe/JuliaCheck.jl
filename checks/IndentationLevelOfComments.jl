@@ -52,7 +52,8 @@ Report the lines that hold nothing but a comment, or a part of a comment between
 `=#`, and that are not indented like the code around them, see `_accepted_indentations`.
 A comment after code on the same line, or one that is followed by code on the line where it
 ends, is not about the layout of a line of its own and is left alone. So is a comment that
-goes on under such a comment, see `_continues_trailing_comment`.
+goes on under such a comment, see `_continues_trailing_comment`, unless the line of that
+comment starts with a closer, as in `end # module Foo`.
 The violation covers the text of the line, without its indentation, which is empty for a
 comment that is not indented at all.
 """
@@ -87,6 +88,11 @@ that ends the line before it: that line holds code followed by a comment, or is 
 a continuation, and the comment starts in the same column. A comment that takes several
 lines after code is written like that, aligned under its first line, and it is not indented
 like code.
+
+A comment after a closer is not the start of such a comment: `end # module Foo` labels the
+closer, and its `#` is where a level of indentation ends, as `end` and a space take four
+columns. The comment under it is in the column of any other indented comment, and it is
+checked like one.
 """
 function _continues_trailing_comment(
     source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
@@ -102,11 +108,33 @@ function _continues_trailing_comment(
             return false
         end
         if !starts_line(source, first(previous.range))
-            return true
+            return !_starts_with_closer(source, leaves, i - 2)
         end
         i -= 2
     end
     return false
+end
+
+"""
+Whether the line of the comment `leaves[comment_index]`, which follows code, starts with a
+closer: the first leaf of the line that holds code is one of `CLOSERS`.
+"""
+function _starts_with_closer(
+    source::SourceFile, leaves::Vector{GreenLeaf}, comment_index::Int
+)::Bool
+    line = _line_of(source, first(leaves[comment_index].range))
+    first_code = nothing
+    index = comment_index - 1
+    # The leaves that end on the line, back to the line break. A string that takes several
+    # lines and ends on this line is a leaf that is not a closer, and it ends the walk.
+    while index >= 1 && !isempty(leaves[index].range) &&
+            _line_of(source, last(leaves[index].range)) == line
+        if kind(leaves[index]) ∉ TRIVIA
+            first_code = index
+        end
+        index -= 1
+    end
+    return !isnothing(first_code) && kind(leaves[first_code]) ∈ CLOSERS
 end
 
 """

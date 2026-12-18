@@ -78,8 +78,8 @@ IndentationLevelOfComments.jl(129, 9):
 Indent comments like the surrounding code.
 Rule: indentation-level-of-comments. Severity: 9
 
-IndentationLevelOfComments.jl(142, 9):
-        # Indented like nothing  # Bad
-#       └────────────────────────────┘ ── Comment is indented 8 columns instead of 0.
+IndentationLevelOfComments.jl(142, 5):
+    # Indented like the comment after end, not like the code  # Bad
+#   └─────────────────────────────────────────────────────────────┘ ── Comment is indented 4 columns instead of 0.
 Indent comments like the surrounding code.
 Rule: indentation-level-of-comments. Severity: 9

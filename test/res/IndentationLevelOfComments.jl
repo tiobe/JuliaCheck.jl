@@ -139,4 +139,4 @@ text = """
 """
 
 end # module IndentationLevelOfComments
-        # Indented like nothing  # Bad
+    # Indented like the comment after end, not like the code  # Bad

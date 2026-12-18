@@ -315,6 +315,72 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test isempty(violations(text))
     end
 
+    @testset "a comment after a closer is a label, and nothing goes on under it" begin
+        # `end` and a space take four columns, so a comment under the comment of `end` is
+        # where a comment indented by a level is. It is not a continuation.
+        text = code(
+            "function f()",
+            "    x = 1",
+            "end # trailing",
+            "    # c",
+        )
+        @test reported(text) == [4]
+        # The same with the other closers.
+        text = code("if a", "    x = 1", "else # trailing", "     # c", "    y = 2", "end")
+        @test reported(text) == [4]
+        text = code("f(", "    1", ") # trailing", "  # c", "y = 2")
+        @test reported(text) == [4]
+        text = code("x = [", "    1", "] # trailing", "  # c", "y = 2")
+        @test reported(text) == [4]
+        text = code("x = Tuple{", "    Int", "} # trailing", "  # c", "y = 2")
+        @test reported(text) == [4]
+        # In a block that is indented.
+        text = code(
+            "module M",
+            "function f()",
+            "    if x",
+            "        y = 1",
+            "    end # if",
+            "        # c",
+            "    return y",
+            "end",
+            "end",
+        )
+        @test reported(text) == [6]
+        # A comment that is indented like the code that follows is fine, as it is anyway.
+        text = code("function f()", "    x = 1", "end # trailing", "# c")
+        @test isempty(violations(text))
+        # The line of the comment has to start with the closer. A closer that ends a call
+        # is part of code that goes on, and the comment under its comment goes on with it.
+        text = code(
+            "function f()",
+            "    x = foo(1)  # A comment",
+            "                # that goes on",
+            "    return x",
+            "end",
+        )
+        @test isempty(violations(text))
+        text = code(
+            "x = foo(1,",
+            "    2)  # A comment",
+            "        # that goes on",
+            "y = 3",
+        )
+        @test isempty(violations(text))
+        # A string that takes several lines and ends with a word that is a closer.
+        text = code(
+            "x = \"\"\"",
+            "text",
+            "end\"\"\" # A comment",
+            "       # that goes on",
+            "y = 3",
+        )
+        @test isempty(violations(text))
+        # Nothing but a comment follows a closer, it is a label whatever is under it.
+        text = code("begin", "    x = 1", "end # a", "    # b", "    # c")
+        @test reported(text) == [4, 5]
+    end
+
     @testset "a comment with no code after it" begin
         # At the start of the line, or like the last line of code.
         @test isempty(violations(code("function f()", "    x = 1", "end", "# c")))
