@@ -1,8 +1,8 @@
 module FloatingPointHelpers
 
-using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_dotted, is_infix_op_call, kind,
-    numchildren
-using ..Properties: get_func_arguments
+using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_infix_op_call, kind
+using JuliaSyntax: numchildren
+using ..Properties: get_func_arguments, is_broadcasting
 using ..SyntaxNodeHelpers: ancestors
 
 export infix_call, is_float_expression, is_float_type, qualified_name
@@ -125,10 +125,10 @@ end
 """
 Whether the update `x op= value` is a float. It is the value of `x op value`, so it is one for
 a division, and for the other arithmetic operators if one of the two is. The update of an array
-by broadcasting, like `x .+= 0.5`, is not one: it is for arrays.
+by broadcasting, like `x .+= 0.5` and `@. x += 0.5`, is not one: it is for arrays.
 """
 function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
-    if numchildren(node) != UPDATE_CHILDREN || is_dotted(node)
+    if numchildren(node) != UPDATE_CHILDREN || is_broadcasting(node)
         return false
     end
     target, operator, value = children(node)
@@ -330,7 +330,8 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
         target, value = children(node)
         kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
-    elseif kind(node) == K"op=" && numchildren(node) == UPDATE_CHILDREN && !is_dotted(node)
+    elseif kind(node) == K"op=" && numchildren(node) == UPDATE_CHILDREN &&
+        !is_broadcasting(node)
         # `x += 0.5`: an update of the variable, with the update itself as its value.
         declaration = _declaration_of_target(first(children(node)), name, node)
         isnothing(declaration) && return nothing

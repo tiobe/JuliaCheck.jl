@@ -139,6 +139,15 @@
             Set(["A", "B"])
     end
 
+    @testset "module_level_names: the macro @. is read as its dots" begin
+        # Another macro may define any name that it is given, `@.` only broadcasts, as `.=`.
+        @test names("module M\nA .= B .+ C\nend") == Set(["A"])
+        @test names("module M\n@. A = B + C\nend") == Set(["A"])
+        @test names("module M\nBase.@. A = B + C\nend") == Set(["A"])
+        @test isempty(names("module M\n@. A += 1\nend"))
+        @test names("module M\n@views A = B + C\nend") == Set(["+", "A", "B", "C"])
+    end
+
     @testset "module_level_names: a method of a callable object defines no name" begin
         # The type of the object, the variable that holds it and the `Type` of a constructor
         # method are not names that the module defines, as the method has none.

@@ -25,6 +25,7 @@ include("CharacterHelpers.jl")
 include("IterationHelpers.jl")
 include("RedefinitionHelpers.jl")
 include("MetaprogrammingHelpers.jl")
+include("BroadcastHelpers.jl")
 
 using .Analysis
 using .Output

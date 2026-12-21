@@ -1,6 +1,6 @@
 module FunctionsMutateOnlyZeroOrOneArguments
 
-using JuliaSyntax: SyntaxNode, children, is_dotted
+using JuliaSyntax: SyntaxNode, children
 using ...MutatingFunctionsHelpers: get_mutated_variables_in_scope
 using ...Properties: get_flattened_fn_arg_nodes, get_func_body, get_string_arg, is_function
 

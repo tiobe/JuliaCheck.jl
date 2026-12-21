@@ -1,6 +1,7 @@
 module ContainerHelpers
 
-using JuliaSyntax: SyntaxNode, children, is_dotted, kind, numchildren, @K_str, @KSet_str
+using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
+using ..Properties: is_broadcasting
 using ..TypeAliasHelpers: BASE_TYPE_NAMES
 
 export container_with_contents
@@ -28,7 +29,8 @@ also when it is not known what the code creates.
   with, `Dict("a" => 1)` and `Set([1, 2])`, with or without type parameters.
   `Dict{String, Int}()` is empty, and so it is not.
 - A chained assignment has the container of its last value: `const A = B = [1, 2]` gives
-  `A` and `B` the same array. A broadcast, `B .= [1, 2]`, changes an array that is there.
+  `A` and `B` the same array. A broadcast, `B .= [1, 2]` and `@. B = [1, 2]`, changes an
+  array that is there.
 - A `Ref`, a lock and a call of any other function are not containers that this recognizes.
 """
 function container_with_contents(node::SyntaxNode)::NullableKind
@@ -38,7 +40,7 @@ function container_with_contents(node::SyntaxNode)::NullableKind
         return _is_array_with_type(node) ? :array : nothing
     elseif kind(node) == K"call"
         return _constructed_container(node)
-    elseif kind(node) == K"=" && !is_dotted(node) && numchildren(node) == 2
+    elseif kind(node) == K"=" && !is_broadcasting(node) && numchildren(node) == 2
         return container_with_contents(last(children(node)))
     end
     return nothing
