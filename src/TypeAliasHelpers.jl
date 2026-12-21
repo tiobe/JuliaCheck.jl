@@ -3,10 +3,12 @@ module TypeAliasHelpers
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
 using ..Properties: haschildren, is_assignment, is_constant
-using ..SyntaxNodeHelpers: ancestors
+using ..SyntaxNodeHelpers: ancestors, is_in_global_scope
 
+export alias_name
 export BASE_TYPE_NAMES
 export is_type_alias
+export is_type_variable
 export known_type_names
 export uses_known_type
 
@@ -70,6 +72,55 @@ end
 "As `is_type_alias(node, known)`, with the names that are known in the file of `node`."
 function is_type_alias(node::SyntaxNode)::Bool
     return is_type_alias(node, known_type_names(_root(node)))
+end
+
+"""
+Whether `node` is the assignment of a variable that holds a type, and is not a constant:
+`Alias = Vector{Int}` and `MyUnion = Union{Float64, Nothing}`, at the level of a module or
+of the file. The same values make `is_type_alias` true when the assignment is a `const`.
+
+The variable can have a type annotation, `Alias::DataType = Int`, and the keyword `global`,
+`global Alias = Int`. Not counted:
+- an assignment in a function, a loop, a `let`, a `try` or a macro call, as the variable is
+  not one of the module there, or it is not known to be. A `const` is not possible in a
+  function: `const` on a local variable is a syntax error;
+- `Alias{T} = Union{T, Nothing}`: the name with parameters is a constant, whatever the
+  keyword `const` says;
+- a tuple of names, `A, B = Int, Float64`, and a chained assignment, `A = B = Int`: it is
+  not known which value goes with which name;
+- a value that is not known to be a type, see `is_type_alias`.
+
+`node` is that of the assignment, `=`.
+"""
+function is_type_variable(node::SyntaxNode, known::Set{String})::Bool
+    if !is_assignment(node) || numchildren(node) != 2
+        return false
+    end
+    target, value = children(node)
+    if isnothing(_alias_name(target)) || _has_parameters(target)
+        return false
+    end
+    statement = node
+    while !isnothing(statement.parent) && kind(statement.parent) in KSet"global const"
+        if kind(statement.parent) == K"const"
+            return false
+        end
+        statement = statement.parent
+    end
+    return is_in_global_scope(statement) && _is_type(value, known)
+end
+
+"As `is_type_variable(node, known)`, with the names that are known in the file of `node`."
+function is_type_variable(node::SyntaxNode)::Bool
+    return is_type_variable(node, known_type_names(_root(node)))
+end
+
+"Whether the target of an assignment has type parameters, `A{T}` and `A{T}::Type`."
+function _has_parameters(target::SyntaxNode)::Bool
+    if kind(target) == K"::" && haschildren(target)
+        return _has_parameters(first(children(target)))
+    end
+    return kind(target) == K"curly"
 end
 
 """
@@ -192,7 +243,7 @@ function _add_definitions!(
         definitions::Vector{Tuple{String, SyntaxNode}}, const_node::SyntaxNode
     )::Nothing
     for assignment in constant_assignments(const_node)
-        name = _alias_name_of(assignment)
+        name = alias_name(assignment)
         if !isnothing(name)
             value = last(children(assignment))
             push!(definitions, (string(name), value))
@@ -201,8 +252,12 @@ function _add_definitions!(
     return nothing
 end
 
-"The name that the assignment `node` defines, or nothing, see `_alias_name`."
-function _alias_name_of(node::SyntaxNode)::NullableNode
+"""
+The identifier that the assignment `node` gives a name to, or nothing if it defines no
+single name: `A` in `A = 1`, `A::Type = Int` and `A{T} = Vector{T}`, and nothing in
+`A, B = 1, 2`, `a.b = 1` and `a[1] = 1`.
+"""
+function alias_name(node::SyntaxNode)::NullableNode
     return numchildren(node) == 2 ? _alias_name(first(children(node))) : nothing
 end
 
