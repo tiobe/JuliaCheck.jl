@@ -39,8 +39,8 @@ Output.discover_violation_printers()
 
 function _parse_commandline(args::Vector{String})
     s = ArgParseSettings(
-            description = "Code checker for Julia programming language.",
-            epilog = """
+            description="Code checker for Julia programming language.",
+            epilog="""
             Write the input files first, and the flags after them. '--enable' and '--option'
             take a list of values, so input files that come after them are read as part of
             that list, unless they are separated from it with '--'.
@@ -49,7 +49,7 @@ function _parse_commandline(args::Vector{String})
             which does not select the rule. Several options of a rule are separated by
             commas, and a flag can be given more than once.
             """,
-            add_version = true, version = project_version(joinpath(@__DIR__, "..", "Project.toml")))
+            add_version=true, version=project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
     shorthand_ids = map(shorthand, get_available_printers())
     printer_string = join(shorthand_ids, ", ")

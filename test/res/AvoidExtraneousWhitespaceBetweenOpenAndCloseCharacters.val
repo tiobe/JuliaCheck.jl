@@ -131,3 +131,261 @@ block = ( a ; b; c )
 #                 ╙ ── Expected 0 spaces before ')'.
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(51, 9):
+foo(rows = 2)
+#       ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(51, 11):
+foo(rows = 2)
+#         ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(52, 12):
+foo(1, rows = 2, cols = 3)
+#          ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(52, 14):
+foo(1, rows = 2, cols = 3)
+#            ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(52, 22):
+foo(1, rows = 2, cols = 3)
+#                    ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(52, 24):
+foo(1, rows = 2, cols = 3)
+#                      ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(53, 9):
+foo(rows =2)
+#       ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(54, 10):
+foo(rows= 2)
+#        ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(55, 7):
+foo(a,  rows=2)
+#     └┘ ── Expected 1 space between ',' and 'rows'.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(56, 5):
+foo( rows=2 )
+#   ╙ ── Expected 0 spaces after '('.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(56, 12):
+foo( rows=2 )
+#          ╙ ── Expected 0 spaces before ')'.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(57, 9):
+Foo{T}(k = 1)
+#       ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(57, 11):
+Foo{T}(k = 1)
+#         ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(58, 13):
+bar(a, baz(k = 1))
+#           ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(58, 15):
+bar(a, baz(k = 1))
+#             ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(59, 6):
+foo(k = (a = 1))
+#    ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(59, 8):
+foo(k = (a = 1))
+#      ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(60, 10):
+foo(alpha = 1,
+#        ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(60, 12):
+foo(alpha = 1,
+#          ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(61, 6):
+    b     = 2)
+#    └───┘ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(61, 12):
+    b     = 2)
+#          ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 13):
+function g(a = 1, b::Int = 2; c = 3) end
+#           ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 15):
+function g(a = 1, b::Int = 2; c = 3) end
+#             ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 25):
+function g(a = 1, b::Int = 2; c = 3) end
+#                       ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 27):
+function g(a = 1, b::Int = 2; c = 3) end
+#                         ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 32):
+function g(a = 1, b::Int = 2; c = 3) end
+#                              ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(62, 34):
+function g(a = 1, b::Int = 2; c = 3) end
+#                                ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(63, 4):
+h(x = 1) = x
+#  ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(63, 6):
+h(x = 1) = x
+#    ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(64, 12):
+function (x = 1) end
+#          ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(64, 14):
+function (x = 1) end
+#            ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(65, 6):
+(x, y = 2) -> x
+#    ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(65, 8):
+(x, y = 2) -> x
+#      ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(66, 11):
+point = (x = 1, y = 2)
+#         ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(66, 13):
+point = (x = 1, y = 2)
+#           ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(66, 18):
+point = (x = 1, y = 2)
+#                ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(66, 20):
+point = (x = 1, y = 2)
+#                  ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(67, 12):
+single = (x = 1,)
+#          ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(67, 14):
+single = (x = 1,)
+#            ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(68, 16):
+nested = bar((x = 1, y = 2))
+#              ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(68, 18):
+nested = bar((x = 1, y = 2))
+#                ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(68, 23):
+nested = bar((x = 1, y = 2))
+#                     ╙ ── Expected 0 spaces before '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
+
+AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(68, 25):
+nested = bar((x = 1, y = 2))
+#                       ╙ ── Expected 0 spaces after '='.
+Avoid extraneous whitespace inside parentheses, square brackets or braces.
+Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7

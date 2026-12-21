@@ -46,3 +46,51 @@ function Base.isapprox(context1::Context, context2::Context; kwargs...)
                   context1.m           == context2.m               &&
                   context1.n           == context2.n
 end
+
+# Bad style: spaces around the '=' of keyword arguments, default values and named tuples
+foo(rows = 2)
+foo(1, rows = 2, cols = 3)
+foo(rows =2)
+foo(rows= 2)
+foo(a,  rows=2)
+foo( rows=2 )
+Foo{T}(k = 1)
+bar(a, baz(k = 1))
+foo(k = (a = 1))
+foo(alpha = 1,
+    b     = 2)
+function g(a = 1, b::Int = 2; c = 3) end
+h(x = 1) = x
+function (x = 1) end
+(x, y = 2) -> x
+point = (x = 1, y = 2)
+single = (x = 1,)
+nested = bar((x = 1, y = 2))
+
+# Good style: no spaces around the '=' of keyword arguments, default values and named tuples
+foo(rows=2)
+foo(1, rows=2, cols=3)
+Foo{T}(k=1)
+bar(a, baz(k=1))
+foo(alpha=1,
+    b=2)
+foo(rows= # comment
+    2)
+function g(a=1, b::Int=2; c=3) end
+h(x=1) = x
+function (x=1) end
+(x, y=2) -> x
+point = (x=1, y=2)
+single = (x=1,)
+nested = bar((x=1, y=2))
+
+# An assignment is not a keyword argument, also when it is between parentheses of its own
+x = 10
+foo((rows = 2))
+(rows = 2)
+-(rows = 2)
+(rows = 2) + 3
+@m rows = 2
+@m(rows = 2)
+let a = 1, b = 2 end
+for i = 1:3 end

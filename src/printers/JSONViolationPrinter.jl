@@ -39,16 +39,16 @@ function Output.print_violations(this::ViolationPrinter, outputfile::String, vio
     for v in violations
         l_end, c_end = source_location(v.sourcefile, _last_character(v))
         push!(output_violations, ViolationOutput(
-            line_start = v.linepos[1],
-            column_start = v.linepos[2],
-            line_end = l_end,
-            column_end = c_end + 1,
-            filename = filename(v.sourcefile),
-            severity = severity(v.check),
-            rule_id = id(v.check),
-            user_message = append_period(v.msg),
-            summary = append_period(synopsis(v.check)),
-            url = ""
+            line_start=v.linepos[1],
+            column_start=v.linepos[2],
+            line_end=l_end,
+            column_end=c_end + 1,
+            filename=filename(v.sourcefile),
+            severity=severity(v.check),
+            rule_id=id(v.check),
+            user_message=append_period(v.msg),
+            summary=append_period(synopsis(v.check)),
+            url=""
         ))
     end
     io = open(outputfile, "w")

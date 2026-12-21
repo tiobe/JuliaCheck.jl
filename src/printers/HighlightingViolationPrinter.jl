@@ -13,14 +13,14 @@ function Output.print_violations(this::ViolationPrinter, outputfile::String, vio
     for v in violations
         _report_violation(
             v.sourcefile,
-            index = v.bufferrange.start,
-            len = v.bufferrange.stop - v.bufferrange.start + 1,
-            line = v.linepos[1],
-            col = v.linepos[2],
-            severity = severity(v.check),
-            user_msg = append_period(v.msg),
-            summary = append_period(synopsis(v.check)), # Do we want to add a dot after each synopsis?
-            rule_id = id(v.check)
+            index=v.bufferrange.start,
+            len=v.bufferrange.stop - v.bufferrange.start + 1,
+            line=v.linepos[1],
+            col=v.linepos[2],
+            severity=severity(v.check),
+            user_msg=append_period(v.msg),
+            summary=append_period(synopsis(v.check)), # Do we want to add a dot after each synopsis?
+            rule_id=id(v.check)
             )
     end
     return nothing

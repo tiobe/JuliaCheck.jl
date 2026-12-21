@@ -25,8 +25,9 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
     is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator,
-    is_quoted_code, is_range, is_root_node, is_separator, is_stop_point,
+    is_module, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
+    is_operator, is_parenthesized, is_quoted_code, is_range, is_root_node, is_separator,
+    is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
@@ -116,6 +117,47 @@ function is_keyword_argument(node::SyntaxNode)::Bool
 
     is_call = kind(holder) in KSet"call dotcall"
     return is_call && JS.is_prefix_call(holder) && first(children(holder)) !== node
+end
+
+"""
+Whether `node` is written between parentheses of its own, as the `a = 1` of `f((a = 1))`.
+
+The syntax tree has no parentheses: JuliaSyntax drops the `parens` node of the green tree
+and keeps its content, so `f((a = 1))` and `f(a = 1)` have the same syntax tree. The green
+node of `node` is a child of the green node of its parent only when nothing was dropped
+between them. A node without a parent, like the root, is not parenthesized.
+"""
+function is_parenthesized(node::SyntaxNode)::Bool
+    if isnothing(node.parent)
+        return false
+    end
+    siblings = something(children(node.parent.raw), GreenNode[])
+    return !any(green -> green === node.raw, siblings)
+end
+
+"""
+Whether `node` is a `name = value` that names something instead of assigning a variable, and
+that the style writes without spaces around the `=`: the keyword argument of a call, as in
+`f(a, name = value)`, the default value of a parameter, as in `function f(name = value)`,
+a field of a named tuple, as in `(name = value, other = 1)`, and anything after a `;`, as in
+`f(; name = value)` and `(; name = value)`.
+
+An assignment between parentheses of its own, `f((name = value))`, is not one, although its
+syntax tree is the one of a keyword argument: see `is_parenthesized`. The keyword argument
+of a broadcast call, `f.(name = value)`, is not one either, as the rule that asks for no
+spaces does not check broadcast calls. The arguments of a macro call are not looked at.
+"""
+function is_name_value_pair(node::SyntaxNode)::Bool
+    if kind(node) != K"=" || !haschildren(node) || isnothing(node.parent)
+        return false
+    elseif kind(node.parent) == K"parameters"
+        return true
+    elseif is_parenthesized(node)
+        return false
+    elseif kind(node.parent) == K"tuple"
+        return has_flags(head(node.parent), JS.PARENS_FLAG)
+    end
+    return kind(node.parent) == K"call" && is_keyword_argument(node)
 end
 
 is_dot(node::AnyTree)::Bool = kind(node) == K"."

@@ -359,7 +359,7 @@
             @test unneeded("module M\nX = 0\n$code\nend") == [["X"]]
         end
         # A function that is in another is judged with the whole of the outer one.
-        outer(inner, before = "", after = "") =
+        outer(inner, before="", after="") =
             "module M\nX = 0\nfunction f()\n$before\n$inner\n$after\nend\nend"
         inner = "g() = (global X; X)"
         @test unneeded(outer(inner)) == [["X"]]
