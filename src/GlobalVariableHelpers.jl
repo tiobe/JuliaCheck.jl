@@ -10,6 +10,7 @@ export constant_assignments
 export created_globals
 export declared_globals
 export global_assignees
+export holds_non_module_code
 export is_global_constant
 export is_inside_function
 export module_level_names
@@ -31,11 +32,15 @@ is the field of a struct, which is not a constant of the program. Nor is one in 
 `quote` and `@eval`, which does not run where it is written.
 """
 function is_global_constant(node::SyntaxNode)::Bool
-    return kind(node) == K"const" && !any(_is_not_at_module_level, ancestors(node))
+    return kind(node) == K"const" && !any(holds_non_module_code, ancestors(node))
 end
 
-"Whether `node` is a construct that holds code that is not at the level of a module."
-function _is_not_at_module_level(node::SyntaxNode)::Bool
+"""
+Whether `node` is a construct that holds code that is not at the level of a module: a
+function of any form, a struct, and quoted code. A node is at the level of a module when
+none of its ancestors is one of those.
+"""
+function holds_non_module_code(node::SyntaxNode)::Bool
     return _is_function_like(node) || kind(node) == K"struct" || is_quoted_code(node)
 end
 

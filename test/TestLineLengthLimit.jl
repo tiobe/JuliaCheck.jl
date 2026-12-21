@@ -12,11 +12,11 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
     "A comment of `n` characters."
     comment(n) = "#" * "-"^(n - 1)
 
-    function violations(text)
+    function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
     end
-    positions(text) = [v.linepos for v in violations(text)]
+    positions(text; options...) = [v.linepos for v in violations(text; options...)]
 
     @testset "line terminators do not count" begin
         for eol in ("\n", "\r\n")
@@ -52,11 +52,33 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
         text = comment(10) * "\n" * "# " * "é"^95 * "\r\n" * comment(5) * "\n"
         violation = only(violations(text))
         @test violation.linepos == (2, 93)
-        # The range is in bytes, as everywhere in JuliaCheck: it ends on the last byte of
-        # the last character, so slice the bytes rather than index the string.
-        excess = String(codeunits(text)[violation.bufferrange])
+        # The range ends on the first byte of the last character, like the range of a green
+        # leaf, so it is an index range of the text.
+        excess = text[violation.bufferrange]
         @test excess == "é"^5  # Without the line terminator.
         @test violation.msg == "Line is 97 characters long, the limit is 92."
+    end
+
+    @testset "the option max_line_length" begin
+        @test Check().max_line_length == 92
+        @test Analysis.options(Check) == (max_line_length=Int,)
+        synopsis(limit) = "A line of Julia code contains $limit characters or less"
+        @test Analysis.synopsis(Check()) == synopsis(92)
+
+        check = Check(max_line_length=20)
+        @test Analysis.synopsis(check) == synopsis(20)
+        @test isempty(violations(comment(20) * "\n"; max_line_length=20))
+        @test positions(comment(21) * "\n"; max_line_length=20) == [(1, 21)]
+        # The default limit is not the limit any more, in either direction.
+        @test isempty(violations(comment(93) * "\n"; max_line_length=100))
+        @test positions(comment(25) * "\n"; max_line_length=20) == [(1, 21)]
+        violation = only(violations(comment(25) * "\n"; max_line_length=20))
+        @test violation.msg == "Line is 25 characters long, the limit is 20."
+        # Characters, not bytes, with another limit too.
+        @test isempty(violations("# " * "é"^8 * "\n"; max_line_length=10))
+        @test positions("# " * "é"^9 * "\n"; max_line_length=10) == [(1, 11)]
+        @test_throws ArgumentError Check(max_line_length=0)
+        @test_throws ArgumentError Check(max_line_length=-1)
     end
 
     @testset "source_lines" begin
@@ -101,7 +123,7 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
             function selected(text, line_nr, char_nr)
                 source = SourceFile(make(text))
                 _, line = collect(source_lines(source))[line_nr]
-                return String(codeunits(source.code)[byte_range_from_char(line, char_nr)])
+                return source.code[byte_range_from_char(line, char_nr)]
             end
             @test selected("abc\ndef\n", 1, 1) == "abc"
             @test selected("abc\ndef\n", 1, 3) == "c"

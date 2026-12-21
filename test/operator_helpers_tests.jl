@@ -2,9 +2,9 @@
     using JuliaSyntax: SyntaxNode, parsestmt, parseall, children, kind, numchildren, sourcetext,
         @K_str
     include("../src/Properties.jl"); using .Properties: infix_operator_name,
-        is_boolean_operator, is_eq_neq_comparison
-    include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: chained_operators,
-        infix_operands, is_chain_head, leftmost_operand
+        is_boolean_operator, is_eq_neq_comparison, is_function_call
+    include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: calls_function,
+        chained_operators, infix_operands, is_chain_head, leftmost_operand
 
     make_node(input::String)::SyntaxNode = parsestmt(SyntaxNode, input)
     is_pipe(node::SyntaxNode)::Bool = infix_operator_name(node) == "|>"
@@ -154,5 +154,70 @@
         @test sourcetext(leftmost_operand(chain, is_boolean_operator)) == "a"
         @test sourcetext(leftmost_operand(make_node("f(a && b) && c"), is_boolean_operator)) ==
             "f(a && b)"
+    end
+
+    @testset "is_function_call" begin
+        # The calls of a function, whichever way the function is named or called.
+        for code in ["f(a)", "f()", "Base.f(a)", "a.b.f(c)", "T{Int}(a)", "f(a)(b)", "f.(a)",
+                     "Base.f.(a)", "+(a, b)", "f(a; b=1)", "f(a) do b end"]
+            @test is_function_call(make_node(code))
+        end
+        # The operators are calls in the syntax tree, but they are not function calls.
+        @test kind(make_node("a + b")) == K"call"
+        for code in ["a + b", "a == b", "a < b", "a in b", "a isa T", "a .+ b", "a .> b", "a:b",
+                     "!a", "-a", "a'", "a |> f", "a ∈ b"]
+            @test !is_function_call(make_node(code))
+        end
+        # The functions that have an operator spelling are written as operators too.
+        for code in ["isa(a, T)", "in(a, b)"]
+            @test kind(make_node(code)) == K"call"
+            @test !is_function_call(make_node(code))
+        end
+        # But only the plain name: a qualified one, a method of a field, a broadcast, and
+        # the other functions that are like operators.
+        for code in ["Base.isa(a, T)", "a.in(b)", "a.isa(b)", "isa.(a, T)", "in.(a, b)",
+                     "isequal(a, b)", "isnothing(a)", "isempty(a)", "xor(a, b)"]
+            @test is_function_call(make_node(code))
+        end
+        # What is not a call at all.
+        for code in ["a", "1", "a.b", "a[b]", "a && b", "a || b", "(a, b)", "a = f(b)", "@f(a)",
+                     "x -> f(x)"]
+            @test !is_function_call(make_node(code))
+        end
+    end
+
+    @testset "calls_function" begin
+        # A call, or one anywhere in the code of the node.
+        for code in ["f(a)", "!f(a)", "-f(a)", "a == f(b)", "f(a) == b", "a[f(b)]", "a.b[f(c)]",
+                     "a && f(b)", "f(a) && b", "a && (b || c && f(d))", "(f(a), b)", "a ? f(b) : c",
+                     "[f(a) for a in b]", "(f(a) for a in b)", "\"x \$(f(a))\"", "a = f(b)",
+                     "a.b(c)", "f.(a)", "a && return f(b)", "x === nothing || g(x) > 0",
+                     "begin; a; f(b) end", "g(x -> x, f(a))", "a == b ? c : d(e)"]
+            @test calls_function(make_node(code))
+        end
+        # Operators are not functions, and neither are the functions written like them.
+        for code in ["a", "1", "a + b", "a == b", "!a", "a && b", "a || !b || c", "a.b[c]",
+                     "a in b && c isa T", "x > 1 && y < 2", "a .+ b", "a'", "[a for a in b]",
+                     "\"x \$a\"", "a ? b : c", "a:b", "isa(a, T) && in(b, c)",
+                     "!isa(a, T) || in(b, isa(c, T) ? d : e)"]
+            @test !calls_function(make_node(code))
+        end
+        # Code that is only defined or built is not called.
+        for code in ["x -> f(x)", "(x, y) -> f(x) + g(y)", "function (x) f(x) end", ":(f(x))",
+                     "quote f(x) end", "@info f(x)", "@info(\"message\", f(x))",
+                     "Base.@inbounds f(x)", "a && (x -> f(x))", "a && :(f(x))",
+                     "a && @inbounds f(x)"]
+            @test !calls_function(make_node(code))
+        end
+        # A call next to them, or around them, is a call.
+        @test calls_function(make_node("isa(a, T) && f(b)"))
+        @test calls_function(make_node("f(isa(a, T))"))
+        @test calls_function(make_node("isa(f(a), T)"))
+        # But a call around such code is a call.
+        @test calls_function(make_node("map(x -> x, a)"))
+        @test calls_function(make_node("eval(:(f(x)))"))
+        @test calls_function(make_node("f(@m(a))"))
+        # An error node in a broken expression is not a call.
+        @test !calls_function(parseall(SyntaxNode, "a &&"; ignore_errors=true))
     end
 end

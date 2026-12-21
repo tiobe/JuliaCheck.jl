@@ -23,6 +23,10 @@ Not reported:
 - Pairs that follow each other and are not nested, like `table[1][2][3][4]` or `make(1)(2)(3)(4)`, and a call with many arguments.
 - What is inside a string, a comment, a character literal, a command string and a string macro such as `raw"(((("`. It is text, not code. The quotation marks of the string themselves are a pair.
 
+## Options
+
+- `max_nesting` (default 3): the most pairs that may be nested in each other. Set it from the command line with `--option limit-nesting-of-open-and-close-characters:max_nesting=4`, which keeps all the rules, or with `--enable limit-nesting-of-open-and-close-characters:max_nesting=4`, which checks only this rule. It must be 1 or more. The message gives the limit that is in use.
+
 ## Examples
 
 **Bad style:**
