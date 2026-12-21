@@ -1,0 +1,75 @@
+
+>> Processing file 'VariablesContainingTypesMustBeConst.jl'...
+
+VariablesContainingTypesMustBeConst.jl(9, 1):
+MyUnion = Union{Float64, Nothing}  # Bad: a union
+└─────┘ ── Variable 'MyUnion' holds a type, so it must be a const: const MyUnion = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(10, 1):
+BadAlias = Vector{Int64}  # Bad: a parameterized type
+└──────┘ ── Variable 'BadAlias' holds a type, so it must be a const: const BadAlias = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(11, 1):
+Index = Int  # Bad: the name of a type of Julia
+└───┘ ── Variable 'Index' holds a type, so it must be a const: const Index = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(12, 1):
+QualifiedIndex = Base.Int64  # Bad: qualified with the module
+└────────────┘ ── Variable 'QualifiedIndex' holds a type, so it must be a const: const QualifiedIndex = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(13, 1):
+PointAlias = Point  # Bad: a type that the file declares
+└────────┘ ── Variable 'PointAlias' holds a type, so it must be a const: const PointAlias = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(14, 1):
+Optional = Union{T, Nothing} where T  # Bad: with a where clause
+└──────┘ ── Variable 'Optional' holds a type, so it must be a const: const Optional = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(15, 1):
+Nothing_ = Union{}  # Bad: the empty union
+└──────┘ ── Variable 'Nothing_' holds a type, so it must be a const: const Nothing_ = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(16, 1):
+Annotated::DataType = Int  # Bad: the annotation does not make it const
+└───────┘ ── Variable 'Annotated' holds a type, so it must be a const: const Annotated = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(17, 8):
+global GlobalAlias = Float64  # Bad: global in the module
+#      └─────────┘ ── Variable 'GlobalAlias' holds a type, so it must be a const: const GlobalAlias = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(21, 5):
+    WordType = Int32  # Bad: in an if
+#   └──────┘ ── Variable 'WordType' holds a type, so it must be a const: const WordType = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(23, 5):
+    WordType = Int64  # Bad: in the else
+#   └──────┘ ── Variable 'WordType' holds a type, so it must be a const: const WordType = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+
+VariablesContainingTypesMustBeConst.jl(27, 5):
+    BlockAlias = Dict{String, Int}  # Bad: in a begin block
+#   └────────┘ ── Variable 'BlockAlias' holds a type, so it must be a const: const BlockAlias = ...
+Implement variables that contain types as consts.
+Rule: variables-containing-types-must-be-const. Severity: 3
+

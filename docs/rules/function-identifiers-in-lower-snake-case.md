@@ -15,6 +15,7 @@ One naming style for functions makes code easier to read, and it matches the sty
 - A constructor inside a struct is not reported, because it has the name of the type.
 - A method of an operator, like `Base.:+(a::Bacon, b::Bacon)` or `(&)(a::Bacon, b::Bacon)`, is not reported, because an operator has no case.
 - A method of a callable object, like `(::Bacon)(x)`, `(frying::Bacon)(x)` or `(::Type{T})(x)`, is not reported, because the method has no name: `Bacon`, `frying` and `Type` are the type and the variable of the object that is called.
+- An anonymous function in the long form, like `function (Frying, x) ... end`, is not reported, because it has no name: `Frying` is its first parameter.
 
 ## Examples
 

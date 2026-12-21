@@ -72,3 +72,9 @@ RetrieveEggs() = nothing
 └──────────┘ ── Function name RetrieveEggs should be written in lower_snake_case.
 Function name should be written in "lower_snake_case".
 Rule: function-identifiers-in-lower-snake-case. Severity: 8
+
+FunctionIdentifiersInLowerSnakeCase.jl(75, 1):
+RetrieveBacon() = nothing
+└───────────┘ ── Function name RetrieveBacon should be written in lower_snake_case.
+Function name should be written in "lower_snake_case".
+Rule: function-identifiers-in-lower-snake-case. Severity: 8
