@@ -1,9 +1,28 @@
 @testitem "Character helpers" begin
-    using .JuliaCheck.CharacterHelpers: codepoint_label, is_visible, non_ascii_chars
+    using .JuliaCheck.CharacterHelpers: BYTE_ORDER_MARK, codepoint_label, is_visible
+    using .JuliaCheck.CharacterHelpers: non_ascii_chars, without_byte_order_mark
 
     # Characters are made from their code points: invisible ones in the source of this test
     # would be unreadable.
     chars(codepoints...) = [Char(codepoint) for codepoint in codepoints]
+
+    @testset "without_byte_order_mark" begin
+        mark = string(BYTE_ORDER_MARK)
+        @test BYTE_ORDER_MARK == Char(0xFEFF)
+        @test without_byte_order_mark(mark * "x = 1") == "x = 1"
+        @test without_byte_order_mark(mark * "é∈😀") == "é∈😀"
+        @test without_byte_order_mark(mark) == ""
+        # Nothing to remove.
+        @test without_byte_order_mark("x = 1") == "x = 1"
+        @test without_byte_order_mark("") == ""
+        # Only one mark, and only at the start.
+        @test without_byte_order_mark(mark * mark * "x") == mark * "x"
+        @test without_byte_order_mark("x" * mark) == "x" * mark
+        @test without_byte_order_mark(" " * mark) == " " * mark
+        # The result is a view, also of a view that starts at the mark.
+        @test without_byte_order_mark(mark * "x") isa SubString
+        @test without_byte_order_mark(SubString("a" * mark * "b", 2)) == "b"
+    end
 
     @testset "non_ascii_chars" begin
         @testset "nothing for ASCII" begin

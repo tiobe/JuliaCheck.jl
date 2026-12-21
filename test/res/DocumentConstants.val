@@ -1,3 +1,4 @@
+
 >> Processing file 'DocumentConstants.jl'...
 
 DocumentConstants.jl(3, 1):
@@ -30,14 +31,27 @@ const MyVector = Vector{Float64}(undef, 3)
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
 
-DocumentConstants.jl(41, 1):
+DocumentConstants.jl(42, 1):
+const NOT_A_TYPE = other_name
+└───────────────────────────┘ ── Const value 'NOT_A_TYPE' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
+
+DocumentConstants.jl(43, 1):
+const COMPUTED_TYPE = typeof(1)
+└─────────────────────────────┘ ── Const value 'COMPUTED_TYPE' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
+
+DocumentConstants.jl(59, 1):
 const UNDOCUMENTED_AFTER_STRUCTS = 1
 └──────────────────────────────────┘ ── Const value 'UNDOCUMENTED_AFTER_STRUCTS' has no docstring.
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
 
-DocumentConstants.jl(51, 11):
+DocumentConstants.jl(69, 11):
 @annotate const UNDOCUMENTED_MACRO_CONSTANT = 1
 #         └───────────────────────────────────┘ ── Const value 'UNDOCUMENTED_MACRO_CONSTANT' has no docstring.
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
+

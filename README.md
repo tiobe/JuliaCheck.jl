@@ -18,7 +18,8 @@ Pkg.add(url="https://github.com/tiobe/JuliaCheck.jl")
 
 JuliaCheck supports the following arguments:
 ```
-usage: julia -m JuliaCheck [--enable RULES [RULES...]] [-v] [--ast] [--llt]
+usage: julia -m JuliaCheck [--enable RULES [RULES...]]
+                 [--option OPTIONS [OPTIONS...]] [-v] [--ast] [--llt]
                  [--output OUTPUT] [--outputfile OUTPUTFILE]
                  [--version] [-h] infiles...
 
@@ -30,7 +31,14 @@ positional arguments:
 
 optional arguments:
   --enable RULES [RULES...]
-                        List of rules to check on the given files.
+                        List of rules to check on the given files. A
+                        rule can be followed by settings, as in
+                        rule-id:option=value,option=value.
+  --option OPTIONS [OPTIONS...]
+                        Settings of rules, as in
+                        rule-id:option=value,option=value. It does not
+                        select the rules that are checked, see
+                        --enable.
   -v, --verbose         Print debugging information.
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
@@ -44,20 +52,39 @@ optional arguments:
   -h, --help            show this help message and exit
 ```
 
-When providing a list of enabled rules, you must use `--` to separate that list from the list of files to be checked.
+Write the files to be checked first, and the flags after them, as in the examples below:
+```
+julia -m JuliaCheck file_to_check.jl --enable module-name-casing
+```
+
+> **Important: the order matters.** `--enable` and `--option` take a list of values, so files that come after them are read as part of that list and not as files to check. The run then fails with `required argument infiles was not provided`, or with an unknown rule or setting if other files come before. If you write the files after one of these flags, separate them with `--`, which ends the list: `julia -m JuliaCheck --enable module-name-casing -- file_to_check.jl`. With the files first, `--` is not needed.
 
 If the `--enable` option is not provided, all rules are checked.
+
+A rule can have options. An option is set with `rule-id:option=value`, either in the list of `--enable`, which selects the rule, or in the list of `--option`, which does not. The two calls below set the same option of the same rule, and check only that rule:
+```
+julia -m JuliaCheck file_to_check.jl --enable line-length-limit:max_line_length=100
+julia -m JuliaCheck file_to_check.jl --enable line-length-limit --option line-length-limit:max_line_length=100
+```
+`--option` is the way to set an option and check all rules: without `--enable`, every rule is checked, and the rule with the option gets it.
+```
+julia -m JuliaCheck file_to_check.jl --option line-length-limit:max_line_length=100
+```
+- Several options of a rule are separated by commas, `rule-id:option=value,other=value`, and so a value cannot have a comma in it. A flag can have more than one value, as in `--option rule-id:a=1 other-rule:b=2`, and can be given more than once, as in `--enable rule-id --enable other-rule`: the values of all of them count. Keep the files before the flags, or separate them from the last flag with `--`, see the note above.
+- A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options.
+- A rule that has no such option, a value of another type than the option's, an option that is given twice (also once in `--enable` and once in `--option`), a setting of `--option` for a rule that is not in the list of `--enable` (when there is one), or an `--option` that is not `rule-id:option=value`, is an error, which is reported before any file is checked.
+- A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
 
 Example:
 ```
 julia -e 'import Pkg; Pkg.add("JuliaCheck")'
-julia -m JuliaCheck --enable module-name-casing single-module-file -- file_to_check.jl
+julia -m JuliaCheck file_to_check.jl --enable module-name-casing single-module-file
 ```
 
 The equivalent call from Julia's REPL would be:
 ```
 import JuliaCheck
-JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "file_to_check.jl"])
+JuliaCheck.main(["file_to_check.jl", "--enable", "module-name-casing", "single-module-file"])
 ```
 
 ## Available rules
@@ -73,6 +100,7 @@ Follow the link of a rule to read it.
 |[`avoid-global-variables`](docs/rules/avoid-global-variables.md)|Avoid global variables when possible|
 |[`avoid-hard-coded-numbers`](docs/rules/avoid-hard-coded-numbers.md)|Avoid hard-coded numbers|
 |[`avoid-manual-index-counters`](docs/rules/avoid-manual-index-counters.md)|Do not implement your own index counter|
+|[`avoid-metaprogramming`](docs/rules/avoid-metaprogramming.md)|Reading and writing macros is tricky. Avoid writing macros|
 |[`avoid-non-ascii-characters`](docs/rules/avoid-non-ascii-characters.md)|Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥|
 |[`avoid-resizing-arrays-and-vectors-after-initialization`](docs/rules/avoid-resizing-arrays-and-vectors-after-initialization.md)|Avoid resizing arrays and vectors after initialization|
 |[`blank-lines-near-selected-reserved-words`](docs/rules/blank-lines-near-selected-reserved-words.md)|Insert one empty line around a multiline block|
@@ -90,11 +118,13 @@ Follow the link of a rule to read it.
 |[`exclamation-mark-in-function-identifier-if-mutating`](docs/rules/exclamation-mark-in-function-identifier-if-mutating.md)|Only functions postfixed with an exclamation mark can mutate an argument|
 |[`function-arguments-lower-snake-case`](docs/rules/function-arguments-lower-snake-case.md)|Function arguments must be written in "lower_snake_case"|
 |[`function-identifiers-in-lower-snake-case`](docs/rules/function-identifiers-in-lower-snake-case.md)|Function name should be written in "lower_snake_case"|
+|[`functions-in-boolean-expressions`](docs/rules/functions-in-boolean-expressions.md)|Only one boolean operator is allowed if the expression calls one or more functions|
 |[`functions-mutate-only-zero-or-one-arguments`](docs/rules/functions-mutate-only-zero-or-one-arguments.md)|Functions should change only one or zero argument(s)|
 |[`global-non-const-variables-should-have-type-annotations`](docs/rules/global-non-const-variables-should-have-type-annotations.md)|Global non-const variables should have type annotations|
 |[`global-variables-upper-snake-case`](docs/rules/global-variables-upper-snake-case.md)|Casing of globals|
 |[`immutable-global-containers`](docs/rules/immutable-global-containers.md)|Global container variables should be immutable|
 |[`implement-unions-as-consts`](docs/rules/implement-unions-as-consts.md)|Implement Unions as const|
+|[`indentation-level-of-comments`](docs/rules/indentation-level-of-comments.md)|Indent comments like the surrounding code|
 |[`indentation-levels-are-four-spaces`](docs/rules/indentation-levels-are-four-spaces.md)|Indentation should be a multiple of four spaces|
 |[`indentation-of-modules`](docs/rules/indentation-of-modules.md)|Do not indent top level module body, do indent submodules|
 |[`infinite-while-loop`](docs/rules/infinite-while-loop.md)|Do not use while true|
@@ -116,7 +146,7 @@ Follow the link of a rule to read it.
 |[`no-global-in-functions-unless-changed`](docs/rules/no-global-in-functions-unless-changed.md)|Use the global keyword only in functions changing a global, non-const variable|
 |[`no-global-keyword-in-global-scope`](docs/rules/no-global-keyword-in-global-scope.md)|The keyword 'global' should not be used in global scope|
 |[`no-whitespace-around-type-operators`](docs/rules/no-whitespace-around-type-operators.md)|Do not add whitespace around type operators|
-|[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit spaces at the end of a line|
+|[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit white space at the end of a line|
 |[`one-expression-per-line`](docs/rules/one-expression-per-line.md)|The number of expressions per line is limited to one|
 |[`piping-limit-exceeded`](docs/rules/piping-limit-exceeded.md)|Limit the number of function chaining operators to two per expression|
 |[`prefer-const-variables-over-non-const-global-variables`](docs/rules/prefer-const-variables-over-non-const-global-variables.md)|Prefer const variables over non-const global variables|

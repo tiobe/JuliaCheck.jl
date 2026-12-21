@@ -1,0 +1,126 @@
+module IndentationHelpers
+
+using JuliaSyntax: SourceFile, source_location
+using ..LineHelpers: is_blank_line
+
+export indentation_length, indentation_width, line_indentation, starts_line, ends_line
+export comment_line_numbers
+export visual_column
+
+"The number of columns of one level of indentation, as in `indentation-levels-are-four-spaces`."
+const INDENT_WIDTH = 4
+
+"""
+The number of columns that a tab counts for in the indentation rules: one level of indentation,
+so that a tab is reported by `use-spaces-instead-of-tabs` and not also as a wrong indentation.
+"""
+const TAB_WIDTH = INDENT_WIDTH
+
+"""
+The width in columns of the whitespace at the start of `text`: a space counts for one column
+and a tab for `TAB_WIDTH`. Only spaces and tabs count, so a line break ends the indentation.
+"""
+function indentation_width(text::AbstractString)::Int
+    width = 0
+    for char in text
+        if char == ' '
+            width += 1
+        elseif char == '\t'
+            width += TAB_WIDTH
+        else
+            break
+        end
+    end
+    return width
+end
+
+"""
+The number of characters at the start of `text` that `indentation_width` counts: its leading
+spaces and tabs. They take one byte each, so this is also the length of the indentation in
+bytes, as a byte range of the source code needs it.
+"""
+function indentation_length(text::AbstractString)::Int
+    stop = findfirst(!_is_blank, text)
+    return isnothing(stop) ? ncodeunits(text) : stop - 1
+end
+
+"""
+The width in columns of the indentation of line `line_nr` of `source`, see
+`indentation_width`. A line that holds only whitespace has the width of that whitespace.
+"""
+function line_indentation(source::SourceFile, line_nr::Int)::Int
+    first_byte = source.line_starts[line_nr]
+    return indentation_width(SubString(source.code, first_byte))
+end
+
+"""
+The column, counting from 1, of the character that starts at byte `byte` of `source`, where
+a tab counts for `TAB_WIDTH` columns wherever it is, as in `indentation_width`, and any
+other character for one. It is a flat width, not the column that an editor shows: a tab
+does not go on to the next tab stop, so after code a tab can take fewer columns than
+`TAB_WIDTH` in the editor, and two comments that look aligned there can be in other
+columns here. `source_location` counts a tab for one column, so a comment that follows
+code that is indented with tabs is in another column than it looks.
+"""
+function visual_column(source::SourceFile, byte::Int)::Int
+    line_nr = source_location(source, byte)[1]
+    first_byte = source.line_starts[line_nr]
+    column = 1
+    for char in SubString(source.code, first_byte, prevind(source.code, byte))
+        column += char == '\t' ? TAB_WIDTH : 1
+    end
+    return column
+end
+
+"Whether `char` is a space or a tab: the whitespace that indentation is made of."
+_is_blank(char::AbstractChar)::Bool = char == ' ' || char == '\t'
+
+"""
+Whether the byte `byte` of `source` is the first thing on its line: there is nothing but
+spaces and tabs between the start of the line and `byte`.
+"""
+function starts_line(source::SourceFile, byte::Int)::Bool
+    line_nr = source_location(source, byte)[1]
+    first_byte = source.line_starts[line_nr]
+    return all(_is_blank, SubString(source.code, first_byte, prevind(source.code, byte)))
+end
+
+"""
+Whether the byte `last_byte` of `source` is the last thing on its line: there is nothing but
+spaces and tabs between it and the end of the line. `last_byte` is the last byte of a
+character, as the end of the range of a token is.
+"""
+function ends_line(source::SourceFile, last_byte::Int)::Bool
+    code = source.code
+    index = nextind(code, last_byte)
+    while index <= ncodeunits(code)
+        char = code[index]
+        if char == '\n' || char == '\r'
+            return true
+        elseif !_is_blank(char)
+            return false
+        end
+        index = nextind(code, index)
+    end
+    return true
+end
+
+"""
+The numbers of the lines that a comment takes up, in `source`, as given by its byte `range`:
+the line where it starts, and each of the lines that follow it up to the one where it ends,
+except for the lines that are empty or hold only whitespace. A comment with `#` is on one
+line; a comment between `#=` and `=#` can span several.
+"""
+function comment_line_numbers(source::SourceFile, range::UnitRange{Int})::Vector{Int}
+    first_line = source_location(source, first(range))[1]
+    # The end of a range is the last byte of a character, which may be in the middle of it.
+    last_line = source_location(source, thisind(source.code, last(range)))[1]
+    # The first and the last line hold the start and the end of the comment, which are not
+    # whitespace, so only the lines in between can be blank.
+    return [
+        line_nr for line_nr in first_line:last_line
+        if line_nr == first_line || line_nr == last_line || !is_blank_line(source, line_nr)
+    ]
+end
+
+end # module IndentationHelpers
