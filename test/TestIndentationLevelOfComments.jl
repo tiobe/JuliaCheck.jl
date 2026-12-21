@@ -570,6 +570,65 @@ which is what the rule is about, is not changed by the indentation of the test i
         end
     end
 
+    @testset "labels and complete constructs, with characters of several bytes" begin
+        # The columns of the rule are counted in characters and the positions of the leaves
+        # in bytes, and the file may end its lines with either terminator. The second
+        # comment is aligned under the `# A comment` of `line`, by characters.
+        function aligned_lines(head, line, tail=())
+            column = length(first(split(line, "# A comment"))) + 1
+            return (head..., line, " "^(column - 1) * "# that goes on", tail...)
+        end
+        "The lines as the text of a file that ends each of them with `eol`."
+        text_of(lines, eol) = join(line * eol for line in lines)
+        "The lines as the text of a file with both terminators: the odd lines end in CRLF."
+        function mixed_text_of(lines)
+            terminators = ("\n", "\r\n")
+            return join(line * terminators[1 + isodd(i)] for (i, line) in enumerate(lines))
+        end
+        # A character of 1, 2, 3 and 4 bytes, in a string before and on the line.
+        for word in ("e", "é", "日", "🙂")
+            # The comment labels the end of a block that starts on an earlier line: the
+            # comment under it is not a continuation, and it is reported, at its own line.
+            labels = (
+                (("function f(a)", "    if a", "        s = \"$word\""),
+                    "        x = \"$word\"; end # A comment", ("    return a", "end")),
+                (("map(a) do y",), "    \"$word\" end # A comment", ("z = 1",)),
+                (("try", "    x = \"$word\""), "catch # A comment", ("    y = 2", "end")),
+                (("if a", "    x = \"$word\""), "else # A comment", ("    y = 2", "end")),
+                (("function f()", "    x = \"$word\""), "end # A comment", ()),
+            )
+            # Complete on their line, or ending in a bracket: the comment goes on.
+            goes_on = (
+                (("function f(a)", "    s = \"$word\""),
+                    "    x = \"$word\"; y = foo(1) # A comment", ("    return a", "end")),
+                (("function f(a)", "    s = \"$word\""),
+                    "    if a return \"$word\" end # A comment", ("    return a", "end")),
+                (("s = \"$word\"",), "abstract type Foo end # A comment", ()),
+                (("s = \"$word\"",), "function f end # A comment", ()),
+                (("function f(a)", "    s = \"$word\""),
+                    "    x = begin \"$word\" end # A comment", ("    return a", "end")),
+            )
+            for (head, line, tail) in labels
+                lines = aligned_lines(head, line, tail)
+                for eol in ("\n", "\r\n")
+                    text = text_of(lines, eol)
+                    @test reported(text) == [length(head) + 2]
+                    @test [text[v.bufferrange] for v in violations(text)] ==
+                        ["# that goes on"]
+                end
+                # A file that has both terminators.
+                @test reported(mixed_text_of(lines)) == [length(head) + 2]
+            end
+            for (head, line, tail) in goes_on
+                lines = aligned_lines(head, line, tail)
+                for eol in ("\n", "\r\n")
+                    @test isempty(violations(text_of(lines, eol)))
+                end
+                @test isempty(violations(mixed_text_of(lines)))
+            end
+        end
+    end
+
     @testset "a comment with no code after it" begin
         # At the start of the line, or like the last line of code.
         @test isempty(violations(code("function f()", "    x = 1", "end", "# c")))
