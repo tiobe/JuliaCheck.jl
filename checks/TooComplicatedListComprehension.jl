@@ -4,7 +4,7 @@ using ...IterationHelpers: loop_variables
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "too-complicated-list-comprehension"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) = "Use another loop for this complicated list comprehension"
