@@ -4,7 +4,7 @@ using ...Analysis: Violation, severity, id, synopsis
 using JuliaSyntax: filename, highlight, SourceFile
 using ..Output
 
-struct ViolationPrinter<:Output.ViolationPrinter end
+struct ViolationPrinter <: Output.ViolationPrinter end
 Output.shorthand(::ViolationPrinter) = "highlighting"
 Output.requiresfile(::ViolationPrinter) = false
 

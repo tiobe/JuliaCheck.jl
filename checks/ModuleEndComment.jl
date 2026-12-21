@@ -5,7 +5,7 @@ include("_common.jl")
 using JuliaSyntax: last_byte
 using ...Properties: is_module, get_module_name
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-end-comment"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) =

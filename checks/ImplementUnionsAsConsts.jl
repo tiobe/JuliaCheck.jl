@@ -4,7 +4,7 @@ using ...Properties: is_assignment, is_constant, is_union_decl
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "implement-unions-as-consts"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Implement Unions as const"

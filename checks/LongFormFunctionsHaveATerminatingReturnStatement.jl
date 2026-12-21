@@ -5,7 +5,7 @@ include("_common.jl")
 using ...Properties: inside, is_struct, get_func_name, get_func_body, haschildren
 using ...WhitespaceHelpers: normalized_green_child_range
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "long-form-functions-have-a-terminating-return-statement"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) =

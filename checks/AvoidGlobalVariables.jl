@@ -7,7 +7,7 @@ using ...SyntaxNodeHelpers
 
 include("_common.jl")
 
-struct Check<:Analysis.Check
+struct Check <: Analysis.Check
     already_reported::Set{SyntaxNode}
     Check() = new(Set{SyntaxNode}())
 end

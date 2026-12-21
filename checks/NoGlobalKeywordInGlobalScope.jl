@@ -5,7 +5,7 @@ using ...WhitespaceHelpers: range_without_leading_whitespace
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "no-global-keyword-in-global-scope"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "The keyword 'global' should not be used in global scope."

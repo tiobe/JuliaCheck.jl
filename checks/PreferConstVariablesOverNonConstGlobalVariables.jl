@@ -5,7 +5,7 @@ include("_common.jl")
 using ...Properties: is_assignment, is_global_decl
 using ...SyntaxNodeHelpers: get_all_assignees, ancestors, is_scope_construct
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "prefer-const-variables-over-non-const-global-variables"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Prefer const variables over non-const global variables"

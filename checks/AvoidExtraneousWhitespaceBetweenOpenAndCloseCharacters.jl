@@ -5,7 +5,7 @@ using ...Properties: is_name_value_pair, is_root_node
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "avoid-extraneous-whitespace-between-open-and-close-characters"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =

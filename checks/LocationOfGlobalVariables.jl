@@ -6,7 +6,7 @@ using ...GlobalVariableHelpers: constant_assignments
 using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel
 using ...TypeAliasHelpers: is_type_alias, uses_known_type
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "location-of-global-variables"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =

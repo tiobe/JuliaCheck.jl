@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: find_descendants
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-redefine-structs"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Do not redefine structs"

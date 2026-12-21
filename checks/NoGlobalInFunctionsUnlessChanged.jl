@@ -4,7 +4,7 @@ using ...GlobalVariableHelpers: unneeded_globals
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "no-global-in-functions-unless-changed"
 Analysis.severity(::Check) = 3
 

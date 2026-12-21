@@ -4,7 +4,7 @@ using ...Properties: get_imported_pkg, is_import, is_include, is_module
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-include-location"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) =

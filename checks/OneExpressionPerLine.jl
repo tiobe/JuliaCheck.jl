@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: ancestors
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "one-expression-per-line"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "The number of expressions per line is limited to one"

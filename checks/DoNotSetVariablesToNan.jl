@@ -5,7 +5,7 @@ using ...SyntaxNodeHelpers
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-set-variables-to-nan"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Do not set variables to NaN, NaN16, NaN32 or NaN64"

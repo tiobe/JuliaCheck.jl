@@ -6,7 +6,7 @@ using ...WhitespaceHelpers: operator_token_range
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "avoid-complicated-boolean-expressions"
 Analysis.severity(::Check) = 4
 Analysis.synopsis(::Check) =

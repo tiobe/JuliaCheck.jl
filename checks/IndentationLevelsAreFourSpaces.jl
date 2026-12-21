@@ -7,7 +7,7 @@ using ...Properties: is_root_node
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "indentation-levels-are-four-spaces"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Indentation should be a multiple of four spaces"

@@ -4,7 +4,7 @@ include("_common.jl")
 using JuliaSyntax: filename
 using ...Properties: is_module
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "single-module-file"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) = "Single module per file"

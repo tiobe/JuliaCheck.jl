@@ -17,7 +17,7 @@ using ...WhitespaceHelpers:
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "space-around-binary-infix-operators"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =

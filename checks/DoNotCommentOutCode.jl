@@ -24,7 +24,7 @@ const KEYWORD_REGEX = Regex("\\b(" * join(KEYWORDS, "|") * ")\\b")
 const SYMBOL_HINTS = ["(", ")", "[", "]", "{", "}", "=", "::", "->"]
 const SINGLE_IDENTIFIER_REGEX = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-comment-out-code"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Do not comment out code"

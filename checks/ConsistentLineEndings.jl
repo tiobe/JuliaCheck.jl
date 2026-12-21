@@ -5,7 +5,7 @@ using ...Properties: is_root_node
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "consistent-line-endings"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Make sure that the line endings are consistent within a file"
