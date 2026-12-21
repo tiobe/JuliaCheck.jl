@@ -1,0 +1,91 @@
+
+>> Processing file 'TooComplicatedListComprehension.jl'...
+
+TooComplicatedListComprehension.jl(7, 13):
+total = sum([weight * price * discount for (weight, price, discount) in zip(weights_vec, prices_vec, discounts_vec)])  # Bad: the example of the rule
+#           └──────────────────────────────────────────────────────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('weight', 'price', 'discount'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(10, 12):
+cube_vec = [i + j + k for i in 1:3, j in 1:3, k in 1:3]  # Bad: one for, three iterations
+#          └──────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('i', 'j', 'k'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(12, 13):
+chain_vec = [a * b * c for a in 1:3 for b in 1:3 for c in 1:3]  # Bad: three for
+#           └────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(14, 13):
+mixed_vec = [a + b + c for a in 1:3 for (b, c) in [(1, 2)]]  # Bad: a pattern in the second for
+#           └─────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(16, 16):
+filtered_vec = [a + b + c for a in 1:3, b in 1:3 for c in 1:3 if a < c]  # Bad: with a filter
+#              └──────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(18, 14):
+equals_vec = [a + b + c for a = 1:3, b ∈ 1:3, c in 1:3]  # Bad: = and ∈ are loops too
+#            └────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(20, 22):
+nested_pattern_vec = [i + a + b for (i, (a, b)) in pairs_vec]  # Bad: a pattern inside a pattern
+#                    └──────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('i', 'a', 'b'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(22, 13):
+typed_vec = Float64[a + b + c for (a, b, c) in zip(weights_vec, prices_vec, discounts_vec)]  # Bad: typed comprehension
+#           └─────────────────────────────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(24, 12):
+rest_vec = [first(rest) + a + b for (a, b, rest...) in [(1, 2, 3, 4)]]  # Bad: a splat is a variable
+#          └─────────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'rest'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(26, 17):
+annotated_vec = [a + b + c for (a::Int, b::Int, c::Int) in [(1, 2, 3)]]  # Bad: types are not variables
+#               └─────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(28, 16):
+targeted_vec = [a + b + c for (a, b, c, filled_vec[1]) in [(1, 2, 3, 4)]]  # Bad: three variables, the target is not one
+#              └────────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(30, 17):
+#               ┌─────────────────────────────────────────────────────────
+multiline_vec = [  # Bad: reported at the start, however many lines it has
+    weight * price * discount
+    for (weight, price, discount) in zip(weights_vec, prices_vec, discounts_vec)
+]
+┘ ── This list comprehension has 3 loop variables ('weight', 'price', 'discount'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(35, 14):
+inner_vec = [[i + j + k for i in 1:2, j in 1:2, k in 1:2] for _ in 1:2]  # Bad: the inner one only
+#            └──────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('i', 'j', 'k'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(37, 13):
+outer_vec = [[a for a in 1:2] for b in 1:2 for c in 1:2 for d in 1:2]  # Bad: the outer one only
+#           └───────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('b', 'c', 'd'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
