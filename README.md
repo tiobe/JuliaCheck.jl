@@ -173,5 +173,6 @@ Follow the link of a rule to read it.
 |[`use-isnothing-to-check-for-nothing-values`](docs/rules/use-isnothing-to-check-for-nothing-values.md)|Use isnothing to check variables for nothing|
 |[`use-parentheses-in-compound-boolean-expressions`](docs/rules/use-parentheses-in-compound-boolean-expressions.md)|Use parentheses to clarify boolean expressions|
 |[`use-spaces-instead-of-tabs`](docs/rules/use-spaces-instead-of-tabs.md)|Use spaces instead of tabs for indentation|
+|[`variables-containing-types-must-be-const`](docs/rules/variables-containing-types-must-be-const.md)|Implement variables that contain types as consts|
 |[`variables-have-fixed-types`](docs/rules/variables-have-fixed-types.md)|Types of variables should not change|
 |[`whitespace-around-subtype-operator`](docs/rules/whitespace-around-subtype-operator.md)|Incorrect spacing around <:, the subtype operator|

@@ -1,6 +1,6 @@
 module ImplementUnionsAsConsts
 
-using ...Properties: is_assignment, is_constant, is_union_decl
+using ...TypeAliasHelpers: alias_name, is_type_variable, union_value
 
 include("_common.jl")
 
@@ -10,47 +10,30 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Implement Unions as const"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, is_union_decl, node -> begin
-        _check_union(this, ctxt, node)
+    known = known_types(ctxt)
+    register_syntaxnode_action(ctxt, n -> is_type_variable(n, known), n -> begin
+        _check(this, ctxt, n)
     end)
     return nothing
 end
 
-function _check_union(this::Check, ctxt::AnalysisContext, union::SyntaxNode)::Nothing
-    @assert is_union_decl(union) "Expected a Union declaration, got $(kind(union))"
-    if _is_value_of_const(union)
-        # This seems to be a Union type declaration, so there is nothing to report.
+"""
+Report the `Union{...}` that a variable of a module holds, when the variable is not a
+`const`: `MyUnion = Union{Float64, Nothing}`, also with `where` clauses. A union that does
+not have a name, as the type of a field or of an argument, is not reported, and neither is
+a variable that holds another type: `variables-containing-types-must-be-const` reports
+those, and the unions as well.
+"""
+function _check(this::Check, ctxt::AnalysisContext, assignment::SyntaxNode)::Nothing
+    union = union_value(assignment)
+    if isnothing(union)
         return nothing
     end
-    report_violation(ctxt, this, union, "Declare this Union as a const type before using it.")
+    name = alias_name(assignment)
+    @assert !isnothing(name) "An assignment of a type variable has a name."
+    report_violation(ctxt, this, union,
+        "Declare this Union as a const type: the variable '$name' is not a const.")
     return nothing
 end
 
-"""
-Whether `union` is the value of a `const` assignment, as in `const MyUnion = Union{...}`.
-Its `where` clauses are looked through, as in `const Optional = Union{T, Nothing} where T`,
-where a `where` node is between the union and the assignment. The keyword `global` can be
-before the `const`, and after it, `const global MyUnion = Union{...}`.
-"""
-function _is_value_of_const(union::SyntaxNode)::Bool
-    value = union
-    while !isnothing(value.parent) && kind(value.parent) == K"where" &&
-            value === first(children(value.parent))
-        value = value.parent
-    end
-    assignment = value.parent
-    if isnothing(assignment) || !is_assignment(assignment) ||
-            value !== children(assignment)[2]
-        return false
-    end
-    parent = assignment.parent
-    if isnothing(parent)
-        return false
-    end
-    grandparent = parent.parent
-    return is_constant(parent) ||
-        (kind(parent) == K"global" && !isnothing(grandparent) && is_constant(grandparent))
-end
-
 end # module ImplementUnionsAsConsts
-
