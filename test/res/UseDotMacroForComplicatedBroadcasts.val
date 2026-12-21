@@ -1,0 +1,57 @@
+
+>> Processing file 'UseDotMacroForComplicatedBroadcasts.jl'...
+
+UseDotMacroForComplicatedBroadcasts.jl(12, 5):
+y = a .* b .+ c .* d .+ a .* d  # Bad
+#   └────────────────────────┘ ── This broadcast has 5 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(16, 1):
+y .= a .* b .+ c .* d .+ a .* d  # Bad
+└─────────────────────────────┘ ── This broadcast has 5 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(24, 1):
+y .= a .* b .+ c .* d  # Bad
+└───────────────────┘ ── This broadcast has 3 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(26, 5):
+y = a .+ b .+ c .+ d  # Bad
+#   └──────────────┘ ── This broadcast has 3 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(29, 5):
+y = sin.(a) .+ cos.(b)  # Bad
+#   └────────────────┘ ── This broadcast has 3 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(36, 13):
+total = sum(a .* b .+ c .* d)  # Bad
+#           └──────────────┘ ── This broadcast has 3 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(40, 1):
+y[1:3] .= a[1:3] .* b[2:4] .+ c[1:3] .* d[2:4]  # Bad
+└────────────────────────────────────────────┘ ── This broadcast has 3 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(55, 5):
+y = ((a .* b) .+ (c .* d)) .+ (a .* d)  # Bad
+#   └────────────────────────────────┘ ── This broadcast has 5 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+
+UseDotMacroForComplicatedBroadcasts.jl(58, 5):
+    y .= a .* b .+ c .* d .+ a .* d  # Bad
+#   └─────────────────────────────┘ ── This broadcast has 5 dots: use the '@.' macro, so that no dot is missed, and the expression is easier to read.
+Use the @. macro for complicated broadcasting.
+Rule: use-dot-macro-for-complicated-broadcasts. Severity: 3
+

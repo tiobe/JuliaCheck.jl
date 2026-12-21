@@ -1,8 +1,9 @@
 module IterationHelpers
 
-using JuliaSyntax: SyntaxNode, children, is_dotted, is_infix_op_call, is_leaf
+using JuliaSyntax: SyntaxNode, children, is_infix_op_call, is_leaf
 using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
 using JuliaSyntax: @K_str, @KSet_str
+using ..Properties: is_broadcasting
 
 export assigns_name
 export binding_names
@@ -198,10 +199,11 @@ end
 The name that the statement `node` increases by one, or `nothing` if it is not an increase.
 The forms are `index += 1`, `index = index + 1` and `index = 1 + index`.
 
-A broadcast, `index .+= 1`, is not one, and neither is any other step or operator.
+A broadcast, `index .+= 1` or `@. index += 1`, is not one, and neither is any other step or
+operator.
 """
 function incremented_name(node::SyntaxNode)::NullableSymbol
-    if kind(node) == K"op=" && !is_dotted(node) && numchildren(node) == INFIX_PARTS
+    if kind(node) == K"op=" && !is_broadcasting(node) && numchildren(node) == INFIX_PARTS
         target, operator, step = children(node)
         if kind(target) == K"Identifier" && _is_plus(operator) && _is_one(step)
             return target.val

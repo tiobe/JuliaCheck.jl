@@ -19,7 +19,8 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     haschildren, increase_counters, infix_operator_name,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
-    is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
+    is_broadcasting, is_broadcasting_assignment, is_constant, is_dot, is_dot_macro_call,
+    is_dotted_by_macro, is_eq_neq_comparison, is_eval_call, is_export,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
     is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
@@ -167,7 +168,13 @@ is_separator(node::AnyTree)::Bool = kind(node) in KSet", ;"
 is_flow_cntrl(node::AnyTree)::Bool = kind(node) in KSet"if for while try"
 is_literal_number(node::AnyTree)::Bool = kind(node) in KSet"Float Integer"
 
-is_broadcasting_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_dotted(n)
+"""
+Whether the assignment `node` broadcasts: `X .= v` and `X .+= v`, and also `X = v` and
+`X += v` in the code of the macro `@.`, which writes the dots, see `is_dotted_by_macro`.
+"""
+is_broadcasting(node::AnyTree)::Bool = is_dotted(node) || is_dotted_by_macro(node)
+
+is_broadcasting_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_broadcasting(n)
 is_field_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_dot(first(children(n)))
 is_array_assignment(n::SyntaxNode)::Bool = is_array_indx(n) && is_assignment(n.parent) && _is_first_child(n)
 
@@ -200,6 +207,64 @@ function get_macro_name(node::AnyTree)::NullableString
         name = last(children(name))
     end
     return string(name)
+end
+
+"""
+The names of the macro that writes the dots of a broadcast: `@.` is short for `@__dot__`.
+"""
+const DOT_MACRO_NAMES = ("@.", "@__dot__")
+
+"""
+Whether `node` calls the macro `@.`, or `@__dot__`, which is the same macro, qualified or
+not.
+
+Examples:
+* `@. y = a * b + c`, `Base.@. a + b` and `@__dot__ a + b` are calls of the macro.
+* `@eval f()` is a call of another macro, and `y .= a .* b` has no macro.
+"""
+is_dot_macro_call(node::AnyTree)::Bool = get_macro_name(node) in DOT_MACRO_NAMES
+
+"""
+Whether the macro `@.` makes `node`, an assignment, broadcast: `@. y = a * b` is
+`y .= a .* b`, and `@. y += 1` is `y .+= 1`. Nothing in the tree has a dot then, so the
+code has to be asked. The macro dots every assignment in its code, except:
+* what the macro does not dot, which is what is spliced in with `\$`, as in
+  `@. y = a + \$(z = 1)`;
+* the bindings of a `let`, as in `@. let t = a + b; y = t end`: `t` is not broadcast, and
+  `y` is.
+
+Examples:
+* The `=` of `@. y = a * b` and of `@. begin y = a; z = b end`, and the `+=` of `@. y += 1`.
+* Not the `=` of `y = a * b`, which is not in the macro, nor `z = 1` in
+  `@. y = a + \$(z = 1)`.
+"""
+function is_dotted_by_macro(node::AnyTree)::Bool
+    if _is_let_binding(node)
+        return false
+    end
+    ancestor = node.parent
+    while !isnothing(ancestor)
+        if kind(ancestor) == K"$"
+            return false
+        elseif is_dot_macro_call(ancestor)
+            return true
+        end
+        ancestor = ancestor.parent
+    end
+    return false
+end
+
+"""
+Whether `node` is a binding of a `let`: `x = 1` in `let x = 1; ... end`, in its first block,
+and not in the body of the `let`.
+"""
+function _is_let_binding(node::AnyTree)::Bool
+    block = node.parent
+    let_node = isnothing(block) ? nothing : block.parent
+    if isnothing(let_node) || kind(let_node) != K"let"
+        return false
+    end
+    return kind(block) == K"block" && first(children(let_node)) === block
 end
 
 """

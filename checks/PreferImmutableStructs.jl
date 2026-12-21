@@ -1,8 +1,9 @@
 module PreferImmutableStructs
 
-using JuliaSyntax: is_dotted, is_leaf
+using JuliaSyntax: is_leaf
 using ...Properties: get_macro_name, get_struct_field_names, get_struct_fields, get_struct_name,
-    inside, is_interpolated, is_mutable_struct, is_quoted_code, is_root_node
+    inside, is_broadcasting, is_interpolated, is_mutable_struct, is_quoted_code,
+    is_root_node
 using ...SyntaxNodeHelpers: find_descendants, get_assigned_field_names
 
 include("_common.jl")
@@ -89,8 +90,8 @@ end
 
 """
 The names of the fields that are assigned, in the whole tree below `root`, including the
-variable of a `for` loop. Broadcast assignments (`point.x .= v`, `point.x .+= v`) are not
-included, as they change the contents of `x`, not `x` itself.
+variable of a `for` loop. Broadcast assignments (`point.x .= v`, `point.x .+= v` and
+`@. point.x = v`) are not included, as they change the contents of `x`, not `x` itself.
 
 Examples, for a file with these statements:
 * `point.x = 1` and `point.x += 1` give `"x"`.
@@ -114,14 +115,15 @@ and so is the operator `in` of an expression like `x in values`. Only the `in` o
 
 Examples:
 * `point.x = 1`, `point.x += 1` and the `in` of `for point.x in 1:3` are reassignments.
-* `point.x .= 1` is not: it is broadcast, it changes the contents of `x`.
+* `point.x .= 1` and `@. point.x = 1` are not: they are broadcast, they change the contents
+  of `x`.
 * The `=` of `:(=)` and the `in` of `x in values` are not: they are tokens without operands.
 """
 function _is_reassignment(node)::Bool
     if kind(node) == K"in"
         return !is_leaf(node) && !isnothing(node.parent) && kind(node.parent) == K"iteration"
     end
-    return kind(node) in KSet"= op=" && !is_leaf(node) && !is_dotted(node)
+    return kind(node) in KSet"= op=" && !is_leaf(node) && !is_broadcasting(node)
 end
 
 """

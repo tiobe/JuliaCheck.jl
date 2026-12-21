@@ -162,6 +162,7 @@ Follow the link of a rule to read it.
 |[`underscore-prefix-for-private-functions`](docs/rules/underscore-prefix-for-private-functions.md)|Private functions are prefixed with one underscore _ character|
 |[`unions-upper-camel-case`](docs/rules/unions-upper-camel-case.md)|Unions should be implemented in UpperCamelCase|
 |[`use-american-english`](docs/rules/use-american-english.md)|Comments should be in the American-English language|
+|[`use-dot-macro-for-complicated-broadcasts`](docs/rules/use-dot-macro-for-complicated-broadcasts.md)|Use the @. macro for complicated broadcasting|
 |[`use-eachindex-to-iterate-indices`](docs/rules/use-eachindex-to-iterate-indices.md)|Use eachindex() instead of a constructed range for iteration over a collection|
 |[`use-enumerate-only-if-using-element-and-index`](docs/rules/use-enumerate-only-if-using-element-and-index.md)|Use enumerate only if the element and its index are used|
 |[`use-isapprox-for-comparing-floating-point-values`](docs/rules/use-isapprox-for-comparing-floating-point-values.md)|Use isapprox for comparing floating point values|
