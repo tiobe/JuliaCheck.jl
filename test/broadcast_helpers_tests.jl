@@ -163,6 +163,15 @@ end
         @test needs("a .* b .+ c .* d .+ (x < y < z)") == [false]
         @test needs("a .* b .+ c .* d .+ @view(e[1:2])") == [false]
         @test needs("a .* b .+ c .* d .+ e'") == [false]
+        # The macro dots the tests of a type, `T .<: U`, and a product that is written `2x`.
+        @test needs("a .* b .+ c .* d .+ (T <: U)") == [false]
+        @test needs("a .* b .+ c .* d .+ (T >: U)") == [false]
+        @test needs("a .* b .+ c .* d .+ 2e") == [false]
+        @test needs("a .* b .+ c .* d .+ 2(e)") == [false]
+        # An update, `x += 1`, is an assignment that the macro dots as well, as `x = 1` is.
+        @test needs("a .* b .+ c .* d .+ (x = 1)") == [false]
+        @test needs("a .* b .+ c .* d .+ (x += 1)") == [false]
+        @test needs("a .* b .+ c .* d .+ (x ⊻= 1)") == [false]
         # A call that is not at the top, and an operator that is not in the code, are fine.
         @test needs("sum(a .* b .+ c .* d)") == [true]
         @test needs("a .* b .+ c .* d .+ e[1:n]") == [true]

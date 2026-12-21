@@ -20,7 +20,7 @@ Julia supports [broadcasting](https://docs.julialang.org/en/v1/manual/arrays/#Br
 Not reported:
 
 - A chain of calls of functions that has no operator, `sqrt.(abs.(sin.(a)))`: the dots are next to the names, and a dot that is missed is a `MethodError`, not a slower program.
-- A broadcast that `@.` cannot write without changing what the code does. The macro puts a dot on every call and operator that it holds, so a call that has none, `sum(c)`, `size(e)`, `e'` or `d[length(a)]`, would be broadcast too, and so would `&&`, `||`, a chain of comparisons and the call of another macro. A range, `1:n`, is not given a dot. Splice a call in with `$` if it should not be broadcast: `@. a * b + c * d + $(sum(a))`. This is a change of the code, and not one that the rule can make for you.
+- A broadcast that `@.` cannot write without changing what the code does. The macro puts a dot on every call and operator that it holds, so a call that has none, `sum(c)`, `size(e)`, `e'` or `d[length(a)]`, would be broadcast too, and so would `&&`, `||`, a chain of comparisons, a test of a type (`T <: U`), a product that is written `2x`, an assignment (`x = 1`, `x += 1`) and the call of another macro. A range, `1:n`, is not given a dot. Splice a call in with `$` if it should not be broadcast: `@. a * b + c * d + $(sum(a))`. This is a change of the code, and not one that the rule can make for you.
 - A broadcast that is in the macro, `@. a * (b .+ c .+ d .+ a)`, or in `@__dot__`, which is the same macro, with or without `Base.` in front of it.
 - Broadcasts that are apart: in `(a .+ b) * (c .+ d)` and `a .+ b[c .* d]` the dots are not the dots of one expression, so each is counted by itself.
 

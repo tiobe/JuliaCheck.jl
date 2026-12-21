@@ -43,6 +43,8 @@ y[1:3] .= a[1:3] .* b[2:4] .+ c[1:3] .* d[2:4]  # Bad
 y = a .* b .+ c .* d .+ sum(a)  # Good
 y = a .* b .+ c .* d .+ d[length(a)]  # Good
 y = a .* b .+ c .* d .+ (a' * b)  # Good
+y = a .* b .+ c .* d .+ 2a  # Good
+y = a .* b .+ c .* d .* (Int <: Number)  # Good
 
 # What is in the macro is not looked at, also the dots that are written there.
 y = @. a * (b .+ c .+ d .+ a)  # Good

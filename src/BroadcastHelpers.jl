@@ -122,18 +122,22 @@ end
 
 """
 Whether the macro `@.` would give `node` a dot, and it has none: a call of a function or an
-operator, but a range, `1:n`; an `&&` or an `||`; a chain of comparisons, `a < b < c`; an
-assignment; and the call of another macro, which is not known to be safe.
+operator, but a range, `1:n`; an `&&` or an `||`; a chain of comparisons, `a < b < c`; the
+tests of a type, `T <: U` and `T >: U`; a juxtaposition, `2x`, which is a product; an
+assignment, `x = 1` and `x += 1`; and the call of another macro, which is not known to be
+safe.
 """
 function _needs_dot_from_macro(node::SyntaxNode)::Bool
     if kind(node) == K"call"
         return !_is_range(node)
     elseif kind(node) in KSet"&& ||"
         return !is_dotted(node)
-    elseif kind(node) in KSet"= op="
+    elseif kind(node) == K"="
         return !is_dotted(node) && is_assignment(node)
+    elseif kind(node) == K"op="
+        return !is_dotted(node)
     end
-    return kind(node) in KSet"comparison macrocall"
+    return kind(node) in KSet"comparison macrocall juxtapose <: >:"
 end
 
 "Whether `node` is the range `a:b` or `a:s:b`, which `@.` does not dot."
