@@ -27,6 +27,17 @@ using TestItems: @testitem
     @test annotation(finding) ==
         "::error file=src/a.jl,line=7,endLine=9,title=some-rule::The message.%0AA synopsis."
 
+    # The columns of GitHub start at 1: a rule that reports a whole line gives the column 0,
+    # and the end is never before the start.
+    finding = Finding("src/a.jl", 2, 0, 2, 6, 7, "line-rule", "The message.", "The aim.")
+    @test annotation(finding) ==
+        "::notice file=src/a.jl,line=2,col=1,endColumn=6,title=line-rule::" *
+        "The message.%0AThe aim."
+    finding = Finding("src/a.jl", 2, 0, 2, 0, 7, "line-rule", "The message.", "The aim.")
+    @test annotation(finding) ==
+        "::notice file=src/a.jl,line=2,col=1,endColumn=1,title=line-rule::" *
+        "The message.%0AThe aim."
+
     # The synopsis is left out if it is the message, and what has a meaning is escaped.
     finding = Finding("my,dir/a:b.jl", 1, 1, 1, 2, 9, "r", "50%: done", "50%: done")
     @test annotation(finding) ==
@@ -185,4 +196,37 @@ end
         write(findings_file, "[]")
         @test isempty(GitHubAnnotations.read_findings(findings_file, root))
     end
+end
+
+@testitem "GitHub annotations: the rules that report the column 0" begin
+    include(joinpath(dirname(@__DIR__), "scripts", "GitHubAnnotations.jl"))
+    using JuliaCheck: Analysis, Output
+    using JuliaSyntax: SourceFile
+    using .Analysis.ConsistentLineEndings
+    using .Analysis.NewlineAtFileEnd
+
+    "The workflow commands for what the check finds in the text, through the JSON file."
+    function commands(text, check)
+        return mktempdir() do root
+            source = SourceFile(text; filename=joinpath(root, "a.jl"))
+            violations = Analysis.run_analysis(source, Analysis.Check[check])
+            file = joinpath(root, "findings.json")
+            printer = Output.select_violation_printer("json")
+            Output.print_violations(printer, file, violations)
+            findings = GitHubAnnotations.read_findings(file, root)
+            return [GitHubAnnotations.annotation(finding) for finding in findings]
+        end
+    end
+
+    # The last line, which has no newline, is a whole line of 5 characters.
+    found = commands("x = 1\ny = 2", NewlineAtFileEnd.Check())
+    @test length(found) == 1
+    expected = "::notice file=a.jl,line=2,col=1,endColumn=6,"
+    @test startswith(found[1], expected * "title=newline-at-file-end::")
+
+    # The line that ends with LF in a file of CRLF lines is the empty line 2.
+    found = commands("a = 1\r\n\nb = 2\r\n", ConsistentLineEndings.Check())
+    @test length(found) == 1
+    expected = "::notice file=a.jl,line=2,col=1,endColumn=2,"
+    @test startswith(found[1], expected * "title=consistent-line-endings::")
 end

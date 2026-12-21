@@ -125,11 +125,15 @@ end
 
 """
 The workflow command that annotates the finding. GitHub takes the columns for a finding on
-one line only, so a finding on several lines has none.
+one line only, so a finding on several lines has none. The columns of GitHub start at 1,
+and a rule that reports a whole line, like `newline-at-file-end`, gives the column 0: the
+annotation starts on the first column then, and the end is never before the start.
 """
 function annotation(finding::Finding)::String
     position = if finding.end_line == finding.line
-        ["col=$(finding.column)", "endColumn=$(finding.end_column)"]
+        column = max(finding.column, 1)
+        end_column = max(finding.end_column, column)
+        ["col=$column", "endColumn=$end_column"]
     else
         ["endLine=$(finding.end_line)"]
     end

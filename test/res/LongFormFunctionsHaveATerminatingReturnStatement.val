@@ -47,3 +47,33 @@ end # Bad: missing return for `else`
 └─┘ ── Long form functions should end with an explicit return statement.
 Long form functions should end with an explicit return statement.
 Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
+
+LongFormFunctionsHaveATerminatingReturnStatement.jl(73, 1):
+end # Bad: `x != 1` leaves the function without a return
+└─┘ ── Long form functions should end with an explicit return statement.
+Long form functions should end with an explicit return statement.
+Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
+
+LongFormFunctionsHaveATerminatingReturnStatement.jl(81, 1):
+end # Bad: no `else`, so `x` other than 1 and 2 leaves without a return
+└─┘ ── Long form functions should end with an explicit return statement.
+Long form functions should end with an explicit return statement.
+Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
+
+LongFormFunctionsHaveATerminatingReturnStatement.jl(91, 1):
+end # Bad: the `else` can leave without a return
+└─┘ ── Long form functions should end with an explicit return statement.
+Long form functions should end with an explicit return statement.
+Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
+
+LongFormFunctionsHaveATerminatingReturnStatement.jl(101, 1):
+end # Bad: the `if` can leave without a return
+└─┘ ── Long form functions should end with an explicit return statement.
+Long form functions should end with an explicit return statement.
+Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
+
+LongFormFunctionsHaveATerminatingReturnStatement.jl(108, 1):
+end # Bad: the `if` is the last statement, and has no `else`
+└─┘ ── Long form functions should end with an explicit return statement.
+Long form functions should end with an explicit return statement.
+Rule: long-form-functions-have-a-terminating-return-statement. Severity: 3
