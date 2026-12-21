@@ -1,8 +1,9 @@
 module GlobalVariableHelpers
 
-using JuliaSyntax: SyntaxNode, kind, children, numchildren, is_dotted, @K_str, @KSet_str
+using JuliaSyntax: SyntaxNode, kind, children, numchildren, @K_str, @KSet_str
 using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
-    is_assignment, is_function, is_macro, is_module, is_quoted_code
+    is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
+    is_quoted_code
 using ..SyntaxNodeHelpers: ancestors
 
 export assigned_identifiers
@@ -220,9 +221,10 @@ name may be needed. It is on purpose a larger set than the variables that are as
 - The variable of a `for` loop and a `catch`, a name that a function, a struct or `local`
   defines, are in the set, although they are not always the global variable.
 Not in the set are the assignments to a field or an element, `X[1] = 2`, and the ones that
-update what is held, `X .= 2` and `X .+= 2`, as the variable is the same after them. Nor are
-the assignments in a template, `quote X = 1 end`, `:(X = 1)` and `@eval X = 1`: they are not
-run in the function, and `@eval` assigns the variable of the module without the statement.
+update what is held, `X .= 2`, `X .+= 2` and `@. X = 2`, as the variable is the same after
+them. Nor are the assignments in a template, `quote X = 1 end`, `:(X = 1)` and
+`@eval X = 1`: they are not run in the function, and `@eval` assigns the variable of the
+module without the statement.
 What is interpolated in a template with `\$` is run in the function, and is in the set.
 """
 function _rebound_names(node::SyntaxNode)::Set{String}
@@ -231,9 +233,17 @@ function _rebound_names(node::SyntaxNode)::Set{String}
     return names
 end
 
+"""
+Whether `node` calls a macro that may give a value to the names that it is given, and not
+the macro `@.`, which only writes the dots of a broadcast.
+"""
+function _is_macro_that_may_assign(node::SyntaxNode)::Bool
+    return kind(node) == K"macrocall" && !is_dot_macro_call(node)
+end
+
 "Add the names that `node` and what is in it may give a value to."
 function _collect_rebound!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
-    in_macro = in_macro || kind(node) == K"macrocall"
+    in_macro = in_macro || _is_macro_that_may_assign(node)
     if is_quoted_code(node)
         _collect_template!(names, node, in_macro)
         return nothing
@@ -287,12 +297,12 @@ end
 
 """
 Add what an assignment, `=` or an operator like `+=`, gives a value to: the names of its
-left-hand side. A broadcast, `X .= 1`, gives none. In a macro call, the name at the start
-of the left-hand side is added too.
+left-hand side. A broadcast, `X .= 1` and `@. X = 1`, gives none. In a macro call, the name
+at the start of the left-hand side is added too, but for `@.`, which is known to broadcast.
 """
 function _add_assigned_names!(names::Set{String}, node::SyntaxNode, in_macro::Bool)::Nothing
     lhs = first(children(node))
-    if !is_dotted(node) && (kind(node) == K"op=" || is_assignment(node))
+    if !is_broadcasting(node) && (kind(node) == K"op=" || is_assignment(node))
         _add_names!(names, assigned_identifiers(lhs))
     end
 
@@ -337,7 +347,8 @@ it is used to tell that a name is new:
 - Where the assignment is does not matter, so the variable of a `for` loop and the
   assignments in its body are in the set although they are local.
 - A macro call may define any name that it is given, as `@enum Color red green` defines
-  `red`, so each identifier in a macro call is in the set.
+  `red`, so each identifier in a macro call is in the set. The macro `@.` is the exception:
+  it only adds the dots of a broadcast, so its code is read as if the dots were written.
 - The fields of a struct are not in the set, and neither is anything in the body of a
   function.
 """
@@ -369,7 +380,7 @@ function _collect_names!(names::Set{String}, node::SyntaxNode, everything::Bool)
         _add_definition_name!(names, node)
     elseif node_kind in KSet"import using"
         _collect_identifiers!(names, node)
-    elseif node_kind == K"macrocall"
+    elseif _is_macro_that_may_assign(node)
         foreach(argument -> _collect_names!(names, argument, true), children(node))
     else
         _add_binding_names!(names, node)
