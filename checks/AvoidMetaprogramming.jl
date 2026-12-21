@@ -5,7 +5,7 @@ using ...MetaprogrammingHelpers: macro_definition_name, metaprogramming_construc
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "avoid-metaprogramming"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check)::String =

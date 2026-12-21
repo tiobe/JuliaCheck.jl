@@ -38,7 +38,7 @@ so it is to be set for code that is not indented by four spaces, as in
 `--option indentation-level-of-comments:body_indentation=2`, or with `--enable` and the
 same setting, which checks only this rule.
 """
-struct Check<:Analysis.Check
+struct Check <: Analysis.Check
     body_indentation::Int
 
     function Check(; body_indentation::Int=DEFAULT_BODY_INDENTATION)

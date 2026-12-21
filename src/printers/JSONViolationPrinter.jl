@@ -5,7 +5,7 @@ using JSON3
 using JuliaSyntax: filename, source_location
 using ..Output
 
-struct ViolationPrinter<:Output.ViolationPrinter end
+struct ViolationPrinter <: Output.ViolationPrinter end
 Output.shorthand(::ViolationPrinter) = "json"
 Output.requiresfile(::ViolationPrinter) = true
 

@@ -4,7 +4,7 @@ include("_common.jl")
 using JuliaSyntax: sourcetext
 using ...Properties: MAX_LINE_LENGTH, expr_depth, expr_size, get_func_name, get_func_body
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "short-hand-function-too-complicated"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Short-hand notation with concise functions"

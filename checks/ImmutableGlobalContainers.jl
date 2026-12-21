@@ -6,7 +6,7 @@ using ...GlobalVariableHelpers: assigned_identifiers, constant_assignments,
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "immutable-global-containers"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Global container variables should be immutable"

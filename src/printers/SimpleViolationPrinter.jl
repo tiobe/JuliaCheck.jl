@@ -3,7 +3,7 @@ module SimpleViolationPrinter
 using ...Analysis: Violation, severity, id
 using ..Output
 
-struct ViolationPrinter<:Output.ViolationPrinter end
+struct ViolationPrinter <: Output.ViolationPrinter end
 Output.shorthand(::ViolationPrinter) = "simple"
 Output.requiresfile(::ViolationPrinter) = false
 

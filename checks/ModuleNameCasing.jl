@@ -3,7 +3,7 @@ module ModuleNameCasing
 include("_common.jl")
 using ...Properties: get_module_name, is_upper_camel_case
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-name-casing"
 Analysis.severity(::Check) = 5
 function Analysis.synopsis(::Check)

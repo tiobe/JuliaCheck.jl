@@ -6,7 +6,7 @@ using ...Properties: is_export, is_module
 
 using JuliaSyntax: byte_range
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-single-export-line"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line, in alphabetical order"

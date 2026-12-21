@@ -4,7 +4,7 @@ include("_common.jl")
 
 using JuliaSyntax: sourcetext
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "leading-and-trailing-digits"
 Analysis.severity(::Check) = 3
 function Analysis.synopsis(::Check)

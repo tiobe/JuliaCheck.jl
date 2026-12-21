@@ -5,7 +5,7 @@ using ...WhitespaceHelpers: green_child_ranges
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-parentheses-in-compound-boolean-expressions"
 Analysis.severity(::Check) = 4
 Analysis.synopsis(::Check)::String = "Use parentheses to clarify boolean expressions"

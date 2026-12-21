@@ -5,7 +5,7 @@ using ...SyntaxNodeHelpers
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-isinf-to-check-for-infinite"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use isinf to check for infinite values"

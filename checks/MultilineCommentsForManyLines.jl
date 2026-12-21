@@ -4,7 +4,7 @@ using ...CommentHelpers: CommentBlock, get_comment_blocks, get_range, contains_c
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "multiline-comments-for-many-lines"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Use multiline comments for large blocks"

@@ -7,7 +7,7 @@ using ...SyntaxNodeHelpers: find_descendants
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-change-non-container-consts"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Do not change non-container constants"

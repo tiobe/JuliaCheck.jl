@@ -4,7 +4,7 @@ using ...Properties: inside, is_lower_snake, is_struct, get_func_name
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "function-identifiers-in-lower-snake-case"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Function name should be written in \"lower_snake_case\""

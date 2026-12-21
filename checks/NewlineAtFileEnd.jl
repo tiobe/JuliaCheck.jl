@@ -6,7 +6,7 @@ using ...WhitespaceHelpers: get_line_range
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "newline-at-file-end"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Single newline at the end of file"

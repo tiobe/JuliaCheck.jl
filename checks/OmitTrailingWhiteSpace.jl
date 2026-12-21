@@ -4,7 +4,7 @@ using ...Properties: is_root_node
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "omit-trailing-white-space"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Omit white space at the end of a line"

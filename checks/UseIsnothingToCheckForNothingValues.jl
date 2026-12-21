@@ -5,7 +5,7 @@ include("_common.jl")
 using ...Properties: is_eq_neq_comparison
 using ...SyntaxNodeHelpers: apply_to_operands, extract_special_value
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-isnothing-to-check-for-nothing-values"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use isnothing to check variables for nothing"
