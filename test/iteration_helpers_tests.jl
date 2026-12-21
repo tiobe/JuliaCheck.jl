@@ -302,3 +302,60 @@ end
     @test isnothing(integer("i"))
     @test isnothing(integer("0"))
 end
+
+@testitem "Loop variables of a comprehension" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using .JuliaCheck.IterationHelpers: loop_variables
+
+    variables(code::String) = loop_variables(parsestmt(SyntaxNode, code))
+
+    @testset "one iteration" begin
+        @test variables("[x for x in xs]") == [:x]
+        @test variables("[x for x = xs]") == [:x]
+        @test variables("[x for x ∈ xs]") == [:x]
+        @test variables("Float64[x for x in xs]") == [:x]
+        @test variables("[(i, x) for (i, x) in enumerate(xs)]") == [:i, :x]
+        @test variables("[w for (w, p, d) in zip(ws, ps, ds)]") == [:w, :p, :d]
+    end
+
+    @testset "many iterations, in the order of the source" begin
+        @test variables("[i for i in a, j in b, k in c]") == [:i, :j, :k]
+        @test variables("[i for i in a for j in b for k in c]") == [:i, :j, :k]
+        @test variables("[i for i in a, j in b for k in c]") == [:i, :j, :k]
+        @test variables("[i for i in a for (j, k) in b]") == [:i, :j, :k]
+    end
+
+    @testset "a filter does not hide the iterations around it" begin
+        @test variables("[i for i in a if i > 0]") == [:i]
+        @test variables("[i for i in a for j in b if i < j]") == [:i, :j]
+        @test variables("[i for i in a if i > 0 for j in b]") == [:i, :j]
+    end
+
+    @testset "patterns" begin
+        @test variables("[a for (a, (b, c)) in xs]") == [:a, :b, :c]
+        @test variables("[a for (a, rest...) in xs]") == [:a, :rest]
+        @test variables("[a for (a::Int, b::Float64) in xs]") == [:a, :b]
+        @test variables("[a for (a, _, _) in xs]") == [:a]
+        @test variables("[0 for _ in a, _ in b]") == Symbol[]
+    end
+
+    @testset "a name is counted once" begin
+        @test variables("[x for x in a for x in b]") == [:x]
+    end
+
+    @testset "the variables of another comprehension inside are not counted" begin
+        @test variables("[[i for i in a, j in b] for k in c]") == [:k]
+        @test variables("[i for i in [j for j in b]]") == [:i]
+    end
+
+    @testset "a generator that has no brackets" begin
+        @test variables("(a for (a, b, c) in xs)") == [:a, :b, :c]
+        @test variables("sum(a for a in xs)") == Symbol[]  # a call, not a generator
+    end
+
+    @testset "anything else has no loop variables" begin
+        @test variables("for a in xs end") == Symbol[]
+        @test variables("[1, 2, 3]") == Symbol[]
+        @test variables("a") == Symbol[]
+    end
+end

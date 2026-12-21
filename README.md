@@ -157,6 +157,7 @@ Follow the link of a rule to read it.
 |[`single-space-after-commas-and-semicolons`](docs/rules/single-space-after-commas-and-semicolons.md)|Commas and semicolons are followed, but not preceded, by a space|
 |[`space-around-binary-infix-operators`](docs/rules/space-around-binary-infix-operators.md)|Selected binary infix operators and the = character are followed and preceded by a single space|
 |[`struct-members-are-in-lower-snake-case`](docs/rules/struct-members-are-in-lower-snake-case.md)|Struct members should be in "lower_snake_case"|
+|[`too-complicated-list-comprehension`](docs/rules/too-complicated-list-comprehension.md)|Use another loop for this complicated list comprehension|
 |[`too-many-types-in-unions`](docs/rules/too-many-types-in-unions.md)|Too many types in Unions|
 |[`type-names-upper-camel-case`](docs/rules/type-names-upper-camel-case.md)|Type names should be in "UpperCamelCase"|
 |[`underscore-prefix-for-private-functions`](docs/rules/underscore-prefix-for-private-functions.md)|Private functions are prefixed with one underscore _ character|

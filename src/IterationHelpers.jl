@@ -12,6 +12,7 @@ export integer_assignment
 export is_enumerate_call
 export is_name_used
 export is_variable_read
+export loop_variables
 export name_mentions
 export pair_pattern
 
@@ -88,6 +89,36 @@ function binding_names(pattern::SyntaxNode)::Vector{Symbol}
         names = vcat(names, binding_names(part))
     end
     return names
+end
+
+"""
+Return the names that the iterations of a comprehension or a generator bind, each name once,
+in the order of the source: `i`, `j` and `k` for
+`[f(i, j, k) for i in a, j in b for k in c]`, and `weight`, `price` and `discount` for
+`for (weight, price, discount) in zip(a, b, c)`.
+
+`node` is a `comprehension`, a `typed_comprehension` or a `generator`; any other node gives
+an empty list. The iterations of every `for` count, also the ones that have a filter, and
+so do the names of a pattern that is inside another one, `(i, (a, b))`. A name of `_` and
+the type in `x::Int` are not variables, see `binding_names`.
+"""
+function loop_variables(node::SyntaxNode)::Vector{Symbol}
+    if kind(node) in KSet"comprehension typed_comprehension"
+        return loop_variables(last(children(node)))
+    elseif kind(node) != K"generator"
+        return Symbol[]
+    end
+    # The first child of a generator is its body; the others are `for` and `if` parts.
+    iterations = [
+        kind(part) == K"filter" ? first(children(part)) : part
+        for part in children(node)[2:end]
+    ]
+    patterns = [
+        first(children(specification))
+        for iteration in iterations for specification in children(iteration)
+        if numchildren(specification) > 0
+    ]
+    return unique(reduce(vcat, binding_names.(patterns); init=Symbol[]))
 end
 
 """
