@@ -1,7 +1,7 @@
 module AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters
 
 using JuliaSyntax: SourceFile, has_flags, head, PARENS_FLAG, is_prefix_call
-using ...Properties: is_root_node
+using ...Properties: is_name_value_pair, is_root_node
 
 include("_common.jl")
 
@@ -33,7 +33,7 @@ const NODE_TYPES_TO_CHECK = KSet"
     "
 
 function _get_relevant_node(n::SyntaxNode)::SyntaxNode
-    if kind(n) == K"=" && kind(n.parent) == K"parameters"
+    if is_name_value_pair(n)
         # Find spaces around '=' used for keyword arguments
         return n.parent
     elseif kind(n) == K"row"

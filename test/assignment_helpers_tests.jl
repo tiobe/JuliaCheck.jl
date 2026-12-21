@@ -1,7 +1,8 @@
 @testitem "Assignment helpers" begin
-    using JuliaSyntax: SyntaxNode, parseall, children, kind, @K_str
+    using JuliaSyntax: SyntaxNode, parseall, parsestmt, children, kind, @K_str
     include("../src/Properties.jl")
-    using .Properties: haschildren, is_assignment, is_keyword_argument, is_named_union
+    using .Properties: haschildren, is_assignment, is_keyword_argument, is_name_value_pair,
+        is_named_union, is_parenthesized
 
     # Parse the whole input, as the checker does: the statements then have the file as parent.
     make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
@@ -104,6 +105,74 @@
         # Known limitation: the parentheses are not in the tree, so a parenthesized
         # assignment that is an argument looks like a keyword argument.
         @test keyword_flags("f((k = 1))") == [true]
+    end
+
+    @testset "is_parenthesized" begin
+        parenthesized_flags(code::String) = map(is_parenthesized, equals_nodes(code))
+        # The parentheses are not in the syntax tree, so `f((a = 1))` looks like `f(a = 1)`.
+        @test parenthesized_flags("f(a = 1)") == [false]
+        @test parenthesized_flags("f((a = 1))") == [true]
+        @test parenthesized_flags("f(b, (a = 1))") == [true]
+        @test parenthesized_flags("f(( a = 1 ))") == [true]
+        @test parenthesized_flags("f(((a = 1)))") == [true]
+        # Only the node between the parentheses is parenthesized, not the one that holds it.
+        @test parenthesized_flags("f(k = (a = 1))") == [false, true]
+        @test parenthesized_flags("(a = 1) + 2") == [true]
+        @test parenthesized_flags("x = (a = 1)") == [false, true]
+        # A tuple has parentheses of its own, so its fields are not parenthesized.
+        @test parenthesized_flags("(a = 1, b = 2)") == [false, false]
+        @test parenthesized_flags("((a = 1), b = 2)") == [true, false]
+        @test parenthesized_flags("(a = 1,)") == [false]
+        @test parenthesized_flags("f((a = 1, b = 2))") == [false, false]
+        @test parenthesized_flags("f(; a = 1)") == [false]
+        @test parenthesized_flags("function f(a = 1) end") == [false]
+        # A node without a parent is not parenthesized, also between parentheses.
+        @test !is_parenthesized(parsestmt(SyntaxNode, "a = 1"))
+        @test !is_parenthesized(parsestmt(SyntaxNode, "(a = 1)"))
+    end
+
+    @testset "is_name_value_pair" begin
+        pair_flags(code::String) = map(is_name_value_pair, equals_nodes(code))
+        # A keyword argument of a call, with or without a `;`, and with a type.
+        @test pair_flags("f(k = 1)") == [true]
+        @test pair_flags("f(a, k = 1, j = 2)") == [true, true]
+        @test pair_flags("f(a; k = 1)") == [true]
+        @test pair_flags("f(k::Int = 1)") == [true]
+        @test pair_flags("Foo{T}(k = 1)") == [true]
+        @test pair_flags("f(k = 1)(j = 2)") == [true, true]
+        @test pair_flags("@m f(k = 1)") == [true]
+        # The default value of a parameter: long form, short form and anonymous function.
+        @test pair_flags("function f(a, k = 1; j = 2) end") == [true, true]
+        @test pair_flags("f(k = 1) = 1") == [true]
+        @test pair_flags("function (k = 1) end") == [true]
+        @test pair_flags("(a, k = 1) -> a") == [true]
+        # A field of a named tuple, and anything after a `;`.
+        @test pair_flags("(a = 1, b = 2)") == [true, true]
+        @test pair_flags("(a = 1,)") == [true]
+        @test pair_flags("f((a = 1, b = 2))") == [true, true]
+        @test pair_flags("(; a = 1)") == [true]
+        # An assignment, also when it is the value of a keyword.
+        @test pair_flags("a = 1") == [false]
+        @test pair_flags("a = f(k = 1)") == [false, true]
+        @test pair_flags("f(k = (a = 1))") == [true, false]
+        @test pair_flags("let a = 1, b = 2 end") == [false, false]
+        @test pair_flags("x[i; k = 1]") == [false]
+        @test pair_flags("struct S\n    a::Int = 1\nend") == [false]
+        @test pair_flags("x = 1, y = 2") == [false, false]
+        # An assignment between parentheses has the syntax tree of a keyword argument.
+        @test pair_flags("f((a = 1))") == [false]
+        @test pair_flags("f(b, (a = 1))") == [false]
+        @test pair_flags("((a = 1), b = 2)") == [false, true]
+        # Operator calls, and the arguments of a macro call, are not looked at.
+        @test pair_flags("(a = 1) + 2") == [false]
+        @test pair_flags("-(a = 1)") == [false]
+        @test pair_flags("@m(a = 1)") == [false]
+        @test pair_flags("@m a = 1") == [false]
+        # A broadcast call is left to the rule that checks the spaces: it does not check it.
+        @test pair_flags("f.(k = 1)") == [false]
+        @test pair_flags("f.(; k = 1)") == [true]
+        # The bare `=` token is a leaf, without a left and a right side.
+        @test pair_flags(":(=)") == [false]
     end
 
     @testset "is_named_union" begin
