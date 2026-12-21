@@ -46,3 +46,15 @@ end
 struct MyInt <: Integer
     value::Integer
 end
+
+# No spaces around the '=' of keyword arguments, default values and named tuples, as
+# avoid-extraneous-whitespace-between-open-and-close-characters asks.
+call_with_keywords(1, rows=2, cols=3)
+call_with_keywords(1, rows = 2)
+function with_default(a=1, b::Int=2; c=3) end
+(a=1, b=2)
+(x, y=2) -> x
+# An assignment has spaces, also when it is between parentheses of its own.
+x=10
+call_with_keywords((rows=2))
+@m(rows=2)

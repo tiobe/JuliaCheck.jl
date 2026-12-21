@@ -114,12 +114,6 @@ SpaceAroundBinaryInfixOperators.jl(29, 8):
 Selected binary infix operators and the = character are followed and preceded by a single space.
 Rule: space-around-binary-infix-operators. Severity: 7
 
-SpaceAroundBinaryInfixOperators.jl(33, 30):
-    manipulation_station(1, y=2)
-#                            ╙ ── Expected single whitespace around '='.
-Selected binary infix operators and the = character are followed and preceded by a single space.
-Rule: space-around-binary-infix-operators. Severity: 7
-
 SpaceAroundBinaryInfixOperators.jl(34, 10):
     a = 1 +2
 #        └┘ ── Expected single whitespace around '+'.
@@ -147,5 +141,23 @@ Rule: space-around-binary-infix-operators. Severity: 7
 SpaceAroundBinaryInfixOperators.jl(42, 16):
     return true &&false ||  # Comment here
 #              └─┘ ── Expected single whitespace around '&&'.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
+SpaceAroundBinaryInfixOperators.jl(58, 2):
+x=10
+#╙ ── Expected single whitespace around '='.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
+SpaceAroundBinaryInfixOperators.jl(59, 25):
+call_with_keywords((rows=2))
+#                       ╙ ── Expected single whitespace around '='.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
+SpaceAroundBinaryInfixOperators.jl(60, 8):
+@m(rows=2)
+#      ╙ ── Expected single whitespace around '='.
 Selected binary infix operators and the = character are followed and preceded by a single space.
 Rule: space-around-binary-infix-operators. Severity: 7

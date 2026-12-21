@@ -5,7 +5,7 @@ using JuliaSyntax:
     is_infix_op_call,
     SourceFile,
     JuliaSyntax as JS
-using ...Properties: is_infix_operator, is_type_op
+using ...Properties: is_infix_operator, is_name_value_pair, is_type_op
 using ...SyntaxNodeHelpers: ancestors
 using ...WhitespaceHelpers:
     char_range,
@@ -45,6 +45,9 @@ end
 function _node_applicable(node::SyntaxNode)::Bool
     if !is_infix_operator(node) ||
             is_type_op(node) ||
+            # No spaces around the '=' of a keyword argument, see
+            # avoid-extraneous-whitespace-between-open-and-close-characters
+            is_name_value_pair(node) ||
             kind(node.parent) in KSet"parameters" ||
             _get_operator_string(_get_op_node(node)) in EXCLUDED_KINDS
         return false
