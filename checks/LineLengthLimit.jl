@@ -24,9 +24,8 @@ end
 Analysis.id(::Check) = "line-length-limit"
 Analysis.severity(::Check) = 9
 Analysis.options(::Type{Check}) = (max_line_length=Int,)
-function Analysis.synopsis(this::Check)::String
-    return "A line of Julia code contains $(this.max_line_length) characters or less"
-end
+Analysis.synopsis(this::Check) =
+    "A line of Julia code contains $(this.max_line_length) characters or less"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))

@@ -7,7 +7,7 @@ include("_common.jl")
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-dot-macro-for-complicated-broadcasts"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check)::String = "Use the @. macro for complicated broadcasting"
+Analysis.synopsis(::Check) = "Use the @. macro for complicated broadcasting"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_broadcast_root, n -> _check(this, ctxt, n))

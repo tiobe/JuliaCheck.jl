@@ -7,9 +7,7 @@ using ...Properties: is_import, is_include, is_module
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-import-location"
 Analysis.severity(::Check) = 9
-function Analysis.synopsis(::Check)
-    return "Packages should be imported after the module keyword"
-end
+Analysis.synopsis(::Check) = "Packages should be imported after the module keyword"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))

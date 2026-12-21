@@ -8,8 +8,7 @@ include("_common.jl")
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "avoid-metaprogramming"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check)::String =
-    "Reading and writing macros is tricky. Avoid writing macros"
+Analysis.synopsis(::Check) = "Reading and writing macros is tricky. Avoid writing macros"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     # Every node is given to `_check`, which finds what it is once: a predicate that does
