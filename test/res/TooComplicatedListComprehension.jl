@@ -25,6 +25,8 @@ rest_vec = [first(rest) + a + b for (a, b, rest...) in [(1, 2, 3, 4)]]  # Bad: a
 
 annotated_vec = [a + b + c for (a::Int, b::Int, c::Int) in [(1, 2, 3)]]  # Bad: types are not variables
 
+targeted_vec = [a + b + c for (a, b, c, filled_vec[1]) in [(1, 2, 3, 4)]]  # Bad: three variables, the target is not one
+
 multiline_vec = [  # Bad: reported at the start, however many lines it has
     weight * price * discount
     for (weight, price, discount) in zip(weights_vec, prices_vec, discounts_vec)
@@ -48,6 +50,11 @@ filtered_pairs_vec = [i + j for i in 1:3 for j in 1:3 if i < j]
 unused_vec = [0 for (_, _, c) in [(1, 2, 3)]]
 discarded_vec = [i + j for (i, _, _, j) in [(1, 2, 3, 4)]]
 counted_vec = [1 for _ in 1:2, _ in 1:3, _ in 1:4]
+
+# Good: a target that is assigned to, and not declared, is not a variable
+filled_vec = zeros(Int, 3)
+indexed_vec = [a + c for (a, filled_vec[1], c) in [(1, 2, 3)]]
+field_vec = [a + c for (a, point.x, c) in [(1, 2, 3)]]
 
 # Good: the variables of an inner and of an outer comprehension are not added
 nested_vec = [[i + j for i in 1:2] for j in 1:2]

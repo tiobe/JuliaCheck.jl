@@ -61,7 +61,13 @@ annotated_vec = [a + b + c for (a::Int, b::Int, c::Int) in [(1, 2, 3)]]  # Bad: 
 Use another loop for this complicated list comprehension.
 Rule: too-complicated-list-comprehension. Severity: 5
 
-TooComplicatedListComprehension.jl(28, 17):
+TooComplicatedListComprehension.jl(28, 16):
+targeted_vec = [a + b + c for (a, b, c, filled_vec[1]) in [(1, 2, 3, 4)]]  # Bad: three variables, the target is not one
+#              └────────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('a', 'b', 'c'), but the limit is 2.
+Use another loop for this complicated list comprehension.
+Rule: too-complicated-list-comprehension. Severity: 5
+
+TooComplicatedListComprehension.jl(30, 17):
 #               ┌─────────────────────────────────────────────────────────
 multiline_vec = [  # Bad: reported at the start, however many lines it has
     weight * price * discount
@@ -71,13 +77,13 @@ multiline_vec = [  # Bad: reported at the start, however many lines it has
 Use another loop for this complicated list comprehension.
 Rule: too-complicated-list-comprehension. Severity: 5
 
-TooComplicatedListComprehension.jl(33, 14):
+TooComplicatedListComprehension.jl(35, 14):
 inner_vec = [[i + j + k for i in 1:2, j in 1:2, k in 1:2] for _ in 1:2]  # Bad: the inner one only
 #            └──────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('i', 'j', 'k'), but the limit is 2.
 Use another loop for this complicated list comprehension.
 Rule: too-complicated-list-comprehension. Severity: 5
 
-TooComplicatedListComprehension.jl(35, 13):
+TooComplicatedListComprehension.jl(37, 13):
 outer_vec = [[a for a in 1:2] for b in 1:2 for c in 1:2 for d in 1:2]  # Bad: the outer one only
 #           └───────────────────────────────────────────────────────┘ ── This list comprehension has 3 loop variables ('b', 'c', 'd'), but the limit is 2.
 Use another loop for this complicated list comprehension.

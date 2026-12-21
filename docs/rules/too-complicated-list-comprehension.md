@@ -16,11 +16,13 @@ A list comprehension is a good way to write a simple loop: one variable, perhaps
 - The variables of every `for` are added, whether they are in one pattern, `for (weight, price, discount) in zip(...)`, in one `for` with many iterations, `for i in 1:3, j in 1:3, k in 1:3`, or in many `for`, `for i in 1:3 for j in 1:3 for k in 1:3`. A `for` that has a filter, `for j in 1:3 if i < j`, counts too.
 - A typed comprehension too, `Float64[... for ...]`.
 - A pattern inside a pattern, `(index, (name, value))`, and a splat, `(first, rest...)`, count with each of their names. The type in `x::Int` is not a variable.
+- The variables are counted by name: a name that is repeated is counted once, so `[x for x in a for x in b]` has one variable, `x`.
 
 Not reported:
 
 - A comprehension with two variables or fewer, however long it is and however many conditions it has. Only the number of variables is counted; the line length is limited by `line-length-limit`.
-- A variable that is `_`, as it is a value that is thrown away: `[0 for _ in 1:2, _ in 1:3, _ in 1:4]` has no variables.
+- A variable that is `_`. By convention it is the name for a value that is not wanted, as in `use-enumerate-only-if-using-element-and-index`, so it is not counted, although Julia lets a comprehension read it: `[0 for _ in 1:2, _ in 1:3, _ in 1:4]` has no variables.
+- A target that is assigned to and not declared, `for (a, b[i], c) in pairs` or `for (a, b.c) in pairs`: `b[i]` and `b.c` read their names and bind none, so the first has two variables, `a` and `c`, and the second has one.
 - A comprehension inside a comprehension is a comprehension of its own: its variables are not added to the ones of the comprehension around it.
 - A generator that is not in brackets, `sum(w * p * d for (w, p, d) in zip(ws, ps, ds))`, and a `for` loop. They are not list comprehensions.
 

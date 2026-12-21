@@ -337,6 +337,18 @@ end
         @test variables("[a for (a::Int, b::Float64) in xs]") == [:a, :b]
         @test variables("[a for (a, _, _) in xs]") == [:a]
         @test variables("[0 for _ in a, _ in b]") == Symbol[]
+        @test variables("[a for (; a, b) in xs]") == [:a, :b]
+        @test variables("[a for (a, (b, c)::Tuple) in xs]") == [:a, :b, :c]
+        @test variables("[a for a::Int in xs]") == [:a]
+    end
+
+    @testset "a target that is assigned to is read, and binds nothing" begin
+        @test variables("[a for (a, b[i]) in xs]") == [:a]
+        @test variables("[a for (a, b[i], c) in xs]") == [:a, :c]
+        @test variables("[a for (a, b.c) in xs]") == [:a]
+        @test variables("[a for (a, b.c.d, e[1][2]) in xs]") == [:a]
+        @test variables("[a for b[i] in xs]") == Symbol[]
+        @test variables("[a for b.c in xs]") == Symbol[]
     end
 
     @testset "a name is counted once" begin
