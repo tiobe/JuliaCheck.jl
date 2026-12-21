@@ -18,7 +18,12 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _is_nonmutating_fn(n::SyntaxNode)::Bool
-    return is_function(n) && !endswith(string(get_func_name(n)), "!")
+    if !is_function(n)
+        return false
+    end
+    name = get_func_name(n)
+    # A method of a callable object, `(f::Foo)(x)`, has no name to add a `!` to.
+    return !isnothing(name) && !endswith(string(name), "!")
 end
 
 function _check_function(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
