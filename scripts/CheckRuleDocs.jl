@@ -7,7 +7,9 @@ Checks the documentation pages of the rules, `docs/rules/<rule-id>.md`.
 - The code of each example is verified by running the rule on it: a block that follows
   `**Bad style:**` must be reported by the rule, a block that follows `**Good style:**` must
   not. A label that has `<!-- unverified -->` after it opts its block out, for code that a
-  Markdown page cannot show faithfully, like a missing newline at the end of a file.
+  Markdown page cannot show faithfully, like a missing newline at the end of a file. A label
+  with `<!-- options: name=value -->` runs the rule with these options, the way they are
+  written after the rule id of `--enable`, for a rule that does nothing without them.
 
 Usage: `julia --project scripts/CheckRuleDocs.jl [rule-id ...]`. It prints the problems it
 finds and exits with an error if there are any.
@@ -24,11 +26,13 @@ const BAD_LABEL = "**Bad style:**"
 const GOOD_LABEL = "**Good style:**"
 const UNVERIFIED = "<!-- unverified -->"
 const FILE_NAME = r"<!-- file: (\S+) -->"
+const OPTIONS = r"<!-- options: (.+?) -->"
 
 struct Example
     expect_report::Bool
     verified::Bool
     file_name::String
+    options::String
     code::String
     line::Int
 end
@@ -48,14 +52,15 @@ function examples(markdown::AbstractString)::Vector{Example}
         if isnothing(code)
             if startswith(line, BAD_LABEL) || startswith(line, GOOD_LABEL)
                 file_name = something(match(FILE_NAME, line), ["example.jl"])[1]
+                options = something(match(OPTIONS, line), [""])[1]
                 is_bad = startswith(line, BAD_LABEL)
-                label = (is_bad, !occursin(UNVERIFIED, line), file_name)
+                label = (is_bad, !occursin(UNVERIFIED, line), file_name, options)
             elseif startswith(line, "```julia") && !isnothing(label)
                 code = (number, String[])
             end
         elseif startswith(line, "```")
             text = join(code[2], "\n") * "\n"
-            push!(found, Example(label[1], label[2], label[3], text, code[1]))
+            push!(found, Example(label[1], label[2], label[3], label[4], text, code[1]))
             code = nothing
         else
             push!(code[2], line)
@@ -64,15 +69,19 @@ function examples(markdown::AbstractString)::Vector{Example}
     return found
 end
 
-"The number of violations of the rule `id` that JuliaCheck reports in `code`."
-function count_violations(id::String, file_name::String, code::String)::Int
+"""
+The number of violations of the rule `id` that JuliaCheck reports in `code`, with the
+`options` of the rule, if there are any.
+"""
+function count_violations(id::String, file_name::String, options::String, code::String)::Int
     mktempdir() do dir
         file = joinpath(dir, file_name)
         write(file, code)
         output = joinpath(dir, "output.txt")
         open(output, "w") do io
             redirect_stdout(io) do
-                JuliaCheck.main(["--enable", id, "--", file])
+                rule = isempty(options) ? id : "$id:$options"
+                JuliaCheck.main(["--enable", rule, "--", file])
             end
         end
         return count("Rule: $id.", read(output, String))
@@ -82,7 +91,7 @@ end
 function check_example(id::String, example::Example)::Vector{String}
     where_ = "$id.md:$(example.line)"
     violations = try
-        count_violations(id, example.file_name, example.code)
+        count_violations(id, example.file_name, example.options, example.code)
     catch err
         return ["$where_: JuliaCheck failed on the example: $(sprint(showerror, err))"]
     end

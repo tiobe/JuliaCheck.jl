@@ -133,6 +133,7 @@ Follow the link of a rule to read it.
 |[`line-length-limit`](docs/rules/line-length-limit.md)|A line of Julia code contains 92 characters or less|
 |[`location-of-global-variables`](docs/rules/location-of-global-variables.md)|Global variables should be placed at the top of a module or file|
 |[`long-form-functions-have-a-terminating-return-statement`](docs/rules/long-form-functions-have-a-terminating-return-statement.md)|Long form functions should end with an explicit return statement|
+|[`missing-copyright-notice`](docs/rules/missing-copyright-notice.md)|Missing copyright notice|
 |[`module-end-comment`](docs/rules/module-end-comment.md)|The end statement of a module should have a comment with the module name|
 |[`module-export-location`](docs/rules/module-export-location.md)|Exports should be implemented after the include instructions|
 |[`module-import-location`](docs/rules/module-import-location.md)|Packages should be imported after the module keyword|
