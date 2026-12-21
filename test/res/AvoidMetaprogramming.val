@@ -1,0 +1,123 @@
+
+>> Processing file 'AvoidMetaprogramming.jl'...
+
+AvoidMetaprogramming.jl(20, 12):
+    return eval(Meta.parse("AlignmentCoreModels.$color"))  # Bad
+#          └──┘ ── Avoid 'eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(44, 7):
+macro twice(expression)  # Bad
+#     └───┘ ── Avoid writing macros: '@twice' generates code, which hides the intent and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(51, 7):
+macro log_call(name, arguments...) :($(esc(name))($(map(esc, arguments)...))) end  # Bad
+#     └──────┘ ── Avoid writing macros: '@log_call' generates code, which hides the intent and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(53, 7):
+macro without_methods end  # Bad
+#     └─────────────┘ ── Avoid writing macros: '@without_methods' generates code, which hides the intent and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(64, 12):
+    return Core.eval(mod, expression)  # Bad
+#          └───────┘ ── Avoid 'Core.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(67, 32):
+evaluate_in_base(expression) = Base.eval(Base, expression)  # Bad
+#                              └───────┘ ── Avoid 'Base.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(68, 9):
+value = eval(:(1 + 1))  # Bad
+#       └──┘ ── Avoid 'eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(69, 16):
+other = (() -> eval(:(2 + 2)))()  # Bad
+#              └──┘ ── Avoid 'eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(72, 5):
+    @eval $name() = 1  # Bad
+#   └───┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(76, 5):
+    @eval gamma() = 3  # Bad
+#   └───┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(77, 5):
+    Base.@eval delta() = 4  # Bad
+#   └────────┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(78, 5):
+    Core.@eval epsilon() = 5  # Bad
+#   └────────┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(82, 1):
+@eval begin  # Bad
+└───┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(88, 1):
+eval(eval(:(:(1 + 1))))  # Bad
+└──┘ ── Avoid 'eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(88, 6):
+eval(eval(:(:(1 + 1))))  # Bad
+#    └──┘ ── Avoid 'eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(91, 20):
+eval(expression) = Core.eval(AvoidMetaprogramming, expression)  # Bad
+#                  └───────┘ ── Avoid 'Core.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(92, 33):
+eval(mod::Module, expression) = Core.eval(mod, expression)  # Bad
+#                               └───────┘ ── Avoid 'Core.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(94, 12):
+    return Base.eval(mod, expression)  # Bad
+#          └───────┘ ── Avoid 'Base.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(96, 46):
+Base.eval(mod::Module, expression::Symbol) = Core.eval(mod, :($expression))  # Bad
+#                                            └───────┘ ── Avoid 'Core.eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
+AvoidMetaprogramming.jl(112, 14):
+expression = @eval(begin  # Bad
+#            └───┘ ── Avoid '@eval': code evaluated at run time cannot be pre-compiled, and makes the code harder to read and to analyse.
+Reading and writing macros is tricky. Avoid writing macros.
+Rule: avoid-metaprogramming. Severity: 3
+
