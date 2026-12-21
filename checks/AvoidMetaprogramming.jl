@@ -12,16 +12,16 @@ Analysis.synopsis(::Check)::String =
     "Reading and writing macros is tricky. Avoid writing macros"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, _is_metaprogramming, n -> _check(this, ctxt, n))
+    # Every node is given to `_check`, which finds what it is once: a predicate that does
+    # the same would do the work again for each node that is reported.
+    register_syntaxnode_action(ctxt, _ -> true, n -> _check(this, ctxt, n))
     return nothing
 end
 
-_is_metaprogramming(node::SyntaxNode)::Bool = !isnothing(metaprogramming_construct(node))
-
 """
 Report the metaprogramming that `node` is, on the name that makes it so: the name of a
-macro that is defined, `eval` or `@eval`. The call of any other macro, like `@enum`, is
-not reported.
+macro that is defined, `eval` or `@eval`. A node that is none is left alone. The call of
+any other macro, like `@enum`, is not reported.
 
 `dfs_traversal` does not go into the code that `@eval` or `quote` hold, so what is only
 written there, and not run, is not reported: the macro that makes it is.

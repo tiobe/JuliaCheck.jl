@@ -20,7 +20,7 @@ The modules that `eval` is qualified with, in `Core.eval(m, ex)` and `Base.eval(
 The `eval` of any other qualifier, `obj.eval(ex)`, may be a field or a method that has
 nothing to do with evaluating code, so it is not told from the one of a module.
 """
-const EVAL_MODULES = ("Core", "Base")
+const EVAL_MODULES = (:Core, :Base)
 
 """
 The node that names the function in the call `node` of `eval`, or `nothing` when `node`
@@ -83,7 +83,7 @@ end
 
 "Whether `node` is the identifier of a module whose `eval` evaluates code."
 function _is_eval_module(node::NullableSyntaxNode)::Bool
-    return !isnothing(node) && string(node.val) in EVAL_MODULES
+    return !isnothing(node) && node.val in EVAL_MODULES
 end
 
 """
