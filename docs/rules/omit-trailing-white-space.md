@@ -6,7 +6,7 @@ Severity: 7
 
 ## Goal
 
-White space at the end of a line is invisible, but they show up as changes in version control and in diffs, and many editors remove them, which makes unrelated changes in a commit.
+White space at the end of a line is invisible, but it shows up as changes in version control and in diffs, and many editors remove it, which makes unrelated changes in a commit.
 
 ## What is reported
 
