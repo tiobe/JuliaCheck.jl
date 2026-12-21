@@ -1,5 +1,5 @@
 @testitem "Broadcasting in the macro @." begin
-    using JuliaSyntax: SyntaxNode, children, kind, parseall, parsestmt, @KSet_str
+    using JuliaSyntax: GreenNode, SyntaxNode, children, kind, parseall, parsestmt, @KSet_str
     using .JuliaCheck.Properties: is_broadcasting, is_broadcasting_assignment, is_dot_macro_call
     using .JuliaCheck.Properties: is_dotted_by_macro
 
@@ -69,6 +69,16 @@
         @test per_assignment(is_broadcasting_assignment, "y .= a") == [true]
         @test per_assignment(is_broadcasting_assignment, "@. y = a") == [true]
         @test per_assignment(is_broadcasting_assignment, "y = a") == [false]
+    end
+
+    @testset "a node of a green tree has no parents to look at" begin
+        # `is_broadcasting` is for the nodes that have a parent: the others are a clear
+        # `MethodError`, and not a `FieldError` that only shows for a node without a dot.
+        for code in ("y = a", "y .= a")
+            green = first(children(parseall(GreenNode, code)))
+            @test_throws MethodError is_broadcasting(green)
+            @test_throws MethodError is_dotted_by_macro(green)
+        end
     end
 end
 
@@ -159,6 +169,8 @@ end
         @test needs("a .* b .+ sum(c) .* d") == [false]
         @test needs("a .* b .+ c .* d .+ size(e)") == [false]
         @test needs("a .* b .+ c .* d .+ e[length(f)]") == [false]
+        # `1:n` is not dotted by the macro, and `range(1, n)` is: it is a call.
+        @test needs("a .* b .+ c .* d .+ range(1, n)") == [false]
         @test needs("a .* b .+ c .* d .+ (x && y)") == [false]
         @test needs("a .* b .+ c .* d .+ (x < y < z)") == [false]
         @test needs("a .* b .+ c .* d .+ @view(e[1:2])") == [false]

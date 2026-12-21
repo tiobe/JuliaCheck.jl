@@ -129,7 +129,7 @@ safe.
 """
 function _needs_dot_from_macro(node::SyntaxNode)::Bool
     if kind(node) == K"call"
-        return !_is_range(node)
+        return !_is_colon_range(node)
     elseif kind(node) in KSet"&& ||"
         return !is_dotted(node)
     elseif kind(node) == K"="
@@ -140,8 +140,13 @@ function _needs_dot_from_macro(node::SyntaxNode)::Bool
     return kind(node) in KSet"comparison macrocall juxtapose <: >:"
 end
 
-"Whether `node` is the range `a:b` or `a:s:b`, which `@.` does not dot."
-function _is_range(node::SyntaxNode)::Bool
+"""
+Whether `node` is the range `a:b` or `a:s:b`, which `@.` does not dot.
+
+This is not `Properties.is_range`, which is true for the call `range(a, b)` too: `@.` does
+dot that call, as it dots every call of a function, and `range.(a, b)` is not a range.
+"""
+function _is_colon_range(node::SyntaxNode)::Bool
     if !is_infix_op_call(node) || numchildren(node) < 3
         return false
     end

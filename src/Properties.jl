@@ -171,8 +171,11 @@ is_literal_number(node::AnyTree)::Bool = kind(node) in KSet"Float Integer"
 """
 Whether the assignment `node` broadcasts: `X .= v` and `X .+= v`, and also `X = v` and
 `X += v` in the code of the macro `@.`, which writes the dots, see `is_dotted_by_macro`.
+
+It takes a `SyntaxNode`, as the macro is looked for in the parents of the node, and a
+`GreenNode` has none.
 """
-is_broadcasting(node::AnyTree)::Bool = is_dotted(node) || is_dotted_by_macro(node)
+is_broadcasting(node::SyntaxNode)::Bool = is_dotted(node) || is_dotted_by_macro(node)
 
 is_broadcasting_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_broadcasting(n)
 is_field_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_dot(first(children(n)))
@@ -237,8 +240,11 @@ Examples:
 * The `=` of `@. y = a * b` and of `@. begin y = a; z = b end`, and the `+=` of `@. y += 1`.
 * Not the `=` of `y = a * b`, which is not in the macro, nor `z = 1` in
   `@. y = a + \$(z = 1)`.
+
+It takes a `SyntaxNode`: the macro is looked for in the parents of `node`, and a `GreenNode`
+has none.
 """
-function is_dotted_by_macro(node::AnyTree)::Bool
+function is_dotted_by_macro(node::SyntaxNode)::Bool
     if _is_let_binding(node)
         return false
     end
@@ -258,7 +264,7 @@ end
 Whether `node` is a binding of a `let`: `x = 1` in `let x = 1; ... end`, in its first block,
 and not in the body of the `let`.
 """
-function _is_let_binding(node::AnyTree)::Bool
+function _is_let_binding(node::SyntaxNode)::Bool
     block = node.parent
     let_node = isnothing(block) ? nothing : block.parent
     if isnothing(let_node) || kind(let_node) != K"let"
