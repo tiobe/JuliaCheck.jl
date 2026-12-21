@@ -27,10 +27,30 @@ using TestItems: @testitem
     @test parse_rule_arguments(["a-rule:name=é"])["a-rule"][:name] == "é"
     @test parse_rule_arguments(["é-rule:x=é"])["é-rule"][:x] == "é"
 
+    # Settings of a rule are separated by commas, in one argument or in more than one.
+    @test parse_rule_arguments(["a-rule:limit=3,name=x"]) ==
+        Dict("a-rule" => Dict(:limit => "3", :name => "x"))
+    parsed = parse_rule_arguments(
+        ["a-rule:limit=3,name=x", "other-rule:size=1", "a-rule:more=y"])
+    @test parsed == Dict(
+        "a-rule" => Dict(:limit => "3", :name => "x", :more => "y"),
+        "other-rule" => Dict(:size => "1"),
+    )
+    # A comma ends the value, and a value may be empty, or have `=` and `:` in it.
+    @test parse_rule_arguments(["a-rule:name=a=b,other=c:d,third="]) ==
+        Dict("a-rule" => Dict(:name => "a=b", :other => "c:d", :third => ""))
+    @test parse_rule_arguments(["a-rule:name=é,other=ü"])["a-rule"][:other] == "ü"
+
     # What is not a rule or a setting of a rule.
-    for argument in ("a-rule:", "a-rule:limit", ":limit=3", "a-rule:=3", ":")
+    for argument in ("a-rule:", "a-rule:limit", ":limit=3", "a-rule:=3", ":",
+                     "a-rule:limit=3,", "a-rule:,limit=3", "a-rule:limit=3,,name=x",
+                     "a-rule:limit=3,name", "a-rule:limit=3,=x")
         @test_throws ArgumentError parse_rule_arguments([argument])
     end
+    # Only a comma separates settings: this is one setting, with a space in its value.
+    @test parse_rule_arguments(["a-rule:limit=3 name=x"]) ==
+        Dict("a-rule" => Dict(:limit => "3 name=x"))
+    @test_throws ArgumentError parse_rule_arguments(["a-rule:limit=3,limit=4"])
     @test_throws ArgumentError parse_rule_arguments(["a-rule:limit=3", "a-rule:limit=4"])
     error = try
         parse_rule_arguments(["a-rule:limit"])
@@ -39,6 +59,96 @@ using TestItems: @testitem
     end
     @test occursin("'a-rule:limit'", error.msg)
     @test occursin("rule-id:option=value", error.msg)
+end
+
+@testitem "The arguments of --option" begin
+    using JuliaCheck: RuleOptions
+    using .RuleOptions: parse_option_arguments, merge_settings
+
+    # The same syntax as `--enable`, but each argument has to give a setting: `--option`
+    # does not enable a rule.
+    @test parse_option_arguments(String[]) == Dict{String, Dict{Symbol, String}}()
+    @test parse_option_arguments(["a-rule:limit=3"]) ==
+        Dict("a-rule" => Dict(:limit => "3"))
+    @test parse_option_arguments(["a-rule:limit=3,name=x", "other-rule:size=1"]) == Dict(
+        "a-rule" => Dict(:limit => "3", :name => "x"),
+        "other-rule" => Dict(:size => "1"),
+    )
+    for argument in ("a-rule", "a-rule:", "a-rule:limit", ":limit=3", "a-rule:limit=3,")
+        error = try
+            parse_option_arguments([argument])
+        catch exception
+            exception
+        end
+        @test error isa ArgumentError
+        @test occursin("'$argument'", error.msg)
+        @test occursin("rule-id:option=value", error.msg)
+    end
+    @test_throws ArgumentError parse_option_arguments(["a-rule:limit=3", "a-rule:limit=4"])
+
+    # The settings of both flags are the settings of the rules.
+    enabled = Dict("a-rule" => Dict(:limit => "3"), "other-rule" => Dict{Symbol, String}())
+    extra = Dict("a-rule" => Dict(:name => "x"), "other-rule" => Dict(:size => "1"))
+    @test merge_settings(enabled, extra) == Dict(
+        "a-rule" => Dict(:limit => "3", :name => "x"),
+        "other-rule" => Dict(:size => "1"),
+    )
+    # The arguments are not changed.
+    @test enabled["a-rule"] == Dict(:limit => "3")
+    # When no rule is enabled, every rule is, and any can have settings.
+    none = Dict{String, Dict{Symbol, String}}()
+    @test merge_settings(none, extra) == extra
+    @test merge_settings(enabled, none) == enabled
+    @test merge_settings(none, none) == none
+
+    # An option given in both is given twice, even with the same value.
+    for value in ("3", "4")
+        error = try
+            merge_settings(enabled, Dict("a-rule" => Dict(:limit => value)))
+        catch exception
+            exception
+        end
+        @test error isa ArgumentError
+        @test occursin("Option 'limit' of rule 'a-rule' is given more than once", error.msg)
+    end
+    # The settings of a rule that is not enabled.
+    error = try
+        merge_settings(enabled, Dict("third-rule" => Dict(:size => "1")))
+    catch exception
+        exception
+    end
+    @test error isa ArgumentError
+    @test occursin("'third-rule'", error.msg)
+    @test occursin("--enable", error.msg)
+
+    # When more than one thing is wrong, the error is about the first in alphabetical order,
+    # whatever the order in which the dictionaries were filled, and not about the one that
+    # the hash of the name gives.
+    message(call) = try
+        call()
+        ""
+    catch exception
+        exception isa ArgumentError ? exception.msg : rethrow()
+    end
+    rules = ["rule-$letter" for letter in 'a':'l']
+    orders = (rules, reverse(rules), circshift(rules, 5), circshift(reverse(rules), 3))
+    for order in orders
+        # Many rules that are not enabled.
+        not_enabled = Dict(rule => Dict(:size => "1") for rule in order)
+        @test occursin("'rule-a'", message(() -> merge_settings(enabled, not_enabled)))
+        # Many options of rules that are enabled, all of them given twice.
+        enabled_all = Dict(rule => Dict(:limit => "3", :name => "x") for rule in order)
+        repeated = Dict(rule => Dict(:name => "y", :limit => "4") for rule in order)
+        @test message(() -> merge_settings(enabled_all, repeated)) ==
+            "Option 'limit' of rule 'rule-a' is given more than once."
+    end
+    # The options of one rule, all of them given twice: the error is about the first.
+    for names in (["a", "b", "c", "d", "e", "f"], ["f", "e", "d", "c", "b", "a"])
+        enabled_names = Dict("a-rule" => Dict(Symbol(name) => "1" for name in names))
+        repeated = Dict("a-rule" => Dict(Symbol(name) => "2" for name in names))
+        @test message(() -> merge_settings(enabled_names, repeated)) ==
+            "Option 'a' of rule 'a-rule' is given more than once."
+    end
 end
 
 @testitem "The settings of a rule" begin
@@ -77,23 +187,42 @@ end
     @test error isa ArgumentError
     @test occursin("has no options", error.msg)
 
+    # More than one wrong setting: the error is about the first in alphabetical order, and
+    # not about the one that the hash of the name gives.
+    message(settings) = try
+        rule_settings(line_length, settings)
+        ""
+    catch exception
+        exception isa ArgumentError ? exception.msg : rethrow()
+    end
+    unknown_names = [Symbol("unknown_", letter) for letter in 'a':'l']
+    for order in (unknown_names, reverse(unknown_names), circshift(unknown_names, 5))
+        text = message(Dict(name => "1" for name in order))
+        @test occursin("no option 'unknown_a'", text)
+    end
+    # An unknown option and a value that is wrong: the one that is first by name.
+    error = message(Dict(:aaa_unknown => "1", :max_line_length => "many"))
+    @test occursin("no option 'aaa_unknown'", error)
+    error = message(Dict(:zzz_unknown => "1", :max_line_length => "many"))
+    @test occursin("'max_line_length' of rule 'line-length-limit' needs a value", error)
+
     # A value that is not of the type of the option.
     for value in ("many", "", "1.5", "1e2", "10x", "1,000", " 10", "10 ", "10\n", "0x10",
                   "0b11", "1_000", "+", "--5", "+-5", "٣", "9999999999999999999999")
-        error = try
+        failure = try
             rule_settings(line_length, Dict(:max_line_length => value))
         catch exception
             exception
         end
-        @test error isa ArgumentError
-        @test occursin("Int", error.msg)
-        @test occursin("'$value'", error.msg)
+        @test failure isa ArgumentError
+        @test occursin("Int", failure.msg)
+        @test occursin("'$value'", failure.msg)
     end
 
     # A whole number is a sign that may be left out and decimal digits, and nothing else.
     for (value, number) in (("100", 100), ("+5", 5), ("-3", -3), ("007", 7), ("0", 0))
-        settings = rule_settings(line_length, Dict(:max_line_length => value))
-        @test settings[:max_line_length] === number
+        converted = rule_settings(line_length, Dict(:max_line_length => value))
+        @test converted[:max_line_length] === number
     end
 
     # A value that the check does not accept.
@@ -258,8 +387,8 @@ end
             JuliaCheck.main(["--enable", "no-such-rule:limit=2", "--", file])
         end
         @test output.error
-        @test occursin("Unknown rules", output.value)
-        @test occursin("no-such-rule", output.value)
+        @test output.value isa ArgumentError
+        @test occursin("Unknown rules: 'no-such-rule'.", output.value.msg)
         # What is not even a setting is a mistake of the syntax, whatever the rule is: the
         # arguments are read before the rules are looked up.
         output = IOCapture.capture(rethrow=Union{}) do
@@ -268,4 +397,161 @@ end
         @test output.value isa ArgumentError
         @test occursin("rule-id:option=value", output.value.msg)
     end
+end
+
+@testitem "The --option flag and repeated flags on the command line" begin
+    import IOCapture
+    using JuliaCheck: Analysis
+
+    "The result of `JuliaCheck.main` with the arguments `args`, an error is in `value`."
+    function run_main(args)
+        return IOCapture.capture(rethrow=Union{}) do
+            JuliaCheck.main(args)
+        end
+    end
+
+    nesting = "limit-nesting-of-open-and-close-characters"
+    mktempdir() do dir
+        # A line of 30 characters, then a nest of 4 pairs.
+        file = joinpath(dir, "long_lines.jl")
+        write(file, "# " * "a"^28 * "\nx = f(g(h(i(1))))\n")
+
+        # `--option` alone sets the option and every rule runs.
+        output = run_main(["--option", "line-length-limit:max_line_length=20", "--", file])
+        @test !output.error
+        @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+        @test occursin("nests 4 pairs", output.output)
+        @test occursin("Rule: global-non-const-variables-should-have-type-annotations",
+                       output.output)
+
+        # With `--enable` the rules that run are the ones that it lists: the same as the
+        # settings in `--enable`.
+        for args in (
+            ["--enable", "line-length-limit:max_line_length=20", "--", file],
+            ["--enable", "line-length-limit",
+             "--option", "line-length-limit:max_line_length=20", "--", file],
+            ["--option", "line-length-limit:max_line_length=20", "--enable",
+             "line-length-limit", "--", file],
+        )
+            output = run_main(args)
+            @test !output.error
+            @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+            @test !occursin("nests 4 pairs", output.output)
+            @test !occursin("global-non-const", output.output)
+        end
+
+        # A rule enabled alone does not get the settings of another, and one that is not
+        # in `--option` has the defaults.
+        args = ["--enable", "line-length-limit", nesting,
+                "--option", nesting * ":max_nesting=2", "--", file]
+        output = run_main(args).output
+        @test occursin("but the limit is 2.", output)
+        @test !occursin("Line is 30", output)
+
+        # A flag can be given more than once, and takes more than one value.
+        output = run_main(["--enable", "line-length-limit", "--enable", nesting,
+                           "--option", "line-length-limit:max_line_length=20",
+                           "--option", nesting * ":max_nesting=2", "--", file]).output
+        @test occursin("Line is 30 characters long, the limit is 20.", output)
+        @test occursin("but the limit is 2.", output)
+        output = run_main(["--enable", "line-length-limit", nesting,
+                           "--option", "line-length-limit:max_line_length=20",
+                           nesting * ":max_nesting=2", "--", file]).output
+        @test occursin("Line is 30 characters long, the limit is 20.", output)
+        @test occursin("but the limit is 2.", output)
+        # Not only the last `--enable` counts.
+        output = run_main(["--enable", "line-length-limit:max_line_length=20",
+                           "--enable", nesting, "--", file]).output
+        @test occursin("Line is 30 characters long, the limit is 20.", output)
+        @test occursin("but the limit is 3.", output)
+
+        # The files can come before the flags, and then no `--` is needed: this is how the
+        # README writes the calls.
+        output = run_main([file, "--option", "line-length-limit:max_line_length=20"])
+        @test !output.error
+        @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+        @test occursin("nests 4 pairs", output.output)
+        for args in (
+            [file, "--enable", "line-length-limit:max_line_length=20"],
+            [file, "--enable", "line-length-limit",
+             "--option", "line-length-limit:max_line_length=20"],
+            [file, "--option", "line-length-limit:max_line_length=20",
+             "--enable", "line-length-limit"],
+        )
+            output = run_main(args)
+            @test !output.error
+            @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+            @test !occursin("nests 4 pairs", output.output)
+        end
+        output = run_main([file, "--enable", "line-length-limit", nesting,
+                           "--option", nesting * ":max_nesting=2"]).output
+        @test occursin("but the limit is 2.", output)
+        # What is wrong is reported in the same way, before the file is read.
+        output = run_main(
+            [file, "--option", "line-length-limit:max_line_length=2,max_line_length=3"])
+        @test output.error
+        @test output.value isa ArgumentError
+        @test occursin("more than once", output.value.msg)
+        @test !occursin("Processing file", output.output)
+
+        # What is wrong is reported before any file is read.
+        for (arguments, message) in (
+            (["--option", "line-length-limit"], "rule-id:option=value"),
+            (["--option", "line-length-limit:"], "rule-id:option=value"),
+            (["--option", "line-length-limit:max_line_length=many"],
+                "needs a value of type Int"),
+            (["--option", "line-length-limit:max_line_length=0"], "must be 1 or more"),
+            (["--option", "line-length-limit:max_length=20"], "has no option 'max_length'"),
+            (["--option", "module-name-casing:limit=2"], "has no options"),
+            (["--option", "line-length-limit:max_line_length=2,max_line_length=3"],
+                "more than once"),
+            (["--enable", "line-length-limit:max_line_length=2",
+              "--option", "line-length-limit:max_line_length=3"], "more than once"),
+            (["--enable", "line-length-limit",
+              "--option", "line-length-limit:max_line_length=2",
+              "--option", "line-length-limit:max_line_length=2"], "more than once"),
+            (["--enable", "line-length-limit", "--option", nesting * ":max_nesting=2"],
+                "not in the list of --enable"),
+            (["--enable", "line-length-limit:max_length=20,max_line_length=20"],
+                "has no option 'max_length'"),
+        )
+            output = run_main([arguments..., "--", file])
+            @test output.error
+            @test output.value isa ArgumentError
+            @test occursin(message, output.value.msg)
+            @test !occursin("Processing file", output.output)
+        end
+        # A rule that does not exist is an unknown rule, in either flag.
+        for arguments in (
+            ["--option", "no-such-rule:limit=2"],
+            ["--enable", "line-length-limit", "--option", "no-such-rule:limit=2"],
+            ["--enable", "no-such-rule", "--option", "no-such-rule:limit=2"],
+        )
+            output = run_main([arguments..., "--", file])
+            @test output.error
+            @test output.value isa ArgumentError
+            @test occursin("Unknown rules: 'no-such-rule'.", output.value.msg)
+            @test !occursin("Processing file", output.output)
+        end
+        # All the unknown rules of both flags are in the message, once each and in order.
+        output = run_main(["--enable", "zz-rule", "a-rule:x=1", "line-length-limit",
+                           "--option", "a-rule:y=2", "zz-rule:z=3", "--", file])
+        @test output.error
+        @test output.value isa ArgumentError
+        @test output.value.msg == "Unknown rules: 'a-rule', 'zz-rule'."
+    end
+end
+
+@testitem "The values of a flag that is given more than once" begin
+    flatten = JuliaCheck._flatten
+
+    @test flatten(Vector{Vector{String}}()) == String[]
+    @test flatten([["a", "b"], ["c"]]) == ["a", "b", "c"]
+    @test flatten([["a"], String[], ["b"]]) == ["a", "b"]
+    # Whatever the type of the lists that the parser of the arguments gives.
+    @test flatten(Any[]) == String[]
+    @test flatten(Any[Any["a"], Any["b", "c"]]) == ["a", "b", "c"]
+    flattened = flatten([[SubString("xab", 2)], [SubString("cd")]])
+    @test flattened == ["ab", "cd"]
+    @test flattened isa Vector{String}
 end

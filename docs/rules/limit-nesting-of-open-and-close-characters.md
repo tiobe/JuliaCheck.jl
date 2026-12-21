@@ -25,7 +25,7 @@ Not reported:
 
 ## Options
 
-- `max_nesting` (default 3): the most pairs that may be nested in each other. Set it from the command line with `--enable limit-nesting-of-open-and-close-characters:max_nesting=4`. It must be 1 or more. The message gives the limit that is in use.
+- `max_nesting` (default 3): the most pairs that may be nested in each other. Set it from the command line with `--option limit-nesting-of-open-and-close-characters:max_nesting=4`, which keeps all the rules, or with `--enable limit-nesting-of-open-and-close-characters:max_nesting=4`, which checks only this rule. It must be 1 or more. The message gives the limit that is in use.
 
 ## Examples
 

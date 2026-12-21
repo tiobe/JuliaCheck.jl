@@ -87,4 +87,4 @@ end
 
 ## Options
 
-- `body_indentation` (default 4): the width in columns by which the body of a block is indented relative to the code that opens it. It decides where a comment goes in a block that holds nothing else, one level deeper than the closer. Set it for code that is indented by another width, from the command line with `--enable indentation-level-of-comments:body_indentation=2`, or as `Check(body_indentation=2)` where the check is created. It must be 1 or more.
+- `body_indentation` (default 4): the width in columns by which the body of a block is indented relative to the code that opens it. It decides where a comment goes in a block that holds nothing else, one level deeper than the closer. Set it for code that is indented by another width, from the command line with `--option indentation-level-of-comments:body_indentation=2`, which keeps all the rules, or with `--enable indentation-level-of-comments:body_indentation=2`, which checks only this rule, or as `Check(body_indentation=2)` where the check is created. It must be 1 or more.

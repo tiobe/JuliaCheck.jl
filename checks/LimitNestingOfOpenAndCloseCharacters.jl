@@ -11,7 +11,8 @@ const MAX_NESTING = 3
 """
 The check has one option, `max_nesting`: the most pairs that may be nested inside each
 other, `MAX_NESTING` by default. Set it from the command line with
-`--enable limit-nesting-of-open-and-close-characters:max_nesting=4`.
+`--option limit-nesting-of-open-and-close-characters:max_nesting=4`, or with `--enable`
+and the same setting, which checks only this rule.
 """
 struct Check<:Analysis.Check
     max_nesting::Int
