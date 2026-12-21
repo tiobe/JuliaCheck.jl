@@ -145,7 +145,7 @@ Follow the link of a rule to read it.
 |[`no-global-in-functions-unless-changed`](docs/rules/no-global-in-functions-unless-changed.md)|Use the global keyword only in functions changing a global, non-const variable|
 |[`no-global-keyword-in-global-scope`](docs/rules/no-global-keyword-in-global-scope.md)|The keyword 'global' should not be used in global scope|
 |[`no-whitespace-around-type-operators`](docs/rules/no-whitespace-around-type-operators.md)|Do not add whitespace around type operators|
-|[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit spaces at the end of a line|
+|[`omit-trailing-white-space`](docs/rules/omit-trailing-white-space.md)|Omit white space at the end of a line|
 |[`one-expression-per-line`](docs/rules/one-expression-per-line.md)|The number of expressions per line is limited to one|
 |[`piping-limit-exceeded`](docs/rules/piping-limit-exceeded.md)|Limit the number of function chaining operators to two per expression|
 |[`prefer-const-variables-over-non-const-global-variables`](docs/rules/prefer-const-variables-over-non-const-global-variables.md)|Prefer const variables over non-const global variables|
