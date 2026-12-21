@@ -65,4 +65,13 @@ function not_prefixed_after_a_callable_object()::Bool # Bad: still reported
     return true
 end
 
+# Good: an anonymous function has no name, so it needs no underscore.
+function (Standalone, other)
+    return Standalone + other
+end
+
+function not_prefixed_after_an_anonymous_function()::Bool # Bad: still reported
+    return true
+end
+
 end

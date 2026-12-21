@@ -517,10 +517,13 @@ Return the node carrying the function's name, or `nothing` when it has none.
 A method of a callable object, `(::Foo)(x)`, `(f::Foo)(x)`, and a method that makes an object of
 a type that is a parameter, `(::Type{T})(x)`, have no name: what comes first in the signature is
 a type or the variable that holds the object, and not the name of a function.
+
+An anonymous function in the long form, `function (x) ... end`, has no name either: what comes
+first in the signature is its first parameter.
 """
 function get_func_name(node::SyntaxNode)::NullableNode
     @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
-    if _is_callable_object_method(node)
+    if _is_callable_object_method(node) || is_anonymous_function(node)
         return nothing
     end
     fname = find_lhs_of_kind(K"Identifier", node)
