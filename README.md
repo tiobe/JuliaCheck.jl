@@ -123,6 +123,7 @@ Follow the link of a rule to read it.
 |[`global-non-const-variables-should-have-type-annotations`](docs/rules/global-non-const-variables-should-have-type-annotations.md)|Global non-const variables should have type annotations|
 |[`global-variables-upper-snake-case`](docs/rules/global-variables-upper-snake-case.md)|Casing of globals|
 |[`immutable-global-containers`](docs/rules/immutable-global-containers.md)|Global container variables should be immutable|
+|[`implement-unions-as-consts`](docs/rules/implement-unions-as-consts.md)|Implement Unions as const|
 |[`indentation-level-of-comments`](docs/rules/indentation-level-of-comments.md)|Indent comments like the surrounding code|
 |[`indentation-levels-are-four-spaces`](docs/rules/indentation-levels-are-four-spaces.md)|Indentation should be a multiple of four spaces|
 |[`indentation-of-modules`](docs/rules/indentation-of-modules.md)|Do not indent top level module body, do indent submodules|

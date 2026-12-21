@@ -35,7 +35,7 @@ const not_a_union_where = Vector{T} where T # Good: not a union
 const first_union, second_union = Union{Int64, Missing}, Union{Int64, Nothing} # Not checked
 
 # Not a named union, so out of scope for this rule.
-not_const_union = Union{Int64, Missing} # Good: `variables-containing-types-must-be-const` reports this
+not_const_union = Union{Int64, Missing} # Good: `implement-unions-as-consts` reports this
 const not_a_union = Vector{Int64} # Good: a type alias, but not a union
 const not_a_type = 42 # Good
 const NOT_A_TYPE = Union # Good: `Union` without parameters is not a union declaration

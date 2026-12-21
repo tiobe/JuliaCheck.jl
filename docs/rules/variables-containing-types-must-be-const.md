@@ -61,6 +61,6 @@ my_var = TypeAlias(1.234, "Text", [1, 2, 3])
 
 ## Notes
 
-- The rule is the former `implement-unions-as-consts`. That rule reported every `Union{...}` that was not the value of a `const`, also the union in the type of a field or of an argument, which does not have a name and is fine. This rule reports a union only when a variable holds it, and it reports the other types that a variable holds as well.
+- A union that a variable holds is a type, so it is reported here, and also by `implement-unions-as-consts`, which reports only the unions. It used to report every `Union{...}` that was not the value of a `const`, also the union in the type of a field or of an argument, which does not have a name and is fine. It reports a union only when a variable holds it now, and the fix is the same: write `const`.
 - The name of an alias is not checked here. `unions-upper-camel-case` checks the name of a union, and `global-variables-upper-snake-case` and `document-constants` do not ask for an upper snake case name or for a docstring for a type alias.
 - A variable that is not a `const` is also reported by `avoid-global-variables` and `prefer-const-variables-over-non-const-global-variables`, which are about every global variable, and not about types.

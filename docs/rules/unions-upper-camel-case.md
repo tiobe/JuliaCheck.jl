@@ -14,7 +14,7 @@ A union that has a name is a type, and Julia code names types in UpperCamelCase,
 - A parametric union is named by the identifier before the curly braces, so `const optional_value{T} = Union{T, Nothing}` is reported as `optional_value`.
 - `global const` and `const global` declare named unions too, and so does a union with a type annotation on the name (`const my_union::Type = Union{...}`) or with `where` clauses (`const my_union = Union{T, Nothing} where T`).
 - Not reported:
-  - a union that is not a `const`, like `my_union = Union{Int, Missing}`: `variables-containing-types-must-be-const` reports that one;
+  - a union that is not a `const`, like `my_union = Union{Int, Missing}`: `implement-unions-as-consts` reports that one;
   - a union used inline in a signature or in a field;
   - a `const` that is not a `Union{...}`, like `const my_alias = Vector{Int}`.
 
@@ -42,4 +42,4 @@ const OptionalValue{T} = Union{T, Nothing}
 - The test for UpperCamelCase is the one of `type-names-upper-camel-case`. Like that rule, it reports a name with two capital letters in a row, such as `JSONValue`.
 - Only a single name is checked. A tuple of names, as in `const A, B = Union{...}, Union{...}`, is not: none of the names is reported.
 - `global-variables-upper-snake-case` does not report a named union, because this rule applies to it. Neither does it report the other type aliases, like `const IntVector = Vector{Int}`, as they are types as well. No rule checks their names.
-- See also `variables-containing-types-must-be-const`, `too-many-types-in-unions` and `type-names-upper-camel-case`.
+- See also `implement-unions-as-consts`, `variables-containing-types-must-be-const`, `too-many-types-in-unions` and `type-names-upper-camel-case`.

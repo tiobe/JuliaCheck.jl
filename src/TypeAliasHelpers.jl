@@ -2,7 +2,7 @@ module TypeAliasHelpers
 
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: haschildren, is_assignment, is_constant
+using ..Properties: haschildren, is_assignment, is_constant, is_union_decl
 using ..SyntaxNodeHelpers: ancestors, is_in_global_scope
 
 export alias_name
@@ -10,6 +10,7 @@ export BASE_TYPE_NAMES
 export is_type_alias
 export is_type_variable
 export known_type_names
+export union_value
 export uses_known_type
 
 "A node, or nothing."
@@ -113,6 +114,22 @@ end
 "As `is_type_variable(node, known)`, with the names that are known in the file of `node`."
 function is_type_variable(node::SyntaxNode)::Bool
     return is_type_variable(node, known_type_names(_root(node)))
+end
+
+"""
+The `Union{...}` that is the value of the assignment `node`, also with `where` clauses,
+as in `Optional = Union{T, Nothing} where T`, or nothing if its value is not a union.
+"""
+function union_value(node::SyntaxNode)::NullableNode
+    if !is_assignment(node) || numchildren(node) != 2
+        return nothing
+    end
+    value = last(children(node))
+    # Each `where` clause wraps the union in a node of its own: `(where (where U T) S)`.
+    while kind(value) == K"where" && haschildren(value)
+        value = first(children(value))
+    end
+    return is_union_decl(value) ? value : nothing
 end
 
 "Whether the target of an assignment has type parameters, `A{T}` and `A{T}::Type`."

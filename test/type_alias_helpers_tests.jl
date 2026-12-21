@@ -222,7 +222,10 @@ end
     is_variable(code::String)::Bool = variables(code) == [true]
 
     "Whether the code has assignments, and none holds a type in a variable."
-    is_none(code::String)::Bool = !isempty(variables(code)) && !any(variables(code))
+    function is_none(code::String)::Bool
+        found = variables(code)
+        return !isempty(found) && !any(found)
+    end
 
     @testset "a type that is assigned to a variable of the module" begin
         for code in ["A = Int", "A = Vector{Int}", "A = Union{Int, Nothing}", "A = Union{}",
@@ -264,7 +267,7 @@ end
                      "map(x -> (A = Int), xs)", "[(A = Int; i) for i in 1:3]",
                      "struct S\n    f::Int\n    S() = (A = Int; new(1))\nend",
                      "@m A = Int", "f(A = Int)", "f(; A = Int)", "quote\n    A = Int\nend"]
-            @test !any(variables(code))
+            @test is_none(code)
         end
     end
 
@@ -299,4 +302,43 @@ end
     @test isnothing(name("a[1] = 1"))
     @test isnothing(name("f(x) = 1"))
     @test isnothing(name("1"))
+end
+
+@testitem "The union that a variable holds" begin
+    using JuliaSyntax: SyntaxNode, parseall, sourcetext, kind, @K_str
+    using .JuliaCheck.SyntaxNodeHelpers: find_descendants
+    using .JuliaCheck.TypeAliasHelpers: union_value
+
+    "The text of the union that the first assignment in the code has as its value, or nothing."
+    function union_of(code::String)
+        assignment = first(find_descendants(n -> kind(n) == K"=", parseall(SyntaxNode, code)))
+        result = union_value(assignment)
+        return isnothing(result) ? nothing : sourcetext(result)
+    end
+
+    @testset "the value is a union" begin
+        @test union_of("A = Union{Int, Nothing}") == "Union{Int, Nothing}"
+        @test union_of("A = Union{}") == "Union{}"
+        @test union_of("A::Type = Union{Int, Nothing}") == "Union{Int, Nothing}"
+        @test union_of("const A = Union{Int, Nothing}") == "Union{Int, Nothing}"
+    end
+
+    @testset "where clauses are looked through" begin
+        @test union_of("A = Union{T, Nothing} where T") == "Union{T, Nothing}"
+        @test union_of("A = Union{T, S} where {T, S}") == "Union{T, S}"
+        @test union_of("A = Union{T, S} where T where S") == "Union{T, S}"
+    end
+
+    @testset "anything else" begin
+        @test isnothing(union_of("A = Vector{Int}"))
+        @test isnothing(union_of("A = Vector{Union{Int, Nothing}}"))
+        @test isnothing(union_of("A = Union"))
+        @test isnothing(union_of("A = Int"))
+        @test isnothing(union_of("A = Vector{T} where T"))
+    end
+
+    @testset "a node that is not an assignment has no union" begin
+        root = parseall(SyntaxNode, "f(x)\nUnion{Int, Nothing}")
+        @test all(isnothing, union_value.(find_descendants(n -> true, root)))
+    end
 end
