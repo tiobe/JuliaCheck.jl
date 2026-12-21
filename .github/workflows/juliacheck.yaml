@@ -1,0 +1,47 @@
+name: JuliaCheck on JuliaCheck
+
+# Runs JuliaCheck on the Julia files that a pull request changes, and reports the findings that
+# are on the lines of the pull request as annotations, see scripts/GitHubAnnotations.jl.
+# It only reports: the job does not fail because of the findings.
+
+on:
+  pull_request:
+
+# The annotations are workflow commands, which need no token to write: this also works for a
+# pull request from a fork, whose token cannot write.
+permissions:
+  contents: read
+
+jobs:
+  juliacheck:
+    name: Run JuliaCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The base of the pull request has to be in the history, to see what the pull request changes.
+          fetch-depth: 0
+      - name: Setup Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Find the changes of the pull request
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          paths=('src/*.jl' 'checks/*.jl' 'scripts/*.jl')
+          git diff --unified=0 --no-color "$BASE_SHA" HEAD -- "${paths[@]}" > "$RUNNER_TEMP/changes.diff"
+          git diff --name-only --diff-filter=d "$BASE_SHA" HEAD -- "${paths[@]}" > "$RUNNER_TEMP/changed-files.txt"
+          echo "files=$(wc -l < "$RUNNER_TEMP/changed-files.txt")" >> "$GITHUB_OUTPUT"
+      - name: Run JuliaCheck
+        if: steps.changes.outputs.files != '0'
+        run: |
+          mapfile -t files < "$RUNNER_TEMP/changed-files.txt"
+          julia --project=. -m JuliaCheck --output json --outputfile "$RUNNER_TEMP/findings.json" "${files[@]}"
+      - name: Report the findings
+        if: steps.changes.outputs.files != '0'
+        run: julia --project=. scripts/GitHubAnnotations.jl "$RUNNER_TEMP/findings.json" "$RUNNER_TEMP/changes.diff"

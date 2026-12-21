@@ -60,13 +60,37 @@ const Pair = Union{T, S} where {T, S} # Good
 const ChainedPair = Union{T, S} where T where S # Good
 global const GlobalWhereUnion = Union{T, Nothing} where T # Good
 
-# Other type aliases are not named unions, so this rule still reports them. That is the current
-# scope, not a settled one: the UpperCamelCase names below are known false positives, to be
-# exempted once the naming of type aliases is decided. Pinned so that an exemption added for
-# unions does not silently grow to cover every `const` with a type on the right-hand side.
-const NotAUnionAlias = Vector{Int64} # Bad: known false positive, a type alias but not a union
-const NotAUnion = Vector{T} where T # Bad: known false positive, the same with a `where` clause
-const not_a_union_alias = Vector{Int64} # Bad: not UpperCamelCase either, so it stays reported
+# RM-39311: the other type aliases are types as well, and not variables that hold a value. No
+# rule checks their names, so they are not reported, whatever their names are.
+const NotAUnionAlias = Vector{Int64} # Good: a type alias but not a union
+const NotAUnion = Vector{T} where T # Good: the same with a `where` clause
+const not_a_union_alias = Vector{Int64} # Good for this rule: no rule checks the name of an alias
+const NestedScopes = Stack{Scope} # Good
+const TypeAlias = ParameterizedType{Float32, SubString, Vector{Int32}} # Good
+const Qualified = Base.Dict{String, Int} # Good: a qualified type
+const Parametric{T} = Vector{T} # Good: `T` is not a variable either
+const Annotated::Type = Vector{Int64} # Good
+global const GlobalAlias = Vector{Int64} # Good
+const global OtherGlobalAlias = Vector{Int64} # Good
+
+# The name of a type is a type too, when it is known to be one: a type of Base, a type that the
+# file declares, and an alias that the file defines. The declarations can come after the alias.
+const Scalar = Float64 # Good
+const QualifiedScalar = Base.Float64 # Good
+const MyScope = Scope # Good: a struct of the file
+const MyThing = AbstractThing # Good: an abstract type of the file
+const MyOctet = Octet # Good: a primitive type of the file
+const Renamed = NotAUnionAlias # Good: an alias of the file
+struct Scope end
+abstract type AbstractThing end
+primitive type Octet 8 end
+
+# What is not known to be a type is a variable that this rule still reports.
+const unknown_name = other_name # Bad: not known to be a type
+const qualified_name = Some.Other.Name # Bad: not known to be a type
+const computed_type = typeof(1) # Bad: a call, the syntax does not say that it is a type
+const first_alias, second_alias = Vector{Int64}, Set{Int64} # Bad: a tuple of names, two violations
+alias_not_const = Vector{Int64} # Bad: not a const, so a variable that holds a type
 
 # The bare `=` token in `:(=)` is not an assignment. It used to make the symbol table fail.
 ASSIGNMENT_OPERATOR = :(=) # Good

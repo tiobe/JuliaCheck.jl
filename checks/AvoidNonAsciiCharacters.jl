@@ -1,6 +1,6 @@
 module AvoidNonAsciiCharacters
 
-using ...CharacterHelpers: codepoint_label, is_visible, non_ascii_chars
+using ...CharacterHelpers: BYTE_ORDER_MARK, codepoint_label, is_visible, non_ascii_chars
 using ...Properties: is_root_node
 
 include("_common.jl")
@@ -20,14 +20,6 @@ inside it, so what is interpolated in a command is exempt as well. In an ordinar
 the interpolation is parsed into code, which is checked.
 """
 const TEXT_KINDS = KSet"Comment String CmdString Char"
-
-"""
-The byte order mark. Some editors write it at the start of a file; nobody types it, and
-JuliaSyntax sees it as whitespace. At the start of a file it is not reported. Anywhere
-else it is a zero-width no-break space, which is reported like any other character.
-It is built from its code point because an invisible character in the source is unreadable.
-"""
-const BYTE_ORDER_MARK = Char(0xFEFF)
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt))

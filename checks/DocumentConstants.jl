@@ -2,6 +2,7 @@ module DocumentConstants
 
 using ...Properties: find_lhs_of_kind, haschildren, is_constant, is_struct
 using ...SyntaxNodeHelpers: find_descendants
+using ...TypeAliasHelpers: is_type_alias
 
 include("_common.jl")
 
@@ -11,11 +12,16 @@ Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Constants must have a docstring"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"const", n -> _check(this, ctxt, n))
+    known = known_types(ctxt)
+    register_syntaxnode_action(ctxt, n -> kind(n) == K"const", n -> begin
+        _check(this, ctxt, n, known)
+    end)
     return nothing
 end
 
-function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Nothing
+function _check(
+        this::Check, ctxt::AnalysisContext, const_node::SyntaxNode, known::Set{String}
+    )::Nothing
     @assert kind(const_node) == K"const" "Expected a [const] const_node, got $(kind(const_node))."
 
     if kind(const_node.parent) == K"doc"
@@ -31,8 +37,8 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
     # Find first (typically only) assignment underneath [const] node
     assignments = find_descendants(n -> kind(n) == K"=", const_node, true)
     if !isempty(assignments) && length(children(first(assignments))) >= 2
-        rhs = children(first(assignments))[2]
-        if kind(rhs) != K"curly" # RM-37765: ignore Union and other parameterized type
+        assignment = first(assignments)
+        if !_is_type(assignment, known)
             const_id = find_lhs_of_kind(K"Identifier", const_node)
             report_violation(ctxt, this, const_node,
                     "Const value '$(string(const_id))' has no docstring"
@@ -40,6 +46,16 @@ function _check(this::Check, ctxt::AnalysisContext, const_node::SyntaxNode)::Not
         end
     end
     return nothing
+end
+
+"""
+Whether the assignment of a constant has a type as its value, and so has no value to
+document. RM-37765: a parameterized type, `Union{...}` and others, whatever the left-hand
+side is. The other type aliases are those of `is_type_alias`: with `where` clauses, and the
+name of a type that is known.
+"""
+function _is_type(assignment::SyntaxNode, known::Set{String})::Bool
+    return kind(children(assignment)[2]) == K"curly" || is_type_alias(assignment, known)
 end
 
 """

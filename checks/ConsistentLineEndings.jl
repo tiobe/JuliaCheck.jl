@@ -24,8 +24,8 @@ end
 "Line ending options we consider, the most common one present is seen as 'correct' for a file"
 const LINE_END_OPTIONS = [
     LineEnding("CRLF", r"\r\n"),
-    LineEnding("CR", r"\r[^\n]"),
-    LineEnding("LF", r"[^\r]\n")
+    LineEnding("CR", r"\r(?!\n)"),
+    LineEnding("LF", r"(?<!\r)\n")
 ]
 
 """
