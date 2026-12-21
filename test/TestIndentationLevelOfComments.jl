@@ -692,6 +692,41 @@ which is what the rule is about, is not changed by the indentation of the test i
         @test reported(text) == [3]
     end
 
+    @testset "a comment that ends in a character of more than one byte" begin
+        # The range of the violation is the text of the line, with its last character and
+        # without the line terminator, whichever terminator the file has.
+        for eol in ("\n", "\r\n"), last_character in ("e", "é", "日", "🙂")
+            text = replace(code("x = 1", "  # caf$last_character", "y = 2"), "\n" => eol)
+            violation = only(violations(text))
+            @test violation.linepos == (2, 3)
+            @test text[violation.bufferrange] == "# caf$last_character"
+        end
+        # And the lines of a comment between `#=` and `=#`.
+        for eol in ("\n", "\r\n"), last_character in ("é", "日", "🙂")
+            lines = (
+                "function f()",
+                "    #= first $last_character",
+                "  second $last_character",
+                "",
+                "        third $last_character",
+                "    =#",
+                "    return 1",
+                "end",
+            )
+            text = replace(code(lines...), "\n" => eol)
+            @test reported(text) == [3, 5]
+            @test [text[v.bufferrange] for v in violations(text)] ==
+                ["second $last_character", "third $last_character"]
+        end
+        # A file that has both terminators.
+        mixed = join(
+            ["function f()\n", "    #= first é\r\n", "  second é\n", "        third 日\r\n",
+             "    =#\n", "    return 1\n", "end\n"],
+        )
+        @test reported(mixed) == [3, 4]
+        @test [mixed[v.bufferrange] for v in violations(mixed)] == ["second é", "third 日"]
+    end
+
     @testset "line terminators" begin
         text = code("function f()", "# c", "    # d", "    return 1", "end")
         for eol in ("\n", "\r\n")

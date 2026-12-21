@@ -48,6 +48,26 @@ end
     @test visual_column(source, first(findfirst("  é", text))) == 1
 end
 
+@testitem "Length of indentation" begin
+    using JuliaCheck: IndentationHelpers
+    using .IndentationHelpers: indentation_length, indentation_width
+
+    @test indentation_length("") == 0
+    @test indentation_length("code") == 0
+    @test indentation_length("    code") == 4
+    @test indentation_length(" \t code") == 3
+    @test indentation_length("   ") == 3
+    # The same characters as the width counts: a line break or any other character ends it.
+    @test indentation_length("  \n  code") == 2
+    @test indentation_length("  # comment") == 2
+    @test indentation_length("  \u00a0 code") == 2
+    @test indentation_length("\u00a0  code") == 0
+    @test indentation_length("   é") == 3
+    # A tab is one character, whatever its width.
+    @test indentation_length("\t\tcode") == 2
+    @test indentation_width("\t\tcode") == 8
+end
+
 @testitem "Indentation of a line" begin
     using JuliaSyntax: SourceFile
     using JuliaCheck: IndentationHelpers

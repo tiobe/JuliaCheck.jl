@@ -3,11 +3,18 @@ module IndentationHelpers
 using JuliaSyntax: SourceFile, source_location
 using ..LineHelpers: is_blank_line
 
-export indentation_width, line_indentation, visual_column, starts_line, ends_line,
-    comment_line_numbers
+export indentation_length, indentation_width, line_indentation, starts_line, ends_line
+export comment_line_numbers
+export visual_column
 
-"The number of columns that a tab counts for, as in `indentation-levels-are-four-spaces`."
-const TAB_WIDTH = 4
+"The number of columns of one level of indentation, as in `indentation-levels-are-four-spaces`."
+const INDENT_WIDTH = 4
+
+"""
+The number of columns that a tab counts for in the indentation rules: one level of indentation,
+so that a tab is reported by `use-spaces-instead-of-tabs` and not also as a wrong indentation.
+"""
+const TAB_WIDTH = INDENT_WIDTH
 
 """
 The width in columns of the whitespace at the start of `text`: a space counts for one column
@@ -25,6 +32,16 @@ function indentation_width(text::AbstractString)::Int
         end
     end
     return width
+end
+
+"""
+The number of characters at the start of `text` that `indentation_width` counts: its leading
+spaces and tabs. They take one byte each, so this is also the length of the indentation in
+bytes, as a byte range of the source code needs it.
+"""
+function indentation_length(text::AbstractString)::Int
+    stop = findfirst(!_is_blank, text)
+    return isnothing(stop) ? ncodeunits(text) : stop - 1
 end
 
 """
