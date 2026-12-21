@@ -157,7 +157,7 @@ end
 """
     find_syntaxnode_at_position(node::SyntaxNode, pos::Integer)::NullableSyntaxNode
 
-Finds the most specific SyntaxNode that spans the given character position `pos`.
+Finds the most specific SyntaxNode that spans the byte position `pos` of the source code.
 """
 function find_syntaxnode_at_position(node::SyntaxNode, pos::Integer)::NullableSyntaxNode
     # Check if the current node's range contains the position.
@@ -180,7 +180,7 @@ end
 """
     find_syntaxnode_at_position(ctxt::AnalysisContext, pos::Integer)::NullableSyntaxNode
 
-Finds the most specific SyntaxNode that spans the given character position `pos`.
+Finds the most specific SyntaxNode that spans the byte position `pos` of the source code.
 """
 function find_syntaxnode_at_position(ctxt::AnalysisContext, pos::Integer)::NullableSyntaxNode
     return find_syntaxnode_at_position(ctxt.rootNode, pos)
