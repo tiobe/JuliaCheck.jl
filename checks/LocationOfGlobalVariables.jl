@@ -36,28 +36,48 @@ function _check(
         # don't check it.
         return
     end
+
     if _is_alias_of_declared_type(glob_decl, known)
         # It is written after the type that it names, and cannot be placed above it.
         return nothing
     end
-    for node in children(toplevel)
-        if node === glob_decl
-            return # we are done
-        end
-        if _is_allowed_before_const(node)
-            continue
-        end
-        # Docstring constructions depend on whether the second child node is in the 'allowed list'.
-        # First child is the docstring. Second child is the node we need to check.
-        if kind(node) == K"doc"
-            commented_node = children(node)[2]
-            if _is_allowed_before_const(commented_node)
-                continue
-            end
-        end
+
+    if _comes_after_other_code(glob_decl)
         report_violation(ctxt, this, glob_decl, synopsis(this))
     end
     return nothing
+end
+
+"""
+Whether `glob_decl` comes after some code that is not an import, an export or another
+global declaration, in the module or file that it is in. It is the declaration that is
+misplaced, so it is reported once, however much code there is before it.
+"""
+function _comes_after_other_code(glob_decl::SyntaxNode)::Bool
+    for node in children(glob_decl.parent)
+        if node === glob_decl
+            return false
+        elseif !_is_allowed_before_global(node)
+            return true
+        end
+    end
+    return false
+end
+
+"""
+Whether `node` can come before a global declaration: an import, an export or a global
+declaration, with or without a docstring in front of it.
+"""
+function _is_allowed_before_global(node::SyntaxNode)::Bool
+    if _is_allowed_before_const(node)
+        return true
+    elseif kind(node) == K"doc"
+        # Docstring constructions depend on whether the second child node is in the
+        # 'allowed list'. The first child is the docstring, the second one is what it
+        # documents.
+        return _is_allowed_before_const(children(node)[2])
+    end
+    return false
 end
 
 "Whether `node` is the `const` of `global const`, or the `global` of `const global`."
