@@ -13,7 +13,12 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
 - A global variable with a name that is not made only of uppercase letters, digits and underscores. The report is on the declaration of the variable, once, and not on the assignments that follow.
 - Local variables, fields (`object.field = 1`) and elements (`dictionary["a"] = 1`) are not reported.
 - A keyword argument of a call, like `make(widget_label = "x")`, or of a signature, is not a variable: it is not reported, and it does not count as the declaration of a variable with the same name.
-- A named union, like `const MyUnion = Union{Int, Missing}`, is not reported: it is a type, and `unions-upper-camel-case` applies to it. Other type aliases, like `const IntVector = Vector{Int}`, are reported.
+- A type alias, a constant that is a type, is not reported: a type is not a variable that holds a value, and types are written in UpperCamelCase, like the names of structs. These are aliases:
+  - a parameterized type, with or without `where` clauses: `const IntVector = Vector{Int}`, `const Optional = Union{T, Nothing} where T`, and with a parameter in its name, `const Optional{T} = Union{T, Nothing}`;
+  - the name of a type of Julia, like `const Index = Int`, qualified with `Base` or `Core` or not;
+  - the name of a `struct`, an `abstract type` or a `primitive type` that the file declares, or of an alias that the file defines: `const Points = Point` after `struct Point ... end`.
+- The name of an alias is not checked here. For a named union, like `const MyUnion = Union{Int, Missing}`, `unions-upper-camel-case` checks it, and no rule checks the name of the other aliases.
+- What the syntax does not show to be a type is a variable, and is reported: `const alias = other_name`, a call, as in `const T = typeof(x)`, a tuple of names, as in `const A, B = Vector{Int}, Set{Int}`, and a variable that is not a `const`, like `Alias = Vector{Int}`.
 
 ## Examples
 
@@ -29,6 +34,9 @@ const default_name = "unknown"
 ```julia
 MAX_ITEMS = 10
 const DEFAULT_NAME = "unknown"
+
+const IntVector = Vector{Int}
+const Optional = Union{T, Nothing} where T
 
 function count_items()
     item_count = 0

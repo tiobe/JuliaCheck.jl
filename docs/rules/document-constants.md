@@ -11,7 +11,7 @@ The name of a constant says little about its meaning, its unit or where its valu
 ## What is reported
 
 - A `const` declaration without a docstring directly above it. The message names the constant.
-- A constant with a parameterized type as its value, like `const Numbers = Union{Int, Float64}` or `const Names = Vector{String}`, is a type alias and does not need a docstring.
+- A type alias, a constant with a type as its value, does not need a docstring. That is a parameterized type, like `const Numbers = Union{Int, Float64}`, `const Names = Vector{String}` or `const Optional = Union{T, Nothing} where T`, and the name of a type that is known, like `const Index = Int` or the name of a `struct` that the file declares. `global-variables-upper-snake-case` does not report them either.
 - A `const` field of a struct, like `const bits::Vector{UInt64}` in a `mutable struct`, is not a constant of the program and is not reported. That holds for a field with a default value, as in a `@kwdef` struct, and for one with a macro call around it.
 
 ## Examples

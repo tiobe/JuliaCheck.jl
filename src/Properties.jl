@@ -20,7 +20,8 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
     is_broadcasting_assignment, is_constant, is_dot, is_eq_neq_comparison, is_eval_call, is_export,
-    is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_global_decl,
+    is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
+    is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
     is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_mutable_struct, is_mutating_call, is_named_union, is_operator,
@@ -307,6 +308,27 @@ is_type_op(node::AnyTree)::Bool = kind(node) in KSet":: <: >:"
 
 "Whether `node` is a short-circuit boolean operator expression: `a && b` or `a || b`."
 is_boolean_operator(node::AnyTree)::Bool = kind(node) in KSet"&& ||"
+
+"""
+The functions that are also written as an operator: `isa(a, T)` is `a isa T`, and `in(a, b)`
+is `a in b`.
+"""
+const OPERATOR_FUNCTIONS = ("isa", "in")
+
+"""
+Whether `node` is a call of a function, like `f(a)`, `Base.f(a)`, `T{Int}(a)` or `f.(a)`. An
+operator is not: `a + b`, `a == b`, `a .> b`, `!a`, `-a`, `a'`, `a isa T` and `a in b` are
+calls in the syntax tree, but they are written as operators. The call of a function that has
+an operator spelling, `isa(a, T)` and `in(a, b)`, is not either, when the name is not
+qualified: `a.in(b)` is the call of a method.
+"""
+function is_function_call(node::SyntaxNode)::Bool
+    if !(kind(node) in KSet"call dotcall") || is_operator(node)
+        return false
+    end
+    name = kind(node) == K"call" ? get_call_name_from_call_node(node) : nothing
+    return !(name in OPERATOR_FUNCTIONS)
+end
 
 function is_eq_neq_comparison(node::AnyTree)::Bool
     return kind(node) == K"call" &&

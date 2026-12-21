@@ -20,8 +20,8 @@ end
 function _check(this::Check, ctxt::AnalysisContext, mod::SyntaxNode)::Nothing
     code = mod.source.code
     mod_end = last_byte(mod)
-    eol = something(findnext('\n', code, mod_end), length(code))
-    comment_start = something(findnext('#', code, mod_end), length(code))
+    eol = something(findnext('\n', code, mod_end), lastindex(code))
+    comment_start = something(findnext('#', code, mod_end), ncodeunits(code) + 1)
     if comment_start >= eol
         filepos = source_location(mod.source, mod_end)
         report_violation(ctxt, this, filepos, range(mod_end - 2; length=3), "Missing end module comment")
