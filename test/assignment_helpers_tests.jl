@@ -8,13 +8,8 @@
     make_node(input::String)::SyntaxNode = parseall(SyntaxNode, input)
     "`node` and all the nodes below it."
     function with_descendants(node::SyntaxNode)::Vector{SyntaxNode}
-        nodes = [node]
-        if haschildren(node)
-            for child in children(node)
-                append!(nodes, with_descendants(child))
-            end
-        end
-        return nodes
+        below = [with_descendants(child) for child in something(children(node), SyntaxNode[])]
+        return reduce(vcat, below; init=[node])
     end
     "The nodes of kind `=` in `code`, in source order."
     equals_nodes(code::String) = filter(n -> kind(n) == K"=", with_descendants(make_node(code)))

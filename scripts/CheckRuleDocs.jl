@@ -95,7 +95,6 @@ function check_example(id::String, example::Example)::Vector{String}
 end
 
 function check_page(id::String, synopsis::String, readme::String)::Vector{String}
-    problems = String[]
     path = joinpath(DOCS_DIR, "$id.md")
     if !isfile(path)
         return ["$id: there is no page, docs/rules/$id.md"]
@@ -103,23 +102,23 @@ function check_page(id::String, synopsis::String, readme::String)::Vector{String
     # A checkout on Windows can turn the line endings of a page into CRLF.
     page = replace(read(path, String), "\r\n" => "\n")
     lines = split(page, '\n')
-    if first(lines) != "# `$id`"
-        push!(problems, "$id.md: the first line must be \"# `$id`\"")
-    end
-    if length(lines) < 3 || !startswith(lines[3], synopsis)
-        push!(problems, "$id.md: the third line must start with the synopsis: $synopsis")
-    end
-    if !occursin("[`$id`](docs/rules/$id.md)", readme)
-        push!(problems, "README.md: the rule $id has no link to docs/rules/$id.md")
-    end
     found = examples(page)
-    if !any(e -> e.expect_report, found) || !any(e -> !e.expect_report, found)
-        push!(problems, "$id.md: needs a bad style and a good style example")
-    end
-    for example in found
-        example.verified && append!(problems, check_example(id, example))
-    end
-    return problems
+    bad_synopsis = length(lines) < 3 || !startswith(lines[3], synopsis)
+    lacks_example = !any(e -> e.expect_report, found) || !any(e -> !e.expect_report, found)
+    # Each check is a condition, true if the page has the problem, and the problem.
+    checks = [
+        first(lines) != "# `$id`" => "$id.md: the first line must be \"# `$id`\"",
+        bad_synopsis => "$id.md: the third line must start with the synopsis: $synopsis",
+        !occursin("[`$id`](docs/rules/$id.md)", readme) =>
+            "README.md: the rule $id has no link to docs/rules/$id.md",
+        lacks_example => "$id.md: needs a bad style and a good style example",
+    ]
+    page_problems = [message for (has_problem, message) in checks if has_problem]
+    example_problems = reduce(
+        vcat, [check_example(id, example) for example in found if example.verified];
+        init=String[]
+    )
+    return vcat(page_problems, example_problems)
 end
 
 "The problems found in the pages of `rules` (all rules if empty)."
@@ -127,18 +126,17 @@ function check_docs(rules::Vector{String}=String[])::Vector{String}
     synopses = rule_synopses()
     readme = read(joinpath(ROOT, "README.md"), String)
     selected = isempty(rules) ? sort!(collect(keys(synopses))) : rules
-    problems = String[]
-    for id in selected
-        append!(problems, check_page(id, synopses[id], readme))
-    end
+    per_page = [check_page(id, synopses[id], readme) for id in selected]
+    page_problems = reduce(vcat, per_page; init=String[])
     if isempty(rules)
-        for file in readdir(DOCS_DIR)
-            if endswith(file, ".md") && !haskey(synopses, chopsuffix(file, ".md"))
-                push!(problems, "$file: there is no rule with this id")
-            end
-        end
+        pages = filter(endswith(".md"), readdir(DOCS_DIR))
+        is_orphan(page) = !haskey(synopses, chopsuffix(page, ".md"))
+        orphans = [
+            "$page: there is no rule with this id" for page in pages if is_orphan(page)
+        ]
+        return vcat(page_problems, orphans)
     end
-    return problems
+    return page_problems
 end
 
 function main(args::Vector{String})::Nothing

@@ -5,11 +5,8 @@
 
     "All the nodes of the tree of `node`, `node` first."
     function all_nodes(node::SyntaxNode)::Vector{SyntaxNode}
-        found = [node]
-        for child in something(children(node), SyntaxNode[])
-            append!(found, all_nodes(child))
-        end
-        return found
+        below = [all_nodes(child) for child in something(children(node), SyntaxNode[])]
+        return reduce(vcat, below; init=[node])
     end
 
     "The constructs that the nodes of `code` are, in source order, skipping the nodes that are none."

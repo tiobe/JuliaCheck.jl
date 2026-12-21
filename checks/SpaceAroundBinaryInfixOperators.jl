@@ -133,7 +133,7 @@ function _find_operator_token_ranges(node::SyntaxNode)::Vector{UnitRange{Int}}
     # Ranges not covered by child SyntaxNodes contain trivia for current node
     non_child_ranges = difference(base_range, child_ranges)
     if main_operator_node !== node
-        push!(non_child_ranges, JS.byte_range(main_operator_node))
+        non_child_ranges = vcat(non_child_ranges, [JS.byte_range(main_operator_node)])
     end
 
     operator_string = _get_operator_string(main_operator_node)

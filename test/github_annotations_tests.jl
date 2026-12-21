@@ -108,9 +108,11 @@ end
 
     finding(line, severity) = Finding("src/a.jl", line, 1, line, 2, severity, "r", "m", "s")
     # 12 notices, 11 warnings and 2 errors: GitHub shows 10 annotations of each level.
-    findings = [finding(line, 9) for line in 1:12]
-    append!(findings, [finding(line, 4 + line % 3) for line in 13:23])
-    append!(findings, [finding(24, 1), finding(25, 3)])
+    findings = vcat(
+        [finding(line, 9) for line in 1:12],
+        [finding(line, 4 + line % 3) for line in 13:23],
+        [finding(24, 1), finding(25, 3)],
+    )
     shown = annotated(findings)
     levels = [GitHubAnnotations.annotation_level(f.severity) for f in shown]
     @test count(==("error"), levels) == 2

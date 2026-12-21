@@ -104,10 +104,7 @@ end
         ["checks", "src", joinpath("src", "printers")]
     )))
 
-    args = ["--"]
-    for file in files
-        push!(args, file)
-    end
+    args = vcat(["--"], files)
 
     @test length(files) >= 1
     result = IOCapture.capture() do

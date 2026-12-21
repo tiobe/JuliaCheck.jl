@@ -214,25 +214,24 @@ function _accepted_indentations(
     this::Check, source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
 )::Vector{Int}
     next_index = findnext(leaf -> kind(leaf) ∉ TRIVIA, leaves, i + 1)
-    accepted = Int[]
+    at_closer = !isnothing(next_index) && kind(leaves[next_index]) ∈ CLOSERS
     if isnothing(next_index)
-        push!(accepted, 0)
+        like_next = [0]
     else
         next_indentation =
             line_indentation(source, _line_of(source, first(leaves[next_index].range)))
-        push!(accepted, next_indentation)
-        if kind(leaves[next_index]) ∈ CLOSERS
-            push!(accepted, next_indentation + this.body_indentation)
-        end
+        closer_indentation = next_indentation + this.body_indentation
+        like_next = at_closer ? [next_indentation, closer_indentation] : [next_indentation]
     end
-    if isnothing(next_index) || kind(leaves[next_index]) ∈ CLOSERS
+    like_previous = Int[]
+    if isnothing(next_index) || at_closer
         previous_index = findprev(leaf -> kind(leaf) ∉ TRIVIA, leaves, i - 1)
         if !isnothing(previous_index)
             last_byte = last(leaves[previous_index].range)
-            push!(accepted, line_indentation(source, _line_of(source, last_byte)))
+            like_previous = [line_indentation(source, _line_of(source, last_byte))]
         end
     end
-    return sort!(unique!(accepted))
+    return sort!(unique!(vcat(like_next, like_previous)))
 end
 
 "The number of the line of `source` where the character that has the byte `byte` is."

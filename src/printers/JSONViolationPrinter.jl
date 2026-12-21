@@ -33,24 +33,26 @@ function _last_character(violation::Violation)::Int
     return thisind(violation.sourcefile, violation.bufferrange.stop)
 end
 
+_append_period(s::String) = endswith(s, ".") ? s : s * "."
+
+function _violation_output(v::Violation)::ViolationOutput
+    l_end, c_end = source_location(v.sourcefile, _last_character(v))
+    return ViolationOutput(
+        line_start=v.linepos[1],
+        column_start=v.linepos[2],
+        line_end=l_end,
+        column_end=c_end + 1,
+        filename=filename(v.sourcefile),
+        severity=severity(v.check),
+        rule_id=id(v.check),
+        user_message=_append_period(v.msg),
+        summary=_append_period(synopsis(v.check)),
+        url=""
+    )
+end
+
 function Output.print_violations(this::ViolationPrinter, outputfile::String, violations::Vector{Violation})::Nothing
-    append_period(s::String) = endswith(s, ".") ? s : s * "."
-    output_violations = Vector{ViolationOutput}()
-    for v in violations
-        l_end, c_end = source_location(v.sourcefile, _last_character(v))
-        push!(output_violations, ViolationOutput(
-            line_start=v.linepos[1],
-            column_start=v.linepos[2],
-            line_end=l_end,
-            column_end=c_end + 1,
-            filename=filename(v.sourcefile),
-            severity=severity(v.check),
-            rule_id=id(v.check),
-            user_message=append_period(v.msg),
-            summary=append_period(synopsis(v.check)),
-            url=""
-        ))
-    end
+    output_violations = [_violation_output(v) for v in violations]
     io = open(outputfile, "w")
     JSON3.pretty(io, output_violations)
     close(io)

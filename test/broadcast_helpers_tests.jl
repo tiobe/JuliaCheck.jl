@@ -5,11 +5,8 @@
 
     "All the nodes of the tree of `node`, `node` first."
     function all_nodes(node::SyntaxNode)::Vector{SyntaxNode}
-        found = [node]
-        for child in something(children(node), SyntaxNode[])
-            append!(found, all_nodes(child))
-        end
-        return found
+        below = [all_nodes(child) for child in something(children(node), SyntaxNode[])]
+        return reduce(vcat, below; init=[node])
     end
 
     "What `predicate` is for each assignment of `code`, `=` and an update like `+=`, in order."
@@ -89,11 +86,8 @@ end
 
     "All the nodes of the tree of `node`, `node` first."
     function all_nodes(node::SyntaxNode)::Vector{SyntaxNode}
-        found = [node]
-        for child in something(children(node), SyntaxNode[])
-            append!(found, all_nodes(child))
-        end
-        return found
+        below = [all_nodes(child) for child in something(children(node), SyntaxNode[])]
+        return reduce(vcat, below; init=[node])
     end
 
     "The broadcasts that are at the top of the tree of `code`, in the order of the source."

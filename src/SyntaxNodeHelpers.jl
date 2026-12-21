@@ -194,19 +194,16 @@ Return a list of all descendant nodes of the given node that match the predicate
 By default visits the full tree. Use `stop_traversal=true` to stop recursing into subtree when a node matches predicate.
 """
 function find_descendants(pred::Function, node::AnyTree, stop_traversal::Bool=false)::Vector{AnyTree}
-    out = Vector{AnyTree}()
-    if pred(node)
-        push!(out, node)
-        if stop_traversal
-            return out
-        end
+    matched = pred(node)
+    matches = matched ? AnyTree[node] : AnyTree[]
+    if matched && stop_traversal
+        return matches
     end
-    if !is_leaf(node)
-        for child in children(node)
-            append!(out, find_descendants(pred, child, stop_traversal))
-        end
+    if is_leaf(node)
+        return matches
     end
-    return out
+    below = [find_descendants(pred, child, stop_traversal) for child in children(node)]
+    return reduce(vcat, vcat([matches], below))
 end
 
 """

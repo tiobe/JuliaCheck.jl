@@ -137,16 +137,19 @@ function _global_names(statement::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
     if kind(statement) != K"global" || _is_constant_declaration(statement)
         return SyntaxNode[]
     end
-    names = SyntaxNode[]
-    for child in children(statement)
-        if bare && kind(child) == K"Identifier"
-            push!(names, child)
-        elseif is_assignment(child)
-            lhs = first(children(child))
-            append!(names, assigned_identifiers(lhs))
-        end
+    return SyntaxNode[
+        name for child in children(statement) for name in _names_of_child(child, bare)
+    ]
+end
+
+"The identifiers of `child`, in a `global`, that get a value, and declared ones if `bare`."
+function _names_of_child(child::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
+    if bare && kind(child) == K"Identifier"
+        return [child]
+    elseif is_assignment(child)
+        return assigned_identifiers(first(children(child)))
     end
-    return names
+    return SyntaxNode[]
 end
 
 "Whether `statement` is the `global` of a constant, as in `const global X = 1`."

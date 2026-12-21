@@ -800,23 +800,18 @@ end
 
 "Replace the `parameters` node with the keyword parameters that it holds."
 function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
-    func_arg_nodes = Vector{SyntaxNode}()
-    for arg in arguments
-        # Parameters signifies keyword (also known as named) arguments.
-        # All named arguments are then reported in subnodes. For now, we don't
-        # treat them differently from positional arguments. This is underspecified.
-        if kind(arg) == K"parameters"
-            if ! haschildren(arg)
-                continue
-            end
-            for child_arg in children(arg)
-                push!(func_arg_nodes, child_arg)
-            end
-        else
-            push!(func_arg_nodes, arg)
-        end
+    # Parameters signifies keyword (also known as named) arguments.
+    # All named arguments are then reported in subnodes. For now, we don't
+    # treat them differently from positional arguments. This is underspecified.
+    return SyntaxNode[node for arg in arguments for node in _argument_nodes(arg)]
+end
+
+"The nodes that stand for `arg`: the keyword parameters that `parameters` holds, or `arg`."
+function _argument_nodes(arg::SyntaxNode)::Vector{SyntaxNode}
+    if kind(arg) == K"parameters"
+        return something(children(arg), SyntaxNode[])
     end
-    return func_arg_nodes
+    return [arg]
 end
 
 """

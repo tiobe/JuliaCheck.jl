@@ -22,15 +22,15 @@ function contains_comments(sn::SyntaxNode)::Bool
     return !isnothing(gn.children) && any(n -> kind(n) == K"Comment", gn.children)
 end
 
+"The comment that is the green child number `i` of `sn`."
+function _comment_at(sn::SyntaxNode, i::Int)::Comment
+    range = normalized_green_child_range(sn, i)
+    return Comment(range, JS.view(sn.source, range))
+end
+
 function get_comments(sn::SyntaxNode)::Vector{Comment}
-    comments = Vector{Comment}()
-    for (i, ch) in enumerate(sn.raw.children)
-        if kind(ch) == K"Comment"
-            range = normalized_green_child_range(sn, i)
-            push!(comments, Comment(range, JS.view(sn.source, range)))
-        end
-    end
-    return comments
+    is_comment = [kind(ch) == K"Comment" for ch in sn.raw.children]
+    return [_comment_at(sn, i) for i in findall(is_comment)]
 end
 
 """
@@ -38,26 +38,23 @@ Get the range and text representation of the direct children that are comment no
 Subsequent single-line comments are merged. Only sibling comments can ever belong to the same block.
 """
 function get_comment_blocks(sn::SyntaxNode)::Vector{CommentBlock}
-    blocks = Vector{CommentBlock}()
-    green_children = sn.raw.children
-    curblock = Vector{Comment}()
-    # Iterate through green children, combining consecutive comment siblings into blocks
-    # if there is only whitespace between them
-    for (i, ch) in enumerate(green_children)
-        if kind(ch) == K"Comment"
-            range = normalized_green_child_range(sn, i)
-            push!(curblock, Comment(range, JS.view(sn.source, range)))
-        elseif kind(ch) ∈ KSet"Whitespace NewlineWs"
-            continue # Whitespace does not interrupt comment block
-        else
-            if !isempty(curblock)
-                push!(blocks, curblock) # Finish current block and set up for the next
-                curblock = [] # Set up for new block
-            end
-        end
-    end
-    if !isempty(curblock) push!(blocks, curblock) end
-    return blocks
+    # Combine consecutive comment siblings into blocks if there is only whitespace between
+    # them: whitespace does not interrupt a block, and any other child does.
+    significant = [
+        (i, kind(ch)) for (i, ch) in enumerate(sn.raw.children)
+        if kind(ch) ∉ KSet"Whitespace NewlineWs"
+    ]
+    # The number of children that are not comments before each child: the comments that have
+    # the same number have none in between, so they are one block.
+    before = cumsum([child_kind != K"Comment" for (_, child_kind) in significant])
+    comments = [
+        (before[n], i) for (n, (i, child_kind)) in enumerate(significant)
+        if child_kind == K"Comment"
+    ]
+    return [
+        [_comment_at(sn, i) for (block, i) in comments if block == number]
+        for number in unique(first.(comments))
+    ]
 end
 
 "Get the text from a comment, excluding '#'s"

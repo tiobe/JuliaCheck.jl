@@ -81,11 +81,7 @@ function difference(
 )::Vector{UnitRange{Int}}
     result = [one]
     for other in others
-        new_result = Vector{UnitRange{Int}}()
-        for r in result
-            append!(new_result, _difference(r, other))
-        end
-        result = new_result
+        result = UnitRange{Int}[piece for r in result for piece in _difference(r, other)]
     end
     return result
 end

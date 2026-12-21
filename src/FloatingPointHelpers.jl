@@ -209,15 +209,11 @@ The scopes where a variable that is used at `node` can be declared, from the ins
 functions around it, up to and including the module, or else the file.
 """
 function _enclosing_scopes(node::SyntaxNode)::Vector{SyntaxNode}
-    scopes = SyntaxNode[]
-    for ancestor in ancestors(node)
-        if _is_scope(ancestor) || isnothing(ancestor.parent)
-            push!(scopes, ancestor)
-            # The names of the module around a module are not known inside it.
-            kind(ancestor) == K"module" && break
-        end
-    end
-    return scopes
+    is_scope_or_file(ancestor) = _is_scope(ancestor) || isnothing(ancestor.parent)
+    scopes = filter(is_scope_or_file, ancestors(node))
+    # The names of the module around a module are not known inside it.
+    innermost_module = findfirst(scope -> kind(scope) == K"module", scopes)
+    return isnothing(innermost_module) ? scopes : scopes[1:innermost_module]
 end
 
 """
@@ -270,10 +266,11 @@ updates, like `x += 1`, of the scopes inside are there, though, if the scope doe
 the variable itself: they change this one.
 """
 function _declarations(scope::SyntaxNode, name::String)::Vector{Declaration}
-    found = Declaration[]
-    for parameter in _parameters(scope)
-        append!(found, _parameter_declarations(parameter, name))
-    end
+    found = Declaration[
+        declaration
+        for parameter in _parameters(scope)
+        for declaration in _parameter_declarations(parameter, name)
+    ]
     _collect_declarations!(found, scope, name)
     return found
 end

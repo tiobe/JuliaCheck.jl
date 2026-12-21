@@ -144,30 +144,38 @@ function @main(args::Vector{String})::Nothing
     # A check refuses a setting that is not good for it, which is to be known before the
     # first file is read, and not after the first file has been processed.
     foreach(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
-    violations::Vector{Violation} = []
-    for in_file::String in _get_files_to_analyze(arguments["infiles"])
-        if !(isfile(in_file))
-            @error ">> Error: cannot read '$in_file' as a file."
-        else
-            print("\n>> Processing file '")
-            printstyled(in_file; color=:green)
-            print("'...\n")
-
-            sourcefile::SourceFile = SourceFile(; filename=in_file)
-
-            # Reinstantiate Checks to clear any variables they might have
-            fresh_checks::Vector{Check} =
-                map(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
-
-            new_violations = Analysis.run_analysis(sourcefile, fresh_checks;
-                print_ast=arguments["ast"],
-                print_llt=arguments["llt"])
-            append!(violations, new_violations)
-        end
-    end
+    in_files = _get_files_to_analyze(arguments["infiles"])
+    violations_per_file = [
+        _analyze_file(in_file, checks_to_run, settings, arguments) for in_file in in_files
+    ]
+    violations::Vector{Violation} = reduce(vcat, violations_per_file; init=Violation[])
     print_violations(violation_printer, output_file_arg, violations)
     println()
     return nothing
+end
+
+"The violations that the checks find in the file `in_file`, none if it cannot be read."
+function _analyze_file(
+        in_file::String, checks_to_run::AbstractVector, settings::AbstractDict,
+        arguments::AbstractDict
+    )::Vector{Violation}
+    if !(isfile(in_file))
+        @error ">> Error: cannot read '$in_file' as a file."
+        return Violation[]
+    end
+    print("\n>> Processing file '")
+    printstyled(in_file; color=:green)
+    print("'...\n")
+
+    sourcefile::SourceFile = SourceFile(; filename=in_file)
+
+    # Reinstantiate Checks to clear any variables they might have
+    fresh_checks::Vector{Check} =
+        map(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
+
+    return Analysis.run_analysis(sourcefile, fresh_checks;
+        print_ast=arguments["ast"],
+        print_llt=arguments["llt"])
 end
 
 function _has_julia_ext(file_arg::String)::Bool
@@ -175,23 +183,20 @@ function _has_julia_ext(file_arg::String)::Bool
 end
 
 function _get_files_to_analyze(file_arg::Vector{String})::Vector{String}
-    file_set = Vector{String}()
-    for element in file_arg
-        if isfile(element) && _has_julia_ext(element)
-            push!(file_set, element)
-        elseif isdir(element)
-            for (root, _, files) in walkdir(element)
-                for file in files
-                    if _has_julia_ext(file)
-                        push!(file_set, abspath(joinpath(root, file)))
-                    end
-                end
-            end
-        else
-            error("No Julia file found at $element")
-        end
+    return reduce(vcat, _julia_files_of.(file_arg); init=String[])
+end
+
+"The Julia file `element` or, if it is a directory, the Julia files below it."
+function _julia_files_of(element::String)::Vector{String}
+    if isfile(element) && _has_julia_ext(element)
+        return [element]
     end
-    return file_set
+    isdir(element) || error("No Julia file found at $element")
+    return [
+        abspath(joinpath(root, file))
+        for (root, _, files) in walkdir(element)
+        for file in files if _has_julia_ext(file)
+    ]
 end
 
 if endswith(PROGRAM_FILE, "run_debugger.jl") || abspath(PROGRAM_FILE) == @__FILE__
