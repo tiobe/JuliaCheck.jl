@@ -56,25 +56,31 @@ The settings of `enabled`, from the rules of `--enable`, and of `extra`, from `-
 one for each rule. An option that is given twice is an error, in one of them or in both. If
 there are rules in `enabled`, they are the rules that run, and it is an error to set an
 option of another rule; if there are none, every rule runs, so any rule can have settings.
+The rules and the options are looked at in alphabetical order, so that when more than one
+is wrong, the error is always about the same one, and not about the first that the hash of
+the names gives.
 """
 function merge_settings(
         enabled::AbstractDict{String, Dict{Symbol, String}},
         extra::AbstractDict{String, Dict{Symbol, String}}
     )::Dict{String, Dict{Symbol, String}}
     merged = Dict{String, Dict{Symbol, String}}(rule => copy(s) for (rule, s) in enabled)
-    for (rule, settings) in extra
+    for (rule, settings) in _sorted(extra)
         if !isempty(enabled) && !haskey(enabled, rule)
             throw(ArgumentError(
                 "Rule '$rule' has settings with --option, but it is not in the list of " *
                 "--enable."))
         end
         target = get!(merged, rule, Dict{Symbol, String}())
-        for (name, text) in settings
+        for (name, text) in _sorted(settings)
             _add_setting!(target, rule, name, text)
         end
     end
     return merged
 end
+
+"The pairs of a dictionary ordered by key, so that what is done with them has an order."
+_sorted(dictionary::AbstractDict)::Vector{<:Pair} = sort!(collect(dictionary); by=first)
 
 function _add_setting!(
         settings::Dict{Symbol, String}, rule::AbstractString, name::Symbol, text::String
@@ -96,7 +102,8 @@ end
 """
 The settings of the rule `rule`, which has the type of check `check_type`: the values of
 `settings`, which are text, converted to the type of each option of the rule. It is an
-error to give an option that the rule does not have, or a value that is not of its type.
+error to give an option that the rule does not have, or a value that is not of its type, and
+when more than one is wrong the error is about the first in alphabetical order.
 """
 function rule_settings(
         check_type::Type{<:Check}, settings::AbstractDict{Symbol, String}
@@ -104,7 +111,7 @@ function rule_settings(
     known = options(check_type)
     rule = id(check_type())
     converted = Dict{Symbol, Any}()
-    for (name, text) in settings
+    for (name, text) in _sorted(settings)
         if !haskey(known, name)
             available = isempty(known) ? "The rule has no options" :
                 "Its options are " * join(keys(known), ", ")

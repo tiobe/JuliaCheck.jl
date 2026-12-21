@@ -120,6 +120,35 @@ end
     @test error isa ArgumentError
     @test occursin("'third-rule'", error.msg)
     @test occursin("--enable", error.msg)
+
+    # When more than one thing is wrong, the error is about the first in alphabetical order,
+    # whatever the order in which the dictionaries were filled, and not about the one that
+    # the hash of the name gives.
+    message(call) = try
+        call()
+        ""
+    catch exception
+        exception isa ArgumentError ? exception.msg : rethrow()
+    end
+    rules = ["rule-$letter" for letter in 'a':'l']
+    orders = (rules, reverse(rules), circshift(rules, 5), circshift(reverse(rules), 3))
+    for order in orders
+        # Many rules that are not enabled.
+        not_enabled = Dict(rule => Dict(:size => "1") for rule in order)
+        @test occursin("'rule-a'", message(() -> merge_settings(enabled, not_enabled)))
+        # Many options of rules that are enabled, all of them given twice.
+        enabled_all = Dict(rule => Dict(:limit => "3", :name => "x") for rule in order)
+        repeated = Dict(rule => Dict(:name => "y", :limit => "4") for rule in order)
+        @test message(() -> merge_settings(enabled_all, repeated)) ==
+            "Option 'limit' of rule 'rule-a' is given more than once."
+    end
+    # The options of one rule, all of them given twice: the error is about the first.
+    for names in (["a", "b", "c", "d", "e", "f"], ["f", "e", "d", "c", "b", "a"])
+        enabled_names = Dict("a-rule" => Dict(Symbol(name) => "1" for name in names))
+        repeated = Dict("a-rule" => Dict(Symbol(name) => "2" for name in names))
+        @test message(() -> merge_settings(enabled_names, repeated)) ==
+            "Option 'a' of rule 'a-rule' is given more than once."
+    end
 end
 
 @testitem "The settings of a rule" begin
@@ -158,23 +187,42 @@ end
     @test error isa ArgumentError
     @test occursin("has no options", error.msg)
 
+    # More than one wrong setting: the error is about the first in alphabetical order, and
+    # not about the one that the hash of the name gives.
+    message(settings) = try
+        rule_settings(line_length, settings)
+        ""
+    catch exception
+        exception isa ArgumentError ? exception.msg : rethrow()
+    end
+    unknown_names = [Symbol("unknown_", letter) for letter in 'a':'l']
+    for order in (unknown_names, reverse(unknown_names), circshift(unknown_names, 5))
+        text = message(Dict(name => "1" for name in order))
+        @test occursin("no option 'unknown_a'", text)
+    end
+    # An unknown option and a value that is wrong: the one that is first by name.
+    error = message(Dict(:aaa_unknown => "1", :max_line_length => "many"))
+    @test occursin("no option 'aaa_unknown'", error)
+    error = message(Dict(:zzz_unknown => "1", :max_line_length => "many"))
+    @test occursin("'max_line_length' of rule 'line-length-limit' needs a value", error)
+
     # A value that is not of the type of the option.
     for value in ("many", "", "1.5", "1e2", "10x", "1,000", " 10", "10 ", "10\n", "0x10",
                   "0b11", "1_000", "+", "--5", "+-5", "٣", "9999999999999999999999")
-        error = try
+        failure = try
             rule_settings(line_length, Dict(:max_line_length => value))
         catch exception
             exception
         end
-        @test error isa ArgumentError
-        @test occursin("Int", error.msg)
-        @test occursin("'$value'", error.msg)
+        @test failure isa ArgumentError
+        @test occursin("Int", failure.msg)
+        @test occursin("'$value'", failure.msg)
     end
 
     # A whole number is a sign that may be left out and decimal digits, and nothing else.
     for (value, number) in (("100", 100), ("+5", 5), ("-3", -3), ("007", 7), ("0", 0))
-        settings = rule_settings(line_length, Dict(:max_line_length => value))
-        @test settings[:max_line_length] === number
+        converted = rule_settings(line_length, Dict(:max_line_length => value))
+        @test converted[:max_line_length] === number
     end
 
     # A value that the check does not accept.
