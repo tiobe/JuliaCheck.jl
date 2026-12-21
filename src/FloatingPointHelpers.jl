@@ -58,7 +58,7 @@ struct Declaration
     value::Union{SyntaxNode, Nothing}
     update::Bool
 
-    Declaration(annotation, value, update = false) = new(annotation, value, update)
+    Declaration(annotation, value, update=false) = new(annotation, value, update)
 end
 
 """
