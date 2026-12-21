@@ -4,7 +4,7 @@ include("_common.jl")
 
 using ...Properties: get_func_name, is_export, is_function, is_module
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) =

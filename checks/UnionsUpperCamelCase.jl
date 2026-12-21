@@ -4,7 +4,7 @@ using ...Properties: get_assignee, is_named_union, is_upper_camel_case
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "unions-upper-camel-case"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Unions should be implemented in UpperCamelCase"

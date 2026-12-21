@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: ancestors
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-enumerate-only-if-using-element-and-index"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use enumerate only if the element and its index are used"

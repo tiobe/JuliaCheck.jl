@@ -4,7 +4,7 @@ using ...LineHelpers: source_lines
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-spaces-instead-of-tabs"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Use spaces instead of tabs for indentation"

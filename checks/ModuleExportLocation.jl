@@ -4,7 +4,7 @@ include("_common.jl")
 
 using ...Properties: is_export, is_import, is_module
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-export-location"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Exports should be implemented after the include instructions"

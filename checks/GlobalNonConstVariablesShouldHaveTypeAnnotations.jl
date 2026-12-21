@@ -4,7 +4,7 @@ using ...Properties: first_child, is_constant, is_global_decl, haschildren, is_m
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "global-non-const-variables-should-have-type-annotations"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Global non-const variables should have type annotations"

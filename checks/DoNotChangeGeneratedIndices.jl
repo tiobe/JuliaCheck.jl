@@ -4,7 +4,7 @@ using ...Properties: first_child, is_assignment, is_quoted_code, is_range
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-change-generated-indices"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) = "Do not change generated indices"

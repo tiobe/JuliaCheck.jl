@@ -20,7 +20,7 @@ implemented as they are found. The handling of types within Julia is very extens
 and doing this completely would be a _lot_ of specific cases.
 =#
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "variables-have-fixed-types"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Types of variables should not change"

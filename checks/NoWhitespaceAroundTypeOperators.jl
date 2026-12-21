@@ -5,7 +5,7 @@ using ...WhitespaceHelpers: follows_comma, range_without_leading_whitespace
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "no-whitespace-around-type-operators"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Do not add whitespace around type operators"

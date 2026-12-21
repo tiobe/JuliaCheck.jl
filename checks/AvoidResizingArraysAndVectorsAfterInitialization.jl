@@ -22,7 +22,7 @@ const ARRAY_MUTATING_CALLS = Set([
     "resize!",
     ])
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "avoid-resizing-arrays-and-vectors-after-initialization"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Avoid resizing arrays and vectors after initialization"

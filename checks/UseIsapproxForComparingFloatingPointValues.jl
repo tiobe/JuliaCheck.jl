@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: extract_special_value
 
 include("_common.jl")
 
-struct Check<:Analysis.Check end
+struct Check <: Analysis.Check end
 Analysis.id(::Check) = "use-isapprox-for-comparing-floating-point-values"
 Analysis.severity(::Check) = 2
 Analysis.synopsis(::Check) = "Use isapprox for comparing floating point values"
