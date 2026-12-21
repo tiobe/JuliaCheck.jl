@@ -108,4 +108,24 @@ module GlobalKeywordStylePackage
 
 end # module GlobalKeywordStylePackage
 
+# A misplaced global is reported once, however many statements come before it.
+module ManyStatementsPackage
+
+    function first_function()::Int
+        return 1
+    end
+
+    function second_function()::Int
+        return 2
+    end
+
+    function third_function()::Int
+        return 3
+    end
+
+    const FIRST_LIMIT = 1  # Bad: reported once, and not once for each function
+    const SECOND_LIMIT = 2  # Bad: reported once as well
+
+end # module ManyStatementsPackage
+
 end # module module_include_location
