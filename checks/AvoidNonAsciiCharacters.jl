@@ -8,7 +8,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-non-ascii-characters"
 Analysis.severity(::Check) = 9
-Analysis.synopsis(::Check) = "Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥"
 
 """
 The kinds of token that are text instead of code: comments, and the contents of strings

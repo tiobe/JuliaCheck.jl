@@ -7,7 +7,9 @@ using ...Properties: is_flow_cntrl, is_stop_point
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "nesting-of-conditional-statements"
 Analysis.severity(::Check) = 4
-Analysis.synopsis(::Check) = "Avoid deep nesting of conditional statements"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Avoid deep nesting of conditional statements"
 
 """ Violation is produced when nesting exceeds this threshold """
 const MAX_ALLOWED_NESTING_LEVELS = 3

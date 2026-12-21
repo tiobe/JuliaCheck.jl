@@ -8,7 +8,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "no-whitespace-around-type-operators"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Do not add whitespace around type operators"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Do not add whitespace around type operators"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, _is_type_assertion_or_constraint, n -> _check(this, ctxt, n))

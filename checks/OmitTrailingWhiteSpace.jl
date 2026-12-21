@@ -7,7 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "omit-trailing-white-space"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Omit white space at the end of a line"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Omit white space at the end of a line"
 
 """
 A run of horizontal white space at the end of a line: the spaces and tabs, and the other
@@ -32,7 +34,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     code = node.source.code
     for m in eachmatch(TRAILING_WHITE_SPACE, code)
         last_character = thisind(code, m.offset + ncodeunits(m.match) - 1)
-        report_violation(ctxt, this, m.offset:last_character, synopsis(this))
+        report_violation(ctxt, this, m.offset:last_character, SYNOPSIS)
     end
     return nothing
 end

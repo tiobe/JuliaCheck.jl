@@ -9,9 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-complicated-boolean-expressions"
 Analysis.severity(::Check) = 4
-function Analysis.synopsis(::Check)::String
-    return "Limit the number of boolean operators to two per boolean expression"
-end
+
+"The synopsis of the rule."
+const SYNOPSIS = "Limit the number of boolean operators to two per boolean expression"
 
 "The most boolean operators (`&&` and `||`) that an expression may combine."
 const MAX_BOOLEAN_OPERATORS = 2

@@ -9,7 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "do-not-type-annotate-values"
 Analysis.severity(::Check) = 2
-Analysis.synopsis(::Check) = "Do not type annotate values"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Do not type annotate values"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(

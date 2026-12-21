@@ -51,7 +51,9 @@ end
 Analysis.id(::Check) = "indentation-level-of-comments"
 Analysis.severity(::Check) = 9
 Analysis.options(::Type{Check}) = (body_indentation=Int,)
-Analysis.synopsis(::Check) = "Indent comments like the surrounding code"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Indent comments like the surrounding code"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))

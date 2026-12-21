@@ -9,7 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "functions-in-boolean-expressions"
 Analysis.severity(::Check) = 5
-Analysis.synopsis(::Check)::String =
+
+"The synopsis of the rule."
+const SYNOPSIS =
     "Only one boolean operator is allowed if the expression calls one or more functions"
 
 "The most boolean operators (`&&` and `||`) an expression that calls a function may have."

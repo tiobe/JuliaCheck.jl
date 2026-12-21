@@ -7,7 +7,9 @@ using ...Properties: is_module
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "single-module-file"
 Analysis.severity(::Check) = 5
-Analysis.synopsis(::Check) = "Single module per file"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Single module per file"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, node -> _check(this, ctxt, node))

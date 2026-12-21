@@ -7,7 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "global-non-const-variables-should-have-type-annotations"
 Analysis.severity(::Check) = 6
-Analysis.synopsis(::Check) = "Global non-const variables should have type annotations"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Global non-const variables should have type annotations"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> is_global_decl(n) && !is_constant(n) && !isnothing(n.parent) && is_mod_toplevel(n.parent), node -> begin

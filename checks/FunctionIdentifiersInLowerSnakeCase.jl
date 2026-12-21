@@ -7,7 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "function-identifiers-in-lower-snake-case"
 Analysis.severity(::Check) = 8
-Analysis.synopsis(::Check) = "Function name should be written in \"lower_snake_case\""
+
+"The synopsis of the rule."
+const SYNOPSIS = "Function name should be written in \"lower_snake_case\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin

@@ -9,7 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "do-not-redefine-structs"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check) = "Do not redefine structs"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Do not redefine structs"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))

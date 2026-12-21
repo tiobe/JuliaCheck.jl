@@ -11,7 +11,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "prefer-immutable-structs"
 Analysis.severity(::Check) = 6
-Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable structs"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Immutable structs are preferred over mutable structs"
 
 """
 Functions that need a mutable object, or change a field of one, without saying which. The

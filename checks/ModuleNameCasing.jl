@@ -6,9 +6,9 @@ using ...Properties: get_module_name, is_upper_camel_case
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-name-casing"
 Analysis.severity(::Check) = 5
-function Analysis.synopsis(::Check)
-    return "Package names and module names should be written in UpperCamelCase"
-end
+
+"The synopsis of the rule."
+const SYNOPSIS = "Package names and module names should be written in UpperCamelCase"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"module", node -> begin

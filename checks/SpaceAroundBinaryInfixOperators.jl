@@ -20,9 +20,10 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "space-around-binary-infix-operators"
 Analysis.severity(::Check) = 7
-function Analysis.synopsis(::Check)::String
-    return "Selected binary infix operators and the = character are followed and preceded by a single space"
-end
+
+"The synopsis of the rule."
+const SYNOPSIS =
+    "Selected binary infix operators and the = character are followed and preceded by a single space"
 
 """
 Kinds for which the rule will assert no whitespace surrounds them

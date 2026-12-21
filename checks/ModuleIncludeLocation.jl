@@ -7,9 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-include-location"
 Analysis.severity(::Check) = 9
-function Analysis.synopsis(::Check)
-    return "The list of included files should be after the list of imported packages"
-end
+
+"The synopsis of the rule."
+const SYNOPSIS = "The list of included files should be after the list of imported packages"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -36,7 +36,7 @@ function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothin
                 imported_module = get_imported_pkg(node)
                 included_pkg = get_imported_pkg(previous)
                 if !is_include(previous) || imported_module != included_pkg
-                    report_violation(ctxt, this, node, synopsis(this))
+                    report_violation(ctxt, this, node, SYNOPSIS)
                 end
             end
         end

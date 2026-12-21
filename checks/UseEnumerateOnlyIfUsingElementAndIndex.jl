@@ -9,7 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-enumerate-only-if-using-element-and-index"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check) = "Use enumerate only if the element and its index are used"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Use enumerate only if the element and its index are used"
 
 """
 Where the pairs of `enumerate` are taken apart: the `pattern`, as `(i, x)`, and the `scope`

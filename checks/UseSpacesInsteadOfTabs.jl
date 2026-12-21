@@ -7,7 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-spaces-instead-of-tabs"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Use spaces instead of tabs for indentation"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Use spaces instead of tabs for indentation"
 
 """ Regular expression matching spaces at the beginning of the string. """
 const REGEX = r"^(\s*)\t+.*"
@@ -23,7 +25,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 # tab if the indentation before it is ASCII.
                 start = line.offset + 1
                 bufferrange = range(start + offset, length=1)
-                report_violation(ctxt, this, linepos, bufferrange, synopsis(this))
+                report_violation(ctxt, this, linepos, bufferrange, SYNOPSIS)
             end
         end
     end)

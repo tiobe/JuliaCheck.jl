@@ -7,7 +7,9 @@ using ...Properties: get_imported_pkg, is_import, is_include, is_module
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-single-import-line"
 Analysis.severity(::Check) = 9
-Analysis.synopsis(::Check) = "The list of packages should be in alphabetical order"
+
+"The synopsis of the rule."
+const SYNOPSIS = "The list of packages should be in alphabetical order"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -51,7 +53,7 @@ function _check_ordering(
     nodes = filter(predicate, imports)
     first_unordered = first_out_of_order(get_imported_pkg(node) for node in nodes)
     if !isnothing(first_unordered)
-        report_violation(ctxt, this, nodes[first_unordered], synopsis(this))
+        report_violation(ctxt, this, nodes[first_unordered], SYNOPSIS)
     end
     return nothing
 end

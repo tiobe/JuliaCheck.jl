@@ -9,7 +9,10 @@ using JuliaSyntax: byte_range
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-single-export-line"
 Analysis.severity(::Check) = 9
-Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line, in alphabetical order"
+
+"The synopsis of the rule."
+const SYNOPSIS =
+    "The list of exports should contain one identifier per line, in alphabetical order"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))

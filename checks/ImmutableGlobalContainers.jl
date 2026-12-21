@@ -9,7 +9,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "immutable-global-containers"
 Analysis.severity(::Check) = 8
-Analysis.synopsis(::Check) = "Global container variables should be immutable"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Global container variables should be immutable"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_global_constant, n -> _check(this, ctxt, n))

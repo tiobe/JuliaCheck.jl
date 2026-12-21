@@ -7,7 +7,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "do-not-create-global-variables-in-functions"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check) = "Create global variables at the module level"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Create global variables at the module level"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"global", n -> _check(this, ctxt, n))

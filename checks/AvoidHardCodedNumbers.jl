@@ -41,7 +41,9 @@ struct Check<:Analysis.Check
 end
 Analysis.id(::Check) = "avoid-hard-coded-numbers"
 Analysis.severity(::Check) = 3
-Analysis.synopsis(::Check) = "Avoid hard-coded numbers"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Avoid hard-coded numbers"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_literal_number, n -> _check(this, ctxt, n))

@@ -8,7 +8,9 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "consistent-line-endings"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Make sure that the line endings are consistent within a file"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Make sure that the line endings are consistent within a file"
 
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

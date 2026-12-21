@@ -20,7 +20,9 @@ const DEFINITION_KINDS = KSet"function macro struct module"
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "blank-lines-near-selected-reserved-words"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Insert one empty line around a multiline block"
+
+"The synopsis of the rule."
+const SYNOPSIS = "Insert one empty line around a multiline block"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(

@@ -8,9 +8,9 @@ using ...Properties: is_module, get_module_name
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-end-comment"
 Analysis.severity(::Check) = 9
-function Analysis.synopsis(::Check)
-    return "The end statement of a module should have a comment with the module name"
-end
+
+"The synopsis of the rule."
+const SYNOPSIS = "The end statement of a module should have a comment with the module name"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -31,7 +31,7 @@ function _check(this::Check, ctxt::AnalysisContext, mod::SyntaxNode)::Nothing
         (_, mod_name_str) = get_module_name(mod)
         if !_matches_module_name(mod_name_str, comment)
             filepos = source_location(mod.source, mod_end)
-            report_violation(ctxt, this, filepos, comment_range, synopsis(this))
+            report_violation(ctxt, this, filepos, comment_range, SYNOPSIS)
         end
     end
     return nothing
