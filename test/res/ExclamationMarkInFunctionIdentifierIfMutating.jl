@@ -135,3 +135,26 @@ function calls_a_function_without_arguments(a::Int64)::Int64
     setup!()
     return a
 end
+
+# A method of a callable object has no name to put an exclamation mark on.
+function (::CallableThing)(a::Vector{Int64})
+    a[1] = 1
+    return a
+end
+
+(::CallableThing)(a::Vector{Int64}, item::Int64) = push!(a, item)
+
+function (callable::CallableThing)(a::Vector{Int64}, item::Int64)
+    a[1] = item
+    return a
+end
+
+function (callable::CallableThing{T})(a::Vector{T}) where {T}
+    a[1] = zero(T)
+    return a
+end
+
+function (::Type{CallableThing})(a::Vector{Int64})
+    a[1] = 1
+    return CallableThing()
+end
