@@ -28,9 +28,8 @@ Analysis.id(::Check) = "limit-nesting-of-open-and-close-characters"
 Analysis.severity(::Check) = 5
 Analysis.options(::Type{Check}) = (max_nesting=Int,)
 
-function Analysis.synopsis(::Check)::String
-    return "Limit the number of paired characters like (), [], \"\" and {}"
-end
+Analysis.synopsis(::Check) =
+    "Limit the number of paired characters like (), [], \"\" and {}"
 
 "The tokens that open a pair of brackets."
 const OPENING_KINDS = KSet"( [ {"

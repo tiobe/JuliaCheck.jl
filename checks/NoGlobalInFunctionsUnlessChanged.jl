@@ -8,9 +8,8 @@ struct Check<:Analysis.Check end
 Analysis.id(::Check) = "no-global-in-functions-unless-changed"
 Analysis.severity(::Check) = 3
 
-function Analysis.synopsis(::Check)::String
-    return "Use the global keyword only in functions changing a global, non-const variable"
-end
+Analysis.synopsis(::Check) =
+    "Use the global keyword only in functions changing a global, non-const variable"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"global", n -> _check(this, ctxt, n))

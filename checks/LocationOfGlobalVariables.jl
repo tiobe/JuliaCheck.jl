@@ -9,9 +9,8 @@ using ...TypeAliasHelpers: is_type_alias, uses_known_type
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "location-of-global-variables"
 Analysis.severity(::Check) = 7
-function Analysis.synopsis(::Check)
-    return "Global variables should be placed at the top of a module or file"
-end
+Analysis.synopsis(::Check) =
+    "Global variables should be placed at the top of a module or file"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     known = known_types(ctxt)
