@@ -24,13 +24,15 @@ const EVAL_MODULES = ("Core", "Base")
 
 """
 The node that names the function in the call `node` of `eval`, or `nothing` when `node`
-does not call it: `eval(ex)`, `Core.eval(m, ex)` and `Base.eval(m, ex)` are calls of `eval`.
+does not call it: `eval(ex)`, `Core.eval(m, ex)` and `Base.eval(m, ex)` are calls of
+`eval`, and so are `Base.:eval(m, ex)` and `var"eval"(ex)`, see `_is_eval_name`.
 
 Not calls of `eval` are:
 - The signature of a method, `eval(ex) = Core.eval(Foo, ex)` and
   `function eval(ex) ... end`: it defines the function, which every module does for
   itself, and does not call it. The body of the method is a call.
 - `eval` as a value, `map(eval, exprs)`, or as the name of a keyword, `f(; eval = true)`.
+- A quoted name that is not after a module, `:eval(ex)`: it calls a symbol.
 - The method of an object, `obj.eval(ex)`, and the call of another function,
   `evaluate(ex)`.
 """
@@ -45,23 +47,43 @@ function eval_function_callee(node::SyntaxNode)::NullableSyntaxNode
     return callee
 end
 
-"Whether `node` is `eval`, `Core.eval` or `Base.eval`."
+"""
+Whether `node` is `eval`, `Core.eval` or `Base.eval`, however the name is written. After
+the dot the name can be quoted, `Base.:eval(m, ex)` and `Base.:(eval)(m, ex)`, and a name
+can be written as `var"eval"`: `Base.var"eval"(m, ex)` and `var"eval"(ex)`. They are the
+same calls, and Julia runs them. A quoted name without the module, `:eval(ex)`, is not one:
+it calls the symbol `:eval`, which is an error.
+"""
 function _is_eval_name(node::SyntaxNode)::Bool
     if kind(node) == K"." && numchildren(node) == 2
-        module_name, name = children(node)
-        return _is_eval_module(module_name) && _is_eval_identifier(name)
+        module_name, member = children(node)
+        return _is_eval_module(_identifier(module_name)) &&
+            _is_eval_function(_identifier(_unquoted(member)))
     end
-    return _is_eval_identifier(node)
+    return _is_eval_function(_identifier(node))
+end
+
+"The identifier that `node` is, with or without `var\"...\"` around it, or `nothing`."
+function _identifier(node::SyntaxNode)::NullableSyntaxNode
+    if kind(node) == K"var" && numchildren(node) == 1
+        node = first(children(node))
+    end
+    return kind(node) == K"Identifier" ? node : nothing
+end
+
+"The name that `node` quotes, as `:eval` quotes `eval`, or `node` when it is not a quote."
+function _unquoted(node::SyntaxNode)::SyntaxNode
+    return kind(node) == K"quote" && numchildren(node) == 1 ? first(children(node)) : node
 end
 
 "Whether `node` is the identifier `eval`."
-function _is_eval_identifier(node::SyntaxNode)::Bool
-    return kind(node) == K"Identifier" && node.val === :eval
+function _is_eval_function(node::NullableSyntaxNode)::Bool
+    return !isnothing(node) && node.val === :eval
 end
 
-"Whether `node` is the name of a module that has the `eval` that evaluates code."
-function _is_eval_module(node::SyntaxNode)::Bool
-    return kind(node) == K"Identifier" && string(node.val) in EVAL_MODULES
+"Whether `node` is the identifier of a module whose `eval` evaluates code."
+function _is_eval_module(node::NullableSyntaxNode)::Bool
+    return !isnothing(node) && string(node.val) in EVAL_MODULES
 end
 
 """

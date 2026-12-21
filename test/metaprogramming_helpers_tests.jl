@@ -36,6 +36,32 @@
         @test eval_callees("eval(m, ex)") == ["eval"]
     end
 
+    @testset "other ways to write the name of eval" begin
+        # A quoted name after the module, and a name in var"...", are the same calls.
+        @test eval_callees("Base.:eval(m, ex)") == ["Base.:eval"]
+        @test eval_callees("Core.:eval(m, ex)") == ["Core.:eval"]
+        @test eval_callees("Base.:(eval)(m, ex)") == ["Base.:(eval)"]
+        @test eval_callees("var\"eval\"(ex)") == ["var\"eval\""]
+        @test eval_callees("Base.var\"eval\"(m, ex)") == ["Base.var\"eval\""]
+        @test eval_callees("x = Core.:eval(m, :(1 + 1))") == ["Core.:eval"]
+        @test eval_callees("f(x) = Base.:eval(Foo, x)") == ["Base.:eval"]
+        # Their definitions are not calls, and the body is.
+        for code in ["Base.:eval(m, x) = 1", "function Base.:eval(m, x) end", "var\"eval\"(x) = 1",
+                     "function var\"eval\"(x) end"]
+            @test isempty(eval_callees(code))
+        end
+        @test eval_callees("Base.:eval(m, x) = Core.:eval(m, x)") == ["Core.:eval"]
+        # A quoted name without a module calls a symbol, which is an error, and is not eval.
+        for code in [":eval(ex)", "(:eval)(ex)", ":(eval)(ex)"]
+            @test isempty(eval_callees(code))
+        end
+        # Another module, or another name, is not eval, quoted or not.
+        for code in ["Foo.:eval(ex)", "obj.:eval(ex)", "Base.:evaluate(ex)", "Base.:parse(ex)",
+                     "var\"evaluate\"(ex)", "Foo.var\"eval\"(ex)", "Base.var\"parse\"(ex)"]
+            @test isempty(eval_callees(code))
+        end
+    end
+
     @testset "the definition of eval is not a call of it" begin
         for code in ["eval(x) = 1", "eval(m, x) = 1", "eval(x)::Any = 1", "eval(x) where T = 1",
                      "eval(x::T)::Any where T = 1", "function eval(x) end", "function eval(x)::Any end",

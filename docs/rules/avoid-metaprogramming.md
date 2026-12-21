@@ -13,7 +13,7 @@ Macros generate code. Typically, macros make code harder to read because they hi
 ## What is reported
 
 - The definition of a macro, `macro name(args) ... end`, with or without methods. The report is on the name of the macro.
-- A call of the function `eval`: `eval(ex)`, `Core.eval(mod, ex)` and `Base.eval(mod, ex)`. The report is on the name of the function. It does not matter where the call is: in a function of any form (`function`, the short form, an anonymous function, a `do` block), or at the level of the module.
+- A call of the function `eval`: `eval(ex)`, `Core.eval(mod, ex)` and `Base.eval(mod, ex)`, also when the name is written another way: `Base.:eval(mod, ex)` and `var"eval"(ex)`. The report is on the name of the function. It does not matter where the call is: in a function of any form (`function`, the short form, an anonymous function, a `do` block), or at the level of the module.
 - A call of the macro `@eval`, also as `Base.@eval` or `Core.@eval`. The report is on the name of the macro. It does not matter where the call is either, so the loops that define a family of methods at the level of a module are reported.
 - Each call is reported, also when the calls are nested, `eval(eval(ex))`, or when one is the body of the definition of a method called `eval`.
 

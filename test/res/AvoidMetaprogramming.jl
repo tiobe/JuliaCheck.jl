@@ -96,6 +96,13 @@ end
 Base.eval(mod::Module, expression::Symbol) = Core.eval(mod, :($expression))  # Bad
 function eval end  # Good
 
+# The name of `eval` can be written in other ways, and they are the same calls.
+Base.:eval(AvoidMetaprogramming, :(1 + 1))  # Bad
+Core.:eval(AvoidMetaprogramming, :(1 + 1))  # Bad
+var"eval"(:(1 + 1))  # Bad
+Base.var"eval"(AvoidMetaprogramming, :(1 + 1))  # Bad
+Base.:eval(mod::Module, expression::Int) = 1  # Good
+
 # Not reported: another function or method, a value, and code that is only written.
 obj.eval(1)  # Good
 evaluate(1)  # Good
