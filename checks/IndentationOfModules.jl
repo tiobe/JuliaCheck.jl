@@ -10,9 +10,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "indentation-of-modules"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS = "Do not indent top level module body, do indent submodules"
+Analysis.synopsis(::Check) = "Do not indent top level module body, do indent submodules"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))

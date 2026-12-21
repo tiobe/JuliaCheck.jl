@@ -7,9 +7,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "unions-upper-camel-case"
 Analysis.severity(::Check) = 9
-
-"The synopsis of the rule."
-const SYNOPSIS = "Unions should be implemented in UpperCamelCase"
+Analysis.synopsis(::Check) = "Unions should be implemented in UpperCamelCase"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_named_union, node -> begin

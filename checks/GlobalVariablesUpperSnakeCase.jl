@@ -10,9 +10,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "global-variables-upper-snake-case"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Casing of globals"
+Analysis.synopsis(::Check) = "Casing of globals"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     # A type alias is a type, and not a variable that holds a value. Named unions are

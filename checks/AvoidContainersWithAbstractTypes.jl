@@ -50,9 +50,7 @@ const TYPE_BOUNDS = Set(["Union", "Tuple", "NTuple", "NamedTuple"])
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-containers-with-abstract-types"
 Analysis.severity(::Check) = 6
-
-"The synopsis of the rule."
-const SYNOPSIS = "Avoid containers with abstract types"
+Analysis.synopsis(::Check) = "Avoid containers with abstract types"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, _is_container, n -> _check(this, ctxt, n))

@@ -8,9 +8,8 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-extraneous-whitespace-between-open-and-close-characters"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS = "Avoid extraneous whitespace inside parentheses, square brackets or braces"
+Analysis.synopsis(::Check) =
+    "Avoid extraneous whitespace inside parentheses, square brackets or braces"
 
 """
 Syntax node types for which whitespace should be checked.

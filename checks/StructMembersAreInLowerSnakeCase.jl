@@ -7,9 +7,7 @@ using ...Properties: get_field_name, get_struct_fields, is_lower_snake, is_struc
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "struct-members-are-in-lower-snake-case"
 Analysis.severity(::Check) = 8
-
-"The synopsis of the rule."
-const SYNOPSIS = "Struct members should be in \"lower_snake_case\""
+Analysis.synopsis(::Check) = "Struct members should be in \"lower_snake_case\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_struct, node -> begin

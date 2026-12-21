@@ -320,7 +320,7 @@ end
         @test occursin("Line is 30 characters long, the limit is 20.", output)
         @test occursin("Line is 120 characters long, the limit is 20.", output)
         @test occursin("Line is 40 characters long, the limit is 20.", output)
-        @test occursin("A line of Julia code is limited to 92 characters by default.", output)
+        @test occursin("contains 20 characters or less", output)
 
         args = ["--enable", "line-length-limit:max_line_length=100", "--", file, other]
         output = run_main(args).output

@@ -62,12 +62,11 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
     @testset "the option max_line_length" begin
         @test Check().max_line_length == 92
         @test Analysis.options(Check) == (max_line_length=Int,)
-        # The synopsis is a constant: the option changes the message of a violation only.
-        @test Analysis.synopsis(Check()) ==
-            "A line of Julia code is limited to 92 characters by default"
+        synopsis(limit) = "A line of Julia code contains $limit characters or less"
+        @test Analysis.synopsis(Check()) == synopsis(92)
 
         check = Check(max_line_length=20)
-        @test Analysis.synopsis(check) == Analysis.synopsis(Check())
+        @test Analysis.synopsis(check) == synopsis(20)
         @test isempty(violations(comment(20) * "\n"; max_line_length=20))
         @test positions(comment(21) * "\n"; max_line_length=20) == [(1, 21)]
         # The default limit is not the limit any more, in either direction.

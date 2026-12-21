@@ -7,9 +7,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "implement-unions-as-consts"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Implement Unions as const"
+Analysis.synopsis(::Check) = "Implement Unions as const"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_union_decl, node -> begin

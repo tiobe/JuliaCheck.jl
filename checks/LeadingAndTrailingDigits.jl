@@ -7,9 +7,7 @@ using JuliaSyntax: sourcetext
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "leading-and-trailing-digits"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS =
+Analysis.synopsis(::Check) =
     "Floating-point numbers should always have one digit before the decimal point and at least one after"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

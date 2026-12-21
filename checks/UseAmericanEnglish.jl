@@ -8,9 +8,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-american-english"
 Analysis.severity(::Check) = 9
-
-"The synopsis of the rule."
-const SYNOPSIS = "Comments should be in the American-English language"
+Analysis.synopsis(::Check) = "Comments should be in the American-English language"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     forbidden_words = _load_words(joinpath(@__DIR__, "_config", "words_en-GB.txt"))

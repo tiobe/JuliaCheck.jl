@@ -7,9 +7,7 @@ using ...Properties: is_export, is_import, is_module
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "module-export-location"
 Analysis.severity(::Check) = 9
-
-"The synopsis of the rule."
-const SYNOPSIS = "Exports should be implemented after the include instructions"
+Analysis.synopsis(::Check) = "Exports should be implemented after the include instructions"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -34,7 +32,7 @@ function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothin
     end
 
     for node in filter(is_export, mod_body[code_begin:end])
-        report_violation(ctxt, this, node, SYNOPSIS)
+        report_violation(ctxt, this, node, synopsis(this))
     end
     return nothing
 end

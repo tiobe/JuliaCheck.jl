@@ -9,9 +9,8 @@ struct Check<:Analysis.Check end
 
 Analysis.id(::Check) = "exclamation-mark-in-function-identifier-if-mutating"
 Analysis.severity(::Check) = 4
-
-"The synopsis of the rule."
-const SYNOPSIS = "Only functions postfixed with an exclamation mark can mutate an argument"
+Analysis.synopsis(::Check) =
+    "Only functions postfixed with an exclamation mark can mutate an argument"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, _is_nonmutating_fn, n -> _check_function(this, ctxt, n))

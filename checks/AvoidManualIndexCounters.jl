@@ -18,9 +18,7 @@ const NO_START = -1
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "avoid-manual-index-counters"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Do not implement your own index counter"
+Analysis.synopsis(::Check) = "Do not implement your own index counter"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"for", n -> _check(this, ctxt, n))

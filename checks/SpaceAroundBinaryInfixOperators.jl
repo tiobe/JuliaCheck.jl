@@ -20,9 +20,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "space-around-binary-infix-operators"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS =
+Analysis.synopsis(::Check) =
     "Selected binary infix operators and the = character are followed and preceded by a single space"
 
 """

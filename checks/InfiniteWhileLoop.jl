@@ -5,9 +5,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "infinite-while-loop"
 Analysis.severity(::Check) = 5
-
-"The synopsis of the rule."
-const SYNOPSIS = "Do not use while true"
+Analysis.synopsis(::Check) = "Do not use while true"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"while", n -> _check_while_node(this, ctxt, n))

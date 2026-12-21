@@ -9,9 +9,7 @@ using ...SyntaxNodeHelpers: find_descendants
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-eachindex-to-iterate-indices"
 Analysis.severity(::Check) = 5
-
-"The synopsis of the rule."
-const SYNOPSIS =
+Analysis.synopsis(::Check) =
     "Use eachindex() instead of a constructed range for iteration over a collection"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

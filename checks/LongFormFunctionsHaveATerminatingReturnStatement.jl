@@ -8,9 +8,8 @@ using ...WhitespaceHelpers: normalized_green_child_range
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "long-form-functions-have-a-terminating-return-statement"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Long form functions should end with an explicit return statement"
+Analysis.synopsis(::Check) =
+    "Long form functions should end with an explicit return statement"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
@@ -34,7 +33,7 @@ function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Noth
         parent = func_body.parent
         green_children = children(parent.raw)
         end_range = normalized_green_child_range(parent, lastindex(green_children))
-        report_violation(ctxt, this, end_range, SYNOPSIS)
+        report_violation(ctxt, this, end_range, synopsis(this))
     end
     return nothing
 end

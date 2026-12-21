@@ -9,9 +9,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "newline-at-file-end"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS = "Single newline at the end of file"
+Analysis.synopsis(::Check) = "Single newline at the end of file"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))

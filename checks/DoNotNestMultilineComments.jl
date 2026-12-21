@@ -11,9 +11,7 @@ const ML_COMMENT = "#="
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "do-not-nest-multiline-comments"
 Analysis.severity(::Check) = 9
-
-"The synopsis of the rule."
-const SYNOPSIS = "Don't nest multiline comments"
+Analysis.synopsis(::Check) = "Don't nest multiline comments"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, node -> begin
@@ -29,7 +27,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                     report_violation(ctxt, this,
                         source_location(node.source, found.start),
                         found,
-                        SYNOPSIS
+                        synopsis(this)
                         )
                 end
             end

@@ -9,9 +9,7 @@ include("_common.jl")
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "whitespace-around-subtype-operator"
 Analysis.severity(::Check) = 8
-
-"The synopsis of the rule."
-const SYNOPSIS = "Incorrect spacing around <:, the subtype operator"
+Analysis.synopsis(::Check) = "Incorrect spacing around <:, the subtype operator"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, _is_subtype_operator, n -> _check(this, ctxt, n))

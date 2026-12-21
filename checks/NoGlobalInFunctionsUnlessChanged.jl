@@ -8,8 +8,7 @@ struct Check<:Analysis.Check end
 Analysis.id(::Check) = "no-global-in-functions-unless-changed"
 Analysis.severity(::Check) = 3
 
-"The synopsis of the rule."
-const SYNOPSIS =
+Analysis.synopsis(::Check) =
     "Use the global keyword only in functions changing a global, non-const variable"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

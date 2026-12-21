@@ -24,12 +24,8 @@ end
 Analysis.id(::Check) = "line-length-limit"
 Analysis.severity(::Check) = 9
 Analysis.options(::Type{Check}) = (max_line_length=Int,)
-
-"""
-The synopsis of the rule. It is the same whatever the option `max_line_length` is: it names
-the default limit, and the message of each violation gives the limit that is in use.
-"""
-const SYNOPSIS = "A line of Julia code is limited to $MAX_LINE_LENGTH characters by default"
+Analysis.synopsis(this::Check) =
+    "A line of Julia code contains $(this.max_line_length) characters or less"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))

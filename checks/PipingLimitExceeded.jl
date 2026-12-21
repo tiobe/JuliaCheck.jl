@@ -9,9 +9,8 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "piping-limit-exceeded"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Limit the number of function chaining operators to two per expression"
+Analysis.synopsis(::Check) =
+    "Limit the number of function chaining operators to two per expression"
 
 "The most pipe operators (`|>` and `.|>`) that an expression may chain."
 const MAX_PIPES = 2

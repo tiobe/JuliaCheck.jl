@@ -7,9 +7,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "do-not-change-generated-indices"
 Analysis.severity(::Check) = 5
-
-"The synopsis of the rule."
-const SYNOPSIS = "Do not change generated indices"
+Analysis.synopsis(::Check) = "Do not change generated indices"
 
 "The functions that make the index of a loop: `for i in eachindex(xs)` and the like."
 const INDEX_FUNCTIONS = ("eachindex", "enumerate", "axes")
@@ -91,7 +89,7 @@ in the branches of an `if` and of a `try`, in a condition, in the operand of `&&
 function _frisk_for_modification(this::Check, ctxt::AnalysisContext, node::SyntaxNode,
     var_name::String)::Nothing
     for target in _assigned_variables(node, var_name)
-        report_violation(ctxt, this, target, SYNOPSIS)
+        report_violation(ctxt, this, target, synopsis(this))
     end
 
     if _is_other_scope(node, var_name)

@@ -10,9 +10,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "indentation-levels-are-four-spaces"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS = "Indentation should be a multiple of four spaces"
+Analysis.synopsis(::Check) = "Indentation should be a multiple of four spaces"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> begin
@@ -51,7 +49,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 # A line of white space only has no indentation: its white space is trailing
                 # white space, which `omit-trailing-white-space` reports.
                 if !is_blank_line(n.source, pos[1])
-                    report_violation(ctxt, this, pos, rng, SYNOPSIS)
+                    report_violation(ctxt, this, pos, rng, synopsis(this))
                 end
             end
         end

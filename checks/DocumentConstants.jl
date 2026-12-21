@@ -9,9 +9,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "document-constants"
 Analysis.severity(::Check) = 7
-
-"The synopsis of the rule."
-const SYNOPSIS = "Constants must have a docstring"
+Analysis.synopsis(::Check) = "Constants must have a docstring"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     known = known_types(ctxt)

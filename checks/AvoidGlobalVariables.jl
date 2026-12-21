@@ -13,9 +13,7 @@ struct Check<:Analysis.Check
 end
 Analysis.id(::Check) = "avoid-global-variables"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Avoid global variables when possible"
+Analysis.synopsis(::Check) = "Avoid global variables when possible"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_global_decl, node -> begin
@@ -35,7 +33,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         end
         push!(this.already_reported, id)
 
-        report_violation(ctxt, this, id, SYNOPSIS)
+        report_violation(ctxt, this, id, synopsis(this))
         return nothing
     end)
     return nothing

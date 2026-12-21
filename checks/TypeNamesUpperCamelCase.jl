@@ -7,9 +7,7 @@ using ...Properties: is_upper_camel_case, find_lhs_of_kind
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "type-names-upper-camel-case"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Type names should be in \"UpperCamelCase\""
+Analysis.synopsis(::Check) = "Type names should be in \"UpperCamelCase\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) ∈ KSet"abstract struct", node -> begin

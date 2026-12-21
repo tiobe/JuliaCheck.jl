@@ -8,9 +8,7 @@ using ...SyntaxNodeHelpers: get_all_assignees, ancestors, is_scope_construct
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "prefer-const-variables-over-non-const-global-variables"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Prefer const variables over non-const global variables"
+Analysis.synopsis(::Check) = "Prefer const variables over non-const global variables"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> is_global_decl(n) && is_assignment(n), node -> begin

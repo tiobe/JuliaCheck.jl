@@ -7,9 +7,7 @@ using ...Properties: MAX_LINE_LENGTH, expr_depth, expr_size, get_func_name, get_
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "short-hand-function-too-complicated"
 Analysis.severity(::Check) = 3
-
-"The synopsis of the rule."
-const SYNOPSIS = "Short-hand notation with concise functions"
+Analysis.synopsis(::Check) = "Short-hand notation with concise functions"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", func -> begin

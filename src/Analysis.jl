@@ -22,26 +22,7 @@ using ..TypeAliasHelpers: known_type_names
 "The abstract base type for all checks."
 abstract type Check end
 id(this::Check)::String = error("id() not implemented for this check")
-
-"""
-The synopsis of the rule that a check implements: a short description of what the rule
-requires, the same for every instance of the check, whatever its options. A check does not
-define a method for it: it holds the synopsis in the constant `SYNOPSIS` of its module,
-
-    const SYNOPSIS = "Use isnan to check for not-a-number values"
-
-and this is the only method, which reads the constant from the module that defines the type
-of the check. What depends on an option, like the limit of the length of a line, is in the
-message of each violation.
-"""
-function synopsis(this::Check)::String
-    check_module = parentmodule(typeof(this))
-    if !isdefined(check_module, :SYNOPSIS)
-        error("the module $check_module of this check has no SYNOPSIS constant")
-    end
-    return check_module.SYNOPSIS
-end
-
+synopsis(this::Check)::String = error("synopsis() not implemented for this check")
 severity(this::Check)::Int = error("severity() not implemented for this check")
 init(this::Check, ctxt) = error("init() not implemented for this check")
 

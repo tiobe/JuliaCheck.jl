@@ -9,9 +9,7 @@ include("_common.jl")
 struct Check<:Analysis.Check end
 Analysis.id(::Check) = "use-isapprox-for-comparing-floating-point-values"
 Analysis.severity(::Check) = 2
-
-"The synopsis of the rule."
-const SYNOPSIS = "Use isapprox for comparing floating point values"
+Analysis.synopsis(::Check) = "Use isapprox for comparing floating point values"
 
 """
 The message for a comparison with zero. The default tolerance of `isapprox` is relative, so
@@ -62,7 +60,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
         return nothing
     end
     if any(is_float_expression, operands)
-        message = any(_is_zero, operands) ? ZERO_MESSAGE : SYNOPSIS
+        message = any(_is_zero, operands) ? ZERO_MESSAGE : synopsis(this)
         report_violation(ctxt, this, node, message)
     end
     return nothing
