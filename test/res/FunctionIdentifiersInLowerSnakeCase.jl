@@ -62,3 +62,14 @@ end
 (::Type{Foo})(x::Printer, y) = Foo()
 # A callable object does not hide the violations that come after it.
 RetrieveEggs() = nothing
+
+# An anonymous function in the long form has no name: its first parameter is not one.
+Callback = function (Bad, y)
+    return Bad + y
+end
+function (Standalone, other)
+    return Standalone + other
+end
+map(function (Elem) return Elem + 1 end, [1, 2])
+# An anonymous function does not hide the violations that come after it.
+RetrieveBacon() = nothing

@@ -164,7 +164,7 @@ end
     end
 end
 
-@testitem "Symbols Table: methods of a callable object" begin
+@testitem "Symbols Table: methods without a name" begin
     using JuliaSyntax: SyntaxNode, parsestmt, kind, @K_str
     using JuliaCheck: SymbolTable
     using .SymbolTable: SymbolTableStruct, enter_main_module!, update_symbol_table_on_node_enter!,
@@ -195,4 +195,8 @@ end
     @test !declared_after("(::Foo)(x) = x", "Foo")
     @test !declared_after("function (Self::Foo)(x) x end", "Self")
     @test !declared_after("function (::Type{T})(x) where {T} x end", "Type")
+    # An anonymous function has no name either: its first parameter is not a function of the
+    # module.
+    @test !declared_after("function (x) x end", "x")
+    @test !declared_after("function (Bad, y) y end", "Bad")
 end

@@ -50,4 +50,18 @@ using TestItems: @testitem
         @test isnothing(name_of("(::Type{T})(x::Int) where {T<:Integer} = T(x)"))
         @test isnothing(name_of("function (NT::Type{NamedTuple{names}})(itr) where {names} 1 end"))
     end
+
+    @testset "anonymous functions in the long form have no name" begin
+        # What comes first in the signature is the first parameter, `x` and `Bad` below, and
+        # not the name of a function.
+        @test isnothing(name_of("function (x) x end"))
+        @test isnothing(name_of("function (Bad, y) y end"))
+        @test isnothing(name_of("function (x; k = 1) x end"))
+        @test isnothing(name_of("function (x::Int)::Int x end"))
+        @test isnothing(name_of("function (x::T) where {T} x end"))
+        @test isnothing(name_of("function () 1 end"))
+        # A function of a name that has such a parameter keeps its name.
+        @test name_of("function f(x) x end") == "f"
+        @test name_of("function f(x; k = 1) x end") == "f"
+    end
 end

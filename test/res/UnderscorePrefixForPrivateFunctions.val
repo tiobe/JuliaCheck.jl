@@ -29,3 +29,9 @@ function not_prefixed_after_a_callable_object()::Bool # Bad: still reported
 #        └──────────────────────────────────┘ ── Non-exported function not_prefixed_after_a_callable_object does not start with an underscore.
 Private functions are prefixed with one underscore _ character.
 Rule: underscore-prefix-for-private-functions. Severity: 8
+
+UnderscorePrefixForPrivateFunctions.jl(73, 10):
+function not_prefixed_after_an_anonymous_function()::Bool # Bad: still reported
+#        └──────────────────────────────────────┘ ── Non-exported function not_prefixed_after_an_anonymous_function does not start with an underscore.
+Private functions are prefixed with one underscore _ character.
+Rule: underscore-prefix-for-private-functions. Severity: 8
