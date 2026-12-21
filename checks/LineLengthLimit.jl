@@ -8,7 +8,8 @@ include("_common.jl")
 """
 The check has one option, `max_line_length`: the number of characters that a line may have,
 `MAX_LINE_LENGTH` by default. Set it from the command line with
-`--enable line-length-limit:max_line_length=100`.
+`--option line-length-limit:max_line_length=100`, or with `--enable` and the same
+setting, which checks only this rule.
 """
 struct Check<:Analysis.Check
     max_line_length::Int

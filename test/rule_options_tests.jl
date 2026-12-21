@@ -339,8 +339,8 @@ end
             JuliaCheck.main(["--enable", "no-such-rule:limit=2", "--", file])
         end
         @test output.error
-        @test occursin("Unknown rules", output.value)
-        @test occursin("no-such-rule", output.value)
+        @test output.value isa ArgumentError
+        @test occursin("Unknown rules: 'no-such-rule'.", output.value.msg)
         # What is not even a setting is a mistake of the syntax, whatever the rule is: the
         # arguments are read before the rules are looked up.
         output = IOCapture.capture(rethrow=Union{}) do
@@ -417,6 +417,35 @@ end
         @test occursin("Line is 30 characters long, the limit is 20.", output)
         @test occursin("but the limit is 3.", output)
 
+        # The files can come before the flags, and then no `--` is needed: this is how the
+        # README writes the calls.
+        output = run_main([file, "--option", "line-length-limit:max_line_length=20"])
+        @test !output.error
+        @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+        @test occursin("nests 4 pairs", output.output)
+        for args in (
+            [file, "--enable", "line-length-limit:max_line_length=20"],
+            [file, "--enable", "line-length-limit",
+             "--option", "line-length-limit:max_line_length=20"],
+            [file, "--option", "line-length-limit:max_line_length=20",
+             "--enable", "line-length-limit"],
+        )
+            output = run_main(args)
+            @test !output.error
+            @test occursin("Line is 30 characters long, the limit is 20.", output.output)
+            @test !occursin("nests 4 pairs", output.output)
+        end
+        output = run_main([file, "--enable", "line-length-limit", nesting,
+                           "--option", nesting * ":max_nesting=2"]).output
+        @test occursin("but the limit is 2.", output)
+        # What is wrong is reported in the same way, before the file is read.
+        output = run_main(
+            [file, "--option", "line-length-limit:max_line_length=2,max_line_length=3"])
+        @test output.error
+        @test output.value isa ArgumentError
+        @test occursin("more than once", output.value.msg)
+        @test !occursin("Processing file", output.output)
+
         # What is wrong is reported before any file is read.
         for (arguments, message) in (
             (["--option", "line-length-limit"], "rule-id:option=value"),
@@ -452,8 +481,29 @@ end
         )
             output = run_main([arguments..., "--", file])
             @test output.error
-            @test occursin("Unknown rules", output.value)
-            @test occursin("no-such-rule", output.value)
+            @test output.value isa ArgumentError
+            @test occursin("Unknown rules: 'no-such-rule'.", output.value.msg)
+            @test !occursin("Processing file", output.output)
         end
+        # All the unknown rules of both flags are in the message, once each and in order.
+        output = run_main(["--enable", "zz-rule", "a-rule:x=1", "line-length-limit",
+                           "--option", "a-rule:y=2", "zz-rule:z=3", "--", file])
+        @test output.error
+        @test output.value isa ArgumentError
+        @test output.value.msg == "Unknown rules: 'a-rule', 'zz-rule'."
     end
+end
+
+@testitem "The values of a flag that is given more than once" begin
+    flatten = JuliaCheck._flatten
+
+    @test flatten(Vector{Vector{String}}()) == String[]
+    @test flatten([["a", "b"], ["c"]]) == ["a", "b", "c"]
+    @test flatten([["a"], String[], ["b"]]) == ["a", "b"]
+    # Whatever the type of the lists that the parser of the arguments gives.
+    @test flatten(Any[]) == String[]
+    @test flatten(Any[Any["a"], Any["b", "c"]]) == ["a", "b", "c"]
+    flattened = flatten([[SubString("xab", 2)], [SubString("cd")]])
+    @test flattened == ["ab", "cd"]
+    @test flattened isa Vector{String}
 end

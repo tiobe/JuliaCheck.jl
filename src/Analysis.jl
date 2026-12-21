@@ -32,8 +32,9 @@ each option, `(max_line_length=Int,)`. A check without options gives an empty on
 
 A check that has options has a keyword constructor with a keyword for each of them, where
 the default is what the rule needs without any setting, so `Check()` is the check with the
-default of every option. `--enable rule-id:name=value` sets an option from the command line,
-see `RuleOptions`.
+default of every option. `--option rule-id:name=value` sets an option from the command line,
+and so does `--enable rule-id:name=value`, which also limits the rules that run to the ones
+that it lists, see `RuleOptions`.
 
 The name of an option is the name of a keyword of the constructor and of the field of the
 check that holds it, and the type is the type of that field. The constructor refuses a value

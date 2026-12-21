@@ -39,12 +39,13 @@ function _parse_commandline(args::Vector{String})
     s = ArgParseSettings(
             description = "Code checker for Julia programming language.",
             epilog = """
-            If you '--enable' a list of rules, separate it from the list of input files with '--'.
+            Write the input files first, and the flags after them. '--enable' and '--option'
+            take a list of values, so input files that come after them are read as part of
+            that list, unless they are separated from it with '--'.
             An option of a rule is set with 'rule-id:option=value', as in
             'line-length-limit:max_line_length=100', with '--enable' or with '--option',
             which does not select the rule. Several options of a rule are separated by
-            commas, and a flag can be given more than once. Separate the list of an
-            '--option' from the list of input files with '--' as well.
+            commas, and a flag can be given more than once.
             """,
             add_version = true, version = project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
@@ -91,8 +92,14 @@ function _parse_commandline(args::Vector{String})
     return parse_args(args, s)
 end
 
-"The values of a flag that can be given more than once, as one list."
-_flatten(lists::Vector{Vector{String}})::Vector{String} = reduce(vcat, lists; init=String[])
+"""
+The values of a flag that can be given more than once, as one list. The values of each
+time that the flag is given are a list, whatever the type of the lists that the parser of
+the arguments gives.
+"""
+function _flatten(lists::AbstractVector)::Vector{String}
+    return String[String(value) for list in lists for value in list]
+end
 
 "The settings of a rule that is enabled without any setting."
 const NO_SETTINGS = Dict{Symbol, String}()
@@ -123,7 +130,8 @@ function @main(args::Vector{String})::Nothing
     available_checks = map(c -> c(), subtypes(Analysis.Check))
     unknown = setdiff(union(rules_arg, keys(option_arguments)), map(id, available_checks))
     if !isempty(unknown)
-        throw("Unknown rules: $unknown")
+        names = join(("'$name'" for name in sort!(collect(unknown))), ", ")
+        throw(ArgumentError("Unknown rules: $names."))
     end
     rule_arguments = merge_settings(enabled_arguments, option_arguments)
     checks_to_run = filter(c -> isempty(rules_arg) || id(c) in rules_arg, available_checks)

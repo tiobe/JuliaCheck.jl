@@ -35,7 +35,8 @@ block is indented relative to the code that opens it, which is where a comment g
 block that holds nothing else. It is the width of one level of indentation of the code,
 so it is to be set for code that is not indented by four spaces, as in
 `Check(body_indentation=2)`, or from the command line with
-`--enable indentation-level-of-comments:body_indentation=2`.
+`--option indentation-level-of-comments:body_indentation=2`, or with `--enable` and the
+same setting, which checks only this rule.
 """
 struct Check<:Analysis.Check
     body_indentation::Int

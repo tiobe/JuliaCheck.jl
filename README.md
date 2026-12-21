@@ -52,20 +52,25 @@ optional arguments:
   -h, --help            show this help message and exit
 ```
 
-When providing a list of enabled rules, you must use `--` to separate that list from the list of files to be checked.
+Write the files to be checked first, and the flags after them, as in the examples below:
+```
+julia -m JuliaCheck file_to_check.jl --enable module-name-casing
+```
+
+> **Important: the order matters.** `--enable` and `--option` take a list of values, so files that come after them are read as part of that list and not as files to check. The run then fails with `required argument infiles was not provided`, or with an unknown rule or setting if other files come before. If you write the files after one of these flags, separate them with `--`, which ends the list: `julia -m JuliaCheck --enable module-name-casing -- file_to_check.jl`. With the files first, `--` is not needed.
 
 If the `--enable` option is not provided, all rules are checked.
 
 A rule can have options. An option is set with `rule-id:option=value`, either in the list of `--enable`, which selects the rule, or in the list of `--option`, which does not. The two calls below set the same option of the same rule, and check only that rule:
 ```
-julia -m JuliaCheck --enable line-length-limit:max_line_length=100 -- file_to_check.jl
-julia -m JuliaCheck --enable line-length-limit --option line-length-limit:max_line_length=100 -- file_to_check.jl
+julia -m JuliaCheck file_to_check.jl --enable line-length-limit:max_line_length=100
+julia -m JuliaCheck file_to_check.jl --enable line-length-limit --option line-length-limit:max_line_length=100
 ```
 `--option` is the way to set an option and check all rules: without `--enable`, every rule is checked, and the rule with the option gets it.
 ```
-julia -m JuliaCheck --option line-length-limit:max_line_length=100 -- file_to_check.jl
+julia -m JuliaCheck file_to_check.jl --option line-length-limit:max_line_length=100
 ```
-- Several options of a rule are separated by commas, `rule-id:option=value,other=value`, and so a value cannot have a comma in it. A flag can have more than one value, as in `--option rule-id:a=1 other-rule:b=2`, and can be given more than once, as in `--enable rule-id --enable other-rule`: the values of all of them count. Use `--` to separate the list of the last flag from the list of files to be checked.
+- Several options of a rule are separated by commas, `rule-id:option=value,other=value`, and so a value cannot have a comma in it. A flag can have more than one value, as in `--option rule-id:a=1 other-rule:b=2`, and can be given more than once, as in `--enable rule-id --enable other-rule`: the values of all of them count. Keep the files before the flags, or separate them from the last flag with `--`, see the note above.
 - A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options.
 - A rule that has no such option, a value of another type than the option's, an option that is given twice (also once in `--enable` and once in `--option`), a setting of `--option` for a rule that is not in the list of `--enable` (when there is one), or an `--option` that is not `rule-id:option=value`, is an error, which is reported before any file is checked.
 - A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
@@ -73,13 +78,13 @@ julia -m JuliaCheck --option line-length-limit:max_line_length=100 -- file_to_ch
 Example:
 ```
 julia -e 'import Pkg; Pkg.add("JuliaCheck")'
-julia -m JuliaCheck --enable module-name-casing single-module-file -- file_to_check.jl
+julia -m JuliaCheck file_to_check.jl --enable module-name-casing single-module-file
 ```
 
 The equivalent call from Julia's REPL would be:
 ```
 import JuliaCheck
-JuliaCheck.main(["--enable", "module-name-casing", "single-module-file", "--", "file_to_check.jl"])
+JuliaCheck.main(["file_to_check.jl", "--enable", "module-name-casing", "single-module-file"])
 ```
 
 ## Available rules
