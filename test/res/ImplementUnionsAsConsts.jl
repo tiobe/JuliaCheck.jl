@@ -2,18 +2,17 @@ module implement_unions_as_consts
 
 module BadStyle
 
-    struct MyStruct
-        member_x::Union{Nothing, Int64}
-        member_y::Union{Nothing, Int64}
-    end
+    MyUnion = Union{Nothing, Int64}  # Bad: a union that is not a const
+    Optional = Union{T, Nothing} where T  # Bad: a where clause does not make it a const
+    Pair = Union{T, S} where {T, S}  # Bad: nor do many where clauses
+    Annotated::Type = Union{Nothing, Int64}  # Bad: the annotation does not make it a const
+    global GlobalUnion = Union{Nothing, Int64}  # Bad: global is not const
+    Empty = Union{}  # Bad: the empty union
 
-    get_member_x(my_struct::MyStruct)::Union{Nothing, Int64} = my_struct.member_x
-    get_member_y(my_struct::MyStruct)::Union{Nothing, Int64} = my_struct.member_y
-    function set_member_x(my_struct::MyStruct, value::Union{Nothing, Int64})::MyStruct
-        return MyStruct(value, my_struct.member_y)
-    end
-    function set_member_y(my_struct::MyStruct, value::Union{Nothing, Int64})::MyStruct
-        return MyStruct(my_struct.member_x, value)
+    if Sys.WORD_SIZE == 32
+        WordUnion = Union{Int32, Nothing}  # Bad: in an if
+    else
+        WordUnion = Union{Int64, Nothing}  # Bad: in the else
     end
 
 end   # module BadStyle
@@ -36,19 +35,29 @@ module GoodStyle
     # Not a single name, but the union is still the value of a const, as it was before.
     const FirstName, SecondName = Union{Nothing, Int64}
 
+    # A name with parameters is a const, whatever the keyword says.
+    ParameterizedUnion{T} = Union{T, Nothing}
+
+    # A union that has no name is not a variable: it is fine in a type.
     struct MyStruct
-        member_x::MyUnion
+        member_x::Union{Nothing, Int64}
         member_y::MyUnion
     end
 
-    get_member_x(my_struct::MyStruct)::MyUnion = my_struct.member_x
-    get_member_y(my_struct::MyStruct)::MyUnion = my_struct.member_y
-    function set_member_x(my_struct::MyStruct, value::MyUnion)::MyStruct
+    get_member_x(my_struct::MyStruct)::Union{Nothing, Int64} = my_struct.member_x
+    function set_member_x(my_struct::MyStruct, value::Union{Nothing, Int64})::MyStruct
         return MyStruct(value, my_struct.member_y)
     end
-    function set_member_y(my_struct::MyStruct, value::MyUnion)::MyStruct
-        return MyStruct(my_struct.member_x, value)
+    is_missing_or_nothing(value) = value isa Union{Missing, Nothing}
+
+    # A variable of a function cannot be a const.
+    function local_union()
+        LocalUnion = Union{Nothing, Int64}
+        return LocalUnion
     end
+
+    # Another type is the business of `variables-containing-types-must-be-const`.
+    OtherType = Vector{Int64}
 
 end  # module GoodStyle
 
