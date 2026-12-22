@@ -23,10 +23,12 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     (_, module_name) = get_module_name(module_node)
 
     mod_contents_node = children(module_node)[2]
+    green_children = children(mod_contents_node.raw)
+    green_ranges = [normalized_green_child_range(mod_contents_node, i) for i in eachindex(green_children)]
     for content_node in children(mod_contents_node)
-        green_children = children(mod_contents_node.raw)
-        green_node = content_node.raw
-        green_idx = first(indexin([green_node], green_children))
+        # Match by position: green nodes with the same kind and length compare equal, and a
+        # statement in parentheses is inside a `parens` node that the syntax tree does not have.
+        green_idx = findfirst(r -> content_node.position in r, green_ranges)
 
         prev_i = prevind(green_children, green_idx)
         prev_sibling = checkbounds(Bool, green_children, prev_i) ? green_children[prev_i] : nothing
