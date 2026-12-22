@@ -1,8 +1,8 @@
 module LineHelpers
 
-using JuliaSyntax: SourceFile
+using JuliaSyntax: SourceFile, source_line_range
 
-export source_lines, byte_range_from_char, trimmed_line_range, is_blank_line
+export source_lines, byte_range_from_char, trimmed_line_range, is_blank_line, full_line_range
 
 """
 Return the lines of `source` as a lazy iterator of `(line_nr, text)` tuples, to loop over
@@ -47,6 +47,15 @@ source code, as the ranges of the green leaves are: `source.code[range]` is the 
 function byte_range_from_char(line::SubString, char_nr::Int)::UnitRange{Int}
     first_byte = nextind(line, 0, char_nr)
     return (line.offset + first_byte):(line.offset + thisind(line, ncodeunits(line)))
+end
+
+"""
+Return the byte range of the whole line that has the byte `byte_index`, its line terminator
+included.
+"""
+function full_line_range(source::SourceFile, byte_index::Int)::UnitRange{Int}
+    first_byte, last_byte = source_line_range(source, byte_index)
+    return first_byte:last_byte
 end
 
 """

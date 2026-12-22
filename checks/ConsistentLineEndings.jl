@@ -1,6 +1,7 @@
 module ConsistentLineEndings
 
 using JuliaSyntax: SourceFile, JuliaSyntax as JS
+using ...LineHelpers: full_line_range
 using ...Properties: is_root_node
 
 include("_common.jl")
@@ -44,8 +45,8 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     for incorrect_newline_type in incorrect_newline_matches
         for match in incorrect_newline_type[2]
             line = JS.source_line(node.source, match.offset)
-            source_pos = JS.source_line_range(node.source, match.offset)
-            report_violation(ctxt, this, (line, 0), source_pos[1]:source_pos[2], "Inconsistent line ending $(incorrect_newline_type[1].name), should match rest of the file ($(most_common_le[1].name))")
+            range = full_line_range(node.source, match.offset)
+            report_violation(ctxt, this, (line, 0), range, "Inconsistent line ending $(incorrect_newline_type[1].name), should match rest of the file ($(most_common_le[1].name))")
         end
     end
     return nothing

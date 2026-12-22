@@ -2,7 +2,7 @@ module NewlineAtFileEnd
 
 using JuliaSyntax
 using ...Properties: is_root_node
-using ...WhitespaceHelpers: get_line_range
+using ...LineHelpers: full_line_range
 
 include("_common.jl")
 
@@ -23,9 +23,10 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     text = node.source.code
     # An empty file has no line that lacks its newline.
     if !isempty(text) && !endswith(text, r"[\r\n]")
-        last_line_idx = length(node.source.line_starts) - 1
-        range = get_line_range(last_line_idx, node.source)
-        report_violation(ctxt, this, (last_line_idx, 0), range, "No newline found at end of file")
+        last_byte = ncodeunits(text)
+        line = JuliaSyntax.source_line(node.source, last_byte)
+        range = full_line_range(node.source, last_byte)
+        report_violation(ctxt, this, (line, 0), range, "No newline found at end of file")
     else
         _check_blank_lines(this, ctxt, text)
     end
