@@ -9,6 +9,7 @@ using ..Properties: is_boolean_operator, is_function_call, opens_scope, AnyTree
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
+export enclosing_module, tree_root
 
 "The children of an infix operator call: the left operand, the operator, the right operand."
 const INFIX_CALL_CHILDREN = 3
@@ -288,6 +289,22 @@ function is_in_global_scope(node::SyntaxNode)::Bool
         kind(ancestor) in KSet"block if elseif ? && || const doc module toplevel" ||
             (kind(ancestor) == K"macrocall" && !opens_scope(ancestor))
     end
+end
+
+"The root of the tree that `node` is in, which is that of the file."
+function tree_root(node::SyntaxNode)::SyntaxNode
+    enclosing = ancestors(node)
+    return isempty(enclosing) ? node : last(enclosing)
+end
+
+"""
+The innermost module around `node`, or the root of its tree if it is in none. A module is
+not around itself.
+"""
+function enclosing_module(node::SyntaxNode)::SyntaxNode
+    enclosing = ancestors(node)
+    index = findfirst(ancestor -> kind(ancestor) == K"module", enclosing)
+    return isnothing(index) ? tree_root(node) : enclosing[index]
 end
 
 end # module SyntaxNodeHelpers

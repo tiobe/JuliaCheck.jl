@@ -5,7 +5,7 @@ using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_funct
     is_parametric_alias,
     is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
     is_quoted_code
-using ..SyntaxNodeHelpers: ancestors
+using ..SyntaxNodeHelpers: ancestors, enclosing_module
 
 export assigned_identifiers
 export constant_assignments
@@ -176,7 +176,7 @@ function created_globals(statement::SyntaxNode)::Vector{SyntaxNode}
     if isempty(assignees) || !is_inside_function(statement)
         return SyntaxNode[]
     end
-    bound = module_level_names(_enclosing_module(statement))
+    bound = module_level_names(enclosing_module(statement))
     return filter(name -> !(string(name) in bound), assignees)
 end
 
@@ -203,7 +203,7 @@ function unneeded_globals(statement::SyntaxNode)::Vector{SyntaxNode}
     if isnothing(function_node) || isempty(declared)
         return SyntaxNode[]
     end
-    known = module_level_names(_enclosing_module(statement))
+    known = module_level_names(enclosing_module(statement))
     rebound = _rebound_names(function_node)
     return filter(name -> string(name) in known && !(string(name) in rebound), declared)
 end
@@ -330,13 +330,6 @@ _is_identifier(node::SyntaxNode)::Bool = kind(node) == K"Identifier"
 "Whether `node` is the `i in range` of a `for` loop or a generator."
 function _is_loop_variable(node::SyntaxNode)::Bool
     return haschildren(node) && !isnothing(node.parent) && kind(node.parent) == K"iteration"
-end
-
-"The module that `node` is in, or the root of the file if there is none."
-function _enclosing_module(node::SyntaxNode)::SyntaxNode
-    enclosing = ancestors(node)
-    index = findfirst(is_module, enclosing)
-    return isnothing(index) ? last(enclosing) : enclosing[index]
 end
 
 """
