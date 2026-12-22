@@ -3,7 +3,7 @@ module SymbolTable
 import DataStructures: Stack
 
 using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext, @KSet_str
-using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_func_arguments,
+using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_flattened_fn_arg_nodes,
     get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
     is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes
 using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees
@@ -259,19 +259,7 @@ function _process_function!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
         end
     end
     _enter_scope!(table)
-    for arg in get_func_arguments(node)
-        if kind(arg) == K"parameters"
-            if ! haschildren(arg)
-                return nothing
-            end
-            # The last argument in the list is itself a list, of named arguments.
-            for arg in children(arg)
-                _process_argument!(table, arg)
-            end
-        else
-            _process_argument!(table, arg)
-        end
-    end
+    foreach(argument -> _process_argument!(table, argument), get_flattened_fn_arg_nodes(node))
     return nothing
 end
 

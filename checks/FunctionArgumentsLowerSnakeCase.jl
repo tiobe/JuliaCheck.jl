@@ -1,6 +1,7 @@
 module FunctionArgumentsLowerSnakeCase
 
-using ...Properties: find_lhs_of_kind, is_lower_snake, get_func_name, get_func_arguments, haschildren
+using ...Properties: find_lhs_of_kind, is_lower_snake, get_func_name,
+    get_flattened_fn_arg_nodes
 
 include("_common.jl")
 
@@ -13,19 +14,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
         fname = get_func_name(node)
         fname_str = isnothing(fname) ? "<unnamed>" : string(fname)
-        for arg in get_func_arguments(node)
-            if kind(arg) == K"parameters"
-                if ! haschildren(arg)
-                    @debug "Odd case of childless [parameters] node $(source_location(node)):" node
-                    return nothing
-                end
-                # The last argument in the list is itself a list, of named arguments.
-                for arg in children(arg)
-                    _check_argument(this, ctxt, fname_str, arg)
-                end
-            else
-                _check_argument(this, ctxt, fname_str, arg)
-            end
+        for arg in get_flattened_fn_arg_nodes(node)
+            _check_argument(this, ctxt, fname_str, arg)
         end
     end)
     return nothing
