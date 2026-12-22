@@ -1,14 +1,14 @@
 >> Processing file 'UseEachindexToIterateIndices.jl'...
 
 UseEachindexToIterateIndices.jl(4, 13):
-for index in 1:5 # One violation on `index`
-#           └──┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+for index in 1:length(weights_vec) # One violation on `index`
+#           └────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
 Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
 
 UseEachindexToIterateIndices.jl(9, 13):
-for index in 1:5 # Violation on `index`
-#           └──┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+for index in 1:lastindex(weights_vec) # Violation on `index`
+#           └───────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
 Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
 
@@ -19,14 +19,14 @@ Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
 
 UseEachindexToIterateIndices.jl(19, 10):
-for i1 in 1:2 # Violation on `i1`
-#        └──┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+for i1 in 1:size(weights_vec, 1) # Violation on `i1`
+#        └─────────────────────┘ ── Use axes() instead of a constructed range for iteration over a dimension of 'weights_vec'.
 Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
 
-UseEachindexToIterateIndices.jl(20, 14):
-    for i2 in 1:2 # Violation on `i2`
-#            └──┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+UseEachindexToIterateIndices.jl(20, 15):
+    for i2 in range(1; stop=length(weights_vec)) # Violation on `i2`
+#             └────────────────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
 Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
 
@@ -41,3 +41,28 @@ UseEachindexToIterateIndices.jl(26, 13):
 #           └─────────────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'nested_collection[i]'.
 Use eachindex() instead of a constructed range for iteration over a collection.
 Rule: use-eachindex-to-iterate-indices. Severity: 5
+
+UseEachindexToIterateIndices.jl(47, 9):
+for i in 1:length(weights_vec) # Violation names `weights_vec`, not `out`
+#       └────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+Use eachindex() instead of a constructed range for iteration over a collection.
+Rule: use-eachindex-to-iterate-indices. Severity: 5
+
+UseEachindexToIterateIndices.jl(77, 19):
+for k in 1:3, i in 1:length(weights_vec) # Violation on `i`, the second variable
+#                 └────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+Use eachindex() instead of a constructed range for iteration over a collection.
+Rule: use-eachindex-to-iterate-indices. Severity: 5
+
+UseEachindexToIterateIndices.jl(81, 9):
+for i in 1:length(weights_vec), j in 1:length(other) # Two violations
+#       └────────────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'weights_vec'.
+Use eachindex() instead of a constructed range for iteration over a collection.
+Rule: use-eachindex-to-iterate-indices. Severity: 5
+
+UseEachindexToIterateIndices.jl(81, 37):
+for i in 1:length(weights_vec), j in 1:length(other) # Two violations
+#                                   └──────────────┘ ── Use eachindex() instead of a constructed range for iteration over collection 'other'.
+Use eachindex() instead of a constructed range for iteration over a collection.
+Rule: use-eachindex-to-iterate-indices. Severity: 5
+

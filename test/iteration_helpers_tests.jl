@@ -371,3 +371,50 @@ end
         @test variables("a") == Symbol[]
     end
 end
+
+@testitem "The end of a range that counts from 1" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, sourcetext
+    using JuliaCheck: IterationHelpers
+    using .IterationHelpers: one_based_range_end
+
+    "The text of the end of the range in `code`, or `nothing`."
+    function end_of(code::String)::Union{String, Nothing}
+        node = one_based_range_end(parsestmt(SyntaxNode, code))
+        return isnothing(node) ? nothing : String(sourcetext(node))
+    end
+
+    for code in (
+        "1:length(a)", "range(1, length(a))", "range(1; stop=length(a))",
+        "range(1, stop=length(a))", "range(start=1, stop=length(a))",
+        "range(1; length=length(a))",
+    )
+        @test end_of(code) == "length(a)"
+    end
+    @test end_of("1:n") == "n"
+
+    for code in (
+        "2:length(a)", "0:length(a)", "firstindex(a):length(a)", "1:2:length(a)",
+        "(1:2):length(a)", "range(2, length(a))", "range(1, length(a); step=2)",
+        "range(1, length(a), 3)", "range(1; stop=length(a), length=3)",
+        "range(1; step=2, length=length(a))", "range(; stop=length(a))", "length(a)",
+        "a - b",
+    )
+        @test isnothing(end_of(code))
+    end
+end
+
+@testitem "The iteration specifications of a for loop" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, sourcetext
+    using JuliaCheck: IterationHelpers
+    using .IterationHelpers: iteration_specifications
+
+    function specifications(code::String)::Vector{Tuple{String, String}}
+        specs = iteration_specifications(parsestmt(SyntaxNode, code))
+        return [(String(strip(sourcetext(v))), String(strip(sourcetext(e)))) for (v, e) in specs]
+    end
+
+    @test specifications("for i in 1:3 end") == [("i", "1:3")]
+    @test specifications("for i in 1:3, (j, k) = pairs end") ==
+        [("i", "1:3"), ("(j, k)", "pairs")]
+    @test isempty(specifications("while true end"))
+end
