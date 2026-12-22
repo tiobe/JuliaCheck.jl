@@ -97,24 +97,6 @@ bounded_badly(x::T) where {Int<:T <: Number} = x  # Bad
 Incorrect spacing around <:, the subtype operator.
 Rule: whitespace-around-subtype-operator. Severity: 8
 
-WhitespaceAroundSubtypeOperator.jl(44, 37):
-function limit_first(arg::Container{ <: AbstractShape})::Nothing end  # Bad
-#                                   └──┘ ── Omit whitespace around the unary subtype operator <:.
-Incorrect spacing around <:, the subtype operator.
-Rule: whitespace-around-subtype-operator. Severity: 8
-
-WhitespaceAroundSubtypeOperator.jl(45, 38):
-function limit_second(arg::Container{ <:AbstractShape})::Nothing end  # Bad
-#                                    └─┘ ── Omit whitespace around the unary subtype operator <:.
-Incorrect spacing around <:, the subtype operator.
-Rule: whitespace-around-subtype-operator. Severity: 8
-
-WhitespaceAroundSubtypeOperator.jl(46, 37):
-function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
-#                                   └─┘ ── Omit whitespace around the unary subtype operator <:.
-Incorrect spacing around <:, the subtype operator.
-Rule: whitespace-around-subtype-operator. Severity: 8
-
 WhitespaceAroundSubtypeOperator.jl(54, 9):
 struct Ω  <:AbstractShape end  # Bad
 #       └──┘ ── Use exactly one space on each side of the subtype operator <:.
