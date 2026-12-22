@@ -6,8 +6,8 @@ using ..WhitespaceHelpers: combine_ranges, normalized_green_child_range
 export Comment, CommentBlock, get_comments, get_comment_blocks, get_range, get_text, contains_comments
 
 struct Comment
-    range::UnitRange
-    text::AbstractString
+    range::UnitRange{Int}
+    text::SubString{String}
 end
 
 "Block of consecutive line comments, with only whitespace in between"
