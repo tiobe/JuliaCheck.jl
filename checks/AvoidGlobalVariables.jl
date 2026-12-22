@@ -3,7 +3,7 @@ module AvoidGlobalVariables
 using ...GlobalVariableHelpers: created_globals, declared_globals, unneeded_globals
 using ...Properties: is_global_decl, is_constant, find_lhs_of_kind, NullableNode
 using ...SymbolTable
-using ...SyntaxNodeHelpers
+using ...SyntaxNodeHelpers: ancestors, get_all_assignees
 
 include("_common.jl")
 
@@ -50,7 +50,9 @@ the rules. In `global A, B = 1, 2`, with a global `A` at the module level and no
 function _first_identifier_to_report(node::SyntaxNode)::NullableNode
     taken = vcat(created_globals(node), unneeded_globals(node))
     if isempty(taken)
-        return find_lhs_of_kind(K"Identifier", node)
+        # In `a.x, b = 1, 2` it is `b` that is declared, and not the first name.
+        return kind(node) == K"=" ? get(get_all_assignees(node), 1, nothing) :
+            find_lhs_of_kind(K"Identifier", node)
     end
 
     left = filter(name -> !any(other -> other === name, taken), declared_globals(node))

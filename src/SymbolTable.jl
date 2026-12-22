@@ -2,7 +2,7 @@ module SymbolTable
 
 import DataStructures: Stack
 
-using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext
+using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext, @KSet_str
 using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_func_arguments,
     get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
     is_global_decl, is_module, opens_scope, is_mod_toplevel
@@ -280,6 +280,7 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     assignments = find_descendants(is_assignment, node)
     for assignment in assignments
         _process_assignment!(_global_scope(table), assignment)
+        _declare_changed_globals!(table, first(children(assignment)))
     end
 
     # Handle statements like `global x += 1`: the variable that is changed is global.
@@ -296,6 +297,22 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     if length(assignments) == 0
         for c in setdiff(something(node.children, SyntaxNode[]), changes)
             _declare_global!(table, c)
+        end
+    end
+    return nothing
+end
+
+"""
+Declare `x` as global for a target like `x.a` or `x[1]` of a `global` statement: it is not
+assigned to, but the statement says that it is the global variable that is changed.
+"""
+function _declare_changed_globals!(table::SymbolTableStruct, target::SyntaxNode)::Nothing
+    if kind(target) == K"tuple"
+        foreach(part -> _declare_changed_globals!(table, part), children(target))
+    elseif kind(target) in KSet". ref"
+        variable = find_lhs_of_kind(K"Identifier", target)
+        if !isnothing(variable)
+            _declare_global!(table, variable)
         end
     end
     return nothing
