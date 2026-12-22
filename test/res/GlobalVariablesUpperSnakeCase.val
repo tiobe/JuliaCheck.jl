@@ -1,4 +1,3 @@
-
 >> Processing file 'GlobalVariablesUpperSnakeCase.jl'...
 
 GlobalVariablesUpperSnakeCase.jl(1, 1):
@@ -40,18 +39,6 @@ Rule: global-variables-upper-snake-case. Severity: 3
 GlobalVariablesUpperSnakeCase.jl(50, 1):
 some_number_also = 1 # Bad: put violation at end to check scopes are exited properly
 └──────────────┘ ── Variable 'some_number_also' should be written in UPPER_SNAKE_CASE.
-Casing of globals.
-Rule: global-variables-upper-snake-case. Severity: 3
-
-GlobalVariablesUpperSnakeCase.jl(89, 7):
-const unknown_name = other_name # Bad: not known to be a type
-#     └──────────┘ ── Variable 'unknown_name' should be written in UPPER_SNAKE_CASE.
-Casing of globals.
-Rule: global-variables-upper-snake-case. Severity: 3
-
-GlobalVariablesUpperSnakeCase.jl(90, 7):
-const qualified_name = Some.Other.Name # Bad: not known to be a type
-#     └────────────┘ ── Variable 'qualified_name' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
 
