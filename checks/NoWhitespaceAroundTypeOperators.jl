@@ -1,9 +1,12 @@
 module NoWhitespaceAroundTypeOperators
 
 using JuliaSyntax: first_byte, last_byte, is_prefix_op_call
-using ...WhitespaceHelpers: follows_comma, range_without_leading_whitespace
+using ...WhitespaceHelpers: operator_token_range
 
 include("_common.jl")
+
+"The characters that can be in front of a unary operator without whitespace in between."
+const OPENING_BRACKETS = ('{', '(', '[')
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "no-whitespace-around-type-operators"
@@ -24,21 +27,28 @@ function _is_type_assertion_or_constraint(node)::Bool
 end
 
 """
-Where a unary operator starts. After a comma, as in `Dict{<:K, <:V}`, JuliaSyntax includes
-the whitespace before the operator in the node: that is the spacing of the comma, which is
-the subject of another rule, and not whitespace around the operator.
+Where to look for whitespace from, for a unary operator: at the start of the node, which can
+have whitespace in front of the operator, when that is inside an opening bracket, as in
+`{ <:T}`, and at the operator otherwise. The whitespace is then not about the operator: it
+follows a comma or `return`, or it is the indentation of a line.
 """
-function _unary_operator_start(node::SyntaxNode)::Int
-    if follows_comma(node.source.code, node.position)
-        return first(range_without_leading_whitespace(node))
+function _unary_operator_start(node::SyntaxNode, operator::Int)::Int
+    code = node.source.code
+    previous = findprev(!isspace, code, prevind(code, operator))
+    if isnothing(previous) || code[previous] ∉ OPENING_BRACKETS
+        return operator
     end
-    return node.position
+    return '\n' in code[previous:prevind(code, operator)] ? operator : node.position
 end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     code = node.source.code
     if is_prefix_op_call(node)
-        start = _unary_operator_start(node)
+        operator = operator_token_range(node)
+        if isnothing(operator)
+            return
+        end
+        start = _unary_operator_start(node, first(operator))
         last = first_byte(node.children[1])
     else
         if length(node.children) != 2

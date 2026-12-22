@@ -3,8 +3,8 @@ module UseEachindexToIterateIndices
 include("_common.jl")
 
 using JuliaSyntax: sourcetext
-using ...IterationHelpers: one_based_range_end
-using ...Properties: NullableString, get_iteration_parts
+using ...IterationHelpers: iteration_specifications, one_based_range_end
+using ...Properties: NullableString
 using ...SyntaxNodeHelpers: find_descendants
 
 struct Check <: Analysis.Check end
@@ -21,30 +21,25 @@ end
 function _check(this::Check, ctxt::AnalysisContext, for_node::SyntaxNode)::Nothing
     @assert kind(for_node) == K"for" "Expected a [for] node, got $(kind(for_node))."
 
-    loop_var, loop_expr = get_iteration_parts(for_node)
-    if isnothing(loop_var)
-        return nothing
-    end
-    message = _message(loop_expr)
-    if isnothing(message) # Not a range over all indices of a collection
-        return nothing
-    end
-
-    for ref in find_descendants(n -> kind(n) == K"ref", for_node)
-        if length(ref.children) == 2 && kind(ref.children[2]) == K"Identifier"
-            index_var = ref.children[2] # Take the `index` in collection[index]
-
-            # Do simple name resolution to check whether the loop variable is used as index variable
-            if string(loop_var) == string(index_var)
-                report_violation(ctxt, this, loop_expr, message)
-
-                # Return so that we report at most one violation per 'for' node
-                return
-            end
+    # There is more than one variable in `for i in 1:length(a), j in 1:length(b)`.
+    for (loop_var, loop_expr) in iteration_specifications(for_node)
+        message = _message(loop_expr)
+        # The message is `nothing` for what is not a range over all indices of a collection.
+        if !isnothing(message) && _is_used_as_index(loop_var, for_node)
+            report_violation(ctxt, this, loop_expr, message)
         end
-
     end
     return nothing
+end
+
+"Whether a variable named as `loop_var` is the one index of an indexing expression in `for_node`."
+function _is_used_as_index(loop_var::SyntaxNode, for_node::SyntaxNode)::Bool
+    # Do simple name resolution: `index` in `collection[index]` has the name of the variable.
+    return any(find_descendants(n -> kind(n) == K"ref", for_node)) do ref
+        parts = children(ref)
+        return length(parts) == 2 && kind(parts[2]) == K"Identifier" &&
+            string(parts[2]) == string(loop_var)
+    end
 end
 
 """

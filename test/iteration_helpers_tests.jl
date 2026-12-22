@@ -402,3 +402,19 @@ end
         @test isnothing(end_of(code))
     end
 end
+
+@testitem "The iteration specifications of a for loop" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, sourcetext
+    using JuliaCheck: IterationHelpers
+    using .IterationHelpers: iteration_specifications
+
+    function specifications(code::String)::Vector{Tuple{String, String}}
+        specs = iteration_specifications(parsestmt(SyntaxNode, code))
+        return [(String(strip(sourcetext(v))), String(strip(sourcetext(e)))) for (v, e) in specs]
+    end
+
+    @test specifications("for i in 1:3 end") == [("i", "1:3")]
+    @test specifications("for i in 1:3, (j, k) = pairs end") ==
+        [("i", "1:3"), ("(j, k)", "pairs")]
+    @test isempty(specifications("while true end"))
+end
