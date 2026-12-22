@@ -1,6 +1,6 @@
 module JuliaCheck
 
-using JuliaSyntax: first_byte, last_byte, SourceFile
+using JuliaSyntax: first_byte, last_byte, ParseError, SourceFile
 using ArgParse: ArgParseSettings, project_version, @add_arg_table!, parse_args
 using InteractiveUtils
 
@@ -107,7 +107,12 @@ end
 "The settings of a rule that is enabled without any setting."
 const NO_SETTINGS = Dict{Symbol, String}()
 
-function @main(args::Vector{String})::Nothing
+"""
+Check the files that `args` name. A file that cannot be parsed is reported and left out, the
+other files are still checked, and the result is then 1, which is the exit status of
+`julia -m JuliaCheck`. Otherwise the result is `nothing`.
+"""
+function @main(args::Vector{String})::Union{Int, Nothing}
     if isempty(args)
         _parse_commandline(["-h"])
         return nothing
@@ -146,6 +151,7 @@ function @main(args::Vector{String})::Nothing
     # first file is read, and not after the first file has been processed.
     foreach(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
     violations::Vector{Violation} = []
+    has_unparsed_file = false
     for in_file::String in _get_files_to_analyze(arguments["infiles"])
         if !(isfile(in_file))
             @error ">> Error: cannot read '$in_file' as a file."
@@ -160,15 +166,22 @@ function @main(args::Vector{String})::Nothing
             fresh_checks::Vector{Check} =
                 map(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
 
-            new_violations = Analysis.run_analysis(sourcefile, fresh_checks;
-                print_ast=arguments["ast"],
-                print_llt=arguments["llt"])
-            append!(violations, new_violations)
+            try
+                new_violations = Analysis.run_analysis(sourcefile, fresh_checks;
+                    print_ast=arguments["ast"],
+                    print_llt=arguments["llt"])
+                append!(violations, new_violations)
+            catch exception
+                exception isa ParseError || rethrow()
+                has_unparsed_file = true
+                @error ">> Error: cannot parse '$in_file', it is not checked.\n" *
+                    sprint(showerror, exception)
+            end
         end
     end
     print_violations(violation_printer, output_file_arg, violations)
     println()
-    return nothing
+    return has_unparsed_file ? 1 : nothing
 end
 
 function _has_julia_ext(file_arg::String)::Bool
@@ -196,7 +209,7 @@ function _get_files_to_analyze(file_arg::Vector{String})::Vector{String}
 end
 
 if endswith(PROGRAM_FILE, "run_debugger.jl") || abspath(PROGRAM_FILE) == @__FILE__
-    main(ARGS)
+    exit(something(main(ARGS), 0))
 end
 
 end # module JuliaCheck
