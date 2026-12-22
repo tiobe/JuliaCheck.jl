@@ -133,4 +133,47 @@
             """)
         @test [v.linepos for v in found] == [(5, 1)]
     end
+
+    function reports(body)
+        return length(violations("function f(x)\n$body\nend\n"))
+    end
+
+    @testset "a return inside the last statement" begin
+        for body in [
+                "@inbounds return x[1]",
+                "@inbounds begin\n return x[1]\n end",
+                "Base.@inbounds return x[1]",
+                "begin\n return x\n end",
+                "let y = x\n return y\n end",
+                "x > 0 ? (return 1) : (return 2)",
+                "try\n return x\n catch\n return 0\n end",
+                "try\n return x\n finally\n close(x)\n end",
+                "try\n g(x)\n finally\n return 0\n end",
+                "try\n g(x)\n catch\n return 0\n else\n return 1\n end",
+                "while true\n x > 0 && return x\n x += 1\n end",
+                "while true\n for y in x\n break\n end\n return x\n end",
+            ]
+            @test reports(body) == 0
+        end
+    end
+
+    @testset "a way through the last statement without a return" begin
+        for body in [
+                "@inbounds x[1]",
+                "@async begin\n return 1\n end",
+                "Threads.@spawn return x",
+                "let y = x\n y\n end",
+                "x > 0 ? (return 1) : 2",
+                "x && return 1",
+                "try\n return x\n catch\n g(x)\n end",
+                "try\n g(x)\n catch\n return 0\n end",
+                "try\n g(x)\n finally\n close(x)\n end",
+                "lock(x) do\n return 1\n end",
+                "while x > 0\n return x\n end",
+                "while true\n x > 0 && break\n return x\n end",
+                "while true\n g(() -> return 1)\n end",
+            ]
+            @test reports(body) == 1
+        end
+    end
 end
