@@ -152,11 +152,10 @@ Example input -> output:
 See https://docs.julialang.org/en/v1/manual/integers-and-floating-point-numbers/#Special-floating-point-values
 """
 function extract_special_value(expr::SyntaxNode)::Union{String, Nothing}
-    sign = ""
     if kind(expr) == K"call" && numchildren(expr) > 1
-        first, second = children(expr)[1:2]
-        if kind(first) == K"Identifier" && string(first) ∈ ("-", "+")
-            expr = second
+        operator, operand = children(expr)[1:2]
+        if kind(operator) == K"Identifier" && string(operator) ∈ ("-", "+")
+            expr = operand
         end
     end
 
