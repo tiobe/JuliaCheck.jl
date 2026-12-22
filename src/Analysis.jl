@@ -286,10 +286,7 @@ function _invoke_checks(ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     visitor(n::SyntaxNode)::Nothing = begin
         for reg in ctxt.registrations
             if reg.predicate(n)
-                #println("Invoking action for node type: ", reg.nodeType)
                 reg.action(n)
-            else
-                #println("Not a match: $(reg.nodeType) vs $(kind(n))")
             end
         end
         return nothing
@@ -319,7 +316,6 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
         SyntaxNode, sourcefile.code; filename=sourcefile.filename, ignore_warnings=true)
     ctxt = AnalysisContext(syntaxNode, _get_green_leaves(syntaxNode))
     for check in checks
-        typeof(check)
         init(check, ctxt)
     end
 
