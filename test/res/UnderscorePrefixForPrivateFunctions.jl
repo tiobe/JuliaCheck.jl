@@ -74,4 +74,15 @@ function not_prefixed_after_an_anonymous_function()::Bool # Bad: still reported
     return true
 end
 
+# Good: a name declared `public` is part of the interface, though it is not exported.
+public declared_public, _declared_public_with_underscore
+
+function declared_public()::Bool
+    return true
+end
+
+function _declared_public_with_underscore()::Bool # Bad
+    return true
+end
+
 end
