@@ -16,7 +16,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         for arg in get_func_arguments(node)
             if kind(arg) == K"parameters"
                 if ! haschildren(arg)
-                    @debug "Odd case of childless [parameters] node $(JS.source_location(node)):" node
+                    @debug "Odd case of childless [parameters] node $(source_location(node)):" node
                     return nothing
                 end
                 # The last argument in the list is itself a list, of named arguments.
