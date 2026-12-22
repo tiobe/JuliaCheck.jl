@@ -1,6 +1,6 @@
 module AvoidManualIndexCounters
 
-using ...IterationHelpers: assigns_name, binding_names, incremented_name
+using ...IterationHelpers: INDEX_FUNCTIONS, assigns_name, binding_names, incremented_name
 using ...IterationHelpers: integer_assignment, is_enumerate_call, is_variable_read
 using ...IterationHelpers: name_mentions
 using JuliaSyntax: first_byte, last_byte, sourcetext
@@ -8,9 +8,6 @@ using ...Properties: get_iteration_parts, is_loop, is_range, unqualified_name
 using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
-
-"The functions that give the indices of a collection, so that a loop over them has them."
-const INDEX_FUNCTIONS = ("axes", "eachindex", "keys", "pairs")
 
 "The result for a counter that does not start at 0 or at 1, or does not start at all."
 const NO_START = -1
