@@ -988,26 +988,25 @@ If the given node is not a [for] loop, or it has an unexpected shape, then both
 returned parts are `nothing` (but it is still a pair).
 """
 function get_iteration_parts(for_loop::SyntaxNode)::Tuple{NullableNode, NullableNode}
-    if kind(for_loop) == K"for"
-        if !(haschildren(for_loop) &&
-                kind(first_child(for_loop)) == K"iteration"
-            )
-            @debug "for loop does not have an [iteration]" for_loop
-            return nothing, nothing
-        end
-        node = first_child(for_loop)
-        if !(haschildren(node) && kind(first_child(node)) == K"in")
-            @debug "for loop does not have an [iteration]/[in] sequence:" for_loop
-            return nothing, nothing
-        end
-        node = first_child(node)
-        if numchildren(node) != 2
-            @debug "for loop [iteration/in] does not have exactly two children:" for_loop
-            return nothing, nothing
-        end
-        var, expr = children(node)
-        return var, expr
+    if kind(for_loop) != K"for"
+        return nothing, nothing
     end
+    if !(haschildren(for_loop) && kind(first_child(for_loop)) == K"iteration")
+        @debug "for loop does not have an [iteration]" for_loop
+        return nothing, nothing
+    end
+    node = first_child(for_loop)
+    if !(haschildren(node) && kind(first_child(node)) == K"in")
+        @debug "for loop does not have an [iteration]/[in] sequence:" for_loop
+        return nothing, nothing
+    end
+    node = first_child(node)
+    if numchildren(node) != 2
+        @debug "for loop [iteration/in] does not have exactly two children:" for_loop
+        return nothing, nothing
+    end
+    var, expr = children(node)
+    return var, expr
 end
 
 end # module Properties
