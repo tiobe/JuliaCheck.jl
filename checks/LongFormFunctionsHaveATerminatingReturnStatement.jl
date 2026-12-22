@@ -2,7 +2,7 @@ module LongFormFunctionsHaveATerminatingReturnStatement
 
 include("_common.jl")
 
-using ...Properties: inside, is_struct, get_func_name, get_func_body, get_macro_name, haschildren
+using ...Properties: inside, is_struct, get_func_name, get_func_body, get_macro_name, haschildren, is_base_name
 using ...WhitespaceHelpers: normalized_green_child_range
 
 "Macros that run their argument as a task, where a `return` does not leave the function."
@@ -77,11 +77,7 @@ end
 
 "Whether `node` calls `throw`, `error` or `rethrow`, qualified with `Base` or `Core` or not."
 function _is_throwing_call(node::SyntaxNode)::Bool
-    callee = first(children(node))
-    if kind(callee) == K"." && string(first(children(callee))) in ("Base", "Core")
-        callee = last(children(callee))
-    end
-    return kind(callee) == K"Identifier" && string(callee) in THROWING_FUNCTIONS
+    return is_base_name(first(children(node)), THROWING_FUNCTIONS)
 end
 
 """

@@ -2,7 +2,7 @@ module TypeAliasHelpers
 
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: haschildren, is_assignment, is_constant, is_union_decl
+using ..Properties: haschildren, is_assignment, is_base_name, is_constant, is_union_decl
 using ..SyntaxNodeHelpers: ancestors, extract_special_value, is_in_global_scope
 
 export alias_name
@@ -352,18 +352,9 @@ function is_known_type(value::SyntaxNode, known::Set{String})::Bool
     elseif kind(value) == K"Identifier"
         return string(value) in BASE_TYPE_NAMES || string(value) in known
     elseif kind(value) == K"." && numchildren(value) == 2
-        return _is_base_type(value)
+        return is_base_name(value, BASE_TYPE_NAMES)
     end
     return false
-end
-
-"Whether `value` is a type of `BASE_TYPE_NAMES` qualified with its module, as `Base.Int`."
-function _is_base_type(value::SyntaxNode)::Bool
-    module_name, name = children(value)
-    if kind(module_name) != K"Identifier" || kind(name) != K"Identifier"
-        return false
-    end
-    return string(module_name) in ("Base", "Core") && string(name) in BASE_TYPE_NAMES
 end
 
 "The root of the tree that `node` is in."

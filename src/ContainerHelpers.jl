@@ -1,7 +1,7 @@
 module ContainerHelpers
 
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: is_broadcasting
+using ..Properties: is_broadcasting, unqualified_name
 using ..TypeAliasHelpers: BASE_TYPE_NAMES
 
 export container_with_contents
@@ -88,11 +88,7 @@ function _constructor_name(callee::SyntaxNode)::NullableString
     if kind(callee) == K"curly"
         callee = first(children(callee))
     end
-
-    if kind(callee) == K"." && numchildren(callee) == 2
-        callee = last(children(callee))
-    end
-    return kind(callee) == K"Identifier" ? string(callee) : nothing
+    return unqualified_name(callee)
 end
 
 """
