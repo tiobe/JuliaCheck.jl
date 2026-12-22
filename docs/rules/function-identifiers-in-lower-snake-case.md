@@ -11,7 +11,7 @@ One naming style for functions makes code easier to read, and it matches the sty
 ## What is reported
 
 - A function whose name has an uppercase letter. Functions in the short form, like `GetName() = 1`, are included.
-- A method for a function of another module, like `Base.String(x::MyType)` or `A.B.C(x)`, is not reported, because its name is not yours to choose.
+- A method for a function of another module, like `Base.String(x::MyType)` or `A.B.C(x)`, or one whose name the file imports, as with `import Base: IteratorSize`, is not reported, because its name is not yours to choose.
 - A constructor inside a struct is not reported, because it has the name of the type.
 - An outer constructor is not reported for the same reason: a method whose name is that of a `struct`, an `abstract type`, a `primitive type` or a type alias of the file, or of a type of Julia like `String`, and a method with parameters, like `UnitRange{T}(r)`. A constructor of a type that is declared in another file is still reported when the type is not one of Julia's that the rule knows.
 - A method of an operator, like `Base.:+(a::Bacon, b::Bacon)` or `(&)(a::Bacon, b::Bacon)`, is not reported, because an operator has no case.

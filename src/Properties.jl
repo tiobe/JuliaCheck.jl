@@ -27,7 +27,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
     is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_parametric_alias, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
-    is_operator, is_parenthesized, is_quoted_code, is_range, is_root_node,
+    is_operator, is_parenthesized, is_qualified_name, is_quoted_code, is_range, is_root_node,
     is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
@@ -615,6 +615,18 @@ function get_func_name(node::SyntaxNode)::NullableNode
         fname = children(fname)[1]
     end
     return fname
+end
+
+"""
+Whether `name`, the node of the name of a function, is qualified with a module: `show` of
+`Base.show`, and `==` of `Base.:(==)`, which is quoted.
+"""
+function is_qualified_name(name::SyntaxNode)::Bool
+    parent = name.parent
+    while !isnothing(parent) && kind(parent) in KSet"quote parens"
+        parent = parent.parent
+    end
+    return !isnothing(parent) && kind(parent) == K"."
 end
 
 # Whether what is called in the signature is a `::`, as in `function (f::Foo)(x)`: the object
