@@ -1,7 +1,8 @@
 module UseIsinfToCheckForInfinite
 
 using ...Properties: is_eq_neq_comparison
-using ...SyntaxNodeHelpers
+using ...SpecialValueHelpers: report_special_comparisons
+using ...SyntaxNodeHelpers: INF_VALUES
 
 include("_common.jl")
 
@@ -11,13 +12,7 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use isinf to check for infinite values"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, is_eq_neq_comparison, node -> begin
-        apply_to_operands(node, node -> begin
-            if extract_special_value(node) ∈ SyntaxNodeHelpers.INF_VALUES
-                report_violation(ctxt, this, node, synopsis(this))
-            end
-        end)
-    end)
+    report_special_comparisons(this, ctxt, is_eq_neq_comparison, INF_VALUES)
     return nothing
 end
 
