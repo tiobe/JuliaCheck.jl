@@ -53,3 +53,22 @@ IndentationOfModules.jl(36, 1):
 └──┘ ── Contents of module 'GoodNestedModule' should have an indentation of width 8, but found 4.
 Do not indent top level module body, do indent submodules.
 Rule: indentation-of-modules. Severity: 7
+
+IndentationOfModules.jl(54, 1):
+    y
+└──┘ ── Contents of module 'SameStatements' should have an indentation of width 0, but found 4.
+Do not indent top level module body, do indent submodules.
+Rule: indentation-of-modules. Severity: 7
+
+IndentationOfModules.jl(56, 1):
+    y
+└──┘ ── Contents of module 'SameStatements' should have an indentation of width 0, but found 4.
+Do not indent top level module body, do indent submodules.
+Rule: indentation-of-modules. Severity: 7
+
+IndentationOfModules.jl(58, 1):
+    (y, z)
+└──┘ ── Contents of module 'SameStatements' should have an indentation of width 0, but found 4.
+Do not indent top level module body, do indent submodules.
+Rule: indentation-of-modules. Severity: 7
+

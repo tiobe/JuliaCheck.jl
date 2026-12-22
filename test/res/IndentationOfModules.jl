@@ -48,3 +48,12 @@ end
 end # module GoodStyle
 
 end # module GoodTopLevelModule
+
+module SameStatements
+x
+    y
+z
+    y
+(x)
+    (y, z)
+end # module SameStatements
