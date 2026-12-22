@@ -1,0 +1,9 @@
+
+>> Processing file 'NewlineAtFileEnd.jl/NewlineAtFileEnd_blank_line.jl'...
+
+NewlineAtFileEnd.jl/NewlineAtFileEnd_blank_line.jl(2, 1):
+
+└ ── Blank lines found at end of file.
+Single newline at the end of file.
+Rule: newline-at-file-end. Severity: 7
+
