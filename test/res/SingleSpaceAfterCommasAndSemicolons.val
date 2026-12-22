@@ -79,7 +79,19 @@ fck(;) = π
 Commas and semicolons are followed, but not preceded, by a space.
 Rule: single-space-after-commas-and-semicolons. Severity: 7
 
-SingleSpaceAfterCommasAndSemicolons.jl(19, 20):
+SingleSpaceAfterCommasAndSemicolons.jl(21, 19):
+not_continued = [1 ;; 2] # Bad: space before `;;` in the middle of a line
+#                 ╙ ── Unexpected whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(22, 14):
+deeper = [1 2 ;;; # Bad: `;;;` does not continue a row
+#            ╙ ── Unexpected whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(24, 20):
 no_space = [1;; 2;;3] # Bad: no space after the last `;`
 #                  └ ── Expected single whitespace.
 Commas and semicolons are followed, but not preceded, by a space.

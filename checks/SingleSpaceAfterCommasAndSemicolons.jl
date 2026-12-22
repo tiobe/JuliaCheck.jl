@@ -5,6 +5,9 @@ include("_common.jl")
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
 
+"A `;;`, and not a longer run, with nothing but a comment after it on its line."
+const LINE_CONTINUATION = r"^;;[ \t]*(\r?\n|#(?!=))"
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "single-space-after-commas-and-semicolons"
 Analysis.severity(::Check) = 7
@@ -28,7 +31,9 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             pos = m.offset
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
             if kind(leaf.node) ∉ KSet"Char Comment String" # Skip strings and comments
-                report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
+                if !_continues_line(code, pos)
+                    report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
+                end
                 if !_needs_no_space_after(code, pos)
                     report_if_space(pos, _find_whitespace_func(true), 1, "Expected single whitespace")
                 end
@@ -50,6 +55,15 @@ function _needs_no_space_after(code::AbstractString, pos::Integer)::Bool
     is_at(index::Integer, char::Char) = 1 <= index <= ncodeunits(code) &&
         codeunit(code, index) == UInt8(char)
     return is_at(pos + 1, ';') || (is_at(pos - 1, ';') && is_at(pos + 1, ']'))
+end
+
+"""
+Whether the `;` at byte `pos` of `code` starts a `;;` that ends its line, maybe before a
+comment. That is how a row of an array is continued on the next line, as in `[1 2 ;;`, and the
+Julia manual writes it with a space in front.
+"""
+function _continues_line(code::AbstractString, pos::Integer)::Bool
+    return startswith(SubString(code, pos), LINE_CONTINUATION)
 end
 
 function _find_whitespace_func(forward::Bool)::Function
