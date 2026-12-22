@@ -4,6 +4,7 @@ using JuliaSyntax: view
 using ...Properties: is_module, get_module_name, module_body
 using ...SyntaxNodeHelpers: ancestors
 using ...WhitespaceHelpers: normalized_green_child_range
+using ...IndentationHelpers: INDENT_WIDTH
 
 include("_common.jl")
 
@@ -19,7 +20,7 @@ end
 
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
     module_nest_level = count(is_module, ancestors(module_node; include_self=false))
-    exp_indent = 4 * module_nest_level
+    exp_indent = INDENT_WIDTH * module_nest_level
     (_, module_name) = get_module_name(module_node)
 
     mod_contents_node = module_body(module_node)
