@@ -551,7 +551,33 @@ function is_interpolated(node::SyntaxNode)::Bool
     return inside(node, n -> kind(n) == K"$")
 end
 
-function opens_scope(node::SyntaxNode)
+"""
+The macros that are known to leave a variable in the scope that they are called in: the ones
+that run their code as it is, maybe with a condition, a measurement or an annotation around it.
+"""
+const MACROS_WITHOUT_SCOPE = (
+    # Run code.
+    "@static", "@inbounds", "@boundscheck", "@fastmath", "@simd", "@views", "@atomic", "@show",
+    # Measure code.
+    "@time", "@timev", "@timed", "@elapsed", "@allocated", "@allocations",
+    # Annotate definitions.
+    "@doc", "@kwdef", "@inline", "@noinline", "@propagate_inbounds", "@generated", "@pure",
+    "@constprop", "@assume_effects", "@nospecializeinfer",
+    DOT_MACRO_NAMES...,
+)
+
+"""
+Whether `node` is a construct with a scope of its own: a variable that is assigned in it
+is not a variable of what is around it.
+
+A macro call opens a scope, as many macros, like `@testset`, wrap their code in one, and it
+cannot be seen from the call whether a macro does. Only the macros in `MACROS_WITHOUT_SCOPE`
+are known not to, qualified or not.
+"""
+function opens_scope(node::AnyTree)::Bool
+    if kind(node) == K"macrocall"
+        return get_macro_name(node) ∉ MACROS_WITHOUT_SCOPE
+    end
     return is_function(node) ||
             kind(node) ∈ KSet"for while try do let macro generator struct ->"
 end
