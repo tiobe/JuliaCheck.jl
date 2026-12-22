@@ -1,7 +1,8 @@
 module GlobalNonConstVariablesShouldHaveTypeAnnotations
 
-using ...Properties: first_child, is_constant, is_global_decl, haschildren, is_mod_toplevel
+using ...Properties: is_constant, is_global_decl, haschildren, is_mod_toplevel
 
+using JuliaSyntax: sourcetext
 include("_common.jl")
 
 struct Check <: Analysis.Check end
@@ -24,14 +25,41 @@ function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothi
         @debug "Global declaration has no children, skipping check." glob_var
         return nothing
     end
-    if kind(glob_var) == K"global" glob_var = first_child(glob_var) end
-    if kind(glob_var) == K"="      glob_var = first_child(glob_var) end
-    if kind(glob_var) != K"::"
-        report_violation(ctxt, this, glob_var,
-            "Global non-const variable '$glob_var' does not have a type annotation."
-            )
+    declarations = kind(glob_var) == K"global" ? children(glob_var) : [glob_var]
+    for target in mapreduce(_targets, vcat, declarations; init=SyntaxNode[])
+        for name in _names_without_type(target)
+            report_violation(ctxt, this, name,
+                "Global non-const variable '$(sourcetext(name))' does not have a type annotation."
+                )
+        end
     end
     return nothing
+end
+
+"""
+What `declaration` declares: the left-hand side of an assignment, and of each assignment that
+is chained to it, as in `a = b = 1`. A name without a value, like in `global a`, is itself
+the target.
+"""
+function _targets(declaration::SyntaxNode)::Vector{SyntaxNode}
+    if kind(declaration) ∉ KSet"= op="
+        return [declaration]
+    end
+    target, value = first(children(declaration)), last(children(declaration))
+    return kind(value) == K"=" ? [target; _targets(value)] : [target]
+end
+
+"""
+The names in `target`, the left-hand side of a declaration, that have no type annotation. In
+`a, b::Int = 1, 2` it is `a`. A field and an element, like `x.a` and `x[1]`, declare no global.
+"""
+function _names_without_type(target::SyntaxNode)::Vector{SyntaxNode}
+    if kind(target) in KSet":: . ref"
+        return SyntaxNode[]
+    elseif kind(target) in KSet"tuple parameters ..."
+        return mapreduce(_names_without_type, vcat, children(target); init=SyntaxNode[])
+    end
+    return [target]
 end
 
 end # module GlobalNonConstVariablesShouldHaveTypeAnnotations
