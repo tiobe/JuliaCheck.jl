@@ -33,7 +33,7 @@ function select_violation_printer(output_arg::String)::ViolationPrinter
             return printer
         end
     end
-    throw("Unknown violation printer type: $output_arg")
+    throw(ArgumentError("Unknown violation printer type: $output_arg"))
     return nothing
 end
 
@@ -41,13 +41,13 @@ function parse_output_file_arg(violation_printer::ViolationPrinter, output_file_
     if isnothing(output_file_arg)
         if requiresfile(violation_printer)
             shorthand_msg = shorthand(violation_printer)
-            throw("Error: $(shorthand_msg) output requires an output file.")
+            throw(ArgumentError("$(shorthand_msg) output requires an output file."))
         end
         return ""
     end
     io = open(output_file_arg, "w")
     if ! iswritable(io)
-        throw("Error: Cannot write to $(output_file_arg).")
+        error("Cannot write to $(output_file_arg).")
     end
     close(io)
     return output_file_arg

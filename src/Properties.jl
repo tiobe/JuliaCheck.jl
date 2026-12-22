@@ -771,7 +771,7 @@ function get_assignee(node::SyntaxNode)::NodeAndString
     # Yes, also in redefinition of operators like `&`, `$` or `:`
     if isnothing(assignee)
         @debug "No identifier found in assignment $(JS.source_location(node))" node
-        throw("No identifier found in assignment!")
+        error("No identifier found in assignment!")
     end
     return (assignee, string(assignee))
 end

@@ -307,7 +307,7 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
     if length(checks) >= 1
         @debug "Enabled rules:\n" * join(map(id, checks), "\n")
     else
-        throw("No rules to check")
+        throw(ArgumentError("No rules to check"))
     end
 
     # A warning of the parser, such as parentheses that are not needed, is about code that can
