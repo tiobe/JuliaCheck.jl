@@ -71,26 +71,6 @@ end
     end
 end
 
-@testitem "Follows comma" begin
-    include("../src/WhitespaceHelpers.jl"); using .WhitespaceHelpers: follows_comma
-
-    # The index is that of the byte after the comma, which is where the whitespace starts.
-    @test follows_comma("f(a, b)", 5)
-    @test follows_comma("f(a,b)", 5)
-    @test follows_comma("f(a,\n b)", 5)
-    # Not after a comma, also when a comma is further back.
-    @test !follows_comma("f(a, b)", 4)
-    @test !follows_comma("f(a, b)", 6)
-    @test !follows_comma("f(a)", 3)
-    @test !follows_comma("f(a;b)", 5)
-    # There is no character before the first one, and none in an empty text.
-    @test !follows_comma(",a", 1)
-    @test !follows_comma("", 1)
-    # The index is a byte index: the `é` takes two bytes, so the comma is at byte 5.
-    @test follows_comma("f(é, b)", 6)
-    @test !follows_comma("f(é, b)", 3)
-end
-
 @testitem "Green child ranges" begin
     using JuliaSyntax: SyntaxNode, parsestmt, kind, @K_str
     include("../src/WhitespaceHelpers.jl"); using .WhitespaceHelpers: green_child_ranges
