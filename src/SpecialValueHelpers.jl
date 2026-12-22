@@ -4,7 +4,7 @@ module SpecialValueHelpers
 using JuliaSyntax: SyntaxNode, children, numchildren
 using ..Analysis: Analysis, AnalysisContext, register_syntaxnode_action, report_violation
 using ..Properties: is_assignment
-using ..SyntaxNodeHelpers: apply_to_operands, extract_special_value
+using ..SyntaxNodeHelpers: extract_special_value, infix_operands
 
 export report_special_assignments, report_special_comparisons
 
@@ -38,11 +38,11 @@ function report_special_comparisons(
         check::Analysis.Check, ctxt::AnalysisContext, is_comparison::Function, values::Set{String}
     )::Nothing
     register_syntaxnode_action(ctxt, is_comparison, node -> begin
-        apply_to_operands(node, operand -> begin
+        for operand in infix_operands(node)
             if extract_special_value(operand) ∈ values
                 report_violation(ctxt, check, operand, Analysis.synopsis(check))
             end
-        end)
+        end
     end)
     return nothing
 end
