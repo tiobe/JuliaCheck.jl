@@ -21,6 +21,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_boolean_operator,
     is_broadcasting, is_broadcasting_assignment, is_constant, is_dot, is_dot_macro_call,
     is_dotted_by_macro, is_eq_neq_comparison, is_eval_call, is_export,
+    is_public,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
     is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
@@ -469,6 +470,7 @@ function is_include(node::AnyTree)::Bool
 end
 is_import(node::AnyTree)::Bool = kind(node) in KSet"import using" || is_include(node)
 is_export(node::AnyTree)::Bool = kind(node) == K"export"
+is_public(node::AnyTree)::Bool = kind(node) == K"public"
 
 
 """

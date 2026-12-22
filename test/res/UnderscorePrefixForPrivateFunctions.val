@@ -35,3 +35,10 @@ function not_prefixed_after_an_anonymous_function()::Bool # Bad: still reported
 #        └──────────────────────────────────────┘ ── Non-exported function not_prefixed_after_an_anonymous_function does not start with an underscore.
 Private functions are prefixed with one underscore _ character.
 Rule: underscore-prefix-for-private-functions. Severity: 8
+
+UnderscorePrefixForPrivateFunctions.jl(84, 10):
+function _declared_public_with_underscore()::Bool # Bad
+#        └──────────────────────────────┘ ── Public function _declared_public_with_underscore starts with an underscore.
+Private functions are prefixed with one underscore _ character.
+Rule: underscore-prefix-for-private-functions. Severity: 8
+

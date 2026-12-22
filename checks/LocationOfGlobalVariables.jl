@@ -3,7 +3,7 @@ module LocationOfGlobalVariables
 include("_common.jl")
 
 using ...GlobalVariableHelpers: constant_assignments
-using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel
+using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel, is_public
 using ...TypeAliasHelpers: is_type_alias, uses_known_type
 
 struct Check <: Analysis.Check end
@@ -48,8 +48,8 @@ function _check(
 end
 
 """
-Whether `glob_decl` comes after some code that is not an import, an export or another
-global declaration, in the module or file that it is in. It is the declaration that is
+Whether `glob_decl` comes after some code that is not an import, an `export`, a `public`
+statement or another global declaration, in the module or file that it is in. It is the declaration that is
 misplaced, so it is reported once, however much code there is before it.
 """
 function _comes_after_other_code(glob_decl::SyntaxNode)::Bool
@@ -64,8 +64,8 @@ function _comes_after_other_code(glob_decl::SyntaxNode)::Bool
 end
 
 """
-Whether `node` can come before a global declaration: an import, an export or a global
-declaration, with or without a docstring in front of it.
+Whether `node` can come before a global declaration: an import, an `export`, a `public`
+statement or a global declaration, with or without a docstring in front of it.
 """
 function _is_allowed_before_global(node::SyntaxNode)::Bool
     if _is_allowed_before_const(node)
@@ -104,10 +104,10 @@ function _is_alias_of_declared_type(glob_decl::SyntaxNode, known::Set{String})::
     end
 end
 
-# Imports, exports, (other) global declarations are allowed
+# Imports, exports, `public` statements and (other) global declarations are allowed
 # to be present before global declarations.
 function _is_allowed_before_const(node::SyntaxNode)::Bool
-    return is_import(node) || is_export(node) || is_global_decl(node)
+    return is_import(node) || is_export(node) || is_public(node) || is_global_decl(node)
 end
 
 end # LocationOfGlobalVariables

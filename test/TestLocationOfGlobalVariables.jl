@@ -30,6 +30,20 @@
         return [String(codeunits(text)[v.bufferrange]) for v in violations(text)]
     end
 
+    @testset "a public statement can come before a global, as an export can" begin
+        code = """
+            module Foo
+                export f
+                public g
+                const FIRST = 1
+                h() = 2
+                public i
+                const SECOND = 3
+            end
+            """
+        @test lines(code) == [7]
+    end
+
     @testset "each misplaced global is reported once, whatever comes before it" begin
         # The code between the globals counts for the second one as well.
         code = """
