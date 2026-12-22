@@ -20,7 +20,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
     is_broadcasting, is_broadcasting_assignment, is_constant, is_dot, is_dot_macro_call,
-    is_dotted_by_macro, is_eq_neq_comparison, is_eval_call, is_export,
+    is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison, is_eval_call, is_export,
     is_public,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
     is_global_decl,
@@ -486,6 +486,19 @@ function is_eq_neq_comparison(node::AnyTree)::Bool
     return kind(node) == K"call" &&
             infix_operator_name(node) ∈ ["==", "===", "≡", "!=", "≠", "!==", "≢"]
 end
+
+"The operators that compare for equality: `!=` and `≠` are the same operator."
+const EQUALITY_OPERATORS = ("==", "!=", "≠")
+
+"""
+Whether `node` is a comparison of two operands with `==` or `!=`, like `x == 0.5`. Unlike
+`is_eq_neq_comparison`, it is not true for `===` and `!==`, which compare identity.
+
+A chain of comparisons, like `x == 0.5 == y`, is not one: JuliaSyntax reads it as a node of its
+own, a `comparison` and not a `call`.
+"""
+is_equality_comparison(node::AnyTree)::Bool =
+    kind(node) == K"call" && infix_operator_name(node) ∈ EQUALITY_OPERATORS
 
 function is_range(node::SyntaxNode)::Bool
     if kind(node) == K"call" && numchildren(node) >= 2
