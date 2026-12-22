@@ -34,7 +34,10 @@ function _check_for_loop(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNod
         if _generates_indices(iter_expr)
             # Look into the loop's body to see if `loop_var` is modified.
             body = numchildren(for_loop) == 2 ? children(for_loop)[2] : nothing
-            @assert !isnothing(body) && kind(body) == K"block" "Empty loop: $for_loop"
+            if isnothing(body) || kind(body) != K"block"
+                @debug "Loop without a body, skipping check." for_loop
+                return nothing
+            end
             _frisk_for_modification(this, ctxt, body, _loop_var_to_string(loop_var))
         end
     end

@@ -23,7 +23,6 @@ end
 function _check(
         this::Check, ctxt::AnalysisContext, glob_decl::SyntaxNode, known::Set{String}
     )::Nothing
-    @assert is_global_decl(glob_decl) "Expected a global declaration node, got $(kind(glob_decl))"
     if _is_part_of_declaration(glob_decl)
         # `global const A = 1` and `const global A = 1` have two nodes that match, and the
         # outer one is the declaration that is checked.

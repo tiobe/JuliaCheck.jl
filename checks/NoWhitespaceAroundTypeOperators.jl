@@ -52,7 +52,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
         last = first_byte(node.children[1])
     else
         if length(node.children) != 2
-            @warn "Expected a node with two children, got [$(length(node.children))]." node
+            @debug "Expected a node with two children, got [$(length(node.children))]." node
             return
         end
         start = nextind(code, last_byte(node.children[1]))
