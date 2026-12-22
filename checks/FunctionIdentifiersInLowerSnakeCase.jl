@@ -1,6 +1,7 @@
 module FunctionIdentifiersInLowerSnakeCase
 
-using ...Properties: inside, is_lower_snake, is_struct, get_func_name
+using ...FunctionNameHelpers: imported_names, is_outer_constructor
+using ...Properties: inside, is_lower_snake, is_qualified_name, is_struct, get_func_name
 
 include("_common.jl")
 
@@ -10,9 +11,10 @@ Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Function name should be written in \"lower_snake_case\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
+    imported = imported_names(ctxt.rootNode)
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
         fname = get_func_name(node)
-        if isnothing(fname) || (kind(fname.parent) == K".")
+        if isnothing(fname) || is_qualified_name(fname) || string(fname) in imported
             return #RM-37316: do not trigger on extension of a function defined in another module
         end
         _check_function_name(this, ctxt, fname)
@@ -33,6 +35,9 @@ function _check_function_name(this::Check, ctxt::AnalysisContext, func_name::Syn
         return nothing
     end
     fname = string(func_name)
+    if is_outer_constructor(func_name, known_types(ctxt))
+        return nothing
+    end
     if ! is_lower_snake(fname)
         report_violation(ctxt, this, func_name,
             "Function name $fname should be written in lower_snake_case."
