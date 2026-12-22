@@ -12,6 +12,7 @@ export integer_assignment
 export is_enumerate_call
 export is_name_used
 export is_variable_read
+export iteration_specifications
 export loop_variables
 export name_mentions
 export one_based_range_end
@@ -36,6 +37,21 @@ const ENUMERATE_NAMES = (
     "Iterators.enumerate",
     "Base.Iterators.enumerate",
 )
+
+"""
+The variable and what it iterates over, for each `var in expr` of a `for` loop: there is more
+than one in `for i in 1:3, j in 1:3`. It is empty for any other node.
+"""
+function iteration_specifications(for_loop::SyntaxNode)::Vector{Tuple{SyntaxNode, SyntaxNode}}
+    if kind(for_loop) != K"for" || numchildren(for_loop) == 0 ||
+            kind(first(children(for_loop))) != K"iteration"
+        return Tuple{SyntaxNode, SyntaxNode}[]
+    end
+    specs = filter(children(first(children(for_loop)))) do spec
+        return kind(spec) == K"in" && numchildren(spec) == 2
+    end
+    return [(children(spec)[1], children(spec)[2]) for spec in specs]
+end
 
 """
 The end of a range that counts from 1 in steps of 1: `length(a)` for `1:length(a)` and for

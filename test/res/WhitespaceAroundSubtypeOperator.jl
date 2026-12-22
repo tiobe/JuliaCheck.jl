@@ -39,11 +39,11 @@ commented = Int <: # the upper bound
 println("Int<:Number")
 (<:)(Int, Number)
 
-# The unary operator has no whitespace around it.
+# The unary operator is left to no-whitespace-around-type-operators, also when it is spaced.
 function limit(arg::Container{<:AbstractShape})::Nothing end
-function limit_first(arg::Container{ <: AbstractShape})::Nothing end  # Bad
-function limit_second(arg::Container{ <:AbstractShape})::Nothing end  # Bad
-function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Bad
+function limit_first(arg::Container{ <: AbstractShape})::Nothing end  # Not reported here
+function limit_second(arg::Container{ <:AbstractShape})::Nothing end  # Not reported here
+function limit_third(arg::Container{<: AbstractShape})::Nothing end  # Not reported here
 
 # A comma is always followed by a space, also before a unary <:. A line break is not checked.
 function pair(arg::Dict{<:Number, <:AbstractString})::Nothing end

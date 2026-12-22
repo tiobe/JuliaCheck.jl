@@ -1,5 +1,6 @@
 module DoNotChangeGeneratedIndices
 
+using ...IterationHelpers: iteration_specifications
 using ...Properties: first_child, is_assignment, is_quoted_code, is_range
 
 include("_common.jl")
@@ -36,7 +37,7 @@ Report each assignment to a variable that a loop generates, in the body of the l
 can generate more than one variable: `for i in 1:3, j in eachindex(xs)`.
 """
 function _check_for_loop(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNode)::Nothing
-    for (loop_var, iter_expr) in _iteration_specs(for_loop)
+    for (loop_var, iter_expr) in iteration_specifications(for_loop)
         if _generates_indices(iter_expr)
             # Look into the loop's body to see if `loop_var` is modified.
             body = numchildren(for_loop) == 2 ? children(for_loop)[2] : nothing
@@ -45,20 +46,6 @@ function _check_for_loop(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNod
         end
     end
     return nothing
-end
-
-"""
-The variable and what it iterates over, for each `var in expr` of the loop: there is more
-than one in `for i in 1:3, j in 1:3`.
-"""
-function _iteration_specs(for_loop::SyntaxNode)::Vector{Tuple{SyntaxNode, SyntaxNode}}
-    if numchildren(for_loop) == 0 || kind(first_child(for_loop)) != K"iteration"
-        return Tuple{SyntaxNode, SyntaxNode}[]
-    end
-    specs = filter(children(first_child(for_loop))) do spec
-        return kind(spec) == K"in" && numchildren(spec) == 2
-    end
-    return [(children(spec)[1], children(spec)[2]) for spec in specs]
 end
 
 "Whether what the loop goes over makes an index: a range, `eachindex`, `enumerate`, `axes`."
@@ -153,7 +140,7 @@ hides the one of the outer loop in its code: `for i in xs`, `let i = 1` and `cat
 """
 function _makes_variable(node::SyntaxNode, var_name::String)::Bool
     if kind(node) == K"for"
-        return any(spec -> _has_name(spec[1], var_name), _iteration_specs(node))
+        return any(spec -> _has_name(spec[1], var_name), iteration_specifications(node))
     elseif kind(node) == K"let" && numchildren(node) > 0
         return any(declared -> _has_name(declared, var_name), children(first_child(node)))
     elseif kind(node) == K"catch" && numchildren(node) > 0

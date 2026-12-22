@@ -81,6 +81,8 @@ julia -e 'import Pkg; Pkg.add("JuliaCheck")'
 julia -m JuliaCheck file_to_check.jl --enable module-name-casing single-module-file
 ```
 
+A file that cannot be parsed is reported as an error and is not checked. The other files are still checked, and `julia -m JuliaCheck` then exits with status 1. From the REPL, `main` returns 1 in that case, and `nothing` otherwise.
+
 The equivalent call from Julia's REPL would be:
 ```
 import JuliaCheck
