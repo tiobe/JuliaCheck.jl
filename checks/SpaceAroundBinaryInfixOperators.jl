@@ -3,10 +3,11 @@ module SpaceAroundBinaryInfixOperators
 using JuliaSyntax:
     @KSet_str,
     is_infix_op_call,
+    is_postfix_op_call,
+    is_prefix_op_call,
     SourceFile,
     JuliaSyntax as JS
 using ...Properties: is_infix_operator, is_name_value_pair, is_type_op
-using ...SyntaxNodeHelpers: ancestors
 using ...WhitespaceHelpers:
     char_range,
     followed_by_comment,
@@ -58,7 +59,7 @@ end
 function _check_whitespace(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     op_node = _get_op_node(node)
     no_space =
-        any(a -> kind(a) == K"ref", ancestors(node)) ||
+        _is_in_index(node) ||
         _get_operator_string(op_node) ∈ NO_WHITESPACE_KINDS
     op_ranges = _find_operator_ranges(node)
     for op_range in op_ranges
@@ -90,6 +91,31 @@ function _check_whitespace(this::Check, ctxt::AnalysisContext, node::SyntaxNode)
         end
     end
     return nothing
+end
+
+"""
+Whether `node` is part of an index, like `i+1` in `values[i+1]`. A call of a function or an
+anonymous function starts afresh: what is in it is not part of the index, as in
+`values[f(i + 1)]`, unless it has an index of its own.
+"""
+function _is_in_index(node::SyntaxNode)::Bool
+    current = node
+    while !isnothing(current)
+        if kind(current) == K"->" || _is_function_call(current)
+            return false
+        end
+        current = current.parent
+        if !isnothing(current) && kind(current) == K"ref"
+            return true
+        end
+    end
+    return false
+end
+
+"Whether `node` calls a function by name, as `f(x)` and `f.(x)` do, and `x + y` does not."
+function _is_function_call(node::SyntaxNode)::Bool
+    return kind(node) in KSet"call dotcall" &&
+        !(is_infix_op_call(node) || is_prefix_op_call(node) || is_postfix_op_call(node))
 end
 
 function _whitespace_ok(

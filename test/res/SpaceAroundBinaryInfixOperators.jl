@@ -58,3 +58,16 @@ function with_default(a=1, b::Int=2; c=3) end
 x=10
 call_with_keywords((rows=2))
 @m(rows=2)
+
+# A call or an anonymous function in an index takes spaces again.
+values[f(i + 1)]
+values[map(x -> x + 1, 1:2)]
+values[f.(i + 1)+1]
+values[f(others[i+1]) .+ 1]
+f(a + b)[1]
+
+# Bad: without spaces in a call, and with spaces in the index around it
+values[f(i+1)]
+values[map(x->x, 1:2)]
+values[f(i) + 1]
+values[f(others[i + 1])]
