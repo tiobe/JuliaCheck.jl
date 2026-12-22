@@ -94,4 +94,10 @@ module using_comments_RM37947
     x + 5; # This is a comment2
 end
 
-
+# Semicolons that concatenate along more dimensions do not separate statements.
+cube = [1 2;;; 3 4]
+column = [1;; 2]
+typed_cube = Int[1 2;;; 3 4]
+continued = [1 2 ;;
+    3 4]
+first = 1;; second = 2 # Bad

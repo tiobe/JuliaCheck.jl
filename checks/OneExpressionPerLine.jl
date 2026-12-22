@@ -6,6 +6,9 @@ using ...SyntaxNodeHelpers: ancestors
 
 include("_common.jl")
 
+"The kinds of node in which a `;` does not separate statements."
+const ARRAY_AND_PARAMETER_KINDS = KSet"parameters vcat typed_vcat hcat typed_hcat ncat typed_ncat"
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "one-expression-per-line"
 Analysis.severity(::Check) = 7
@@ -40,7 +43,9 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
 end
 
 """
-Excludes `vcat` and `parameter` usage of `;`.
+Excludes array literals and `parameter` usage of `;`. In an array, `;` concatenates, `;;` and
+longer runs concatenate along further dimensions, and `;;` at the end of a line continues a
+row on the next one, which makes the array an `hcat`.
 
 See the Julia documentation:
 https://docs.julialang.org/en/v1/base/punctuation/
@@ -50,7 +55,7 @@ https://docs.julialang.org/en/v1/base/punctuation/
 > for vertical concatenation
 """
 function _should_check(node::SyntaxNode)::Bool
-    return !any(n -> kind(n) ∈ KSet"parameters typed_vcat vcat", ancestors(node, include_self=true))
+    return !any(n -> kind(n) ∈ ARRAY_AND_PARAMETER_KINDS, ancestors(node, include_self=true))
 end
 
 """

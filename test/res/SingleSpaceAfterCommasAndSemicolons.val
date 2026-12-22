@@ -78,3 +78,10 @@ fck(;) = π
 #    └ ── Expected single whitespace.
 Commas and semicolons are followed, but not preceded, by a space.
 Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(19, 20):
+no_space = [1;; 2;;3] # Bad: no space after the last `;`
+#                  └ ── Expected single whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+

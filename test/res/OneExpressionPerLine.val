@@ -77,3 +77,16 @@ OneExpressionPerLine.jl(37, 14):
 #            ╙ ── Do not concatenate statements with a semicolon.
 The number of expressions per line is limited to one.
 Rule: one-expression-per-line. Severity: 7
+
+OneExpressionPerLine.jl(103, 10):
+first = 1;; second = 2 # Bad
+#        ╙ ── Do not concatenate statements with a semicolon.
+The number of expressions per line is limited to one.
+Rule: one-expression-per-line. Severity: 7
+
+OneExpressionPerLine.jl(103, 11):
+first = 1;; second = 2 # Bad
+#         ╙ ── Do not concatenate statements with a semicolon.
+The number of expressions per line is limited to one.
+Rule: one-expression-per-line. Severity: 7
+

@@ -11,7 +11,7 @@ Several statements on one line are easy to miss, and they make a line long and h
 ## What is reported
 
 - A semicolon that separates statements on one line. The report is on the semicolon.
-- A semicolon at the end of a line, in a keyword argument list (`f(a; b=1)`) and in a vertical concatenation (`[1; 2]`) is not reported.
+- A semicolon at the end of a line, in a keyword argument list (`f(a; b=1)`) and in an array literal (`[1; 2]`, `[1 2;;; 3 4]`) is not reported.
 
 ## Examples
 
