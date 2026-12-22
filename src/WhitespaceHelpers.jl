@@ -4,7 +4,7 @@ using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, child
     is_leaf, kind, byte_range, sourcetext, span, @KSet_str
 
 export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range,
-    range_without_leading_whitespace, follows_comma
+    range_without_leading_whitespace
 export operator_token_range, infix_operator_range, green_child_ranges
 
 "A byte range in the source code, or `nothing` if there is none."
@@ -36,17 +36,6 @@ function find_whitespace_range(
         return last_find:first_find
     end
     return range(; start=1, length=0) # should not happen
-end
-
-"""
-Whether the character just before the byte `index` is a comma.
-
-JuliaSyntax puts the whitespace before an operand, a line break included, in the range of
-that operand when it follows a comma, as in the `<:V` of `Dict{<:K, <:V}`. A rule about the
-whitespace around an operator uses this to leave that whitespace to the rules about commas.
-"""
-function follows_comma(code::AbstractString, index::Int)::Bool
-    return index > firstindex(code) && code[prevind(code, index)] == ','
 end
 
 """
