@@ -1,12 +1,12 @@
 module SyntaxNodeHelpers
 
-using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_location, is_operator,
-    is_infix_op_call, is_prefix_op_call, is_leaf
+using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, is_operator,
+    is_infix_op_call, is_leaf
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator, is_function_call, opens_scope, AnyTree
 
-export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
+export ancestors, is_scope_construct, is_in_global_scope, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
 export enclosing_module, tree_root
@@ -32,21 +32,6 @@ function ancestors(node::SyntaxNode; include_self::Bool=false)::Vector{SyntaxNod
         n = n.parent
     end
     return list
-end
-
-"Applies function to operands of given operator node."
-function apply_to_operands(node::SyntaxNode, func::Function)::Nothing
-    if numchildren(node) != 3
-        @debug "Skipping comparison with a number of children != 3 at $(source_location(node))" node
-    elseif is_infix_op_call(node)
-        lhs, _, rhs = children(node)
-        func(lhs)
-        func(rhs)
-    elseif is_prefix_op_call(node)
-        _, op = children(node)
-        func(op)
-    end
-    return nothing
 end
 
 """
