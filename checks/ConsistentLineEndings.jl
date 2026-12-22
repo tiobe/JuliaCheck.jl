@@ -29,17 +29,10 @@ const LINE_END_OPTIONS = [
     LineEnding("LF", r"(?<!\r)\n")
 ]
 
-"""
-Return true if the number of matches found for line ending `a` is less than those found for `b`.
-Added this to be able to use `maximum(x::Vector{Tuple{LineEnding, Vector{RegexMatch}}})` below.
-"""
-function Base.isless(a::Tuple{LineEnding, Vector{RegexMatch}}, b::Tuple{LineEnding, Vector{RegexMatch}})::Bool
-    return isless(length(a[2]), length(b[2]))
-end
-
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     matches = map(le -> (le, collect(eachmatch(le.pattern, node.source.code))), LINE_END_OPTIONS)
-    most_common_le = maximum(matches)
+    # Of endings that are equally common, the last one of the options is seen as correct.
+    most_common_le = argmax(m -> length(m[2]), reverse(matches))
     incorrect_newline_matches = filter(!=(most_common_le), matches)
 
     for incorrect_newline_type in incorrect_newline_matches
