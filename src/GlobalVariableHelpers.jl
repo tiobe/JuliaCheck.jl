@@ -2,7 +2,7 @@ module GlobalVariableHelpers
 
 using JuliaSyntax: SyntaxNode, kind, children, numchildren, @K_str, @KSet_str
 using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
-    is_parametric_alias,
+    is_function_like, is_parametric_alias,
     is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
     is_quoted_code
 using ..SyntaxNodeHelpers: ancestors, enclosing_module
@@ -24,7 +24,7 @@ a `do` block or a macro. A `global` statement there is run when the function is 
 when the module is loaded.
 """
 function is_inside_function(node::SyntaxNode)::Bool
-    return any(_is_function_like, ancestors(node))
+    return any(is_function_like, ancestors(node))
 end
 
 """
@@ -43,7 +43,7 @@ function of any form, a struct, and quoted code. A node is at the level of a mod
 none of its ancestors is one of those.
 """
 function holds_non_module_code(node::SyntaxNode)::Bool
-    return _is_function_like(node) || kind(node) == K"struct" || is_quoted_code(node)
+    return is_function_like(node) || kind(node) == K"struct" || is_quoted_code(node)
 end
 
 """
@@ -77,18 +77,13 @@ function _add_constant_assignments!(
     return nothing
 end
 
-"Whether `node` is a function of any form, or a macro."
-function _is_function_like(node::SyntaxNode)::Bool
-    return is_function(node) || is_macro(node) || kind(node) in KSet"-> do"
-end
-
 """
 The function that `node` is in, when it is in another function too, the outermost one. A
 `global` declaration is judged by the whole of it, as a function nested in it may change
 the variable, and a variable that the outer function has can hide the global one.
 """
 function _outermost_function(node::SyntaxNode)::NullableNode
-    functions = filter(_is_function_like, ancestors(node))
+    functions = filter(is_function_like, ancestors(node))
     return isempty(functions) ? nothing : last(functions)
 end
 

@@ -33,7 +33,7 @@ export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
-    opens_scope
+    opens_scope, is_function_like, is_separate_code
 
 
 ## Types
@@ -634,6 +634,24 @@ function opens_scope(node::AnyTree)::Bool
     end
     return is_function(node) ||
             kind(node) ∈ KSet"for while try do let macro generator struct ->"
+end
+
+"""
+Whether the code of `node` runs when it is called, and not where it is written: a function,
+named or anonymous (`x -> x`), a `do` block or a macro.
+"""
+function is_function_like(node::AnyTree)::Bool
+    return is_function(node) || is_macro(node) || kind(node) in KSet"-> do"
+end
+
+"""
+Whether what is assigned in `node` belongs to it, and not to the code around it: it is
+function-like, see `is_function_like`, a type or a module.
+
+This is narrower than `opens_scope`: loops, `let`, generators and macro calls are not in it.
+"""
+function is_separate_code(node::AnyTree)::Bool
+    return is_function_like(node) || kind(node) in KSet"struct module"
 end
 
 """

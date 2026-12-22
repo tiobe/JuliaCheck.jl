@@ -2,7 +2,8 @@ module LongFormFunctionsHaveATerminatingReturnStatement
 
 include("_common.jl")
 
-using ...Properties: inside, is_struct, get_func_name, get_func_body, get_macro_name, haschildren, is_base_name
+using ...Properties: inside, is_struct, get_func_name, get_func_body, get_macro_name, haschildren, is_base_name,
+    is_function_like
 using ...WhitespaceHelpers: normalized_green_child_range
 
 "Macros that run their argument as a task, where a `return` does not leave the function."
@@ -114,7 +115,7 @@ function _contains_return(node::SyntaxNode)::Bool
         return true
     end
     # A `return` in a function inside the loop does not leave the loop.
-    return !(kind(node) ∈ KSet"function -> do macro") &&
+    return !is_function_like(node) &&
         any(_contains_return, something(node.children, SyntaxNode[]))
 end
 
@@ -123,7 +124,7 @@ function _contains_break(node::SyntaxNode)::Bool
     if kind(node) == K"break"
         return true
     end
-    return !(kind(node) ∈ KSet"for while function -> do macro") &&
+    return !(kind(node) ∈ KSet"for while" || is_function_like(node)) &&
         any(_contains_break, something(node.children, SyntaxNode[]))
 end
 
