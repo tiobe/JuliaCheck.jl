@@ -280,11 +280,26 @@ end
     using InteractiveUtils: subtypes
 
     path = joinpath(pkgdir(JuliaCheck), "docs", "juliacheck.example.toml")
+
+    # Copied as it is, it changes nothing.
     config = ConfigFile.read_config(path)
+    @test isempty(config.enable) && isempty(config.disable)
+    @test all(isempty, values(config.options))
+
+    # With every line that is commented out in use, it is still right.
     checks = Dict(Analysis.id(type()) => type for type in subtypes(Analysis.Check))
-    @test all(rule -> haskey(checks, rule), union(config.enable, config.disable))
-    for (rule, values) in config.options
-        settings = RuleOptions.file_settings(checks[rule], values, path)
-        @test RuleOptions.create_check(checks[rule], settings) isa Analysis.Check
+    mktempdir() do dir
+        uncommented = joinpath(dir, "config.toml")
+        text = replace(read(path, String), r"^( *)# (?=\"|[a-z_]+ = )"m => s"\1")
+        write(uncommented, text)
+        write(joinpath(dir, "owners.txt"), "Foobar Systems B.V.\n")
+        config = ConfigFile.read_config(uncommented)
+        @test !isempty(config.disable)
+        @test all(rule -> haskey(checks, rule), union(config.enable, config.disable))
+        @test all(!isempty, values(config.options))
+        for (rule, options) in config.options
+            settings = RuleOptions.file_settings(checks[rule], options, uncommented)
+            @test RuleOptions.create_check(checks[rule], settings) isa Analysis.Check
+        end
     end
 end

@@ -1,6 +1,8 @@
 # Example configuration file of JuliaCheck. Copy it to
 # ~/.config/juliacheck/config.toml, or give it with `--config PATH`.
 # See "Configuration file" in README.md.
+#
+# As it is, this file changes nothing: remove the '#' of what you want to set.
 
 [rules]
 # Every rule is listed below, commented out. Remove the '#' of a rule to enable it,
@@ -90,17 +92,20 @@ enable = [
     # "variables-have-fixed-types",
     # "whitespace-around-subtype-operator",
 ]
-disable = ["use-american-english", "do-not-comment-out-code"]
+disable = [
+    # "do-not-comment-out-code",
+    # "use-american-english",
+]
 
 [options.line-length-limit]
-max_line_length = 100
+# max_line_length = 100
 
 [options.limit-nesting-of-open-and-close-characters]
-max_nesting = 4
+# max_nesting = 4
 
 [options.indentation-level-of-comments]
-body_indentation = 4
+# body_indentation = 4
 
 [options.missing-copyright-notice]
-company = "Foobar Systems B.V."
+# company = "Foobar Systems B.V."
 # company_file = "owners.txt"         # relative to the folder of this file
