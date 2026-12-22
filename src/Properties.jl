@@ -532,8 +532,13 @@ function get_func_name(node::SyntaxNode)::NullableNode
         # the name of the operator being redefined, or `nothing`.
         return _is_exception_op_redef(children(node)[1])
     end
-    if kind(fname.parent) == K"."  # In this case, the 1st child is a module name
-        fname = children(fname.parent)[2]
+    if kind(fname.parent) == K"."  # In this case, what was found is a module name
+        # With several modules, `A.B.f` is `(. (. A B) f)`: the name is last in the outermost `.`
+        dot = fname.parent
+        while kind(dot.parent) == K"."
+            dot = dot.parent
+        end
+        fname = last(children(dot))
     end
     if kind(fname) == K"quote"  # Overloading an operator, which comes next
         fname = children(fname)[1]
