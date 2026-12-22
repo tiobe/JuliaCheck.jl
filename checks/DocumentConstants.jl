@@ -1,6 +1,6 @@
 module DocumentConstants
 
-using ...Properties: find_lhs_of_kind, haschildren, is_constant, is_struct
+using ...Properties: find_lhs_of_kind, get_macro_name, haschildren, is_constant, is_struct
 using ...SyntaxNodeHelpers: find_descendants
 using ...TypeAliasHelpers: is_type_alias
 
@@ -24,7 +24,7 @@ function _check(
     )::Nothing
     @assert kind(const_node) == K"const" "Expected a [const] const_node, got $(kind(const_node))."
 
-    if kind(const_node.parent) == K"doc"
+    if kind(const_node.parent) == K"doc" || _is_documented_by_macro(const_node)
         return nothing # Nothing to report: there is a docstring already
     end
 
@@ -46,6 +46,23 @@ function _check(
         end
     end
     return nothing
+end
+
+"""
+Whether `node` is what a call of `@doc` documents, as in `@doc "..." const A = 1`: its last
+argument, after the docstring. A `global` or another macro call can be between the two.
+"""
+function _is_documented_by_macro(node::SyntaxNode)::Bool
+    parent = node.parent
+    while !isnothing(parent) && kind(parent) in KSet"macrocall global"
+        # The children of the call are the name of the macro and its arguments.
+        is_doc_call = get_macro_name(parent) == "@doc" && numchildren(parent) >= 3
+        if is_doc_call && last(children(parent)) === node
+            return true
+        end
+        node, parent = parent, parent.parent
+    end
+    return false
 end
 
 """

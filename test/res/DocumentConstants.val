@@ -55,3 +55,9 @@ DocumentConstants.jl(69, 11):
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
 
+DocumentConstants.jl(79, 6):
+@doc const UNDOCUMENTED_DOC_CALL = 1
+#    └─────────────────────────────┘ ── Const value 'UNDOCUMENTED_DOC_CALL' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
+

@@ -67,3 +67,13 @@ end
 
 # Bad: a macro call around a constant that is not a field does not hide it
 @annotate const UNDOCUMENTED_MACRO_CONSTANT = 1
+
+# `@doc` documents a constant as a docstring above it does.
+@doc "A documented constant." const DOC_CONST = 1
+Base.@doc "Qualified." const QUALIFIED_DOC_CONST = 1
+@doc("In parentheses.", const PARENTHESIZED_DOC_CONST = 1)
+@doc "Global." global const GLOBAL_DOC_CONST = 1
+@doc "Through a macro." @annotate const ANNOTATED_DOC_CONST = 1
+
+# Bad: `@doc` without a docstring documents nothing
+@doc const UNDOCUMENTED_DOC_CALL = 1
