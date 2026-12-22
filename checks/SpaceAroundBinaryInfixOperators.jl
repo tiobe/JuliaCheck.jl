@@ -29,9 +29,10 @@ Kinds for which the rule will assert no whitespace surrounds them
 """
 const NO_WHITESPACE_KINDS = ["^"]
 """
-Kinds for which the surrounding whitespace is not checked
+Kinds for which the surrounding whitespace is not checked. The `...` of a splat or of a
+slurped argument is not a binary operator.
 """
-const EXCLUDED_KINDS = [":", "."]
+const EXCLUDED_KINDS = [":", ".", "..."]
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(
