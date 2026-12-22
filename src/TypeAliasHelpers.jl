@@ -2,7 +2,8 @@ module TypeAliasHelpers
 
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: haschildren, is_assignment, is_base_name, is_constant, is_union_decl
+using ..Properties: haschildren, is_assignment, is_base_name, is_constant, is_union_decl,
+    NullableSyntaxNode
 using ..SyntaxNodeHelpers: ancestors, extract_special_value, is_in_global_scope
 
 export alias_name
@@ -14,9 +15,6 @@ export is_type_variable
 export known_type_names
 export union_value
 export uses_known_type
-
-"A node, or nothing."
-const NullableNode = Union{SyntaxNode, Nothing}
 
 """
 The names of the types of `Core` and `Base` that are known to be types when they stand on
@@ -151,7 +149,7 @@ end
 The `Union{...}` that is the value of the assignment `node`, also with `where` clauses,
 as in `Optional = Union{T, Nothing} where T`, or nothing if its value is not a union.
 """
-function union_value(node::SyntaxNode)::NullableNode
+function union_value(node::SyntaxNode)::NullableSyntaxNode
     if !is_assignment(node) || numchildren(node) != 2
         return nothing
     end
@@ -270,7 +268,7 @@ or a primitive type gives, or nothing if the head of the declaration is not a pl
 `struct \$name` and `struct \$(esc(name))`, which quoted code has: they do not say what the
 name is.
 """
-function _declared_name(node::SyntaxNode)::NullableNode
+function _declared_name(node::SyntaxNode)::NullableSyntaxNode
     if !haschildren(node)
         return nothing
     end
@@ -305,7 +303,7 @@ The identifier that the assignment `node` gives a name to, or nothing if it defi
 single name: `A` in `A = 1`, `A::Type = Int` and `A{T} = Vector{T}`, and nothing in
 `A, B = 1, 2`, `a.b = 1` and `a[1] = 1`.
 """
-function alias_name(node::SyntaxNode)::NullableNode
+function alias_name(node::SyntaxNode)::NullableSyntaxNode
     return numchildren(node) == 2 ? _alias_name(first(children(node))) : nothing
 end
 
@@ -331,7 +329,7 @@ The identifier that is the name of the constant that the target of an assignment
 or nothing if it defines no single name: `A` in `A`, `A::Type` and `A{T}`, and nothing in
 `A, B`, `a.b` and `a[1]`.
 """
-function _alias_name(target::SyntaxNode)::NullableNode
+function _alias_name(target::SyntaxNode)::NullableSyntaxNode
     if kind(target) == K"Identifier"
         return target
     elseif kind(target) in KSet":: curly" && haschildren(target)
