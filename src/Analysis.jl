@@ -253,21 +253,17 @@ function dfs_traversal(ctxt::AnalysisContext, node::SyntaxNode, visitor_func::Fu
     # 2. Process the current node (Pre-order: process before children)
     visitor_func(node)
 
-    if is_quoted_code(node)
-        return nothing
+    # 3. Recursively visit children, except those of quoted code.
+    if !is_quoted_code(node)
+        for child_node in something(JuliaSyntax.children(node), ())
+            dfs_traversal(ctxt, child_node, visitor_func)
+        end
     end
 
-    # 3. Recursively visit children
-    local children = JuliaSyntax.children(node)
-    if isnothing(children)
-        return
-    end
-    for child_node in children
-        dfs_traversal(ctxt, child_node, visitor_func)
-    end
     # 4. Update the symbol table when leaving a node.
     #    Needs to be done here, in the DFS - because
     #    a node needs to be processed inside its scope.
+    #    Every node that is entered is left, also when its children are not visited.
     update_symbol_table_on_node_leave!(ctxt.symboltable, node)
     return nothing
 end

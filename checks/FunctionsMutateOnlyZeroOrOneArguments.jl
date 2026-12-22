@@ -22,7 +22,7 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
         return nothing
     end
     func_arg_nodes = get_flattened_fn_arg_nodes(function_node)
-    all_mutated_variables = get_mutated_variables_in_scope(ctxt, body)
+    all_mutated_variables = get_mutated_variables_in_scope(body)
     for func_arg in func_arg_nodes[2:end]
         func_arg_string = get_string_arg(func_arg)
         if func_arg_string ∈ all_mutated_variables
