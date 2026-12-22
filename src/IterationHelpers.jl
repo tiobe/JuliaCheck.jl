@@ -3,7 +3,7 @@ module IterationHelpers
 using JuliaSyntax: SyntaxNode, children, is_infix_op_call, is_leaf
 using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
 using JuliaSyntax: @K_str, @KSet_str
-using ..Properties: is_broadcasting
+using ..Properties: NullableNode, is_broadcasting
 
 export assigns_name
 export binding_names
@@ -14,6 +14,7 @@ export is_name_used
 export is_variable_read
 export loop_variables
 export name_mentions
+export one_based_range_end
 export pair_pattern
 
 "The index and the element that a pattern takes apart, or nothing if it does not."
@@ -35,6 +36,49 @@ const ENUMERATE_NAMES = (
     "Iterators.enumerate",
     "Base.Iterators.enumerate",
 )
+
+"""
+The end of a range that counts from 1 in steps of 1: `length(a)` for `1:length(a)` and for
+`range(1, length(a))`, also with the end or the length given as a keyword, as in
+`range(1; stop=length(a))`. It is `nothing` for any other node, also for a range that has a
+step or does not start at the literal 1.
+"""
+function one_based_range_end(node::SyntaxNode)::NullableNode
+    if kind(node) != K"call" || numchildren(node) < 2
+        return nothing
+    end
+    parts = children(node)
+    if numchildren(node) == INFIX_PARTS && is_infix_op_call(node) && _is_name(parts[2], :(:))
+        return _is_one(parts[1]) ? parts[3] : nothing
+    elseif _is_name(parts[1], :range)
+        return _end_of_range_call(parts[2:end])
+    end
+    return nothing
+end
+
+"The end of `range(arguments...)`, if it counts from 1 in steps of 1."
+function _end_of_range_call(arguments::AbstractVector{SyntaxNode})::NullableNode
+    positional = SyntaxNode[]
+    keywords = Dict{Symbol, SyntaxNode}()
+    for argument in arguments
+        # Keywords after a `;` are together in a `parameters` node.
+        for part in (kind(argument) == K"parameters" ? children(argument) : [argument])
+            if kind(part) == K"=" && kind(first(children(part))) == K"Identifier"
+                keywords[first(children(part)).val] = last(children(part))
+            elseif kind(part) == K"Identifier" && kind(argument) == K"parameters"
+                keywords[part.val] = part # `range(1; length)`
+            else
+                push!(positional, part)
+            end
+        end
+    end
+    # From 1, the length of a range is its end.
+    ends = [positional[2:end]; [keywords[k] for k in (:stop, :length) if haskey(keywords, k)]]
+    start = isempty(positional) ? get(keywords, :start, nothing) : first(positional)
+    is_unit = issubset(keys(keywords), (:start, :stop, :length))
+    return !isnothing(start) && _is_one(start) && is_unit && length(ends) == 1 ?
+        only(ends) : nothing
+end
 
 """
 Whether `node` is a call of `enumerate` with one argument: `enumerate(names)`, and also
@@ -283,7 +327,8 @@ function _is_sum_with_one(node::SyntaxNode, name::Symbol)::Bool
     return _is_plus(operator) && (is_name_plus_one || is_one_plus_name)
 end
 
-_is_plus(node::SyntaxNode)::Bool = kind(node) == K"Identifier" && node.val == :+
+_is_name(node::SyntaxNode, name::Symbol)::Bool = kind(node) == K"Identifier" && node.val == name
+_is_plus(node::SyntaxNode)::Bool = _is_name(node, :+)
 _is_one(node::SyntaxNode)::Bool = kind(node) == K"Integer" && node.val == 1
 
 """
