@@ -4,6 +4,7 @@ using JuliaSyntax: SyntaxNode, children, is_infix_op_call, is_leaf
 using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
 using JuliaSyntax: @K_str, @KSet_str
 using ..Properties: NullableNode, is_broadcasting
+using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN
 
 export assigns_name
 export binding_names
@@ -26,9 +27,6 @@ const NullableSymbol = Union{Symbol, Nothing}
 
 "A name and the integer that it is set to, or nothing."
 const NullableIntegerAssignment = Union{Tuple{Symbol, Integer}, Nothing}
-
-"The parts of an infix operation: the left side, the operator and the right side."
-const INFIX_PARTS = 3
 
 "The ways to write the function that pairs each element of a collection with its index."
 const ENUMERATE_NAMES = (
@@ -64,7 +62,8 @@ function one_based_range_end(node::SyntaxNode)::NullableNode
         return nothing
     end
     parts = children(node)
-    if numchildren(node) == INFIX_PARTS && is_infix_op_call(node) && _is_name(parts[2], :(:))
+    is_infix = numchildren(node) == INFIX_CALL_CHILDREN && is_infix_op_call(node)
+    if is_infix && _is_name(parts[2], :(:))
         return _is_one(parts[1]) ? parts[3] : nothing
     elseif _is_name(parts[1], :range)
         return _end_of_range_call(parts[2:end])
@@ -317,7 +316,7 @@ A broadcast, `index .+= 1` or `@. index += 1`, is not one, and neither is any ot
 operator.
 """
 function incremented_name(node::SyntaxNode)::NullableSymbol
-    if kind(node) == K"op=" && !is_broadcasting(node) && numchildren(node) == INFIX_PARTS
+    if kind(node) == K"op=" && !is_broadcasting(node) && numchildren(node) == INFIX_CALL_CHILDREN
         target, operator, step = children(node)
         if kind(target) == K"Identifier" && _is_plus(operator) && _is_one(step)
             return target.val
@@ -333,7 +332,7 @@ end
 
 "Whether `node` is `name + 1` or `1 + name`."
 function _is_sum_with_one(node::SyntaxNode, name::Symbol)::Bool
-    if kind(node) != K"call" || !is_infix_op_call(node) || numchildren(node) != INFIX_PARTS
+    if kind(node) != K"call" || !is_infix_op_call(node) || numchildren(node) != INFIX_CALL_CHILDREN
         return false
     end
     left, operator, right = children(node)
