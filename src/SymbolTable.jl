@@ -5,7 +5,7 @@ import DataStructures: Stack
 using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext, @KSet_str
 using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_func_arguments,
     get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
-    is_global_decl, is_module, opens_scope, is_mod_toplevel
+    is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes
 using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees
 using ..TypeHelpers: get_variable_type_from_node, is_different_type, TypeSpecifier
 
@@ -239,10 +239,12 @@ function update_symbol_table_on_node_enter!(table::SymbolTableStruct, node::Synt
     elseif is_global_decl(node)
         _process_global!(table, node)
     elseif is_assignment(node)
-        is_assignment_to_global = any(n -> kind(n) == K"global", ancestors(node)) ||
+        is_assignment_to_global = _is_in_global_statement(node) ||
             is_mod_toplevel(node.parent) # Top-level assignment defines a global variable
         scope = is_assignment_to_global ? _global_scope(table) : _current_scope(table)
         _process_assignment!(scope, node)
+    elseif kind(node) == K"->"
+        _process_lambda!(table, node)
     elseif opens_scope(node)
         _enter_scope!(table)
     end
@@ -273,11 +275,44 @@ function _process_function!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     return nothing
 end
 
+"Enter the scope of `x -> ...`, and declare its parameters in it."
+function _process_lambda!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
+    _enter_scope!(table)
+    foreach(parameter -> _process_argument!(table, parameter), get_parameter_nodes(node))
+    return nothing
+end
+
+"""
+The assignments that are part of the statement `node` itself, `node` included. The ones in a
+scope that is inside it, as in `const R = map(x -> (y = x), data)`, are of that scope.
+"""
+function _assignments_of_statement(node::SyntaxNode)::Vector{SyntaxNode}
+    assignments = is_assignment(node) ? SyntaxNode[node] : SyntaxNode[]
+    for child in something(node.children, SyntaxNode[])
+        if !opens_scope(child)
+            append!(assignments, _assignments_of_statement(child))
+        end
+    end
+    return assignments
+end
+
+"Whether `node` is in a `global` statement, with no scope between the two."
+function _is_in_global_statement(node::SyntaxNode)::Bool
+    parent = node.parent
+    while !isnothing(parent) && !opens_scope(parent)
+        if kind(parent) == K"global"
+            return true
+        end
+        parent = parent.parent
+    end
+    return false
+end
+
 function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     # Handle statements like `global x, y = 1, 2`
     # We need to handle assignment here and cannot wait until the descendant 'assignment' expression
     # is encountered in `update_symbol_table_on_node_enter!`, because the check might listen to `is_global_decl` event.
-    assignments = find_descendants(is_assignment, node)
+    assignments = _assignments_of_statement(node)
     for assignment in assignments
         _process_assignment!(_global_scope(table), assignment)
         _declare_changed_globals!(table, first(children(assignment)))
