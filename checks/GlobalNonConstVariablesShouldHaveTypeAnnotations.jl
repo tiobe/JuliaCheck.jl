@@ -26,8 +26,7 @@ function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothi
         return nothing
     end
     declarations = kind(glob_var) == K"global" ? children(glob_var) : [glob_var]
-    for declaration in declarations
-        target = kind(declaration) in KSet"= op=" ? first(children(declaration)) : declaration
+    for target in mapreduce(_targets, vcat, declarations; init=SyntaxNode[])
         for name in _names_without_type(target)
             report_violation(ctxt, this, name,
                 "Global non-const variable '$(sourcetext(name))' does not have a type annotation."
@@ -35,6 +34,19 @@ function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothi
         end
     end
     return nothing
+end
+
+"""
+What `declaration` declares: the left-hand side of an assignment, and of each assignment that
+is chained to it, as in `a = b = 1`. A name without a value, like in `global a`, is itself
+the target.
+"""
+function _targets(declaration::SyntaxNode)::Vector{SyntaxNode}
+    if kind(declaration) ∉ KSet"= op="
+        return [declaration]
+    end
+    target, value = first(children(declaration)), last(children(declaration))
+    return kind(value) == K"=" ? [target; _targets(value)] : [target]
 end
 
 """

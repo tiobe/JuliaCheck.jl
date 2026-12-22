@@ -48,3 +48,27 @@ holder.field, fifth_one = 1, 2
 Global non-const variables should have type annotations.
 Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
 
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(31, 1):
+sixth_one = seventh_one::Int = eighth_one = 1
+└───────┘ ── Global non-const variable 'sixth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(31, 32):
+sixth_one = seventh_one::Int = eighth_one = 1
+#                              └────────┘ ── Global non-const variable 'eighth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(32, 8):
+global ninth_one = tenth_one = 2
+#      └───────┘ ── Global non-const variable 'ninth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(32, 20):
+global ninth_one = tenth_one = 2
+#                  └───────┘ ── Global non-const variable 'tenth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
