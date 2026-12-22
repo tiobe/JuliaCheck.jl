@@ -5,6 +5,9 @@ include("_common.jl")
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
 
+"A `;;`, and not a longer run, with nothing but a comment after it on its line."
+const LINE_CONTINUATION = r"^;;[ \t]*(\r?\n|#(?!=))"
+
 """
 The kinds of token in which a `,` or `;` is text and not punctuation. No identifier has one,
 except a name that is written as a string, like `var"a,b"`.
@@ -34,12 +37,39 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             pos = m.offset
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
             if kind(leaf.node) ∉ TEXT_KINDS
-                report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
-                report_if_space(pos, _find_whitespace_func(true), 1, "Expected single whitespace")
+                if !_continues_line(code, pos)
+                    report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
+                end
+                if !_needs_no_space_after(code, pos)
+                    report_if_space(pos, _find_whitespace_func(true), 1, "Expected single whitespace")
+                end
             end
         end
     end)
     return nothing
+end
+
+"""
+Whether no space is wanted after the character at byte `pos` of `code`, because it is a `;`
+of a run like `;;` or `;;;` in an array: the run is one separator, so there is no space inside
+it, and none between it and the `]` that closes the array, as in `[x;;]`.
+"""
+function _needs_no_space_after(code::AbstractString, pos::Integer)::Bool
+    if code[pos] != ';'
+        return false
+    end
+    is_at(index::Integer, char::Char) = 1 <= index <= ncodeunits(code) &&
+        codeunit(code, index) == UInt8(char)
+    return is_at(pos + 1, ';') || (is_at(pos - 1, ';') && is_at(pos + 1, ']'))
+end
+
+"""
+Whether the `;` at byte `pos` of `code` starts a `;;` that ends its line, maybe before a
+comment. That is how a row of an array is continued on the next line, as in `[1 2 ;;`, and the
+Julia manual writes it with a space in front.
+"""
+function _continues_line(code::AbstractString, pos::Integer)::Bool
+    return startswith(SubString(code, pos), LINE_CONTINUATION)
 end
 
 function _find_whitespace_func(forward::Bool)::Function
