@@ -21,7 +21,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         if isnothing(id)
             return
         end
-        if any(n -> kind(n) == K"const", ancestors(id))
+        if any(is_constant, ancestors(id))
             # Const global is OK
             return
         end
