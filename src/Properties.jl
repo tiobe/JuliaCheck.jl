@@ -4,7 +4,7 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
     untokenize, JuliaSyntax as JS
 
-export AnyTree, NullableNode, MAX_LINE_LENGTH,
+export AnyTree, NullableNode, MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE,
 
     children, expr_depth, expr_size,
 
