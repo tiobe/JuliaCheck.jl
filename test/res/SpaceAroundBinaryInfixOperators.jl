@@ -71,3 +71,17 @@ values[f(i+1)]
 values[map(x->x, 1:2)]
 values[f(i) + 1]
 values[f(others[i + 1])]
+
+# The brackets of a typed array are not an index.
+struct Point end
+Float64[x + 1, y]
+Base.Int[x + 1]
+Vector{Int}[a .+ b]
+Point[x == 1]
+values[Int[i + 1][1]+1]
+Float64[values[i+1], x + 1]
+
+# Bad: the same rules as elsewhere hold in them
+Float64[x+1]
+# Bad: the name of a variable is not that of a type
+Points[x + 1]
