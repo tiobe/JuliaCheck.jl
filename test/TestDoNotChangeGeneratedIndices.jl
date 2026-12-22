@@ -376,4 +376,16 @@
             end
             """))
     end
+
+    @testset "loops over keys and pairs" begin
+        @test covered("""
+            for key in keys(d)
+                key = lowercase(key)
+            end
+            for (index, value) in pairs(values)
+                value = 2
+                index += 1
+            end
+            """) == ["key", "index"]
+    end
 end

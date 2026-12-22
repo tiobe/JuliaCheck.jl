@@ -28,6 +28,12 @@ const NullableSymbol = Union{Symbol, Nothing}
 "A name and the integer that it is set to, or nothing."
 const NullableIntegerAssignment = Union{Tuple{Symbol, Integer}, Nothing}
 
+"""
+The functions that give the indices or the keys of a collection, so a loop over one of them
+has the index already. `enumerate` does too, see `is_enumerate_call`.
+"""
+const INDEX_FUNCTIONS = ("axes", "eachindex", "keys", "pairs")
+
 "The ways to write the function that pairs each element of a collection with its index."
 const ENUMERATE_NAMES = (
     "enumerate",

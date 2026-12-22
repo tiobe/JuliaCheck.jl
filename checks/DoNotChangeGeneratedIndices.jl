@@ -1,6 +1,6 @@
 module DoNotChangeGeneratedIndices
 
-using ...IterationHelpers: iteration_specifications
+using ...IterationHelpers: INDEX_FUNCTIONS, iteration_specifications
 using ...Properties: first_child, is_assignment, is_quoted_code, is_range, is_separate_code
 
 include("_common.jl")
@@ -9,9 +9,6 @@ struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-change-generated-indices"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) = "Do not change generated indices"
-
-"The functions that make the index of a loop: `for i in eachindex(xs)` and the like."
-const INDEX_FUNCTIONS = ("eachindex", "enumerate", "axes")
 
 """
 The nodes that have variables of their own: declarations of a variable and comprehensions.
@@ -41,7 +38,10 @@ function _check_for_loop(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNod
     return nothing
 end
 
-"Whether what the loop goes over makes an index: a range, `eachindex`, `enumerate`, `axes`."
+"""
+Whether what the loop goes over makes an index: a range, `enumerate`, or one of the
+`INDEX_FUNCTIONS`, like `eachindex` and `keys`.
+"""
 function _generates_indices(iter_expr::SyntaxNode)::Bool
     if is_range(iter_expr)
         return true
@@ -49,7 +49,8 @@ function _generates_indices(iter_expr::SyntaxNode)::Bool
         return false
     end
 
-    return string(first_child(iter_expr)) in INDEX_FUNCTIONS
+    name = string(first_child(iter_expr))
+    return name == "enumerate" || name in INDEX_FUNCTIONS
 end
 
 function _loop_var_to_string(var::SyntaxNode)::String
