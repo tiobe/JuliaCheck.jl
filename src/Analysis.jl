@@ -75,7 +75,6 @@ kind(gl::GreenLeaf) = kind(gl.node)
 source_location(gl::GreenLeaf) = source_location(gl.sourcefile, gl.range.start)
 
 const NullableGreenLeaf = Union{GreenLeaf, Nothing}
-const NullableSyntaxNode = Union{SyntaxNode, Nothing}
 
 "The names of the types of a file, or nothing before they are collected."
 const NullableTypeNames = Union{Set{String}, Nothing}

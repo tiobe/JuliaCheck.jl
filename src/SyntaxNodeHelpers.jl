@@ -4,13 +4,11 @@ using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_lo
     is_infix_op_call, is_prefix_op_call, is_leaf
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
-using ..Properties: is_boolean_operator, is_function_call, opens_scope
+using ..Properties: is_boolean_operator, is_function_call, opens_scope, AnyTree
 
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
-
-const AnyTree = Union{SyntaxNode, GreenNode}
 
 "The children of an infix operator call: the left operand, the operator, the right operand."
 const INFIX_CALL_CHILDREN = 3

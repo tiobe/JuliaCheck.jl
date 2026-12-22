@@ -2,15 +2,12 @@ module MetaprogrammingHelpers
 
 using JuliaSyntax: SyntaxNode, byte_range, children, is_leaf, kind, numchildren
 using JuliaSyntax: @K_str, @KSet_str
-using ..Properties: get_func_name, is_base_name, is_eval_call, is_macro
+using ..Properties: get_func_name, is_base_name, is_eval_call, is_macro, NullableSyntaxNode
 
 export eval_function_callee
 export eval_macro_range
 export macro_definition_name
 export metaprogramming_construct
-
-"A node of the syntax tree, or nothing."
-const NullableSyntaxNode = Union{SyntaxNode, Nothing}
 
 "A kind of metaprogramming, see `metaprogramming_construct`, or nothing."
 const NullableConstruct = Union{Symbol, Nothing}

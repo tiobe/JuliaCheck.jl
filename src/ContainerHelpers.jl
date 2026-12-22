@@ -1,13 +1,10 @@
 module ContainerHelpers
 
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: is_broadcasting, unqualified_name
+using ..Properties: is_broadcasting, unqualified_name, NullableString
 using ..TypeAliasHelpers: BASE_TYPE_NAMES
 
 export container_with_contents
-
-"A name, or nothing."
-const NullableString = Union{String, Nothing}
 
 "A kind of container, or nothing."
 const NullableKind = Union{Symbol, Nothing}

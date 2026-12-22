@@ -4,7 +4,8 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
     untokenize, JuliaSyntax as JS
 
-export AnyTree, NullableNode, MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name,
+export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
+    MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name,
 
     children, expr_depth, expr_size,
 
@@ -39,6 +40,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_nam
 const AnyTree = Union{SyntaxNode, GreenNode}
 const NullableString = Union{String, Nothing}
 const NullableNode = Union{AnyTree, Nothing}
+const NullableSyntaxNode = Union{SyntaxNode, Nothing}
 const NodeAndString = Tuple{AnyTree, NullableString}
 
 ## Global definitions
