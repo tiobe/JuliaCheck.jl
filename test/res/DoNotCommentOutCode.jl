@@ -53,3 +53,23 @@ function fix_false_positives_for_single_identifiers_RM37944()
     index = 5
 end
 
+# A comment that opens with a label is prose, although it parses as a range.
+
+# Note: (optional)
+
+# Example: build(model)
+
+# A macro call after the label is commented-out code.
+
+# TODO: @test build(model)
+
+# A range without a space after the colon is still code.
+
+# first:length(values)
+
+# And so is a block of code under a label.
+restored = true
+# TODO: restore
+# for item in items
+#     println(item)
+# end

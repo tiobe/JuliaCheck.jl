@@ -10,6 +10,28 @@ DoNotCommentOutCode.jl(9, 1):
 Do not comment out code.
 Rule: do-not-comment-out-code. Severity: 9
 
+DoNotCommentOutCode.jl(64, 1):
+# TODO: @test build(model)
+└────────────────────────┘ ── Comment contains code.
+Do not comment out code.
+Rule: do-not-comment-out-code. Severity: 9
+
+DoNotCommentOutCode.jl(68, 1):
+# first:length(values)
+└────────────────────┘ ── Comment contains code.
+Do not comment out code.
+Rule: do-not-comment-out-code. Severity: 9
+
+DoNotCommentOutCode.jl(72, 1):
+┌──────────────
+# TODO: restore
+# for item in items
+#     println(item)
+# end
+#───┘ ── Comment contains code.
+Do not comment out code.
+Rule: do-not-comment-out-code. Severity: 9
+
 DoNotCommentOutCode.jl(5, 5):
     # println("index ", index, " text ", text, " number_vec ", number_vec[index])
 #   └───────────────────────────────────────────────────────────────────────────┘ ── Comment contains code.
@@ -29,3 +51,4 @@ DoNotCommentOutCode.jl(27, 5):
 #──────────────────────────────────────────────────────────┘ ── Comment contains code.
 Do not comment out code.
 Rule: do-not-comment-out-code. Severity: 9
+

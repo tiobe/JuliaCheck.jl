@@ -24,6 +24,13 @@ const KEYWORD_REGEX = Regex("\\b(" * join(KEYWORDS, "|") * ")\\b")
 const SYMBOL_HINTS = ["(", ")", "[", "]", "{", "}", "=", "::", "->"]
 const SINGLE_IDENTIFIER_REGEX = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
+"""
+One line of prose that opens with a label, `Note: (optional)`. Julia reads it as a range,
+`Note:(optional)`, but code is not written with a space after the colon of a range only.
+A macro call after the label, as in `TODO: @test x`, is code that is commented out.
+"""
+const LABELLED_PROSE_REGEX = r"^\s*\p{L}[\p{L}\p{N}_-]*:[ \t]+(?!@)[^\n]*$"
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "do-not-comment-out-code"
 Analysis.severity(::Check) = 9
@@ -62,6 +69,9 @@ Returns true only for comments that look code-like and can be parsed as Julia co
 function _contains_code(text::AbstractString)::Bool
     if _is_single_identifier(text)
         # A single identifier is valid Julia code, but should not be considered commented-out code
+        return false
+    end
+    if occursin(LABELLED_PROSE_REGEX, rstrip(text))
         return false
     end
     if !_has_code_markers(text)
