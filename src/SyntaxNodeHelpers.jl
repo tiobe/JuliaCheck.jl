@@ -145,7 +145,7 @@ const INF_VALUES = Set(["Inf", "Inf16", "Inf32", "Inf64"])
 const NAN_VALUES = Set(["NaN", "NaN16", "NaN32", "NaN64"])
 
 """ Identifiers representing Missing values. """
-const MISSING_VALUES = Set(["missing", "Missing"])
+const MISSING_VALUES = Set(["missing"])
 
 """ Identifiers representing Nothing values. """
 const NOTHING_VALUES = Set(["nothing", "Nothing"])
