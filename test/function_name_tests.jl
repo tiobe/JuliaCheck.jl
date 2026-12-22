@@ -22,6 +22,12 @@ using TestItems: @testitem
         # The name of a function of another module is the one after the dot.
         @test name_of("function Base.show(io, x) end") == "show"
         @test name_of("Base.show(io, x) = 1") == "show"
+        # However many modules qualify it.
+        @test name_of("function Base.Iterators.fill!(v) end") == "fill!"
+        @test name_of("A.B.C.f(x) = 1") == "f"
+        @test name_of("function A.B.f(x)::Int where {T} end") == "f"
+        @test name_of("A.B.Foo{T}(x) where T = 1") == "Foo"
+        @test name_of("macro A.B.log(x) end") == "log"
         # An outer constructor is a function of the name of its type.
         @test name_of("function Foo{T}(x) where T x end") == "Foo"
         @test name_of("Foo{T}(x) where T = 1") == "Foo"
@@ -30,6 +36,8 @@ using TestItems: @testitem
     @testset "methods of an operator" begin
         @test name_of("function +(a, b) a end") == "+"
         @test name_of("function Base.:(+)(a, b) a end") == "+"
+        @test name_of("function Base.Iterators.:+(a, b) a end") == "+"
+        @test name_of("Base.Iterators.:(==)(a, b) = true") == "=="
         # The tokens of these operators are not identifiers, but the name is what is redefined.
         @test name_of("function (&)(a, b) a end") == "&"
         @test name_of("(:)(a, b) = a") == ":"
