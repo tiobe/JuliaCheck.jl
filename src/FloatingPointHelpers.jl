@@ -4,7 +4,7 @@ using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_infix_op_call, ki
 using JuliaSyntax: numchildren
 using ..Properties: get_func_arguments, is_broadcasting, unqualified_name,
     is_separate_code
-using ..SyntaxNodeHelpers: ancestors
+using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN, ancestors
 
 export infix_call, is_float_expression, is_float_type
 
@@ -68,12 +68,6 @@ assigned a value that depends on itself would be followed forever without it.
 """
 const Followed = Set{Tuple{UInt, String}}
 
-"The children of an update like `x += 1`: the variable, the operator and the value."
-const UPDATE_CHILDREN = 3
-
-"The fewest children of an infix call like `a + b`: the first operand, the operator and the rest."
-const INFIX_CALL_CHILDREN = 3
-
 """
 Whether `node` is the name of a floating-point type, like `Float64` or `Base.Float64`.
 """
@@ -122,7 +116,7 @@ a division, and for the other arithmetic operators if one of the two is. The upd
 by broadcasting, like `x .+= 0.5` and `@. x += 0.5`, is not one: it is for arrays.
 """
 function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
-    if numchildren(node) != UPDATE_CHILDREN || is_broadcasting(node)
+    if numchildren(node) != INFIX_CALL_CHILDREN || is_broadcasting(node)
         return false
     end
     target, operator, value = children(node)
@@ -316,7 +310,7 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
         target, value = children(node)
         kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
-    elseif kind(node) == K"op=" && numchildren(node) == UPDATE_CHILDREN &&
+    elseif kind(node) == K"op=" && numchildren(node) == INFIX_CALL_CHILDREN &&
         !is_broadcasting(node)
         # `x += 0.5`: an update of the variable, with the update itself as its value.
         declaration = _declaration_of_target(first(children(node)), name, node)
