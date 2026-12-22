@@ -2,7 +2,7 @@ module PreferConstVariablesOverNonConstGlobalVariables
 
 include("_common.jl")
 
-using ...Properties: is_assignment, is_global_decl
+using ...Properties: is_assignment, is_global_decl, is_constant
 using ...SyntaxNodeHelpers: get_all_assignees, ancestors, is_scope_construct
 
 struct Check <: Analysis.Check end
@@ -29,7 +29,7 @@ end
 function has_const_annotation(node::SyntaxNode)::Bool
     ancs = ancestors(node)
     head = ancs[1:something(findfirst(is_scope_construct, ancs), length(ancs))]
-    return any(n -> kind(n) == K"const", head)
+    return any(is_constant, head)
 end
 
 end # module PreferConstVariablesOverNonConstGlobalVariables

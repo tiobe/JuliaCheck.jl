@@ -20,6 +20,7 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
 - The name of an alias is not checked here. For a named union, like `const MyUnion = Union{Int, Missing}`, `unions-upper-camel-case` checks it, and no rule checks the name of the other aliases.
 - What the syntax does not show to be a type is a variable, and is reported: `const alias = other_name`, a call, as in `const T = typeof(x)`, a tuple of names, as in `const A, B = Vector{Int}, Set{Int}`, and a variable that is not a `const`, like `Alias = Vector{Int}`.
 - An assignment to a field or an element, like `settings.count = 1` or `table[1] = 2`, declares no global and is not reported: it changes what is in a variable.
+- A parametric type alias, like `Numbers{T} = Vector{T}`, is a constant, as Julia makes it one without `const`.
 
 ## Examples
 
