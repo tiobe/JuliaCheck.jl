@@ -2,7 +2,8 @@ module FloatingPointHelpers
 
 using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_infix_op_call, kind
 using JuliaSyntax: numchildren
-using ..Properties: get_func_arguments, is_broadcasting, unqualified_name
+using ..Properties: get_func_arguments, is_broadcasting, unqualified_name,
+    is_separate_code
 using ..SyntaxNodeHelpers: ancestors
 
 export infix_call, is_float_expression, is_float_type
@@ -72,13 +73,6 @@ const UPDATE_CHILDREN = 3
 
 "The fewest children of an infix call like `a + b`: the first operand, the operator and the rest."
 const INFIX_CALL_CHILDREN = 3
-
-"""
-The nodes that have a scope of their own for variables. The scope of a loop or a `let` is
-taken to be part of the scope around it: the variable of a loop has the type of its
-values anyway, and a program rarely uses the same name for different things in one function.
-"""
-_is_scope(node::SyntaxNode)::Bool = kind(node) ∈ KSet"function macro -> do module struct"
 
 """
 Whether `node` is the name of a floating-point type, like `Float64` or `Base.Float64`.
@@ -195,11 +189,15 @@ end
 """
 The scopes where a variable that is used at `node` can be declared, from the inside out: the
 functions around it, up to and including the module, or else the file.
+
+The scope of a loop or a `let` is taken to be part of the scope around it: the variable of
+a loop has the type of its values anyway, and a program rarely uses the same name for
+different things in one function.
 """
 function _enclosing_scopes(node::SyntaxNode)::Vector{SyntaxNode}
     scopes = SyntaxNode[]
     for ancestor in ancestors(node)
-        if _is_scope(ancestor) || isnothing(ancestor.parent)
+        if is_separate_code(ancestor) || isnothing(ancestor.parent)
             push!(scopes, ancestor)
             # The names of the module around a module are not known inside it.
             kind(ancestor) == K"module" && break
@@ -289,7 +287,7 @@ end
 
 function _collect_declarations!(found::Vector{Declaration}, node::SyntaxNode, name::String)::Nothing
     for child in something(children(node), SyntaxNode[])
-        if _is_scope(child)
+        if is_separate_code(child)
             append!(found, _updates_of_nested_scope(child, name))
             continue
         end

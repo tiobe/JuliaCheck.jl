@@ -1,7 +1,7 @@
 module DoNotChangeGeneratedIndices
 
 using ...IterationHelpers: iteration_specifications
-using ...Properties: first_child, is_assignment, is_quoted_code, is_range
+using ...Properties: first_child, is_assignment, is_quoted_code, is_range, is_separate_code
 
 include("_common.jl")
 
@@ -12,13 +12,6 @@ Analysis.synopsis(::Check) = "Do not change generated indices"
 
 "The functions that make the index of a loop: `for i in eachindex(xs)` and the like."
 const INDEX_FUNCTIONS = ("eachindex", "enumerate", "axes")
-
-"""
-The nodes that hold code that is not run where it is written: functions, macros, anonymous
-functions and `do` blocks, types and modules. An assignment in them is not an assignment to
-the index of the loop. Quoted code is left out as well, see `is_quoted_code`.
-"""
-const SEPARATE_CODE = KSet"function -> macro do struct module"
 
 """
 The nodes that have variables of their own: declarations of a variable and comprehensions.
@@ -121,13 +114,13 @@ end
 """
 Whether the code of `node` has `var_name` as a variable of its own, or runs apart from the
 loop, so an assignment to `var_name` in it is not an assignment to the index:
-- A function, a type, quoted code, a declaration and a comprehension, see `SEPARATE_CODE`
-  and `OWN_VARIABLES`.
+- A function, a type, quoted code, a declaration and a comprehension, see
+  `is_separate_code` and `OWN_VARIABLES`.
 - A loop, a `let` and a `catch` that make a variable of that name. A loop that generates it
   is checked for it on its own, so it is not reported twice.
 """
 function _is_other_scope(node::SyntaxNode, var_name::String)::Bool
-    if kind(node) in SEPARATE_CODE || kind(node) in OWN_VARIABLES
+    if is_separate_code(node) || kind(node) in OWN_VARIABLES
         return true
     end
 
