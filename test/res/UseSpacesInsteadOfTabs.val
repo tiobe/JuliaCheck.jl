@@ -24,3 +24,16 @@ UseSpacesInsteadOfTabs.jl(11, 1):
 └──┘ ── Use spaces instead of tabs for indentation.
 Use spaces instead of tabs for indentation.
 Rule: use-spaces-instead-of-tabs. Severity: 7
+
+UseSpacesInsteadOfTabs.jl(18, 1):
+		first_of_two = 1
+└──┘ ── Use spaces instead of tabs for indentation.
+Use spaces instead of tabs for indentation.
+Rule: use-spaces-instead-of-tabs. Severity: 7
+
+UseSpacesInsteadOfTabs.jl(19, 2):
+ 	after_a_no_break_space = 2
+#└──┘ ── Use spaces instead of tabs for indentation.
+Use spaces instead of tabs for indentation.
+Rule: use-spaces-instead-of-tabs. Severity: 7
+
