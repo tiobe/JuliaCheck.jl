@@ -26,3 +26,7 @@ end # MyModule
 first_one, second_one::Int = 1, 2
 global third_one, fourth_one
 holder.field, fifth_one = 1, 2
+
+# Every name in a chain of assignments is a global
+sixth_one = seventh_one::Int = eighth_one = 1
+global ninth_one = tenth_one = 2
