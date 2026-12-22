@@ -7,7 +7,8 @@ using JuliaSyntax:
     is_prefix_op_call,
     SourceFile,
     JuliaSyntax as JS
-using ...Properties: is_infix_operator, is_name_value_pair, is_type_op
+using ...Properties: get_macro_name, is_infix_operator, is_name_value_pair, is_type_op,
+    MACROS_WITHOUT_SCOPE
 using ...TypeAliasHelpers: is_known_type
 using ...WhitespaceHelpers:
     char_range,
@@ -47,6 +48,8 @@ end
 
 function _node_applicable(node::SyntaxNode)::Bool
     if !is_infix_operator(node) ||
+            _is_without_operands(node) ||
+            _is_macro_option(node) ||
             is_type_op(node) ||
             # No spaces around the '=' of a keyword argument, see
             # avoid-extraneous-whitespace-between-open-and-close-characters
@@ -56,6 +59,34 @@ function _node_applicable(node::SyntaxNode)::Bool
         return false
     end
     return true
+end
+
+"""
+Whether the operator `node` is not used between two operands: it is a value or the name of a
+method, as in `reduce(&, values)` and `(&)(a, b) = a`, or it is written before its only
+operand, as in the interpolation `\$(x)` and in `&x`.
+"""
+function _is_without_operands(node::SyntaxNode)::Bool
+    return JS.is_leaf(node) || (kind(node) in KSet"$ &" && numchildren(node) == 1)
+end
+
+"""
+Whether `node` is the `name=value` of an option of a macro, like `atol=1e-8` in
+`@test x ≈ y atol=1e-8`, which is written like a keyword argument.
+
+It cannot be told from the call what a macro does with its arguments. An assignment is taken
+to be an option when it gives a value to a plain name, the macro has other arguments too, and
+it is not one of `MACROS_WITHOUT_SCOPE`, which run their code as it is: the assignments of
+`@inbounds x[i] = v`, `@async result = f()` and `@time "label" result = f()` are not options.
+"""
+function _is_macro_option(node::SyntaxNode)::Bool
+    call = node.parent
+    if kind(node) != K"=" || isnothing(call) || kind(call) != K"macrocall"
+        return false
+    end
+    # The first child of a macro call is the name of the macro.
+    return numchildren(call) > 2 && kind(first(children(node))) == K"Identifier" &&
+        get_macro_name(call) ∉ MACROS_WITHOUT_SCOPE
 end
 
 function _check_whitespace(
