@@ -13,3 +13,7 @@ function get_specific_numbers()::Vector{Int64}
 end
 
 fck(;) = π
+
+# Only the first tab of the indentation is reported
+		first_of_two = 1
+ 	after_a_no_break_space = 2
