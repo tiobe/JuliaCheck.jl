@@ -10,7 +10,7 @@ A tab is shown with a different width in different editors and tools, so tabbed 
 
 ## What is reported
 
-- A line that has a tab in its indentation. The report is on the tab.
+- A line that has a tab in its indentation. The report is on the first such tab, so there is one report for each line.
 
 ## Examples
 
