@@ -73,3 +73,15 @@ end
 for i in 1:n
     println(weights_vec[i])
 end
+
+for k in 1:3, i in 1:length(weights_vec) # Violation on `i`, the second variable
+    println(k, weights_vec[i])
+end
+
+for i in 1:length(weights_vec), j in 1:length(other) # Two violations
+    println(weights_vec[i] + other[j])
+end
+
+for i in eachindex(weights_vec), j in 1:length(other) # Good: `j` is not an index
+    println(weights_vec[i], j)
+end
