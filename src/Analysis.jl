@@ -66,7 +66,9 @@ end
 struct GreenLeaf
     sourcefile::SourceFile
     node::GreenNode
-    range::UnitRange{Int} # The character range in the source code
+    # The byte range in the source code. It ends on the first byte of the last character, so it
+    # is a valid index range: `sourcefile.code[range]` is the text of the leaf.
+    range::UnitRange{Int}
 end
 "Returns the source code for the GreenLeaf."
 sourcetext(gl::GreenLeaf)::String = gl.sourcefile.code[gl.range]
@@ -307,7 +309,7 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
     if length(checks) >= 1
         @debug "Enabled rules:\n" * join(map(id, checks), "\n")
     else
-        throw("No rules to check")
+        throw(ArgumentError("No rules to check"))
     end
 
     # A warning of the parser, such as parentheses that are not needed, is about code that can

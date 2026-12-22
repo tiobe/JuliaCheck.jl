@@ -24,7 +24,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     return nothing
 end
 
-"More than 5 consecutive inline comments justify replacing with a block comment"
+"5 or more consecutive inline comments justify replacing with a block comment"
 function _too_large(block::CommentBlock)::Bool
     return length(block) >= 5
 end
