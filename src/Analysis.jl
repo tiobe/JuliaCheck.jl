@@ -310,7 +310,10 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
         throw("No rules to check")
     end
 
-    syntaxNode = JuliaSyntax.parseall(SyntaxNode, sourcefile.code; filename=sourcefile.filename)
+    # A warning of the parser, such as parentheses that are not needed, is about code that can
+    # be checked like any other. Errors still throw.
+    syntaxNode = JuliaSyntax.parseall(
+        SyntaxNode, sourcefile.code; filename=sourcefile.filename, ignore_warnings=true)
     ctxt = AnalysisContext(syntaxNode, _get_green_leaves(syntaxNode))
     for check in checks
         typeof(check)
