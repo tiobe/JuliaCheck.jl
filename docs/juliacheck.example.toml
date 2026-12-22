@@ -1,0 +1,111 @@
+# Example configuration file of JuliaCheck. Copy it to
+# ~/.config/juliacheck/config.toml, or give it with `--config PATH`.
+# See "Configuration file" in README.md.
+#
+# As it is, this file changes nothing: remove the '#' of what you want to set.
+
+[rules]
+# Every rule is listed below, commented out. Remove the '#' of a rule to enable it,
+# or copy its line into `disable`. With no rule enabled, every rule runs, minus `disable`.
+enable = [
+    # "avoid-complicated-boolean-expressions",
+    # "avoid-containers-with-abstract-types",
+    # "avoid-extraneous-whitespace-between-open-and-close-characters",
+    # "avoid-global-variables",
+    # "avoid-hard-coded-numbers",
+    # "avoid-manual-index-counters",
+    # "avoid-metaprogramming",
+    # "avoid-non-ascii-characters",
+    # "avoid-resizing-arrays-and-vectors-after-initialization",
+    # "blank-lines-near-selected-reserved-words",
+    # "consistent-line-endings",
+    # "do-not-change-generated-indices",
+    # "do-not-change-non-container-consts",
+    # "do-not-comment-out-code",
+    # "do-not-create-global-variables-in-functions",
+    # "do-not-nest-multiline-comments",
+    # "do-not-redefine-structs",
+    # "do-not-set-variables-to-inf",
+    # "do-not-set-variables-to-nan",
+    # "do-not-type-annotate-values",
+    # "document-constants",
+    # "exclamation-mark-in-function-identifier-if-mutating",
+    # "function-arguments-lower-snake-case",
+    # "function-identifiers-in-lower-snake-case",
+    # "functions-in-boolean-expressions",
+    # "functions-mutate-only-zero-or-one-arguments",
+    # "global-non-const-variables-should-have-type-annotations",
+    # "global-variables-upper-snake-case",
+    # "immutable-global-containers",
+    # "implement-unions-as-consts",
+    # "indentation-level-of-comments",
+    # "indentation-levels-are-four-spaces",
+    # "indentation-of-modules",
+    # "infinite-while-loop",
+    # "leading-and-trailing-digits",
+    # "limit-nesting-of-open-and-close-characters",
+    # "line-length-limit",
+    # "location-of-global-variables",
+    # "long-form-functions-have-a-terminating-return-statement",
+    # "missing-copyright-notice",
+    # "module-end-comment",
+    # "module-export-location",
+    # "module-import-location",
+    # "module-include-location",
+    # "module-name-casing",
+    # "module-single-export-line",
+    # "module-single-import-line",
+    # "multiline-comments-for-many-lines",
+    # "nesting-of-conditional-statements",
+    # "newline-at-file-end",
+    # "no-global-in-functions-unless-changed",
+    # "no-global-keyword-in-global-scope",
+    # "no-whitespace-around-type-operators",
+    # "omit-trailing-white-space",
+    # "one-expression-per-line",
+    # "piping-limit-exceeded",
+    # "prefer-const-variables-over-non-const-global-variables",
+    # "prefer-immutable-structs",
+    # "prefix-of-abstract-type-names",
+    # "short-hand-function-too-complicated",
+    # "single-module-file",
+    # "single-space-after-commas-and-semicolons",
+    # "space-around-binary-infix-operators",
+    # "struct-members-are-in-lower-snake-case",
+    # "too-complicated-list-comprehension",
+    # "too-many-types-in-unions",
+    # "type-names-upper-camel-case",
+    # "underscore-prefix-for-private-functions",
+    # "unions-upper-camel-case",
+    # "use-american-english",
+    # "use-dot-macro-for-complicated-broadcasts",
+    # "use-eachindex-to-iterate-indices",
+    # "use-enumerate-only-if-using-element-and-index",
+    # "use-isapprox-for-comparing-floating-point-values",
+    # "use-isinf-to-check-for-infinite",
+    # "use-ismissing-to-check-for-missing-values",
+    # "use-isnan-to-check-for-nan",
+    # "use-isnothing-to-check-for-nothing-values",
+    # "use-parentheses-in-compound-boolean-expressions",
+    # "use-spaces-instead-of-tabs",
+    # "variables-containing-types-must-be-const",
+    # "variables-have-fixed-types",
+    # "whitespace-around-subtype-operator",
+]
+disable = [
+    # "do-not-comment-out-code",
+    # "use-american-english",
+]
+
+[options.line-length-limit]
+# max_line_length = 100
+
+[options.limit-nesting-of-open-and-close-characters]
+# max_nesting = 4
+
+[options.indentation-level-of-comments]
+# body_indentation = 4
+
+[options.missing-copyright-notice]
+# company = "Foobar Systems B.V."
+# company_file = "owners.txt"         # relative to the folder of this file

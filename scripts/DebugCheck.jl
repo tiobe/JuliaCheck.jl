@@ -17,7 +17,7 @@ function Debug(filename::String)
     if startswith(dir, "checks") || startswith(dir, "test")
         testfile = realpath(joinpath(dirname(filename), "..", "test", "res", basename(filename)))
         rulename = camel_to_kebab(splitext(basename(filename))[1])
-        JuliaCheck.main(["--verbose", "--llt", "--enable", rulename, "--", testfile])
+        JuliaCheck.main(["--no-config", "--verbose", "--llt", "--enable", rulename, "--", testfile])
     else
         include(filename)
     end

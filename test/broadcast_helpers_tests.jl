@@ -217,7 +217,7 @@ end
             file = joinpath(dir, "Example.jl")
             write(file, code)
             result = IOCapture.capture() do
-                JuliaCheck.main(["--enable", rule, "--", file])
+                JuliaCheck.main(["--no-config", "--enable", rule, "--", file])
             end
             return count("Rule: $rule.", result.output)
         end

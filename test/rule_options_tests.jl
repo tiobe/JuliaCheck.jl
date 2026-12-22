@@ -298,7 +298,7 @@ end
     "The output of `JuliaCheck.main` with the arguments `args`."
     function run_main(args)
         return IOCapture.capture() do
-            JuliaCheck.main(args)
+            JuliaCheck.main(["--no-config"; args])
         end
     end
 
@@ -355,7 +355,8 @@ end
         output = run_main(["--enable", rule * ":body_indentation=4", "--", two]).output
         @test occursin("Comment is indented 4 columns instead of 2 or 6.", output)
         output = IOCapture.capture(rethrow=Union{}) do
-            JuliaCheck.main(["--enable", rule * ":body_indentation=0", "--", two])
+            JuliaCheck.main(
+                ["--no-config", "--enable", rule * ":body_indentation=0", "--", two])
         end
         @test output.value isa ArgumentError
         @test occursin("body_indentation must be 1 or more", output.value.msg)
@@ -375,7 +376,7 @@ end
                 "more than once"),
         )
             output = IOCapture.capture(rethrow=Union{}) do
-                JuliaCheck.main(["--enable", arguments..., "--", file])
+                JuliaCheck.main(["--no-config", "--enable", arguments..., "--", file])
             end
             @test output.error
             @test output.value isa ArgumentError
@@ -384,7 +385,8 @@ end
         end
         # A rule that does not exist is still an unknown rule, also with a setting.
         output = IOCapture.capture(rethrow=Union{}) do
-            JuliaCheck.main(["--enable", "no-such-rule:limit=2", "--", file])
+            JuliaCheck.main(
+                ["--no-config", "--enable", "no-such-rule:limit=2", "--", file])
         end
         @test output.error
         @test output.value isa ArgumentError
@@ -392,7 +394,8 @@ end
         # What is not even a setting is a mistake of the syntax, whatever the rule is: the
         # arguments are read before the rules are looked up.
         output = IOCapture.capture(rethrow=Union{}) do
-            JuliaCheck.main(["--enable", "no-such-rule:bad", "--", file])
+            JuliaCheck.main(
+                ["--no-config", "--enable", "no-such-rule:bad", "--", file])
         end
         @test output.value isa ArgumentError
         @test occursin("rule-id:option=value", output.value.msg)
@@ -406,7 +409,7 @@ end
     "The result of `JuliaCheck.main` with the arguments `args`, an error is in `value`."
     function run_main(args)
         return IOCapture.capture(rethrow=Union{}) do
-            JuliaCheck.main(args)
+            JuliaCheck.main(["--no-config"; args])
         end
     end
 

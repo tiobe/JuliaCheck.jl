@@ -19,7 +19,9 @@ Pkg.add(url="https://github.com/tiobe/JuliaCheck.jl")
 JuliaCheck supports the following arguments:
 ```
 usage: julia -m JuliaCheck [--enable RULES [RULES...]]
-                 [--option OPTIONS [OPTIONS...]] [-v] [--ast] [--llt]
+                 [--disable DISABLED [DISABLED...]]
+                 [--option OPTIONS [OPTIONS...]] [--config CONFIG]
+                 [--no-config] [-v] [--ast] [--llt]
                  [--output OUTPUT] [--outputfile OUTPUTFILE]
                  [--version] [-h] infiles...
 
@@ -34,11 +36,18 @@ optional arguments:
                         List of rules to check on the given files. A
                         rule can be followed by settings, as in
                         rule-id:option=value,option=value.
+  --disable DISABLED [DISABLED...]
+                        List of rules not to check, also not when the
+                        configuration file enables them.
   --option OPTIONS [OPTIONS...]
                         Settings of rules, as in
                         rule-id:option=value,option=value. It does not
                         select the rules that are checked, see
                         --enable.
+  --config CONFIG       Read the rules and their options from this
+                        TOML file, and not from the one in the home
+                        folder.
+  --no-config           Do not read any configuration file.
   -v, --verbose         Print debugging information.
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
@@ -57,9 +66,9 @@ Write the files to be checked first, and the flags after them, as in the example
 julia -m JuliaCheck file_to_check.jl --enable module-name-casing
 ```
 
-> **Important: the order matters.** `--enable` and `--option` take a list of values, so files that come after them are read as part of that list and not as files to check. The run then fails with `required argument infiles was not provided`, or with an unknown rule or setting if other files come before. If you write the files after one of these flags, separate them with `--`, which ends the list: `julia -m JuliaCheck --enable module-name-casing -- file_to_check.jl`. With the files first, `--` is not needed.
+> **Important: the order matters.** `--enable`, `--disable` and `--option` take a list of values, so files that come after them are read as part of that list and not as files to check. The run then fails with `required argument infiles was not provided`, or with an unknown rule or setting if other files come before. If you write the files after one of these flags, separate them with `--`, which ends the list: `julia -m JuliaCheck --enable module-name-casing -- file_to_check.jl`. With the files first, `--` is not needed.
 
-If the `--enable` option is not provided, all rules are checked.
+If the `--enable` option is not provided, all rules are checked, unless a [configuration file](#configuration-file) says otherwise. `--disable` leaves rules out, as in `julia -m JuliaCheck file_to_check.jl --disable use-american-english`.
 
 A rule can have options. An option is set with `rule-id:option=value`, either in the list of `--enable`, which selects the rule, or in the list of `--option`, which does not. The two calls below set the same option of the same rule, and check only that rule:
 ```
@@ -88,6 +97,37 @@ The equivalent call from Julia's REPL would be:
 import JuliaCheck
 JuliaCheck.main(["file_to_check.jl", "--enable", "module-name-casing", "single-module-file"])
 ```
+
+## Configuration file
+
+The rules that run and their options can be set in a [TOML](https://toml.io) file, see [the example](docs/juliacheck.example.toml), which lists every rule, commented out, so that its line can be copied:
+
+```toml
+[rules]
+enable  = []                          # empty or missing: every rule, minus `disable`
+disable = ["use-american-english", "do-not-comment-out-code"]
+
+[options.line-length-limit]
+max_line_length = 100
+```
+
+JuliaCheck reads one file at most, the first of these:
+
+1. No file at all with `--no-config`, which cannot be given together with `--config`. Use it where the result must not depend on the machine, as in CI.
+2. The file of `--config PATH`.
+3. `juliacheck/config.toml` in `$XDG_CONFIG_HOME`, if that variable is set and not empty, and in `~/.config` otherwise, if the file exists.
+
+With `enable` not empty, the rules of `enable` that are not in `disable` run. With `enable` empty, all rules that are not in `disable` run. A rule that is in both does not run, and JuliaCheck says so.
+
+The command line wins over the file:
+
+- `--enable` replaces the `enable` list of the file, and its rules run also when the file disables them.
+- `--disable` adds to the `disable` list of the file.
+- An option has the value of the command line, then of the file, then the default of the rule. An option can be in both places.
+
+A value of the file has the type of its option: `max_line_length = 100`, not `"100"`. A relative path, as of `company_file`, is relative to the folder of the file, not to where JuliaCheck is run.
+
+The whole file is checked before the first Julia file is read. A table or key that is not one of the above, an unknown rule, an unknown option or a value of the wrong type is an error, also for a rule that does not run.
 
 ## Available rules
 

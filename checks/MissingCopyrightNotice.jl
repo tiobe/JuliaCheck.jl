@@ -54,6 +54,7 @@ end
 Analysis.id(::Check) = "missing-copyright-notice"
 Analysis.severity(::Check) = 2
 Analysis.options(::Type{Check}) = (company=String, company_file=String)
+Analysis.path_options(::Type{Check}) = (:company_file,)
 Analysis.synopsis(::Check) = "Missing copyright notice"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

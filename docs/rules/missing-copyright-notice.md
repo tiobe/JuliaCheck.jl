@@ -33,7 +33,9 @@ Not reported:
 The rule is silent until it is told who the owner is, because it is not for JuliaCheck to say who that is. Give it one name, a file with many names, or both:
 
 - `company`: one name, as in `--option missing-copyright-notice:company="Foobar Systems B.V."`. Because a comma separates the settings of a rule, the name cannot have a comma in it; put such a name in a file.
-- `company_file`: the path of a text file with one name on each line, as in `--option missing-copyright-notice:company_file=owners.txt`. A relative path is relative to where JuliaCheck is run. White space around a name and empty lines are ignored. A company can have more than one name, because it has been renamed or taken over, and every name in the file is accepted.
+- `company_file`: the path of a text file with one name on each line, as in `--option missing-copyright-notice:company_file=owners.txt`. A relative path is relative to where JuliaCheck is run, or, in a [configuration file](../../README.md#configuration-file), to the folder of that file. White space around a name and empty lines are ignored. A company can have more than one name, because it has been renamed or taken over, and every name in the file is accepted.
+
+Both can also be set in the configuration file, in the table `[options.missing-copyright-notice]`.
 
 If both are given, a name is accepted if it is the `company` or one of the names in the file. Set the options with `--option`, which keeps all the rules, or with `--enable` and the same settings, which checks only this rule:
 
