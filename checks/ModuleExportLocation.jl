@@ -2,7 +2,7 @@ module ModuleExportLocation
 
 include("_common.jl")
 
-using ...Properties: is_export, is_import, is_module
+using ...Properties: is_export, is_import, is_module, module_body
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-export-location"
@@ -17,11 +17,7 @@ end
 _no_ex_imports(node::SyntaxNode) = ! (is_import(node) || is_export(node))
 
 function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothing
-    @assert kind(modjule) == K"module" "Expected a [module] node, got [$(kind(modjule))]."
-    @assert numchildren(modjule) == 2 "This module has a weird shape: " * string(modjule)
-    @assert kind(children(modjule)[2]) == K"block" "The second child of a [module] node is not a [block]!"
-
-    mod_body = children(children(modjule)[2])
+    mod_body = children(module_body(modjule))
     last_export = findlast(is_export, mod_body)
     if isnothing(last_export) return nothing end
 

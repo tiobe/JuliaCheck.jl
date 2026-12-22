@@ -2,7 +2,7 @@ module ModuleSingleImportLine
 
 include("_common.jl")
 using ...OrderingHelpers: first_out_of_order
-using ...Properties: get_imported_pkg, is_import, is_include, is_module
+using ...Properties: get_imported_pkg, is_import, is_include, is_module, module_body
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-single-import-line"
@@ -15,12 +15,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
-    @assert kind(module_node) == K"module" "Expected a [module] node, got [$(kind(module_node))]."
-    @assert numchildren(module_node) == 2 "This module has a weird shape: " * string(module_node)
-    @assert kind(children(module_node)[2]) == K"block" "The second child of a [module] node is not a [block]!"
-
     # Filters on using, import, include.
-    imports = filter(is_import, children(children(module_node)[2]))
+    imports = filter(is_import, children(module_body(module_node)))
 
     _check_multiple_imports_on_line(this, ctxt, imports)
 

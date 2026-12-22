@@ -1,7 +1,7 @@
 module IndentationOfModules
 
 using JuliaSyntax: view
-using ...Properties: is_module, get_module_name
+using ...Properties: is_module, get_module_name, module_body
 using ...SyntaxNodeHelpers: ancestors
 using ...WhitespaceHelpers: normalized_green_child_range
 
@@ -22,7 +22,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     exp_indent = 4 * module_nest_level
     (_, module_name) = get_module_name(module_node)
 
-    mod_contents_node = children(module_node)[2]
+    mod_contents_node = module_body(module_node)
     green_children = children(mod_contents_node.raw)
     green_ranges = [normalized_green_child_range(mod_contents_node, i) for i in eachindex(green_children)]
     for content_node in children(mod_contents_node)
