@@ -4,7 +4,7 @@ using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_lo
     is_infix_op_call, is_prefix_op_call, is_leaf
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
-using ..Properties: is_boolean_operator, is_function_call
+using ..Properties: is_boolean_operator, is_function_call, opens_scope
 
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
@@ -279,15 +279,16 @@ Whether this node is in global scope: it is part of a module body (or of a file)
 construct that could open a local scope sits between the node and that module.
 
 Only `begin` blocks, `if` and `elseif` statements, the ternary operator, the boolean
-operators `&&` and `||`, `const` declarations and docstrings are known to leave the scope
-alone, as are the module (`module` and `baremodule`) and file
-(`toplevel`) levels themselves. Any other ancestor is assumed to open a scope, which includes loops,
-`let`, `try`, functions, lambdas and macro calls. Macro calls are on that list because many
-macros (like `@testset`) wrap their body in a scope. When in doubt the answer is `false`.
+operators `&&` and `||`, `const` declarations, docstrings and the macro calls that `opens_scope`
+knows to have no scope, like `@static`, are known to leave the scope alone, as are the module
+(`module` and `baremodule`) and file (`toplevel`) levels themselves. Any other ancestor is
+assumed to open a scope, which includes loops, `let`, `try`, functions, lambdas and other macro
+calls. When in doubt the answer is `false`.
 """
 function is_in_global_scope(node::SyntaxNode)::Bool
     return all(ancestors(node)) do ancestor
-        kind(ancestor) in KSet"block if elseif ? && || const doc module toplevel"
+        kind(ancestor) in KSet"block if elseif ? && || const doc module toplevel" ||
+            (kind(ancestor) == K"macrocall" && !opens_scope(ancestor))
     end
 end
 
