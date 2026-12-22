@@ -6,6 +6,17 @@ using ...LineHelpers: full_line_range
 using ...Properties: MAX_LINE_LENGTH, expr_depth, expr_size, get_func_name, get_func_body
 
 """
+The part of the line length limit that a line has to be longer than to be nearly too long.
+"""
+const NEARLY_TOO_LONG = 0.9
+
+"The depth of the expression tree that the body of a nearly too long function may have."
+const MAX_BODY_DEPTH = 4
+
+"The number of nodes that the body of a nearly too long function may have."
+const MAX_BODY_SIZE = 10
+
+"""
 The check has no option of its own. It takes `max_line_length` from `line-length-limit`,
 `MAX_LINE_LENGTH` if that is not set.
 """
@@ -47,12 +58,12 @@ function _check(this::Check, ctxt::AnalysisContext, func::SyntaxNode, body::Synt
     line_len = _longest_line_length(func)
     if line_len > this.max_line_length
         report()
-    elseif line_len > round(Int, 0.9 * this.max_line_length)
+    elseif line_len > round(Int, NEARLY_TOO_LONG * this.max_line_length)
         # The line doesn't exceed the hard length limit, but it's long enough
         # to inspect the "size" of the function definition expression: if the
         # depth is higher than a given limit, or the full size (total number
         # of nodes in the tree) exceeds another limit, we report it, too.
-        if expr_depth(body) > 4 || expr_size(body) > 10
+        if expr_depth(body) > MAX_BODY_DEPTH || expr_size(body) > MAX_BODY_SIZE
             report()
         end
     end
