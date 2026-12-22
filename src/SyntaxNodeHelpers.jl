@@ -9,7 +9,6 @@ using ..Properties: is_boolean_operator, is_function_call
 export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
-export SpecialValue
 
 const AnyTree = Union{SyntaxNode, GreenNode}
 

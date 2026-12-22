@@ -378,11 +378,6 @@ function _process_assignment!(scope::Scope, node::SyntaxNode)::Nothing
     return nothing
 end
 
-function _process_struct!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
-    _declare!(table, find_lhs_of_kind(K"Identifier", node))
-    return nothing
-end
-
 """
 Handles symbol table updates when a node is exited.
 

@@ -6,9 +6,9 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
 
 export AnyTree, NullableNode, MAX_LINE_LENGTH,
 
-    children, closes_module, closes_scope, expr_depth, expr_size,
+    children, expr_depth, expr_size,
 
-    fake_green_node, find_lhs_of_kind, first_child,
+    find_lhs_of_kind, first_child,
 
     get_assignee, get_call_name_from_call_node, get_field_name, get_flattened_fn_arg_nodes,
     get_func_arguments, get_func_body, get_func_name,
@@ -16,7 +16,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     get_parameter_nodes, get_string_arg, get_string_fn_args, get_struct_field_names,
     get_struct_fields, get_struct_members, get_struct_name, get_var_from_assignment,
 
-    haschildren, increase_counters, infix_operator_name,
+    haschildren, infix_operator_name,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
     is_broadcasting, is_broadcasting_assignment, is_constant, is_dot, is_dot_macro_call,
@@ -27,13 +27,12 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
     is_literal_number, is_loop, is_lower_snake, is_macro,
     is_module, is_parametric_alias, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
-    is_operator, is_parenthesized, is_quoted_code, is_range, is_root_node, is_separator,
+    is_operator, is_parenthesized, is_quoted_code, is_range, is_root_node,
     is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
     is_call, is_mod_toplevel, inside,
 
-    lines_count, opens_scope,
-    source_column, source_index, source_text
+    opens_scope
 
 
 ## Types
@@ -207,7 +206,6 @@ is_vect(node::AnyTree)::Bool = kind(node) == K"vect"
 is_call(node::AnyTree)::Bool = kind(node) == K"call"
 
 is_loop(node::AnyTree)::Bool = kind(node) in KSet"while for"
-is_separator(node::AnyTree)::Bool = kind(node) in KSet", ;"
 is_flow_cntrl(node::AnyTree)::Bool = kind(node) in KSet"if for while try"
 is_literal_number(node::AnyTree)::Bool = kind(node) in KSet"Float Integer"
 
@@ -556,12 +554,6 @@ end
 function opens_scope(node::SyntaxNode)
     return is_function(node) ||
             kind(node) ∈ KSet"for while try do let macro generator struct ->"
-end
-function closes_scope(node::SyntaxNode)
-    return kind(node) == K"end" && opens_scope(node.parent)
-end
-function closes_module(node::SyntaxNode)
-    return kind(node) == K"end" && is_module(node.parent)
 end
 
 """
@@ -938,12 +930,7 @@ function is_mutating_call(node::SyntaxNode)::Bool
 end
 
 function _call_name_has_exclamation(call_node::SyntaxNode)::Bool
-    call_name = get_call_name_from_call_node(call_node)
-    # anonymous functions never have an exclamation point in front of them
-    if isnothing(call_name)
-        return false
-    end
-    return endswith(call_name, "!")
+    return endswith(get_call_name_from_call_node(call_node), "!")
 end
 
 """
