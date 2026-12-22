@@ -4,7 +4,7 @@ using ...IterationHelpers: INDEX_FUNCTIONS, assigns_name, binding_names, increme
 using ...IterationHelpers: integer_assignment, is_enumerate_call, is_variable_read
 using ...IterationHelpers: name_mentions
 using JuliaSyntax: first_byte, last_byte, sourcetext
-using ...Properties: get_iteration_parts, is_range, unqualified_name
+using ...Properties: get_iteration_parts, is_loop, is_range, unqualified_name
 using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
@@ -183,7 +183,7 @@ is yes: the counter is then not reported, which is the safe side.
 """
 function _is_in_loop(node::SyntaxNode, for_loop::SyntaxNode)::Bool
     enclosing = ancestors(node)
-    position = findfirst(n -> kind(n) in KSet"for while", enclosing)
+    position = findfirst(is_loop, enclosing)
     return isnothing(position) || enclosing[position] === for_loop
 end
 

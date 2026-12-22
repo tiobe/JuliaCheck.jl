@@ -4,6 +4,9 @@ using ...CommentHelpers: CommentBlock, get_comment_blocks, get_range, contains_c
 
 include("_common.jl")
 
+"The number of consecutive line comments from which they should be a block comment."
+const LARGE_BLOCK_LINES = 5
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "multiline-comments-for-many-lines"
 Analysis.severity(::Check) = 9
@@ -24,9 +27,9 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     return nothing
 end
 
-"5 or more consecutive inline comments justify replacing with a block comment"
+"Whether `block` has enough consecutive inline comments to replace them with a block comment."
 function _too_large(block::CommentBlock)::Bool
-    return length(block) >= 5
+    return length(block) >= LARGE_BLOCK_LINES
 end
 
 end # module MultilineCommentsForManyLines

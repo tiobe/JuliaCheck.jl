@@ -2,8 +2,8 @@ module LongFormFunctionsHaveATerminatingReturnStatement
 
 include("_common.jl")
 
-using ...Properties: inside, is_struct, get_func_body, get_macro_name, haschildren, is_base_name,
-    is_function_like
+using ...Properties: inside, is_loop, is_struct, get_func_body, get_macro_name, haschildren,
+    is_base_name, is_function_like
 using ...WhitespaceHelpers: normalized_green_child_range
 
 "Macros that run their argument as a task, where a `return` does not leave the function."
@@ -29,7 +29,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Nothing
-    @assert kind(func_body.parent) == K"function" "Expected the body of a [function], got $(kind(func_body))"
     if kind(func_body) != K"block" || inside(func_body, is_struct)
         # It is either a short-form function or an inner constructor.
         return
@@ -122,7 +121,7 @@ function _contains_break(node::SyntaxNode)::Bool
     if kind(node) == K"break"
         return true
     end
-    return !(kind(node) ∈ KSet"for while" || is_function_like(node)) &&
+    return !(is_loop(node) || is_function_like(node)) &&
         any(_contains_break, something(node.children, SyntaxNode[]))
 end
 

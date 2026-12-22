@@ -14,9 +14,11 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    @assert kind(node) == K"abstract"  "Expected an [abstract] node, got $(kind(node))"
     type_id = find_lhs_of_kind(K"Identifier", node)
-    @assert ! isnothing(type_id) "Got a type declaration without name (identifier)."
+    if isnothing(type_id)
+        @debug "Type declaration without a name, skipping check." node
+        return nothing
+    end
     type_name = string(type_id)
     if ! startswith(type_name, "Abstract")
         report_violation(ctxt, this, type_id,

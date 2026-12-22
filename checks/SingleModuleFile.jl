@@ -15,7 +15,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
-    @assert kind(module_node) == K"module" "Expected a [module] node, got [$(kind(module_node))]."
     father = module_node.parent
     kids = children(father)
     if kind(father) == K"toplevel"

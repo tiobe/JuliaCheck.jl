@@ -23,7 +23,10 @@ a `const`. The names that are not a variable are left alone, see `is_type_variab
 """
 function _check(this::Check, ctxt::AnalysisContext, assignment::SyntaxNode)::Nothing
     name = alias_name(assignment)
-    @assert !isnothing(name) "An assignment of a type variable has a name."
+    if isnothing(name)
+        @debug "Type variable without a name, skipping check." assignment
+        return nothing
+    end
     report_violation(ctxt, this, name,
         "Variable '$name' holds a type, so it must be a const: const $name = ...")
     return nothing
