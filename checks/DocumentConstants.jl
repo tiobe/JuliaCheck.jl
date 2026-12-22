@@ -22,8 +22,6 @@ end
 function _check(
         this::Check, ctxt::AnalysisContext, const_node::SyntaxNode, known::Set{String}
     )::Nothing
-    @assert kind(const_node) == K"const" "Expected a [const] const_node, got $(kind(const_node))."
-
     if _has_docstring(const_node)
         return nothing # Nothing to report: there is a docstring already
     end

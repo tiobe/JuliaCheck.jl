@@ -51,7 +51,6 @@ end
 
 # Also FIXME: should I use all the 64 bits versions of the types?
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    @assert is_literal_number(node) "Expected a node with a literal number, got $(kind(node))"
     if !_is_in_constant(node) && !_in_array_assignment(node) && _is_magic_number(node)
         n = get_number(node)
         if !haskey(this.number_occurrence, n)

@@ -18,9 +18,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothing
-    # This must not be a [const], so it must be [global].
-    @assert is_global_decl(glob_var) "Expected a global declaration, got [$(kind(glob_var))]."
-    @assert !is_constant(glob_var) "Run this check on non-const global declarations only!"
     if !haschildren(glob_var)
         @debug "Global declaration has no children, skipping check." glob_var
         return nothing

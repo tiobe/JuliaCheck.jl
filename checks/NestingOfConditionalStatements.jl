@@ -18,8 +18,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    @assert is_flow_cntrl(node) "Expected a flow control node, got [$(kind(node))]."
-
     # Count the nesting level of conditional statements
     if _conditional_nesting_level(node) > MAX_ALLOWED_NESTING_LEVELS
         length_of_keyword = length(string(kind(node)))

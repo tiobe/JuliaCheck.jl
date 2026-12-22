@@ -29,7 +29,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Nothing
-    @assert kind(func_body.parent) == K"function" "Expected the body of a [function], got $(kind(func_body))"
     if kind(func_body) != K"block" || inside(func_body, is_struct)
         # It is either a short-form function or an inner constructor.
         return

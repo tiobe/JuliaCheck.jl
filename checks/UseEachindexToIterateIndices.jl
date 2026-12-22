@@ -19,8 +19,6 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, for_node::SyntaxNode)::Nothing
-    @assert kind(for_node) == K"for" "Expected a [for] node, got $(kind(for_node))."
-
     # There is more than one variable in `for i in 1:length(a), j in 1:length(b)`.
     for (loop_var, loop_expr) in iteration_specifications(for_node)
         message = _message(loop_expr)
