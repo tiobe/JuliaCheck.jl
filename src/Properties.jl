@@ -26,7 +26,7 @@ export AnyTree, NullableNode, MAX_LINE_LENGTH,
     is_global_decl,
     is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
     is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
+    is_module, is_parametric_alias, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
     is_operator, is_parenthesized, is_quoted_code, is_range, is_root_node, is_separator,
     is_stop_point,
     is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
@@ -343,16 +343,54 @@ function is_mod_toplevel(node::AnyTree)::Bool
     return is_toplevel(node) ||
             (kind(node) == K"block" && is_module(node.parent))
 end
+"""
+Whether `node` declares a global: a `global` or `const`, or an assignment or `::` at the top
+level of a module or file. An assignment to fields and elements only, like `x.a = 1` or
+`x[1] = 2`, changes what is in a variable and declares none.
+"""
 function is_global_decl(node::AnyTree)::Bool
-    return kind(node) ∈ KSet"global const" ||
-            # An assignment or base declaration at the (module's) top-level
-            # declares a global variable
-            (kind(node) ∈ KSet"= ::" && is_mod_toplevel(node.parent))
+    if kind(node) ∈ KSet"global const"
+        return true
+    elseif kind(node) ∉ KSet"= ::" || !is_mod_toplevel(node.parent)
+        return false
+    end
+    return !_is_member_target(kind(node) == K"=" ? first(children(node)) : node)
 end
+
+"Whether everything that the left-hand side `node` names is a field or an element."
+function _is_member_target(node::AnyTree)::Bool
+    if kind(node) in KSet". ref"
+        return true
+    elseif kind(node) == K"::"
+        return numchildren(node) == 2 && _is_member_target(first(children(node)))
+    end
+    return kind(node) == K"tuple" && haschildren(node) && all(_is_member_target, children(node))
+end
+"""
+Whether `node` declares a constant: a `const`, a `global const`, or a parametric type alias,
+see `is_parametric_alias`, also with `global` in front of it.
+"""
 function is_constant(node::AnyTree)::Bool
-    return kind(node) == K"const" ||
-            (kind(node) == K"global" && haschildren(node) &&
-            kind(children(node)[1]) == K"const")
+    if kind(node) == K"global"
+        return haschildren(node) && (kind(children(node)[1]) == K"const" ||
+            is_parametric_alias(children(node)[1]))
+    end
+    return kind(node) == K"const" || is_parametric_alias(node)
+end
+
+"""
+Whether `node` is the assignment of a name with parameters, `A{T} = Vector{T}`. Julia makes
+such a name a constant type alias, without the keyword `const`.
+"""
+function is_parametric_alias(node::AnyTree)::Bool
+    if kind(node) != K"=" || numchildren(node) != 2
+        return false
+    end
+    target = children(node)[1]
+    if kind(target) == K"::" && numchildren(target) == 2
+        target = children(target)[1]
+    end
+    return kind(target) == K"curly"
 end
 
 function is_union_decl(node::SyntaxNode)::Bool

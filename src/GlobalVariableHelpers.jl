@@ -2,6 +2,7 @@ module GlobalVariableHelpers
 
 using JuliaSyntax: SyntaxNode, kind, children, numchildren, @K_str, @KSet_str
 using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
+    is_parametric_alias,
     is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
     is_quoted_code
 using ..SyntaxNodeHelpers: ancestors
@@ -52,7 +53,9 @@ and for a `const` without a value, like the field `const bits::Vector{UInt64}` o
 """
 function constant_assignments(node::SyntaxNode)::Vector{SyntaxNode}
     assignments = SyntaxNode[]
-    if kind(node) == K"const" && haschildren(node)
+    if is_parametric_alias(node)
+        push!(assignments, node)
+    elseif kind(node) == K"const" && haschildren(node)
         for child in children(node)
             _add_constant_assignments!(assignments, child)
         end

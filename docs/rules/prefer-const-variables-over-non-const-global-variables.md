@@ -12,6 +12,8 @@ A global that is not a constant can change type at any time, so the compiler can
 
 - A global variable that is assigned in global scope without `const`. The message names the variable.
 - Assignments to a field (`settings.timeout = 3`) or an element (`values[1] = 3`) of a global, and the values of an `@enum`, are not reported.
+- An assignment to a field or an element, like `settings.count = 1` or `table[1] = 2`, declares no global and is not reported: it changes what is in a variable.
+- A parametric type alias, like `Numbers{T} = Vector{T}`, is a constant, as Julia makes it one without `const`.
 
 ## Examples
 

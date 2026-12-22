@@ -191,7 +191,7 @@ function _collect!(collected::Collected, node::SyntaxNode, at_module_level::Bool
         if !isnothing(name)
             push!(collected.declared, string(name))
         end
-    elseif at_module_level && kind(node) == K"const"
+    elseif at_module_level && is_constant(node)
         _add_definitions!(collected.definitions, node)
     end
 
@@ -287,7 +287,7 @@ function _is_constant_assignment(node::SyntaxNode)::Bool
     if !is_assignment(node) || numchildren(node) != 2 || isnothing(parent)
         return false
     end
-    return is_constant(parent) || _is_constant_global(parent)
+    return is_constant(node) || is_constant(parent) || _is_constant_global(parent)
 end
 
 "Whether `node` is the `global` of `const global A = 1`."
