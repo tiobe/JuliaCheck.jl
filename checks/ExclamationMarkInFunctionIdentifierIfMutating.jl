@@ -33,7 +33,7 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
         return nothing
     end
     func_arg_strings = get_string_fn_args(function_node)
-    all_mutated_variables = get_mutated_variables_in_scope(ctxt, body)
+    all_mutated_variables = get_mutated_variables_in_scope(body)
     for func_arg in func_arg_strings
         if func_arg ∈ all_mutated_variables
             report_violation(ctxt, this, function_node,
