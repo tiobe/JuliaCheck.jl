@@ -2,10 +2,10 @@ module FloatingPointHelpers
 
 using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_infix_op_call, kind
 using JuliaSyntax: numchildren
-using ..Properties: get_func_arguments, is_broadcasting
+using ..Properties: get_func_arguments, is_broadcasting, unqualified_name
 using ..SyntaxNodeHelpers: ancestors
 
-export infix_call, is_float_expression, is_float_type, qualified_name
+export infix_call, is_float_expression, is_float_type
 
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point
@@ -83,7 +83,7 @@ _is_scope(node::SyntaxNode)::Bool = kind(node) ∈ KSet"function macro -> do mod
 """
 Whether `node` is the name of a floating-point type, like `Float64` or `Base.Float64`.
 """
-is_float_type(node::SyntaxNode)::Bool = qualified_name(node) ∈ FLOAT_TYPES
+is_float_type(node::SyntaxNode)::Bool = unqualified_name(node) ∈ FLOAT_TYPES
 
 """
 Whether `node` is an expression that is a floating-point number, as far as the code shows:
@@ -110,7 +110,7 @@ function _is_float(node::SyntaxNode, followed::Followed)::Bool
         return name ∈ FLOAT_CONSTANTS || _is_float_variable(node, name, followed)
     elseif kind(node) == K"."
         # A qualified constant, like `Base.pi`.
-        return qualified_name(node) ∈ FLOAT_CONSTANTS
+        return unqualified_name(node) ∈ FLOAT_CONSTANTS
     elseif kind(node) == K"::"
         # A type assertion: `(x::Float64)`.
         return numchildren(node) == 2 && is_float_type(children(node)[2])
@@ -166,7 +166,7 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
     end
 
     callee, arguments... = children(node)
-    name = qualified_name(callee)
+    name = unqualified_name(callee)
     if isnothing(name)
         return false
     elseif name ∈ ("-", "+") && length(arguments) == 1
@@ -190,18 +190,6 @@ array.
 function _is_random_float(arguments::AbstractVector{SyntaxNode})::Bool
     isempty(arguments) && return true
     return length(arguments) <= 2 && is_float_type(last(arguments))
-end
-
-"""
-The name of an identifier or of a qualified name like `Base.Float64`, or `nothing` for the rest.
-"""
-function qualified_name(node::SyntaxNode)::Union{String, Nothing}
-    if kind(node) == K"Identifier"
-        return string(node)
-    elseif kind(node) == K"." && numchildren(node) == 2
-        return qualified_name(last(children(node)))
-    end
-    return nothing
 end
 
 """

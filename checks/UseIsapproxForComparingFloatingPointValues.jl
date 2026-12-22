@@ -1,7 +1,7 @@
 module UseIsapproxForComparingFloatingPointValues
 
-using ...FloatingPointHelpers: infix_call, is_float_expression, qualified_name
-using ...Properties: is_equality_comparison
+using ...FloatingPointHelpers: infix_call, is_float_expression
+using ...Properties: is_equality_comparison, unqualified_name
 using ...SyntaxNodeHelpers: extract_special_value
 
 include("_common.jl")
@@ -31,7 +31,7 @@ function _is_zero(node::SyntaxNode)::Bool
         # The first child of an operator like `zero + 0.1`, or `zero + a + 0.1`, is an operand,
         # not the callee.
         return isnothing(infix_call(node)) &&
-            qualified_name(first(children(node))) == "zero"
+            unqualified_name(first(children(node))) == "zero"
     end
     return node.val isa Number && iszero(node.val)
 end

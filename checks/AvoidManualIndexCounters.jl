@@ -4,7 +4,7 @@ using ...IterationHelpers: assigns_name, binding_names, incremented_name
 using ...IterationHelpers: integer_assignment, is_enumerate_call, is_variable_read
 using ...IterationHelpers: name_mentions
 using JuliaSyntax: first_byte, last_byte, sourcetext
-using ...Properties: get_iteration_parts, is_range
+using ...Properties: get_iteration_parts, is_range, unqualified_name
 using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
@@ -80,8 +80,7 @@ function _is_call_of_index_function(node::SyntaxNode)::Bool
     if kind(node) != K"call" || numchildren(node) < 2
         return false
     end
-    callee = strip(sourcetext(first(children(node))))
-    return last(split(callee, ".")) in INDEX_FUNCTIONS
+    return unqualified_name(first(children(node))) in INDEX_FUNCTIONS
 end
 
 """

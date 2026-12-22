@@ -4,7 +4,7 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
     untokenize, JuliaSyntax as JS
 
-export AnyTree, NullableNode, MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE,
+export AnyTree, NullableNode, MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name,
 
     children, expr_depth, expr_size,
 
@@ -230,6 +230,52 @@ function is_root_node(node::AnyTree)::Bool
     return isnothing(node.parent)
 end
 
+"The modules whose names can be written with and without them, see `is_base_name`."
+const BASE_MODULES = ("Base", "Core")
+
+"""
+The node of the name in `node`, without the modules that qualify it: `c` of `a.b.c`, and
+also the name in `Base.:(==)`, which is quoted, and in `var"c"`. A quoted name without a
+module, `:c`, is a symbol and not a name, so it is kept as it is.
+"""
+function _without_qualification(node::AnyTree)::AnyTree
+    while kind(node) == K"." && numchildren(node) == 2
+        node = last(children(node))
+        if kind(node) == K"quote" && numchildren(node) == 1
+            node = first(children(node))
+        end
+    end
+    return kind(node) == K"var" && numchildren(node) == 1 ? first(children(node)) : node
+end
+
+"""
+The name that `node` is, without the modules that qualify it, or `nothing` if it is not a
+name.
+
+Examples:
+* `f`, `M.f` and `A.B.f` give `"f"`.
+* `Base.:+` and `Base.:(==)` give `"+"` and `"=="`.
+* `f(x)` and `:f` give `nothing`.
+"""
+function unqualified_name(node::AnyTree)::NullableString
+    name = _without_qualification(node)
+    return kind(name) == K"Identifier" ? string(name) : nothing
+end
+
+"""
+Whether `node` is one of the `names` of `Base` or `Core`: written on its own, or qualified
+with one of the two. The name after another qualifier, as in `obj.eval`, may be anything.
+"""
+function is_base_name(node::AnyTree, names)::Bool
+    if kind(node) == K"." && numchildren(node) == 2
+        module_name = unqualified_name(first(children(node)))
+        if kind(first(children(node))) == K"." || module_name ∉ BASE_MODULES
+            return false
+        end
+    end
+    return unqualified_name(node) ∈ names
+end
+
 """
 The name of the macro that a macro call invokes, as written after the last dot: it is the same
 with and without the module that qualifies it. It is `nothing` for a node that is not a macro
@@ -245,12 +291,7 @@ function get_macro_name(node::AnyTree)::NullableString
     if kind(node) != K"macrocall" || !haschildren(node)
         return nothing
     end
-    name = first(children(node))
-    # A qualified name is a `.` node with the name of the macro last, as in `(. Base @eval)`.
-    while kind(name) == K"." && haschildren(name)
-        name = last(children(name))
-    end
-    return string(name)
+    return string(_without_qualification(first(children(node))))
 end
 
 """
