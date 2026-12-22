@@ -18,9 +18,6 @@ _no_ex_imports(node::SyntaxNode) = ! (is_import(node) || is_export(node))
 
 function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothing
     mod_body = children(module_body(modjule))
-    last_export = findlast(is_export, mod_body)
-    if isnothing(last_export) return nothing end
-
     code_begin = findfirst(_no_ex_imports, mod_body)
     if isnothing(code_begin)
         # Nothing to check that is not yet covered by other rules.

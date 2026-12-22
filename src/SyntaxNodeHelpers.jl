@@ -11,7 +11,10 @@ export calls_function, chained_operators, infix_operands, is_chain_head, leftmos
 export unwrap_statement, spans_lines
 export enclosing_module, tree_root
 
-"The children of an infix operator call: the left operand, the operator, the right operand."
+"""
+The children of an infix operator call, like `a + b`, and of an update, like `a += b`: the left
+operand, the operator, the right operand. A chain like `a + b + c` is one call with more.
+"""
 const INFIX_CALL_CHILDREN = 3
 
 "The children of `a && b` and `a || b`: the left and the right operand, as the operator is a token."

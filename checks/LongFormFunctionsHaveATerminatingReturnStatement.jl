@@ -2,7 +2,7 @@ module LongFormFunctionsHaveATerminatingReturnStatement
 
 include("_common.jl")
 
-using ...Properties: inside, is_struct, get_func_name, get_func_body, get_macro_name, haschildren, is_base_name,
+using ...Properties: inside, is_struct, get_func_body, get_macro_name, haschildren, is_base_name,
     is_function_like
 using ...WhitespaceHelpers: normalized_green_child_range
 
@@ -30,8 +30,6 @@ end
 
 function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Nothing
     @assert kind(func_body.parent) == K"function" "Expected the body of a [function], got $(kind(func_body))"
-    fname = get_func_name(func_body.parent)
-    if isnothing(fname) fname = "<invalid>" end
     if kind(func_body) != K"block" || inside(func_body, is_struct)
         # It is either a short-form function or an inner constructor.
         return
