@@ -418,28 +418,4 @@ function type_has_changed_from_init(table::SymbolTableStruct, assignment_node::S
     return false
 end
 
-"""
-Display the current state of the symbols table.
-"""
-function print_state(table::SymbolTableStruct)::String
-    state = """
-        Symbol Table State:
-        Module stack ($(length(table.stack)) modules):
-        """
-    for (i, mod) in enumerate(table.stack)
-        marker = i == 1 ? " <- current" : ""
-        state *= """
-                [$i] Module: $(mod.mod_name)$marker
-                    Scope stack ($(length(mod.nested_scopes)) scopes):
-            """
-        for (j, scope) in enumerate(mod.nested_scopes)
-            scope_marker = j == 1 ? " <- current" : ""
-            scope_type = j == length(mod.nested_scopes) ? " (global)" : ""
-            ids = isempty(scope) ? "{}" : "{$(join(collect(scope), ", "))}"
-            state *= "            [$j] Scope$scope_type: $ids$scope_marker\n"
-        end
-    end
-    return state
-end
-
 end # module SymbolTable
