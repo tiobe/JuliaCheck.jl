@@ -7,6 +7,7 @@ using ..SyntaxNodeHelpers: ancestors, is_in_global_scope
 
 export alias_name
 export BASE_TYPE_NAMES
+export is_known_type
 export is_type_alias
 export is_type_variable
 export known_type_names
@@ -67,7 +68,7 @@ function is_type_alias(node::SyntaxNode, known::Set{String})::Bool
         return false
     end
     target, value = children(node)
-    return !isnothing(_alias_name(target)) && _is_type(value, known)
+    return !isnothing(_alias_name(target)) && is_known_type(value, known)
 end
 
 "As `is_type_alias(node, known)`, with the names that are known in the file of `node`."
@@ -108,7 +109,7 @@ function is_type_variable(node::SyntaxNode, known::Set{String})::Bool
         end
         statement = statement.parent
     end
-    return is_in_global_scope(statement) && _is_type(value, known)
+    return is_in_global_scope(statement) && is_known_type(value, known)
 end
 
 "As `is_type_variable(node, known)`, with the names that are known in the file of `node`."
@@ -161,7 +162,7 @@ function known_type_names(root::SyntaxNode)::Set{String}
     while added
         added = false
         for (name, value) in definitions
-            if !(name in known) && _is_type(value, known)
+            if !(name in known) && is_known_type(value, known)
                 push!(known, name)
                 added = true
             end
@@ -309,12 +310,15 @@ function _alias_name(target::SyntaxNode)::NullableNode
     return nothing
 end
 
-"Whether `value` is a type, as far as the syntax and the `known` names say."
-function _is_type(value::SyntaxNode, known::Set{String})::Bool
+"""
+Whether `value` is a type, as far as the syntax and the `known` names say, see
+`known_type_names`.
+"""
+function is_known_type(value::SyntaxNode, known::Set{String})::Bool
     if kind(value) == K"curly"
         return true
     elseif kind(value) == K"where" && haschildren(value)
-        return _is_type(first(children(value)), known)
+        return is_known_type(first(children(value)), known)
     elseif kind(value) == K"Identifier"
         return string(value) in BASE_TYPE_NAMES || string(value) in known
     elseif kind(value) == K"." && numchildren(value) == 2

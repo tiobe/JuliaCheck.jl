@@ -8,6 +8,7 @@ using JuliaSyntax:
     SourceFile,
     JuliaSyntax as JS
 using ...Properties: is_infix_operator, is_name_value_pair, is_type_op
+using ...TypeAliasHelpers: is_known_type
 using ...WhitespaceHelpers:
     char_range,
     followed_by_comment,
@@ -34,10 +35,11 @@ Kinds for which the surrounding whitespace is not checked
 const EXCLUDED_KINDS = [":", "."]
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
+    known = known_types(ctxt)
     register_syntaxnode_action(
         ctxt,
         _node_applicable,
-        node -> _check_whitespace(this, ctxt, node)
+        node -> _check_whitespace(this, ctxt, node, known)
     )
     return nothing
 end
@@ -55,10 +57,12 @@ function _node_applicable(node::SyntaxNode)::Bool
     return true
 end
 
-function _check_whitespace(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
+function _check_whitespace(
+    this::Check, ctxt::AnalysisContext, node::SyntaxNode, known::Set{String}
+)::Nothing
     op_node = _get_op_node(node)
     no_space =
-        _is_in_index(node) ||
+        _is_in_index(node, known) ||
         _get_operator_string(op_node) ∈ NO_WHITESPACE_KINDS
     op_ranges = _find_operator_ranges(node)
     for op_range in op_ranges
@@ -95,20 +99,29 @@ end
 """
 Whether `node` is part of an index, like `i+1` in `values[i+1]`. A call of a function or an
 anonymous function starts afresh: what is in it is not part of the index, as in
-`values[f(i + 1)]`, unless it has an index of its own.
+`values[f(i + 1)]`, unless it has an index of its own. The brackets of a typed array, as in
+`Float64[x + 1, y]`, are not an index.
 """
-function _is_in_index(node::SyntaxNode)::Bool
+function _is_in_index(node::SyntaxNode, known::Set{String})::Bool
     current = node
     while !isnothing(current)
         if kind(current) == K"->" || _is_function_call(current)
             return false
         end
         current = current.parent
-        if !isnothing(current) && kind(current) == K"ref"
+        if !isnothing(current) && kind(current) == K"ref" && !_is_typed_array(current, known)
             return true
         end
     end
     return false
+end
+
+"""
+Whether the `ref` node makes an array with a type for its elements, `Int[a, b]`: the syntax is
+that of an index, `values[a, b]`, so this is only so when the name is that of a known type.
+"""
+function _is_typed_array(node::SyntaxNode, known::Set{String})::Bool
+    return is_known_type(first(children(node)), known)
 end
 
 "Whether `node` calls a function by name, as `f(x)` and `f.(x)` do, and `x + y` does not."

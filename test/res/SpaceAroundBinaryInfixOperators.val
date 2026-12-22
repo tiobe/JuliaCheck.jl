@@ -192,3 +192,21 @@ values[f(others[i + 1])]
 Selected binary infix operators and the = character are followed and preceded by a single space.
 Rule: space-around-binary-infix-operators. Severity: 7
 
+SpaceAroundBinaryInfixOperators.jl(81, 13):
+values[Int[i + 1][1]+1]
+#           └─┘ ── Expected no whitespace around '+'.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
+SpaceAroundBinaryInfixOperators.jl(85, 10):
+Float64[x+1]
+#        ╙ ── Expected single whitespace around '+'.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
+SpaceAroundBinaryInfixOperators.jl(87, 9):
+Points[x + 1]
+#       └─┘ ── Expected no whitespace around '+'.
+Selected binary infix operators and the = character are followed and preceded by a single space.
+Rule: space-around-binary-infix-operators. Severity: 7
+
