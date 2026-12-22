@@ -61,3 +61,15 @@ DocumentConstants.jl(79, 6):
 Constants must have a docstring.
 Rule: document-constants. Severity: 7
 
+DocumentConstants.jl(92, 1):
+const NAMED_ELSEWHERE = 1
+└───────────────────────┘ ── Const value 'NAMED_ELSEWHERE' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
+
+DocumentConstants.jl(98, 1):
+const ONLY_ASKED_FOR = 1
+└──────────────────────┘ ── Const value 'ONLY_ASKED_FOR' has no docstring.
+Constants must have a docstring.
+Rule: document-constants. Severity: 7
+
