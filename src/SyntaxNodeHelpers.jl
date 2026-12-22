@@ -237,12 +237,15 @@ Return a list of `Identifier` SyntaxNodes representing all assignees of the give
 Examples:
 * `a::Int64, b::String, c = someFunc()` returns `[a, b, c]`
 * `c, d = someFunc()` returns `[c, d]`
+* `a.x, b[1], c = someFunc()` returns `[c]`: a field and an element are not assignees, and
+  neither is a name that is used to reach them.
 """
 function get_all_assignees(node::SyntaxNode)::Vector{SyntaxNode}
     @assert kind(node) == K"=" "Expected a [=] node, got [$(kind(node))]."
     lhs = first(children(node))
-    assigneeNodes = find_descendants(n -> kind(n) in KSet"Identifier ::", lhs, true)
-    return map(n -> kind(n) == K"::" ? first(children(n)) : n, assigneeNodes)
+    found = find_descendants(n -> kind(n) in KSet"Identifier :: . ref", lhs, true)
+    targets = map(n -> kind(n) == K"::" ? first(children(n)) : n, found)
+    return filter(n -> kind(n) ∉ KSet". ref", targets)
 end
 
 """

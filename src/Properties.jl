@@ -343,11 +343,28 @@ function is_mod_toplevel(node::AnyTree)::Bool
     return is_toplevel(node) ||
             (kind(node) == K"block" && is_module(node.parent))
 end
+"""
+Whether `node` declares a global: a `global` or `const`, or an assignment or `::` at the top
+level of a module or file. An assignment to fields and elements only, like `x.a = 1` or
+`x[1] = 2`, changes what is in a variable and declares none.
+"""
 function is_global_decl(node::AnyTree)::Bool
-    return kind(node) ∈ KSet"global const" ||
-            # An assignment or base declaration at the (module's) top-level
-            # declares a global variable
-            (kind(node) ∈ KSet"= ::" && is_mod_toplevel(node.parent))
+    if kind(node) ∈ KSet"global const"
+        return true
+    elseif kind(node) ∉ KSet"= ::" || !is_mod_toplevel(node.parent)
+        return false
+    end
+    return !_is_member_target(kind(node) == K"=" ? first(children(node)) : node)
+end
+
+"Whether everything that the left-hand side `node` names is a field or an element."
+function _is_member_target(node::AnyTree)::Bool
+    if kind(node) in KSet". ref"
+        return true
+    elseif kind(node) == K"::"
+        return numchildren(node) == 2 && _is_member_target(first(children(node)))
+    end
+    return kind(node) == K"tuple" && haschildren(node) && all(_is_member_target, children(node))
 end
 function is_constant(node::AnyTree)::Bool
     return kind(node) == K"const" ||
