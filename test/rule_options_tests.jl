@@ -558,3 +558,43 @@ end
     @test flattened == ["ab", "cd"]
     @test flattened isa Vector{String}
 end
+
+@testitem "An option taken from another rule" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis, RuleOptions
+    using .RuleOptions: lending_rules, merge_settings, share_settings!
+
+    short_hand = Analysis.ShortHandFunctionTooComplicated.Check
+    line_length = Analysis.LineLengthLimit.Check
+    short_id = "short-hand-function-too-complicated"
+
+    # The lender can be given settings when only the rule that uses them is enabled.
+    lenders = lending_rules([short_hand, line_length], [short_id])
+    @test lenders == Set(["line-length-limit"])
+    enabled = Dict(short_id => Dict{Symbol, String}())
+    extra = Dict("line-length-limit" => Dict(:max_line_length => "40"))
+    @test haskey(merge_settings(enabled, extra; lenders=lenders), "line-length-limit")
+    @test_throws ArgumentError merge_settings(enabled, extra)
+
+    settings = Dict{String, Dict{Symbol, Any}}(
+        short_id => Dict{Symbol, Any}(),
+        "line-length-limit" => Dict{Symbol, Any}(:max_line_length => 40))
+    share_settings!(settings, [short_hand, line_length])
+    @test settings[short_id] == Dict{Symbol, Any}(:max_line_length => 40)
+
+    function lines_reported(code::String; options...)::Vector{Int}
+        checks = Analysis.Check[short_hand(; options...)]
+        return [v.linepos[1] for v in Analysis.run_analysis(SourceFile(code), checks)]
+    end
+    definition = "f(values) = sum(abs(value) for value in values)"  # 47 characters
+    @test isempty(lines_reported(definition))
+    @test lines_reported(definition; max_line_length=40) == [1]
+    # Each line counts on its own, and not the definition as a whole.
+    wrapped = "f(values) =\n    sum(abs(value) for value in values)"
+    @test isempty(lines_reported(wrapped; max_line_length=45))
+    # The indentation counts, a comment after the definition does not.
+    @test lines_reported("    " * definition; max_line_length=48) == [1]
+    @test isempty(lines_reported("g(x) = x  # " * "a"^100))
+    # A character outside ASCII counts as one, also at the end of the definition.
+    @test isempty(lines_reported("g() = \"" * "é"^50 * "\""; max_line_length=80))
+end

@@ -1,6 +1,6 @@
 module RuleOptions
 
-using ..Analysis: Check, id, options, path_options
+using ..Analysis: Check, id, options, path_options, shared_options
 
 export parse_rule_arguments, parse_option_arguments, merge_settings, rule_settings,
     create_check
@@ -8,6 +8,7 @@ export combine_rules
 export file_settings
 export layer_settings
 export select_rules
+export lending_rules, share_settings!
 
 """
 Split the arguments of `--enable`, `rule-id` or `rule-id:name=value`, into the settings of
@@ -59,18 +60,20 @@ end
 The settings of `enabled`, from the rules of `--enable`, and of `extra`, from `--option`, as
 one for each rule. An option that is given twice is an error, in one of them or in both. If
 there are rules in `enabled`, they are the rules that run, and it is an error to set an
-option of another rule; if there are none, every rule runs, so any rule can have settings.
+option of another rule, unless an enabled rule takes options from it, as `lenders` says; if
+there are none, every rule runs, so any rule can have settings.
 The rules and the options are looked at in alphabetical order, so that when more than one
 is wrong, the error is always about the same one, and not about the first that the hash of
 the names gives.
 """
 function merge_settings(
         enabled::AbstractDict{String, Dict{Symbol, String}},
-        extra::AbstractDict{String, Dict{Symbol, String}}
+        extra::AbstractDict{String, Dict{Symbol, String}};
+        lenders::AbstractSet{String}=Set{String}()
     )::Dict{String, Dict{Symbol, String}}
     merged = Dict{String, Dict{Symbol, String}}(rule => copy(s) for (rule, s) in enabled)
     for (rule, settings) in _sorted(extra)
-        if !isempty(enabled) && !haskey(enabled, rule)
+        if !isempty(enabled) && !haskey(enabled, rule) && !(rule in lenders)
             throw(ArgumentError(
                 "Rule '$rule' has settings with --option, but it is not in the list of " *
                 "--enable."))
@@ -120,6 +123,34 @@ function layer_settings(
         below::AbstractDict{Symbol, Any}, above::AbstractDict{Symbol, Any}
     )::Dict{Symbol, Any}
     return merge(Dict{Symbol, Any}(below), above)
+end
+
+"""
+The rules that the rules in `rules` take options from, see `shared_options`. `checks` are
+the types of all the checks.
+"""
+function lending_rules(checks::AbstractVector, rules)::Set{String}
+    return Set{String}(
+        lender for check in checks if id(check()) in rules
+        for lender in values(shared_options(check))
+    )
+end
+
+"""
+Give each check the settings that it takes from another rule, see `shared_options`.
+`settings` has the settings of every rule, and `checks` are the types of all the checks.
+"""
+function share_settings!(
+        settings::AbstractDict{String, Dict{Symbol, Any}}, checks::AbstractVector
+    )::Nothing
+    for check in checks
+        for (name, lender) in pairs(shared_options(check))
+            if haskey(settings[lender], name)
+                settings[id(check())][name] = settings[lender][name]
+            end
+        end
+    end
+    return nothing
 end
 
 "The pairs of a dictionary ordered by key, so that what is done with them has an order."

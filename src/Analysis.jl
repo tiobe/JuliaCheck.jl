@@ -52,6 +52,14 @@ command line is relative to the current folder.
 """
 path_options(::Type{<:Check}) = ()
 
+"""
+The options that a type of check takes from another rule, as `name=rule-id`: the check has a
+keyword `name` in its constructor, which gets the value that the option `name` of the rule
+`rule-id` is set to, also if that rule does not run. It is not an option of the check itself,
+so it is not set for it. The documentation of the rule has to say which rule to set.
+"""
+shared_options(::Type{<:Check}) = NamedTuple()
+
 struct Violation
     check::Check
     sourcefile::SourceFile
