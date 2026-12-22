@@ -4,6 +4,7 @@ include("_common.jl")
 
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
+using ...WhitespaceHelpers: find_whitespace_range
 
 "A `;;`, and not a longer run, with nothing but a comment after it on its line."
 const LINE_CONTINUATION = r"^;;[ \t]*(\r?\n|#(?!=))"
@@ -22,8 +23,8 @@ Analysis.synopsis(::Check) = "Commas and semicolons are followed, but not preced
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, node -> begin
         code = node.source.code
-        report_if_space(pos::Integer, func::Function, shouldhave::Integer, msg::String)::Nothing = begin
-            range = func(code, pos)
+        report_if_space(pos::Int, forward::Bool, shouldhave::Integer, msg::String)::Nothing = begin
+            range = find_whitespace_range(code, pos; forward)
             if length(range) != shouldhave && !contains(code[range], '\n') # skip check if range contains a newline
                 report_violation(ctxt, this,
                     source_location(node.source, range.start),
@@ -38,10 +39,10 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
             if kind(leaf.node) ∉ TEXT_KINDS
                 if !_continues_line(code, pos)
-                    report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
+                    report_if_space(pos, false, 0, "Unexpected whitespace")
                 end
                 if !_needs_no_space_after(code, pos)
-                    report_if_space(pos, _find_whitespace_func(true), 1, "Expected single whitespace")
+                    report_if_space(pos, true, 1, "Expected single whitespace")
                 end
             end
         end
@@ -70,26 +71,6 @@ Julia manual writes it with a space in front.
 """
 function _continues_line(code::AbstractString, pos::Integer)::Bool
     return startswith(SubString(code, pos), LINE_CONTINUATION)
-end
-
-function _find_whitespace_func(forward::Bool)::Function
-    find = forward ? nextind : prevind
-    return (s::AbstractString, start::Integer) -> begin
-        p = find(s, start)
-        first_find = p
-        last_find = nothing
-        while p >= firstindex(s) && p <= lastindex(s) && isspace(s[p])
-            last_find = p
-            p = find(s, p)
-        end
-        if isnothing(last_find)
-            return range(first_find, length=0)
-        elseif forward
-            return first_find:last_find
-        else # backward
-            return last_find:first_find
-        end
-    end
 end
 
 end # module SingleSpaceAfterCommasAndSemicolons
