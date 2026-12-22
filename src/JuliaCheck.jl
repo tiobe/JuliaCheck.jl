@@ -22,6 +22,7 @@ include("LineHelpers.jl")
 include("IndentationHelpers.jl")
 include("OrderingHelpers.jl")
 include("CharacterHelpers.jl")
+include("ConfigFile.jl")
 include("CopyrightHelpers.jl")
 include("IterationHelpers.jl")
 include("RedefinitionHelpers.jl")
@@ -30,8 +31,10 @@ include("BroadcastHelpers.jl")
 
 using .Analysis
 using .Output
+using .ConfigFile: ConfigSettings, config_path, read_config
 using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
     rule_settings, create_check
+using .RuleOptions: combine_rules, select_rules, file_settings, layer_settings
 
 export main
 
@@ -42,13 +45,15 @@ function _parse_commandline(args::Vector{String})
     s = ArgParseSettings(
             description="Code checker for Julia programming language.",
             epilog="""
-            Write the input files first, and the flags after them. '--enable' and '--option'
-            take a list of values, so input files that come after them are read as part of
-            that list, unless they are separated from it with '--'.
+            Write the input files first, and the flags after them. '--enable', '--disable'
+            and '--option' take a list of values, so input files that come after them are
+            read as part of that list, unless they are separated from it with '--'.
             An option of a rule is set with 'rule-id:option=value', as in
             'line-length-limit:max_line_length=100', with '--enable' or with '--option',
             which does not select the rule. Several options of a rule are separated by
             commas, and a flag can be given more than once.
+            The rules and their options can also be set in a configuration file, by default
+            '~/.config/juliacheck/config.toml'. The command line wins over the file.
             """,
             add_version=true, version=project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
@@ -62,6 +67,13 @@ function _parse_commandline(args::Vector{String})
             nargs = '+'
             action = :append_arg
             dest_name = "rules"
+        "--disable"
+            help = "List of rules not to check, also not when the configuration file " *
+                "enables them."
+            arg_type = String
+            nargs = '+'
+            action = :append_arg
+            dest_name = "disabled"
         "--option"
             help = "Settings of rules, as in rule-id:option=value,option=value. It does " *
                 "not select the rules that are checked, see --enable."
@@ -69,6 +81,13 @@ function _parse_commandline(args::Vector{String})
             nargs = '+'
             action = :append_arg
             dest_name = "options"
+        "--config"
+            help = "Read the rules and their options from this TOML file, and not from " *
+                "the one in the home folder."
+            arg_type = String
+        "--no-config"
+            help = "Do not read any configuration file."
+            action = :store_true
         "--verbose", "-v"
             help = "Print debugging information."
             action = :store_true
@@ -107,6 +126,76 @@ end
 "The settings of a rule that is enabled without any setting."
 const NO_SETTINGS = Dict{Symbol, String}()
 
+"The settings of each rule, with the values of the types of its options."
+const RuleSettings = Dict{String, Dict{Symbol, Any}}
+
+"""
+The checks to run and the settings of each of them, from the parsed `arguments` of the
+command line and the configuration file. Everything that is wrong in either is an error,
+also the settings of a rule that does not run.
+"""
+function _configure(arguments::AbstractDict)::Tuple{Vector, RuleSettings}
+    config = _read_configuration(arguments)
+
+    enabled_arguments = parse_rule_arguments(_flatten(arguments["rules"]))
+    option_arguments = parse_option_arguments(_flatten(arguments["options"]))
+    cli_enable = collect(keys(enabled_arguments))
+    cli_disable = _flatten(arguments["disabled"])
+    available_checks = map(c -> c(), subtypes(Analysis.Check))
+    all_ids = String[id(c) for c in available_checks]
+    _refuse_unknown_rules(
+        all_ids, union(cli_enable, cli_disable, keys(option_arguments)), config)
+
+    cli_settings = merge_settings(enabled_arguments, option_arguments)
+    settings = RuleSettings()
+    for check in available_checks
+        rule = id(check)
+        from_file = file_settings(
+            typeof(check), get(config.options, rule, Dict{Symbol, Any}()), config.path)
+        from_cli = rule_settings(typeof(check), get(cli_settings, rule, NO_SETTINGS))
+        settings[rule] = layer_settings(from_file, from_cli)
+    end
+
+    enable, disable = combine_rules(cli_enable, cli_disable, config.enable, config.disable)
+    for rule in sort!(intersect(enable, disable))
+        @info "Rule '$rule' is both enabled and disabled, so it does not run."
+    end
+    selected = Set(select_rules(all_ids, enable, disable))
+    return (filter(c -> id(c) in selected, available_checks), settings)
+end
+
+"The configuration file that applies to `arguments`, an empty one if there is none."
+function _read_configuration(arguments::AbstractDict)::ConfigSettings
+    path = config_path(arguments["config"]; no_config=arguments["no-config"])
+    if isnothing(path)
+        return ConfigSettings("", String[], String[], RuleSettings())
+    end
+
+    @debug "Using the configuration file '$path'."
+    return read_config(path)
+end
+
+"""
+Refuse the rules of the command line, `cli_rules`, and of the configuration file that are
+not in `all_ids`, all of them in one error.
+"""
+function _refuse_unknown_rules(
+        all_ids::Vector{String}, cli_rules::AbstractVector, config::ConfigSettings
+    )::Nothing
+    file_rules = union(config.enable, config.disable, keys(config.options))
+    unknown = sort!(setdiff(union(cli_rules, file_rules), all_ids))
+    if isempty(unknown)
+        return nothing
+    end
+    quoted(rules) = join(("'$rule'" for rule in rules), ", ")
+    message = "Unknown rules: $(quoted(unknown))."
+    in_file = filter(in(file_rules), unknown)
+    if !isempty(in_file)
+        message *= " The configuration file '$(config.path)' has $(quoted(in_file))."
+    end
+    throw(ArgumentError(message))
+end
+
 """
 Check the files that `args` name. A file that cannot be parsed is reported and left out, the
 other files are still checked, and the result is then 1, which is the exit status of
@@ -132,21 +221,7 @@ function @main(args::Vector{String})::Union{Int, Nothing}
     violation_printer = select_violation_printer(arguments["output"])
     output_file_arg = parse_output_file_arg(violation_printer, arguments["outputfile"])
 
-    enabled_arguments = parse_rule_arguments(_flatten(arguments["rules"]))
-    option_arguments = parse_option_arguments(_flatten(arguments["options"]))
-    rules_arg = Set(keys(enabled_arguments))
-    available_checks = map(c -> c(), subtypes(Analysis.Check))
-    unknown = setdiff(union(rules_arg, keys(option_arguments)), map(id, available_checks))
-    if !isempty(unknown)
-        names = join(("'$name'" for name in sort!(collect(unknown))), ", ")
-        throw(ArgumentError("Unknown rules: $names."))
-    end
-    rule_arguments = merge_settings(enabled_arguments, option_arguments)
-    checks_to_run = filter(c -> isempty(rules_arg) || id(c) in rules_arg, available_checks)
-    settings = Dict(
-        id(c) => rule_settings(typeof(c), get(rule_arguments, id(c), NO_SETTINGS))
-        for c in checks_to_run
-    )
+    checks_to_run, settings = _configure(arguments)
     # A check refuses a setting that is not good for it, which is to be known before the
     # first file is read, and not after the first file has been processed.
     foreach(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)

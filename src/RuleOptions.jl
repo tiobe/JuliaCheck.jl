@@ -1,9 +1,13 @@
 module RuleOptions
 
-using ..Analysis: Check, id, options
+using ..Analysis: Check, id, options, path_options
 
 export parse_rule_arguments, parse_option_arguments, merge_settings, rule_settings,
     create_check
+export combine_rules
+export file_settings
+export layer_settings
+export select_rules
 
 """
 Split the arguments of `--enable`, `rule-id` or `rule-id:name=value`, into the settings of
@@ -79,6 +83,45 @@ function merge_settings(
     return merged
 end
 
+"""
+The rules to enable and to disable, from the ones of the command line, `--enable` and
+`--disable`, and the ones of the configuration file. `--enable` replaces the list of the
+file, and takes its rules out of the rules that the file disables, so that a rule of
+`--enable` runs whatever the file says. `--disable` adds to the rules that the file
+disables.
+"""
+function combine_rules(
+        cli_enable::AbstractVector{String}, cli_disable::AbstractVector{String},
+        file_enable::AbstractVector{String}, file_disable::AbstractVector{String}
+    )::Tuple{Vector{String}, Vector{String}}
+    enable = isempty(cli_enable) ? file_enable : cli_enable
+    disable = union(setdiff(file_disable, cli_enable), cli_disable)
+    return (unique(enable), disable)
+end
+
+"""
+The rules of `all_ids` that run, in the order of `all_ids`: the ones of `enable` that are
+not in `disable`, or, if `enable` is empty, all the ones that are not in `disable`.
+"""
+function select_rules(
+        all_ids::AbstractVector{String}, enable::AbstractVector{String},
+        disable::AbstractVector{String}
+    )::Vector{String}
+    enabled = isempty(enable) ? all_ids : filter(in(enable), all_ids)
+    return filter(!in(disable), enabled)
+end
+
+"""
+The options of `below` with the ones of `above` over them: the settings of the
+configuration file under the ones of the command line. An option that is in both has the
+value of `above`.
+"""
+function layer_settings(
+        below::AbstractDict{Symbol, Any}, above::AbstractDict{Symbol, Any}
+    )::Dict{Symbol, Any}
+    return merge(Dict{Symbol, Any}(below), above)
+end
+
 "The pairs of a dictionary ordered by key, so that what is done with them has an order."
 _sorted(dictionary::AbstractDict)::Vector{<:Pair} = sort!(collect(dictionary); by=first)
 
@@ -113,14 +156,70 @@ function rule_settings(
     converted = Dict{Symbol, Any}()
     for (name, text) in _sorted(settings)
         if !haskey(known, name)
-            available = isempty(known) ? "The rule has no options" :
-                "Its options are " * join(keys(known), ", ")
-            throw(ArgumentError("Rule '$rule' has no option '$name'. $available."))
+            throw(ArgumentError(_unknown_option(known, rule, name)))
         end
         converted[name] = _convert(known[name], text, rule, name)
     end
     return converted
 end
+
+"""
+The settings of the rule of `check_type` from the configuration file `path`, where `values`
+are the values that TOML gives. Unlike on the command line a value is not converted from
+text: it has to have the type of its option. A relative path, in an option of
+`path_options`, is relative to the folder of the file. An error names the file.
+"""
+function file_settings(
+        check_type::Type{<:Check}, values::AbstractDict{Symbol, Any}, path::AbstractString
+    )::Dict{Symbol, Any}
+    known = options(check_type)
+    rule = id(check_type())
+    where_ = "Configuration file '$path':"
+    converted = Dict{Symbol, Any}()
+    for (name, value) in _sorted(values)
+        if !haskey(known, name)
+            throw(ArgumentError("$where_ " * _unknown_option(known, rule, name)))
+        end
+        type = known[name]
+        typed = _typed(type, value)
+        if isnothing(typed)
+            shown = repr(value)
+            throw(ArgumentError(
+                "$where_ option '$name' of rule '$rule' needs a value of type $type, " *
+                "not $shown."))
+        end
+
+        if name in path_options(check_type) && !isempty(typed)
+            typed = joinpath(dirname(abspath(path)), typed)
+        end
+        converted[name] = typed
+    end
+    return converted
+end
+
+function _unknown_option(known::NamedTuple, rule::AbstractString, name::Symbol)::String
+    available = isempty(known) ? "The rule has no options" :
+        "Its options are " * join(keys(known), ", ")
+    return "Rule '$rule' has no option '$name'. $available."
+end
+
+"`value` as a value of the type of an option, or `nothing` if it is not of that type."
+_typed(::Type, value) = nothing
+_typed(::Type{String}, value::AbstractString) = String(value)
+
+# `true` is an `Integer` in Julia, and not a number in TOML.
+function _typed(type::Type{<:Integer}, value::Integer)
+    fits = !(value isa Bool) && typemin(type) <= value <= typemax(type)
+    return fits ? type(value) : nothing
+end
+
+function _typed(type::Type{<:AbstractFloat}, value::Real)
+    fits = !(value isa Bool) && isfinite(value)
+    return fits ? type(value) : nothing
+end
+
+# `Bool <: Integer`, so a `Bool` option needs its own method, or it would take any integer.
+_typed(::Type{Bool}, value::Integer) = value isa Bool ? value : nothing
 
 "The check of type `check_type` with the given settings, see `rule_settings`."
 function create_check(check_type::Type{<:Check}, settings::AbstractDict{Symbol, Any})::Check

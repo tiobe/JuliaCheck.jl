@@ -41,7 +41,7 @@ jobs:
         if: steps.changes.outputs.files != '0'
         run: |
           mapfile -t files < "$RUNNER_TEMP/changed-files.txt"
-          julia --project=. -m JuliaCheck --output json --outputfile "$RUNNER_TEMP/findings.json" "${files[@]}"
+          julia --project=. -m JuliaCheck --no-config --output json --outputfile "$RUNNER_TEMP/findings.json" "${files[@]}"
       - name: Report the findings
         if: steps.changes.outputs.files != '0'
         run: julia --project=. scripts/GitHubAnnotations.jl "$RUNNER_TEMP/findings.json" "$RUNNER_TEMP/changes.diff"

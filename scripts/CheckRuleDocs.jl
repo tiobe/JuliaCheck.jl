@@ -81,7 +81,7 @@ function count_violations(id::String, file_name::String, options::String, code::
         open(output, "w") do io
             redirect_stdout(io) do
                 rule = isempty(options) ? id : "$id:$options"
-                JuliaCheck.main(["--enable", rule, "--", file])
+                JuliaCheck.main(["--no-config", "--enable", rule, "--", file])
             end
         end
         return count("Rule: $id.", read(output, String))

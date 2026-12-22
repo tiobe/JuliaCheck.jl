@@ -7,6 +7,7 @@ import InteractiveUtils: subtypes
 
 export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, report_violation
 export Check, id, synopsis, severity, init, options
+export path_options
 export GreenLeaf, find_greenleaf, kind, sourcetext
 export dfs_traversal, find_syntaxnode_at_position, source_location
 export known_types
@@ -43,6 +44,13 @@ before it reads the first file, which is how a wrong setting is reported at the 
 not for the first file that the check reaches.
 """
 options(::Type{<:Check}) = NamedTuple()
+
+"""
+The names of the options of a type of check whose value is the path of a file. A relative
+path in the configuration file is relative to the folder of that file, and one on the
+command line is relative to the current folder.
+"""
+path_options(::Type{<:Check}) = ()
 
 struct Violation
     check::Check
