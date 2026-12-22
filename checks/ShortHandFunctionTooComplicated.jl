@@ -1,12 +1,27 @@
 module ShortHandFunctionTooComplicated
 
 include("_common.jl")
-using JuliaSyntax: sourcetext
+using JuliaSyntax: JuliaSyntax as JS
+using ...LineHelpers: full_line_range
 using ...Properties: MAX_LINE_LENGTH, expr_depth, expr_size, get_func_name, get_func_body
 
-struct Check <: Analysis.Check end
+"""
+The check has no option of its own. It takes `max_line_length` from `line-length-limit`,
+`MAX_LINE_LENGTH` if that is not set.
+"""
+struct Check <: Analysis.Check
+    max_line_length::Int
+
+    function Check(; max_line_length::Int=MAX_LINE_LENGTH)
+        if max_line_length < 1
+            throw(ArgumentError("max_line_length must be 1 or more: $max_line_length"))
+        end
+        return new(max_line_length)
+    end
+end
 Analysis.id(::Check) = "short-hand-function-too-complicated"
 Analysis.severity(::Check) = 3
+Analysis.shared_options(::Type{Check}) = (max_line_length="line-length-limit",)
 Analysis.synopsis(::Check) = "Short-hand notation with concise functions"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
@@ -29,10 +44,10 @@ function _check(this::Check, ctxt::AnalysisContext, func::SyntaxNode, body::Synt
         return nothing
     end
 
-    line_len = length(sourcetext(func))
-    if line_len > MAX_LINE_LENGTH
+    line_len = _longest_line_length(func)
+    if line_len > this.max_line_length
         report()
-    elseif line_len > round(Int, 0.9 * MAX_LINE_LENGTH)
+    elseif line_len > round(Int, 0.9 * this.max_line_length)
         # The line doesn't exceed the hard length limit, but it's long enough
         # to inspect the "size" of the function definition expression: if the
         # depth is higher than a given limit, or the full size (total number
@@ -42,6 +57,26 @@ function _check(this::Check, ctxt::AnalysisContext, func::SyntaxNode, body::Synt
         end
     end
     return nothing
+end
+
+"""
+The number of characters of the longest line of the definition `func`, each counted from the
+start of the line, so with its indentation and what is before the definition, to the end of
+the line or of the definition. A comment after the definition is not counted.
+"""
+function _longest_line_length(func::SyntaxNode)::Int
+    source = func.source
+    definition = JS.byte_range(func)
+    longest = 0
+    line_start = first(full_line_range(source, first(definition)))
+    while line_start <= last(definition)
+        line = full_line_range(source, line_start)
+        stop = thisind(source.code, min(last(line), last(definition)))
+        text = chomp(SubString(source.code, line_start, stop))
+        longest = max(longest, length(text))
+        line_start = last(line) + 1
+    end
+    return longest
 end
 
 end # module ShortHandFunctionTooComplicated
