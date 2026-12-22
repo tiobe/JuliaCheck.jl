@@ -28,3 +28,18 @@ using TestItems: @testitem
     @test count(==((1, "other")), mixed) == 3
     @test !any(==((1, "holder")), mixed)
 end
+
+@testitem "The parameters of a type alias are not assignees" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using JuliaCheck: SyntaxNodeHelpers
+    using .SyntaxNodeHelpers: get_all_assignees
+
+    names(code::String) = string.(get_all_assignees(parsestmt(SyntaxNode, code)))
+
+    @test names("A{T} = Vector{T}") == ["A"]
+    @test names("A{T,I<:Tuple{Vararg{Int}}} = Array{T,2}") == ["A"]
+    @test names("A{T} where T = Vector{T}") == ["A"]
+    @test names("x::Vector{Int} = []") == ["x"]
+    @test names("a, b::Dict{K,V}, c... = f()") == ["a", "b", "c"]
+    @test names("(; a, b) = f()") == ["a", "b"]
+end

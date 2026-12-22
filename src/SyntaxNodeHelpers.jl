@@ -239,13 +239,24 @@ Examples:
 * `c, d = someFunc()` returns `[c, d]`
 * `a.x, b[1], c = someFunc()` returns `[c]`: a field and an element are not assignees, and
   neither is a name that is used to reach them.
+* `A{T<:Real} = Vector{T}` returns `[A]`: what is in the braces are its parameters.
 """
 function get_all_assignees(node::SyntaxNode)::Vector{SyntaxNode}
     @assert kind(node) == K"=" "Expected a [=] node, got [$(kind(node))]."
-    lhs = first(children(node))
-    found = find_descendants(n -> kind(n) in KSet"Identifier :: . ref", lhs, true)
-    targets = map(n -> kind(n) == K"::" ? first(children(n)) : n, found)
-    return filter(n -> kind(n) ∉ KSet". ref", targets)
+    return _assigned_names(first(children(node)))
+end
+
+"The nodes of the names that the left-hand side `target` of an assignment gives a value to."
+function _assigned_names(target::SyntaxNode)::Vector{SyntaxNode}
+    if kind(target) == K"Identifier"
+        return [target]
+    elseif kind(target) in KSet". ref" || is_leaf(target)
+        return SyntaxNode[]
+    elseif kind(target) in KSet":: curly where"
+        # What comes after the first child is a type or a parameter, and not a name.
+        return _assigned_names(first(children(target)))
+    end
+    return mapreduce(_assigned_names, vcat, children(target); init=SyntaxNode[])
 end
 
 """
