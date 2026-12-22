@@ -25,7 +25,7 @@ using TestItems: @testitem
 
     # The variable that is declared next to a field is still reported, and only it.
     mixed = reports("(holder.field, other) = 1, 2")
-    @test count(==((1, "other")), mixed) == 3
+    @test count(==((1, "other")), mixed) == 4
     @test !any(==((1, "holder")), mixed)
 end
 

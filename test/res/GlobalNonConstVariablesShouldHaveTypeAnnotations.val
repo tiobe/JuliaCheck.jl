@@ -23,3 +23,28 @@ AND_A_STRING = "This string is secretly.. a string!"
 └──────────┘ ── Global non-const variable 'AND_A_STRING' does not have a type annotation.
 Global non-const variables should have type annotations.
 Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(26, 1):
+first_one, second_one::Int = 1, 2
+└───────┘ ── Global non-const variable 'first_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(27, 8):
+global third_one, fourth_one
+#      └───────┘ ── Global non-const variable 'third_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(27, 19):
+global third_one, fourth_one
+#                 └────────┘ ── Global non-const variable 'fourth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
+GlobalNonConstVariablesShouldHaveTypeAnnotations.jl(28, 15):
+holder.field, fifth_one = 1, 2
+#             └───────┘ ── Global non-const variable 'fifth_one' does not have a type annotation.
+Global non-const variables should have type annotations.
+Rule: global-non-const-variables-should-have-type-annotations. Severity: 6
+
