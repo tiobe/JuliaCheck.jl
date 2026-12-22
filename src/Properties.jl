@@ -979,6 +979,7 @@ function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
         # treat them differently from positional arguments. This is underspecified.
         if kind(arg) == K"parameters"
             if ! haschildren(arg)
+                @debug "Odd case of childless [parameters] node $(JS.source_location(arg)):" arg
                 continue
             end
             for child_arg in children(arg)
