@@ -29,6 +29,7 @@ include("IterationHelpers.jl")
 include("RedefinitionHelpers.jl")
 include("MetaprogrammingHelpers.jl")
 include("BroadcastHelpers.jl")
+include("SpecialValueHelpers.jl")
 
 using .Analysis
 using .Output
