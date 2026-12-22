@@ -3,7 +3,7 @@ module RedefinitionHelpers
 using ..GlobalVariableHelpers: assigned_identifiers, constant_assignments
 using JuliaSyntax: SyntaxNode, children, first_byte, kind, @KSet_str
 using ..Properties: is_module
-using ..SyntaxNodeHelpers: ancestors
+using ..SyntaxNodeHelpers: ancestors, enclosing_module
 
 export are_alternatives
 export constant_names
@@ -11,8 +11,9 @@ export module_identity
 
 "The identity of the module of `node`: where it starts, or 0 for the file itself."
 function module_identity(node::SyntaxNode)::Int
-    modules = filter(is_module, ancestors(node))
-    return isempty(modules) ? 0 : first_byte(first(modules))
+    around = enclosing_module(node)
+    # `node` itself is the answer when it is the root, which is not a module around it.
+    return around !== node && is_module(around) ? first_byte(around) : 0
 end
 
 "Whether `node` is a branch of an `if`: its body, or the `elseif` or `else` after it."

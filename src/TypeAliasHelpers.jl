@@ -3,9 +3,8 @@ module TypeAliasHelpers
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
 using ..Properties: haschildren, is_assignment, is_base_name, is_constant,
-    is_in_const_statement, is_union_decl,
-    NullableSyntaxNode
-using ..SyntaxNodeHelpers: ancestors, extract_special_value, is_in_global_scope
+    is_in_const_statement, is_union_decl, NullableSyntaxNode
+using ..SyntaxNodeHelpers: extract_special_value, is_in_global_scope, tree_root
 
 export alias_name
 export BASE_TYPE_NAMES
@@ -73,7 +72,7 @@ end
 
 "As `is_type_alias(node, known)`, with the names that are known in the file of `node`."
 function is_type_alias(node::SyntaxNode)::Bool
-    return is_type_alias(node, known_type_names(_root(node)))
+    return is_type_alias(node, known_type_names(tree_root(node)))
 end
 
 """
@@ -143,7 +142,7 @@ end
 
 "As `is_type_variable(node, known)`, with the names that are known in the file of `node`."
 function is_type_variable(node::SyntaxNode)::Bool
-    return is_type_variable(node, known_type_names(_root(node)))
+    return is_type_variable(node, known_type_names(tree_root(node)))
 end
 
 """
@@ -346,12 +345,6 @@ function is_known_type(value::SyntaxNode, known::Set{String})::Bool
         return is_base_name(value, BASE_TYPE_NAMES)
     end
     return false
-end
-
-"The root of the tree that `node` is in."
-function _root(node::SyntaxNode)::SyntaxNode
-    parents = ancestors(node)
-    return isempty(parents) ? node : last(parents)
 end
 
 end # module TypeAliasHelpers
