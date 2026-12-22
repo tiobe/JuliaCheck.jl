@@ -2,7 +2,7 @@ module UnderscorePrefixForPrivateFunctions
 
 include("_common.jl")
 
-using ...Properties: get_func_name, is_export, is_function, is_module
+using ...Properties: get_func_name, is_export, is_function, is_module, is_public
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"
@@ -45,7 +45,8 @@ a script or a part of a different module) this rule will not trigger.
 """
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
     module_content_node = children(module_node)[2] # first child is the identifier, second the content
-    all_exported_names = _get_exported_function_names(module_content_node)
+    all_exported_names = _get_declared_names(module_content_node, is_export)
+    all_public_names = _get_declared_names(module_content_node, is_public)
     for function_node in _get_function_nodes(module_content_node)
         function_name_node = get_func_name(function_node)
         if !isnothing(function_name_node)
@@ -54,11 +55,14 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
             end
             function_name = string(function_name_node)
             has_underscore = startswith(function_name, "_")
-            if has_underscore && function_name ∈ all_exported_names
+            is_exported = function_name ∈ all_exported_names
+            is_api = is_exported || function_name ∈ all_public_names
+            if has_underscore && is_api
+                declared_as = is_exported ? "Exported" : "Public"
                 report_violation(ctxt, this, function_name_node,
-                    "Exported function $(function_name) starts with an underscore.")
+                    "$(declared_as) function $(function_name) starts with an underscore.")
             end
-            if !has_underscore && function_name ∉ all_exported_names
+            if !has_underscore && !is_api
                 report_violation(ctxt, this, function_name_node,
                     "Non-exported function $(function_name) does not start with an underscore.")
             end
@@ -71,16 +75,17 @@ function _get_function_nodes(node::SyntaxNode)::Vector{SyntaxNode}
     return filter(is_function, children(node))
 end
 
-function _get_exported_function_names(module_node::SyntaxNode)::Set{String}
-    exported_names = Set{String}()
+"The names in the statements of the module for which `is_declaration` holds, `export` or `public`."
+function _get_declared_names(module_node::SyntaxNode, is_declaration::Function)::Set{String}
+    declared_names = Set{String}()
     for child_node in children(module_node)
-        if is_export(child_node)
-            for exported in children(child_node)
-                push!(exported_names, string(exported))
+        if is_declaration(child_node)
+            for declared in children(child_node)
+                push!(declared_names, string(declared))
             end
         end
     end
-    return exported_names
+    return declared_names
 end
 
 end # module UnderscorePrefixForPrivateFunctions
