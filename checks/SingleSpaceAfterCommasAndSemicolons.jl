@@ -5,6 +5,12 @@ include("_common.jl")
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
 
+"""
+The kinds of token in which a `,` or `;` is text and not punctuation. No identifier has one,
+except a name that is written as a string, like `var"a,b"`.
+"""
+const TEXT_KINDS = KSet"Char Comment String CmdString Identifier"
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "single-space-after-commas-and-semicolons"
 Analysis.severity(::Check) = 7
@@ -27,7 +33,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         for m in eachmatch(r"[;,]", code) # Find each occurrence in code
             pos = m.offset
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
-            if kind(leaf.node) ∉ KSet"Char Comment String" # Skip strings and comments
+            if kind(leaf.node) ∉ TEXT_KINDS
                 report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
                 report_if_space(pos, _find_whitespace_func(true), 1, "Expected single whitespace")
             end

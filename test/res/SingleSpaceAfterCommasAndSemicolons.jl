@@ -7,3 +7,12 @@ function silly_recipe()
     return nothing
 end
 fck(;) = π
+
+# A comma or semicolon in a command literal or in a `var` name is text.
+command = `echo a,b;c`
+prefixed = sh`echo a ,b`
+block = ```
+echo a,b
+```
+var"a,b" = 1
+pair(`a,b` ,command) # Bad: the comma between the arguments
