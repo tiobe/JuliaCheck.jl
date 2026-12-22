@@ -1,0 +1,31 @@
+"What the rules about special values, like `Inf` and `NaN`, have in common."
+module SpecialValueHelpers
+
+using JuliaSyntax: SyntaxNode, children, numchildren
+using ..Analysis: Analysis, AnalysisContext, register_syntaxnode_action, report_violation
+using ..Properties: is_assignment
+using ..SyntaxNodeHelpers: extract_special_value
+
+export report_special_assignments
+
+"""
+Make `check` report each assignment whose value is one of `values`, like `x = NaN`. The
+report is on the value, with the synopsis of the check.
+"""
+function report_special_assignments(
+        check::Analysis.Check, ctxt::AnalysisContext, values::Set{String}
+    )::Nothing
+    register_syntaxnode_action(ctxt, is_assignment, node -> begin
+        if numchildren(node) != 2
+            @debug "Assignment with $(numchildren(node)) children instead of 2."
+            return
+        end
+        value = children(node)[2]
+        if extract_special_value(value) ∈ values
+            report_violation(ctxt, check, value, Analysis.synopsis(check))
+        end
+    end)
+    return nothing
+end
+
+end # module SpecialValueHelpers
