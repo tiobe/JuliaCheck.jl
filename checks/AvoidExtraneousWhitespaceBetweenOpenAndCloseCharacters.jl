@@ -42,7 +42,7 @@ function _get_relevant_node(n::SyntaxNode)::SyntaxNode
     end
 end
 
-function _should_check(node::SyntaxNode)::Bool
+function _should_check(node::Union{SyntaxNode, Nothing})::Bool
     if isnothing(node)
         return false
     end
