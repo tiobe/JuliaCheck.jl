@@ -10,7 +10,7 @@ A loop over `1:length(values)` that uses the loop variable as an index assumes t
 
 ## What is reported
 
-- A `for` loop over a range from 1 to `length(x)`, `lastindex(x)` or `size(x, d)`, without a step, whose loop variable is used to index a collection in the body, like `values[index]`. It is reported once for each loop, on the range. The message names `x`, and suggests `axes` for `size(x, d)`.
+- A `for` loop over a range from 1 to `length(x)`, `lastindex(x)` or `size(x, d)`, without a step, whose loop variable is used to index a collection in the body, like `values[index]`. It is reported once for each such range, on the range, also for the second and later ones of a loop like `for i in 1:length(a), j in 1:length(b)`. The message names `x`, and suggests `axes` for `size(x, d)`.
 - Other ranges, like `2:length(x)`, `1:2:length(x)`, `1:length(x)-1` or `1:n`, are not reported, as `eachindex` cannot replace them or it is not known what they cover.
 
 ## Examples
