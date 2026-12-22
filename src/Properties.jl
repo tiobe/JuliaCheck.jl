@@ -5,7 +5,7 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     untokenize, JuliaSyntax as JS
 
 export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
-    MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name,
+    MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name, module_body,
 
     children, expr_depth, expr_size,
 
@@ -76,6 +76,15 @@ end
 
 is_toplevel(node::AnyTree)::Bool = kind(node) == K"toplevel"
 is_module(node::AnyTree)::Bool = kind(node) == K"module"
+
+"The block that is the body of the module `node`; its first child is the name."
+function module_body(node::SyntaxNode)::SyntaxNode
+    @assert is_module(node) "Expected a [module] node, got [$(kind(node))]."
+    @assert numchildren(node) == 2 "This module has a weird shape: " * string(node)
+    body = node.children[2]
+    @assert kind(body) == K"block" "The second child of a [module] node is not a [block]!"
+    return body
+end
 
 """
 Whether `node` is an assignment, like `a = 1`. These are not assignments:

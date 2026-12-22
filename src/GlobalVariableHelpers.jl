@@ -4,7 +4,7 @@ using JuliaSyntax: SyntaxNode, kind, children, numchildren, @K_str, @KSet_str
 using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_function,
     is_function_like, is_parametric_alias,
     is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
-    is_quoted_code
+    is_quoted_code, module_body
 using ..SyntaxNodeHelpers: ancestors, enclosing_module
 
 export assigned_identifiers
@@ -345,7 +345,7 @@ it is used to tell that a name is new:
 """
 function module_level_names(scope::SyntaxNode)::Set{String}
     names = Set{String}()
-    body = is_module(scope) ? last(children(scope)) : scope
+    body = is_module(scope) ? module_body(scope) : scope
     for statement in something(children(body), SyntaxNode[])
         _collect_names!(names, statement, false)
     end

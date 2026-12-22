@@ -2,7 +2,7 @@ module ModuleSingleExportLine
 
 include("_common.jl")
 using ...OrderingHelpers: first_out_of_order
-using ...Properties: is_export, is_module
+using ...Properties: is_export, is_module, module_body
 
 using JuliaSyntax: byte_range
 
@@ -22,11 +22,7 @@ statements of a module form a single list: the order is checked across them, and
 module has a list of its own.
 """
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
-    @assert kind(module_node) == K"module" "Expected a [module] node, got [$(kind(module_node))]."
-    @assert numchildren(module_node) == 2 "This module has a weird shape: " * string(module_node)
-    @assert kind(children(module_node)[2]) == K"block" "The second child of a [module] node is not a [block]!"
-
-    exports = filter(is_export, children(children(module_node)[2]))
+    exports = filter(is_export, children(module_body(module_node)))
     identifiers = reduce(vcat, children.(exports); init=SyntaxNode[])
 
     _check_one_identifier_per_line(this, ctxt, identifiers)

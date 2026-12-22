@@ -3,7 +3,8 @@ module UnderscorePrefixForPrivateFunctions
 include("_common.jl")
 
 using ...FunctionNameHelpers: imported_names, is_outer_constructor
-using ...Properties: get_func_name, is_export, is_function, is_module, is_public, is_qualified_name
+using ...Properties: get_func_name, is_export, is_function, is_module, is_public, is_qualified_name,
+    module_body
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"
@@ -45,7 +46,7 @@ triggered on a module statement. If there is no module to be found in a file (im
 a script or a part of a different module) this rule will not trigger.
 """
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
-    module_content_node = children(module_node)[2] # first child is the identifier, second the content
+    module_content_node = module_body(module_node)
     all_exported_names = _get_declared_names(module_content_node, is_export)
     all_public_names = _get_declared_names(module_content_node, is_public)
     imported = imported_names(ctxt.rootNode)
