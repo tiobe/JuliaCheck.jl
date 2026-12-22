@@ -17,6 +17,7 @@ Long lines are hard to read, and they do not fit next to another file, in a code
 ## Options
 
 - `max_line_length` (default 92): the number of characters that a line may have. Set it from the command line with `--option line-length-limit:max_line_length=100`, which keeps all the rules, or with `--enable line-length-limit:max_line_length=100`, which checks only this rule. It must be 1 or more. The message and the synopsis give the limit that is in use. It can also be set in a [configuration file](../../README.md#configuration-file), in the table `[options.line-length-limit]`.
+- **Another rule uses this option too:** [`short-hand-function-too-complicated`](short-hand-function-too-complicated.md) takes its limit from `max_line_length`, also when `line-length-limit` does not run.
 
 ## Examples
 

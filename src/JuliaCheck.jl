@@ -37,6 +37,7 @@ using .ConfigFile: ConfigSettings, config_path, read_config
 using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
     rule_settings, create_check
 using .RuleOptions: combine_rules, select_rules, file_settings, layer_settings
+using .RuleOptions: lending_rules, share_settings!
 
 export main
 
@@ -148,7 +149,9 @@ function _configure(arguments::AbstractDict)::Tuple{Vector, RuleSettings}
     _refuse_unknown_rules(
         all_ids, union(cli_enable, cli_disable, keys(option_arguments)), config)
 
-    cli_settings = merge_settings(enabled_arguments, option_arguments)
+    check_types = map(typeof, available_checks)
+    lenders = lending_rules(check_types, cli_enable)
+    cli_settings = merge_settings(enabled_arguments, option_arguments; lenders=lenders)
     settings = RuleSettings()
     for check in available_checks
         rule = id(check)
@@ -157,6 +160,7 @@ function _configure(arguments::AbstractDict)::Tuple{Vector, RuleSettings}
         from_cli = rule_settings(typeof(check), get(cli_settings, rule, NO_SETTINGS))
         settings[rule] = layer_settings(from_file, from_cli)
     end
+    share_settings!(settings, check_types)
 
     enable, disable = combine_rules(cli_enable, cli_disable, config.enable, config.disable)
     for rule in sort!(intersect(enable, disable))

@@ -98,6 +98,8 @@ disable = [
 ]
 
 [options.line-length-limit]
+# short-hand-function-too-complicated uses max_line_length too, also if line-length-limit
+# does not run. It has no option of its own.
 # max_line_length = 100
 
 [options.limit-nesting-of-open-and-close-characters]
