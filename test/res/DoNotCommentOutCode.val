@@ -22,9 +22,13 @@ DoNotCommentOutCode.jl(68, 1):
 Do not comment out code.
 Rule: do-not-comment-out-code. Severity: 9
 
-DoNotCommentOutCode.jl(74, 1):
+DoNotCommentOutCode.jl(72, 1):
+┌──────────────
+# TODO: restore
+# for item in items
 #     println(item)
-└─────────────────┘ ── Comment contains code.
+# end
+#───┘ ── Comment contains code.
 Do not comment out code.
 Rule: do-not-comment-out-code. Severity: 9
 

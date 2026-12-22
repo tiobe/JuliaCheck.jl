@@ -68,7 +68,7 @@ end
 # first:length(values)
 
 # And so is a block of code under a label.
-
+restored = true
 # TODO: restore
 # for item in items
 #     println(item)
