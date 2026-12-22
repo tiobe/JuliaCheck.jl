@@ -18,7 +18,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 struct LineEnding
-    name::AbstractString
+    name::String
     pattern::Regex
 end
 
