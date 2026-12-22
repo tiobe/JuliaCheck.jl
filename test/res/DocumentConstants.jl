@@ -77,3 +77,23 @@ Base.@doc "Qualified." const QUALIFIED_DOC_CONST = 1
 
 # Bad: `@doc` without a docstring documents nothing
 @doc const UNDOCUMENTED_DOC_CALL = 1
+
+# A docstring above a macro call reaches the constant.
+"Above a macro."
+@annotate const ABOVE_MACRO_CONST = 1
+
+# A statement of its own can document a constant by its name.
+const NAMED_AFTERWARDS = 1
+"Named afterwards." NAMED_AFTERWARDS
+const NAMED_BY_MACRO = 1
+@doc "Named by a macro." NAMED_BY_MACRO
+
+# Bad: a name that is documented in another module is another constant
+const NAMED_ELSEWHERE = 1
+module Elsewhere
+"Of this module." NAMED_ELSEWHERE
+end
+
+# Bad: asking for the documentation of a name does not give it any
+const ONLY_ASKED_FOR = 1
+@doc ONLY_ASKED_FOR
