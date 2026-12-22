@@ -10,7 +10,7 @@ A text file is a sequence of lines, and every line ends with a newline. Without 
 
 ## What is reported
 
-- A file that does not end with a newline (`\n`) or a carriage return.
+- A file that does not end with a newline (`\n`) or a carriage return. An empty file has no lines, and is not reported.
 
 ## Examples
 

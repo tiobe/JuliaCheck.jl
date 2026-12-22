@@ -18,7 +18,8 @@ end
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     text = node.source.code
-    if !endswith(text, r"[\r\n]")
+    # An empty file has no line that lacks its newline.
+    if !isempty(text) && !endswith(text, r"[\r\n]")
         last_line_idx = length(node.source.line_starts) - 1
         range = get_line_range(last_line_idx, node.source)
         report_violation(ctxt, this, (last_line_idx, 0), range, "No newline found at end of file")
