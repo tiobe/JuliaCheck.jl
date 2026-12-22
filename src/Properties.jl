@@ -20,7 +20,7 @@ export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
     haschildren, infix_operator_name,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
-    is_broadcasting, is_broadcasting_assignment, is_constant, is_dot, is_dot_macro_call,
+    is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot, is_dot_macro_call,
     is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison, is_eval_call, is_export,
     is_public,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
@@ -420,6 +420,19 @@ function is_constant(node::AnyTree)::Bool
 end
 
 """
+Whether the assignment `node` is that of a `const` statement: `const A = 1`,
+`global const A = 1` and `const global A = 1`.
+"""
+function is_in_const_statement(node::AnyTree)::Bool
+    parent = node.parent
+    if isnothing(parent)
+        return false
+    end
+    return is_constant(parent) ||
+        (kind(parent) == K"global" && !isnothing(parent.parent) && is_constant(parent.parent))
+end
+
+"""
 Whether `node` is the assignment of a name with parameters, `A{T} = Vector{T}`. Julia makes
 such a name a constant type alias, without the keyword `const`.
 """
@@ -463,14 +476,12 @@ function is_named_union(node::SyntaxNode)::Bool
     if kind(target) == K"tuple" || isnothing(find_lhs_of_kind(K"Identifier", target))
         return false
     end
-    parent = node.parent
-    is_const = is_constant(parent) || (kind(parent) == K"global" && is_constant(parent.parent))
     value = children(node)[2]
     # Each `where` clause wraps the union in a node of its own, as in `(where (where U T) S)`.
     while kind(value) == K"where"
         value = first(children(value))
     end
-    return is_const && is_union_decl(value)
+    return is_in_const_statement(node) && is_union_decl(value)
 end
 
 function is_operator(node::AnyTree)::Bool
