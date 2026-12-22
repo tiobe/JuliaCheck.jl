@@ -1,7 +1,7 @@
 module PrefixOfAbstractTypeNames
 
 include("_common.jl")
-using ...Properties: find_lhs_of_kind, is_upper_camel_case
+using ...Properties: find_lhs_of_kind
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "prefix-of-abstract-type-names"
