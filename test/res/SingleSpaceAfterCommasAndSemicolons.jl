@@ -22,3 +22,12 @@ not_continued = [1 ;; 2] # Bad: space before `;;` in the middle of a line
 deeper = [1 2 ;;; # Bad: `;;;` does not continue a row
     3 4]
 no_space = [1;; 2;;3] # Bad: no space after the last `;`
+
+# A comma or semicolon in a command literal or in a `var` name is text.
+command = `echo a,b;c`
+prefixed = sh`echo a ,b`
+block = ```
+echo a,b
+```
+var"a,b" = 1
+pair(`a,b` ,command) # Bad: the comma between the arguments

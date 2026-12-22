@@ -8,6 +8,12 @@ using ...SyntaxNodeHelpers
 "A `;;`, and not a longer run, with nothing but a comment after it on its line."
 const LINE_CONTINUATION = r"^;;[ \t]*(\r?\n|#(?!=))"
 
+"""
+The kinds of token in which a `,` or `;` is text and not punctuation. No identifier has one,
+except a name that is written as a string, like `var"a,b"`.
+"""
+const TEXT_KINDS = KSet"Char Comment String CmdString Identifier"
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "single-space-after-commas-and-semicolons"
 Analysis.severity(::Check) = 7
@@ -30,7 +36,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         for m in eachmatch(r"[;,]", code) # Find each occurrence in code
             pos = m.offset
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
-            if kind(leaf.node) ∉ KSet"Char Comment String" # Skip strings and comments
+            if kind(leaf.node) ∉ TEXT_KINDS
                 if !_continues_line(code, pos)
                     report_if_space(pos, _find_whitespace_func(false), 0, "Unexpected whitespace")
                 end

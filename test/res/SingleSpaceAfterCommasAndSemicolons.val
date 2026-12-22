@@ -97,3 +97,15 @@ no_space = [1;; 2;;3] # Bad: no space after the last `;`
 Commas and semicolons are followed, but not preceded, by a space.
 Rule: single-space-after-commas-and-semicolons. Severity: 7
 
+SingleSpaceAfterCommasAndSemicolons.jl(33, 11):
+pair(`a,b` ,command) # Bad: the comma between the arguments
+#         ╙ ── Unexpected whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(33, 13):
+pair(`a,b` ,command) # Bad: the comma between the arguments
+#           └ ── Expected single whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
