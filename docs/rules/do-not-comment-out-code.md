@@ -12,6 +12,7 @@ Commented-out code clutters a file, and it goes out of date because nobody compi
 
 - A comment, or a block of consecutive comments, that can be parsed as Julia code and contains a keyword or one of the symbols `( ) [ ] { } = :: ->`. If the block as a whole is not code, each comment is looked at on its own.
 - A comment that is a single word is not seen as code, and neither is code in a docstring.
+- A comment of one line that opens with a label, a word with a colon and a space after it, like `# Note: (optional)`, is prose and is not reported, although Julia can read it as a range. A macro call after the label, like `# TODO: @test x == 1`, is still reported.
 
 ## Examples
 
