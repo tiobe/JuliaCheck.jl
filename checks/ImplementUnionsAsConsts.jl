@@ -30,7 +30,10 @@ function _check(this::Check, ctxt::AnalysisContext, assignment::SyntaxNode)::Not
         return nothing
     end
     name = alias_name(assignment)
-    @assert !isnothing(name) "An assignment of a type variable has a name."
+    if isnothing(name)
+        @debug "Type variable without a name, skipping check." assignment
+        return nothing
+    end
     report_violation(ctxt, this, union,
         "Declare this Union as a const type: the variable '$name' is not a const.")
     return nothing
