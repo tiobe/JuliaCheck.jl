@@ -20,7 +20,7 @@ export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
     haschildren, infix_operator_name,
     is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
     is_boolean_operator,
-    is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot, is_dot_macro_call,
+    call_style, is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot, is_dot_macro_call,
     is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison, is_eval_call, is_export,
     is_public,
     is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
@@ -529,6 +529,24 @@ is `a in b`.
 const OPERATOR_FUNCTIONS = ("isa", "in")
 
 """
+How the call `node` is written: `:infix` for `a + b` and `a isa T`, `:prefix` for `-a` and
+`!a`, `:postfix` for `a'`, and `:call` for `f(a)`, `f.(a)` and `+(a, b)`. It is `nothing` for a
+node that is not a `call` or a `dotcall`.
+"""
+function call_style(node::AnyTree)::Union{Symbol, Nothing}
+    if !(kind(node) in KSet"call dotcall")
+        return nothing
+    elseif JS.is_infix_op_call(node)
+        return :infix
+    elseif JS.is_prefix_op_call(node)
+        return :prefix
+    elseif JS.is_postfix_op_call(node)
+        return :postfix
+    end
+    return :call
+end
+
+"""
 Whether `node` is a call of a function, like `f(a)`, `Base.f(a)`, `T{Int}(a)` or `f.(a)`. An
 operator is not: `a + b`, `a == b`, `a .> b`, `!a`, `-a`, `a'`, `a isa T` and `a in b` are
 calls in the syntax tree, but they are written as operators. The call of a function that has
@@ -536,7 +554,7 @@ an operator spelling, `isa(a, T)` and `in(a, b)`, is not either, when the name i
 qualified: `a.in(b)` is the call of a method.
 """
 function is_function_call(node::SyntaxNode)::Bool
-    if !(kind(node) in KSet"call dotcall") || is_operator(node)
+    if call_style(node) != :call
         return false
     end
     name = kind(node) == K"call" ? get_call_name_from_call_node(node) : nothing

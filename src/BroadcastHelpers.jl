@@ -1,9 +1,9 @@
 module BroadcastHelpers
 
 using JuliaSyntax: SyntaxNode, children, is_dotted, is_infix_op_call, is_leaf
-using JuliaSyntax: is_postfix_op_call, is_prefix_op_call, kind, numchildren
+using JuliaSyntax: kind, numchildren
 using JuliaSyntax: @K_str, @KSet_str
-using ..Properties: inside, is_assignment, is_dot_macro_call
+using ..Properties: call_style, inside, is_assignment, is_dot_macro_call
 
 export broadcast_dots
 export BroadcastDots
@@ -62,7 +62,7 @@ function broadcast_dots(root::SyntaxNode)::BroadcastDots
     functions = 0
     if kind(root) in KSet"&& ||"
         operators += 1
-    elseif kind(root) == K"dotcall" && _is_operator_call(root)
+    elseif kind(root) == K"dotcall" && call_style(root) != :call
         operators += 1
     elseif kind(root) == K"dotcall"
         functions += 1
@@ -77,15 +77,6 @@ function broadcast_dots(root::SyntaxNode)::BroadcastDots
     end
 
     return BroadcastDots(operators, functions)
-end
-
-"""
-Whether the dotted call `node` is written as an operator, `a .+ b` and `.-a`, and not as
-the call of a function, `f.(a)`.
-"""
-function _is_operator_call(node::SyntaxNode)::Bool
-    return any(is_operator_form -> is_operator_form(node),
-        (is_infix_op_call, is_prefix_op_call, is_postfix_op_call))
 end
 
 """

@@ -3,11 +3,9 @@ module SpaceAroundBinaryInfixOperators
 using JuliaSyntax:
     @KSet_str,
     is_infix_op_call,
-    is_postfix_op_call,
-    is_prefix_op_call,
     SourceFile,
     JuliaSyntax as JS
-using ...Properties: get_macro_name, is_infix_operator, is_name_value_pair, is_type_op,
+using ...Properties: call_style, get_macro_name, is_infix_operator, is_name_value_pair, is_type_op,
     MACROS_WITHOUT_SCOPE
 using ...TypeAliasHelpers: is_known_type
 using ...WhitespaceHelpers:
@@ -137,7 +135,7 @@ anonymous function starts afresh: what is in it is not part of the index, as in
 function _is_in_index(node::SyntaxNode, known::Set{String})::Bool
     current = node
     while !isnothing(current)
-        if kind(current) == K"->" || _is_function_call(current)
+        if kind(current) == K"->" || call_style(current) == :call
             return false
         end
         current = current.parent
@@ -154,12 +152,6 @@ that of an index, `values[a, b]`, so this is only so when the name is that of a 
 """
 function _is_typed_array(node::SyntaxNode, known::Set{String})::Bool
     return is_known_type(first(children(node)), known)
-end
-
-"Whether `node` calls a function by name, as `f(x)` and `f.(x)` do, and `x + y` does not."
-function _is_function_call(node::SyntaxNode)::Bool
-    return kind(node) in KSet"call dotcall" &&
-        !(is_infix_op_call(node) || is_prefix_op_call(node) || is_postfix_op_call(node))
 end
 
 function _whitespace_ok(
