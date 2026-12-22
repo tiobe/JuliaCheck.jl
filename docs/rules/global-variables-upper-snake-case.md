@@ -12,6 +12,7 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
 
 - A global variable with a name that is not made only of uppercase letters, digits and underscores. The report is on the declaration of the variable, once, and not on the assignments that follow.
 - Local variables, fields (`object.field = 1`) and elements (`dictionary["a"] = 1`) are not reported.
+- A variable in a macro call, like `@testset`, is not a global, as the macro may wrap its code in a scope. So an argument like the `rtol=0.1` of `@test` is not reported either. The macros that are known to have no scope, like `@static`, `@inbounds` and `@time`, are the exception: a variable in them is checked.
 - A keyword argument of a call, like `make(widget_label = "x")`, or of a signature, is not a variable: it is not reported, and it does not count as the declaration of a variable with the same name.
 - A type alias, a constant that is a type, is not reported: a type is not a variable that holds a value, and types are written in UpperCamelCase, like the names of structs. These are aliases:
   - a parameterized type, with or without `where` clauses: `const IntVector = Vector{Int}`, `const Optional = Union{T, Nothing} where T`, and with a parameter in its name, `const Optional{T} = Union{T, Nothing}`;
