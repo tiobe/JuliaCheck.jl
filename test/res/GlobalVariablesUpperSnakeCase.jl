@@ -86,8 +86,8 @@ abstract type AbstractThing end
 primitive type Octet 8 end
 
 # What is not known to be a type is a variable that this rule still reports.
-const unknown_name = other_name # Bad: not known to be a type
-const qualified_name = Some.Other.Name # Bad: not known to be a type
+const unknown_name = other_name # Good: a plain alias
+const qualified_name = Some.Other.Name # Good: a plain alias, by a qualified name
 const computed_type = typeof(1) # Bad: a call, the syntax does not say that it is a type
 const first_alias, second_alias = Vector{Int64}, Set{Int64} # Bad: a tuple of names, two violations
 alias_not_const = Vector{Int64} # Bad: not a const, so a variable that holds a type

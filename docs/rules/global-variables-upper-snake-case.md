@@ -19,7 +19,8 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
   - the name of a type of Julia, like `const Index = Int`, qualified with `Base` or `Core` or not;
   - the name of a `struct`, an `abstract type` or a `primitive type` that the file declares, or of an alias that the file defines: `const Points = Point` after `struct Point ... end`.
 - The name of an alias is not checked here. For a named union, like `const MyUnion = Union{Int, Missing}`, `unions-upper-camel-case` checks it, and no rule checks the name of the other aliases.
-- What the syntax does not show to be a type is a variable, and is reported: `const alias = other_name`, a call, as in `const T = typeof(x)`, a tuple of names, as in `const A, B = Vector{Int}, Set{Int}`, and a variable that is not a `const`, like `Alias = Vector{Int}`.
+- A plain alias, a constant whose value is a name, qualified or not, is not reported either: it is another name for a type, a module, a function or a value, and the code does not say which. Examples are `const Artifacts = PkgArtifacts`, `const getproperty = getfield` and `const PackageSpec = Pkg.Types.PackageSpec`. A value like `nothing`, `missing`, `Inf` or `NaN` is not such a name, and a constant with a type annotation is not an alias.
+- Anything else that the syntax does not show to be a type is a variable, and is reported: a call, as in `const T = typeof(x)`, a tuple of names, as in `const A, B = Vector{Int}, Set{Int}`, and a variable that is not a `const`, like `Alias = Vector{Int}`.
 - An assignment to a field or an element, like `settings.count = 1` or `table[1] = 2`, declares no global and is not reported: it changes what is in a variable.
 - A parametric type alias, like `Numbers{T} = Vector{T}`, is a constant, as Julia makes it one without `const`.
 

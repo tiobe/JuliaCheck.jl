@@ -3,11 +3,12 @@ module TypeAliasHelpers
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
 using ..Properties: haschildren, is_assignment, is_constant, is_union_decl
-using ..SyntaxNodeHelpers: ancestors, is_in_global_scope
+using ..SyntaxNodeHelpers: ancestors, extract_special_value, is_in_global_scope
 
 export alias_name
 export BASE_TYPE_NAMES
 export is_known_type
+export is_plain_alias
 export is_type_alias
 export is_type_variable
 export known_type_names
@@ -74,6 +75,35 @@ end
 "As `is_type_alias(node, known)`, with the names that are known in the file of `node`."
 function is_type_alias(node::SyntaxNode)::Bool
     return is_type_alias(node, known_type_names(_root(node)))
+end
+
+"""
+Whether `node` is the assignment of a plain alias: a constant that is another name for what
+the value names, like `const Artifacts = PkgArtifacts`, `const getproperty = getfield` and
+`const PackageSpec = Pkg.Types.PackageSpec`. The value is a name, qualified or not, and the
+code does not say what it names: a type, a module, a function or a value. So a rule about
+how the name of a value is written does not apply to it.
+
+A value like `nothing`, `missing`, `Inf` or `NaN` is not the name of something else, and a
+constant with a type annotation or with parameters is not a plain alias.
+
+`node` is that of the assignment, `=`.
+"""
+function is_plain_alias(node::SyntaxNode)::Bool
+    if !_is_constant_assignment(node)
+        return false
+    end
+    target, value = children(node)
+    return kind(target) == K"Identifier" && _is_name(value) &&
+        isnothing(extract_special_value(value))
+end
+
+"Whether `node` is a name, `a`, or a qualified name, `A.b` and `A.B.c`."
+function _is_name(node::SyntaxNode)::Bool
+    if kind(node) == K"."
+        return numchildren(node) == 2 && _is_name(first(children(node)))
+    end
+    return kind(node) == K"Identifier"
 end
 
 """
