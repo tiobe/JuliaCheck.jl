@@ -2,7 +2,8 @@ module UnderscorePrefixForPrivateFunctions
 
 include("_common.jl")
 
-using ...Properties: get_func_name, is_export, is_function, is_module, is_public
+using ...FunctionNameHelpers: imported_names, is_outer_constructor
+using ...Properties: get_func_name, is_export, is_function, is_module, is_public, is_qualified_name
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"
@@ -47,13 +48,18 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     module_content_node = children(module_node)[2] # first child is the identifier, second the content
     all_exported_names = _get_declared_names(module_content_node, is_export)
     all_public_names = _get_declared_names(module_content_node, is_public)
+    imported = imported_names(ctxt.rootNode)
+    known = known_types(ctxt)
     for function_node in _get_function_nodes(module_content_node)
         function_name_node = get_func_name(function_node)
         if !isnothing(function_name_node)
-            if kind(function_name_node.parent) == K"."
-                continue # Do not trigger on extension of a function defined in another module
-            end
             function_name = string(function_name_node)
+            # A method of a function of another module, qualified or imported, a constructor
+            # and an operator have names that cannot be given an underscore.
+            if is_qualified_name(function_name_node) || function_name ∈ imported ||
+                    is_outer_constructor(function_name_node, known) || _is_operator_name(function_name)
+                continue
+            end
             has_underscore = startswith(function_name, "_")
             is_exported = function_name ∈ all_exported_names
             is_api = is_exported || function_name ∈ all_public_names
@@ -69,6 +75,11 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
         end
     end
     return nothing
+end
+
+"Whether `name` is that of an operator, like `==` and `~`, and not a word, like `in`."
+function _is_operator_name(name::String)::Bool
+    return Base.isoperator(Symbol(name)) && !Base.isidentifier(name)
 end
 
 function _get_function_nodes(node::SyntaxNode)::Vector{SyntaxNode}
