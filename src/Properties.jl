@@ -226,7 +226,7 @@ is_array_assignment(n::SyntaxNode)::Bool = is_array_indx(n) && is_assignment(n.p
 
 # When searching for a parent node of a certain kind, we stop at these nodes:
 is_stop_point(node::AnyTree)::Bool =
-    kind(node) ∈ KSet"function module do let toplevel macro"
+    kind(node) ∈ KSet"function module do -> let toplevel macro"
 
 function is_root_node(node::AnyTree)::Bool
     return isnothing(node.parent)

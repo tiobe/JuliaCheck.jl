@@ -17,3 +17,10 @@ NestingOfConditionalStatements.jl(49, 21):
 #                   └─┘ ── This conditional expression is too deeply nested (deeper than 3 levels).
 Avoid deep nesting of conditional statements.
 Rule: nesting-of-conditional-statements. Severity: 4
+
+NestingOfConditionalStatements.jl(68, 25):
+                        if w    # nesting level 4 in the anonymous function is a violation
+#                       └┘ ── This conditional expression is too deeply nested (deeper than 3 levels).
+Avoid deep nesting of conditional statements.
+Rule: nesting-of-conditional-statements. Severity: 4
+

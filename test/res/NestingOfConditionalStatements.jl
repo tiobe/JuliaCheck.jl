@@ -54,3 +54,23 @@ const NADA_DE_NADA = map(0:10) do n
         end
     end
 end
+
+# A function starts the count again, also an anonymous one, like a `do` block.
+if A
+    if B
+        if C
+            f = x -> if x
+                1
+            end
+            g = x -> if x
+                if y
+                    if z
+                        if w    # nesting level 4 in the anonymous function is a violation
+                            1
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
