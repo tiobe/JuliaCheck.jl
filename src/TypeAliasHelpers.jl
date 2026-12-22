@@ -2,7 +2,8 @@ module TypeAliasHelpers
 
 using ..GlobalVariableHelpers: constant_assignments, holds_non_module_code
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
-using ..Properties: haschildren, is_assignment, is_base_name, is_constant, is_union_decl,
+using ..Properties: haschildren, is_assignment, is_base_name, is_constant,
+    is_in_const_statement, is_union_decl,
     NullableSyntaxNode
 using ..SyntaxNodeHelpers: ancestors, extract_special_value, is_in_global_scope
 
@@ -308,20 +309,12 @@ function alias_name(node::SyntaxNode)::NullableSyntaxNode
 end
 
 """
-Whether `node` is an assignment with two sides that a `const` has, or that the `global` has
-in `const global A = 1`.
+Whether `node` is an assignment with two sides that defines a constant: that of a `const`
+statement, or of a parametric alias, which needs no `const`.
 """
 function _is_constant_assignment(node::SyntaxNode)::Bool
-    parent = node.parent
-    if !is_assignment(node) || numchildren(node) != 2 || isnothing(parent)
-        return false
-    end
-    return is_constant(node) || is_constant(parent) || _is_constant_global(parent)
-end
-
-"Whether `node` is the `global` of `const global A = 1`."
-function _is_constant_global(node::SyntaxNode)::Bool
-    return kind(node) == K"global" && !isnothing(node.parent) && is_constant(node.parent)
+    return is_assignment(node) && numchildren(node) == 2 && !isnothing(node.parent) &&
+        (is_constant(node) || is_in_const_statement(node))
 end
 
 """

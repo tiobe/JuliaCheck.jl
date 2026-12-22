@@ -3,6 +3,7 @@ module AvoidHardCodedNumbers
 import JuliaSyntax: sourcetext
 
 using ...Properties: get_number, is_constant, is_global_decl, is_literal_number
+using ...SyntaxNodeHelpers: ancestors
 
 include("_common.jl")
 
@@ -51,7 +52,7 @@ end
 # Also FIXME: should I use all the 64 bits versions of the types?
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     @assert is_literal_number(node) "Expected a node with a literal number, got $(kind(node))"
-    if !_is_const_declaration(node) && !_in_array_assignment(node) && _is_magic_number(node)
+    if !_is_in_constant(node) && !_in_array_assignment(node) && _is_magic_number(node)
         n = get_number(node)
         if !haskey(this.number_occurrence, n)
             this.number_occurrence[n] = node
@@ -66,20 +67,8 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     return nothing
 end
 
-"""
-    is_const_declaration(node::SyntaxNode)::Bool
-
-Check if the literal number is part of a constant declaration.
-
-To that end, we climb up the tree until we find a constant declaration, or the root.
-"""
-function _is_const_declaration(node::SyntaxNode)::Bool
-    x = node
-    while !(isnothing(x) || is_constant(x))
-        x = x.parent
-    end
-    return !isnothing(x)
-end
+"Whether the literal number `node` is part of the declaration of a constant."
+_is_in_constant(node::SyntaxNode)::Bool = is_constant(node) || any(is_constant, ancestors(node))
 
 function _in_array_assignment(node::SyntaxNode)::Bool
     p = node.parent
