@@ -1,36 +1,24 @@
 >> Processing file 'UseIsnothingToCheckForNothingValues.jl'...
 
-UseIsnothingToCheckForNothingValues.jl(2, 14):
-if value === nothing end
-#            └─────┘ ── Use isnothing to check variables for nothing.
-Use isnothing to check variables for nothing.
-Rule: use-isnothing-to-check-for-nothing-values. Severity: 3
-
-UseIsnothingToCheckForNothingValues.jl(3, 14):
-if value !== nothing end
-#            └─────┘ ── Use isnothing to check variables for nothing.
-Use isnothing to check variables for nothing.
-Rule: use-isnothing-to-check-for-nothing-values. Severity: 3
-
-UseIsnothingToCheckForNothingValues.jl(4, 13):
+UseIsnothingToCheckForNothingValues.jl(2, 13):
 if value == nothing end
 #           └─────┘ ── Use isnothing to check variables for nothing.
 Use isnothing to check variables for nothing.
 Rule: use-isnothing-to-check-for-nothing-values. Severity: 3
 
-UseIsnothingToCheckForNothingValues.jl(5, 13):
+UseIsnothingToCheckForNothingValues.jl(3, 13):
 if value != nothing end
 #           └─────┘ ── Use isnothing to check variables for nothing.
 Use isnothing to check variables for nothing.
 Rule: use-isnothing-to-check-for-nothing-values. Severity: 3
 
-UseIsnothingToCheckForNothingValues.jl(6, 4):
+UseIsnothingToCheckForNothingValues.jl(4, 4):
 if nothing == value end
 #  └─────┘ ── Use isnothing to check variables for nothing.
 Use isnothing to check variables for nothing.
 Rule: use-isnothing-to-check-for-nothing-values. Severity: 3
 
-UseIsnothingToCheckForNothingValues.jl(7, 4):
+UseIsnothingToCheckForNothingValues.jl(5, 4):
 if nothing != value end
 #  └─────┘ ── Use isnothing to check variables for nothing.
 Use isnothing to check variables for nothing.

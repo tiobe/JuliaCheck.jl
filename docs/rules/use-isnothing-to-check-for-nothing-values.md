@@ -10,15 +10,16 @@ Severity: 3
 
 ## What is reported
 
-- A comparison with `nothing` using `==`, `!=`, `===` or `!==`, with `nothing` on either side. The report is on `nothing`.
+- A comparison with `nothing` using `==` or `!=`, with `nothing` on either side. The report is on `nothing`.
 - A comparison with the type `Nothing`, like `typeof(value) == Nothing`, is not reported.
+- A comparison using `===` or `!==`, like `value === nothing`, is not reported: it compares identity, so it is safe.
 
 ## Examples
 
 **Bad style:**
 
 ```julia
-if value === nothing
+if value == nothing
     println("no value")
 end
 

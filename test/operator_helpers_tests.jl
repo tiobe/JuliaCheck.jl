@@ -2,7 +2,8 @@
     using JuliaSyntax: SyntaxNode, parsestmt, parseall, children, kind, numchildren, sourcetext,
         @K_str
     include("../src/Properties.jl"); using .Properties: infix_operator_name,
-        is_boolean_operator, is_eq_neq_comparison, is_function_call
+        is_boolean_operator, is_eq_neq_comparison,
+        is_equality_comparison, is_function_call
     include("../src/SyntaxNodeHelpers.jl"); using .SyntaxNodeHelpers: calls_function,
         chained_operators, infix_operands, is_chain_head, leftmost_operand
 
@@ -36,6 +37,15 @@
         # `f(==, NaN)` has three children and an `==`, but it is not a comparison.
         for code in ["a < b", "a + b", "a .== b", "f(==, NaN)", "f(a, b)", "a == b == c", "a"]
             @test !is_eq_neq_comparison(make_node(code))
+        end
+    end
+
+    @testset "is_equality_comparison" begin
+        for operator in ["==", "!=", "≠"]
+            @test is_equality_comparison(make_node("a $operator b"))
+        end
+        for code in ["a === b", "a !== b", "a ≡ b", "a ≢ b", "a .== b", "a < b", "a == b == c"]
+            @test !is_equality_comparison(make_node(code))
         end
     end
 
