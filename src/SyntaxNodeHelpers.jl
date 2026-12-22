@@ -1,12 +1,12 @@
 module SyntaxNodeHelpers
 
 using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, source_location, is_operator,
-    is_infix_op_call, is_prefix_op_call, byte_range, is_leaf
+    is_infix_op_call, is_prefix_op_call, is_leaf
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator, is_function_call
 
-export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value, find_node_at_position
+export ancestors, is_scope_construct, is_in_global_scope, apply_to_operands, extract_special_value
 export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
 export unwrap_statement, spans_lines
 export SpecialValue
@@ -207,28 +207,6 @@ function find_descendants(pred::Function, node::AnyTree, stop_traversal::Bool=fa
         end
     end
     return out
-end
-
-"""
-Finds deepest node containing the given `pos`.
-If there is no `SyntaxNode` that contains the position, the `toplevel` node is returned.
-"""
-function find_node_at_position(node::SyntaxNode, pos::Integer)::NullableSyntaxNode
-    # Check if the current node contains the position
-    if ! (pos in byte_range(node))
-        return nothing
-    end
-
-    # Search through children to find the most specific node
-    for child in something(children(node), [])
-        found_child = find_node_at_position(child, pos)
-        if !isnothing(found_child)
-            return found_child
-        end
-    end
-
-    # If no child matches, this is the most specific node
-    return node
 end
 
 """
