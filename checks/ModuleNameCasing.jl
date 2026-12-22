@@ -20,4 +20,3 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 end # module ModuleNameCasing
-

@@ -24,4 +24,3 @@ function _check_while_node(this::Check, ctxt::AnalysisContext, node::SyntaxNode)
 end
 
 end # module InfiniteWhileLoop
-
