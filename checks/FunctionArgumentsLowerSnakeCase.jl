@@ -53,4 +53,3 @@ function _check_argument(this::Check, ctxt::AnalysisContext, f_name::AbstractStr
 end
 
 end # module FunctionArgumentsLowerSnakeCase
-
