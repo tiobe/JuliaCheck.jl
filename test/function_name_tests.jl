@@ -73,3 +73,69 @@ using TestItems: @testitem
         @test name_of("function f(x; k = 1) x end") == "f"
     end
 end
+
+@testitem "Function name helpers" begin
+    using JuliaSyntax: SyntaxNode, SourceFile, parseall
+    using JuliaCheck: Analysis, FunctionNameHelpers
+
+    imported(code) = FunctionNameHelpers.imported_names(
+        parseall(SyntaxNode, code; ignore_warnings=true))
+
+    @test imported("import Base: show, size") == Set(["show", "size"])
+    @test imported("import Base.show, M.area") == Set(["show", "area"])
+    @test imported("import M: a as b, +\nimport M.c as d") == Set(["b", "+", "d"])
+    @test imported("module N\nimport ..M: f\nimport Base.:(==)\nend") == Set(["f", "=="])
+    @test isempty(imported("using Base: show\nusing M"))
+
+    function reports(check, code::String)::Vector{String}
+        violations = Analysis.run_analysis(SourceFile(code), Analysis.Check[check])
+        return [code[v.bufferrange] for v in violations]
+    end
+    underscore(code) = reports(Analysis.UnderscorePrefixForPrivateFunctions.Check(),
+        "module M\n$code\nend")
+
+    for code in (
+        "import Base: show\nshow(io) = 1", "import Base.show\nshow(io) = 1",
+        "(~)(a) = a", "==(a, b) = true", "Base.:(==)(a, b) = true", "Base.:(+)(a, b) = a",
+        "struct Point end\nPoint(x) = Point()", "String(x) = x", "Wrapper{T}(x) where {T} = x",
+    )
+        @test isempty(underscore(code))
+    end
+    # A word that is an operator can have an underscore.
+    @test underscore("in(x, c) = true") == ["in"]
+    @test underscore("area(x) = x") == ["area"]
+
+    casing = Analysis.FunctionIdentifiersInLowerSnakeCase.Check()
+    @test isempty(reports(casing, "import Base: IteratorSize\nIteratorSize(x) = 1"))
+end
+
+@testitem "An outer constructor is not told to be written in lower case" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    function casing(code::String)::Vector{String}
+        checks = Analysis.Check[Analysis.FunctionIdentifiersInLowerSnakeCase.Check()]
+        return [code[v.bufferrange] for v in Analysis.run_analysis(SourceFile(code), checks)]
+    end
+
+    for code in (
+        "struct Point end\nPoint(x) = Point()",
+        "Point(x) = 1\nstruct Point end",
+        "abstract type Shape end\nfunction Shape(x)\n    return x\nend",
+        "primitive type Octet 8 end\nOctet(x) = x",
+        "const Points = Vector{Int}\nPoints(x) = x",
+        "function String(v::Vector{UInt8})\n    return v\nend",
+        "UnitRange{T}(r) where {T} = r",
+        "function Wrapper{T}(x::T) where {T}\n    return x\nend",
+    )
+        @test isempty(casing(code))
+    end
+
+    for code in (
+        "MakePoint() = 1",
+        "struct Point end\nPoints() = 1",
+        "function Make(x::Vector{T}) where {T}\n    return x\nend",
+    )
+        @test length(casing(code)) == 1
+    end
+end
