@@ -427,7 +427,7 @@ function print_state(table::SymbolTableStruct)::String
         Module stack ($(length(table.stack)) modules):
         """
     for (i, mod) in enumerate(table.stack)
-        marker = i == length(table.stack) ? " <- current" : ""
+        marker = i == 1 ? " <- current" : ""
         state *= """
                 [$i] Module: $(mod.mod_name)$marker
                     Scope stack ($(length(mod.nested_scopes)) scopes):
