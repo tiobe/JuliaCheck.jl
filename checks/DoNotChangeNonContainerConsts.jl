@@ -1,7 +1,7 @@
 module DoNotChangeNonContainerConsts
 
 using ...GlobalVariableHelpers: is_global_constant
-using ...Properties: inside, is_root_node
+using ...Properties: inside, is_loop, is_root_node
 using ...RedefinitionHelpers: are_alternatives, constant_names, module_identity
 using ...SyntaxNodeHelpers: find_descendants
 
@@ -36,7 +36,7 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
                 )
             end
 
-            if inside(const_node, _is_loop)
+            if inside(const_node, is_loop)
                 report_violation(
                     ctxt, this, name,
                     "Constant '$name' is defined again at every iteration of the loop."
@@ -47,8 +47,5 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     end
     return nothing
 end
-
-"Whether `node` is a `for` or `while` loop."
-_is_loop(node::SyntaxNode)::Bool = kind(node) in KSet"for while"
 
 end # module DoNotChangeNonContainerConsts
