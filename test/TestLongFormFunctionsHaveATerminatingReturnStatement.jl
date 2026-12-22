@@ -176,4 +176,26 @@
             @test reports(body) == 1
         end
     end
+
+    @testset "a way through the last statement that throws" begin
+        for body in [
+                "throw(ArgumentError(\"no\"))",
+                "error(\"not implemented\")",
+                "Base.error(\"no\")",
+                "@noinline throw(x)",
+                "if x > 0\n return x\n else\n error(\"no\")\n end",
+                "try\n return x\n catch\n rethrow()\n end",
+            ]
+            @test reports(body) == 0
+        end
+        for body in [
+                "x > 0 || error(\"no\")",
+                "if x > 0\n error(\"no\")\n end",
+                "log.error(x)",
+                "throw_if_negative(x)",
+                "@error \"no\"",
+            ]
+            @test reports(body) == 1
+        end
+    end
 end

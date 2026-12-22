@@ -8,6 +8,9 @@ using ...WhitespaceHelpers: normalized_green_child_range
 "Macros that run their argument as a task, where a `return` does not leave the function."
 const TASK_MACROS = Set(["@async", "@spawn", "@spawnat"])
 
+"Functions that never return, as they throw an exception."
+const THROWING_FUNCTIONS = Set(["throw", "error", "rethrow"])
+
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "long-form-functions-have-a-terminating-return-statement"
 Analysis.severity(::Check) = 3
@@ -42,7 +45,8 @@ function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Noth
 end
 
 """
-Whether every way through `node`, the last statement of a function, ends in a `return`.
+Whether every way through `node`, the last statement of a function, ends in a `return` or
+in throwing an exception.
 """
 function _ends_with_return(node::SyntaxNode)::Bool
     if kind(node) == K"block"
@@ -64,9 +68,20 @@ function _ends_with_return(node::SyntaxNode)::Bool
         return _try_ends_with_return(node)
     elseif kind(node) == K"while"
         return _is_endless_loop_that_returns(node)
+    elseif kind(node) == K"call"
+        return _is_throwing_call(node)
     else
         return kind(node) == K"return"
     end
+end
+
+"Whether `node` calls `throw`, `error` or `rethrow`, qualified with `Base` or `Core` or not."
+function _is_throwing_call(node::SyntaxNode)::Bool
+    callee = first(children(node))
+    if kind(callee) == K"." && string(first(children(callee))) in ("Base", "Core")
+        callee = last(children(callee))
+    end
+    return kind(callee) == K"Identifier" && string(callee) in THROWING_FUNCTIONS
 end
 
 """
