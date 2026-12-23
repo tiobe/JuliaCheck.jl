@@ -11,3 +11,10 @@ ModuleExportLocation.jl(16, 5):
 #   └────────┘ ── Exports should be implemented after the include instructions.
 Exports should be implemented after the include instructions.
 Rule: module-export-location. Severity: 9
+
+ModuleExportLocation.jl(46, 5):
+    export bar # Bad: exports should be placed before the code
+#   └────────┘ ── Exports should be implemented after the include instructions.
+Exports should be implemented after the include instructions.
+Rule: module-export-location. Severity: 9
+

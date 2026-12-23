@@ -1,20 +1,34 @@
 module IndentationLevelsAreFourSpaces
 
 using ...CharacterHelpers: without_byte_order_mark
-using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width
+using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width,
+    is_lined_up
 using ...LineHelpers: is_blank_line
 using ...Properties: is_root_node
+using JuliaSyntax: SourceFile
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+"""
+The check has one option, `align_with_any_item`, `true` by default: whether a continuation
+line can be lined up with any item on the line of its bracket, and not only with the first.
+"""
+struct Check <: Analysis.Check
+    align_with_any_item::Bool
+
+    Check(; align_with_any_item::Bool=true) = new(align_with_any_item)
+end
+
 Analysis.id(::Check) = "indentation-levels-are-four-spaces"
 Analysis.severity(::Check) = 7
+Analysis.options(::Type{Check}) = (align_with_any_item=Bool,)
 Analysis.synopsis(::Check) = "Indentation should be a multiple of four spaces"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> begin
         last_leaf_start = lastindex(n.source.code)
+        # The line and the indentation of the last line that is wrongly indented.
+        previous = (0, 0)
         for gl in ctxt.greenleaves
             # The first line of the file has no line break before it: its indentation is
             # the [Whitespace] leaf at the very start of the file, if something follows it.
@@ -48,14 +62,37 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 pos = source_location(n.source, rng.start)
                 # A line of white space only has no indentation: its white space is trailing
                 # white space, which `omit-trailing-white-space` reports.
-                if !is_blank_line(n.source, pos[1])
-                    report_violation(ctxt, this, pos, rng, synopsis(this))
+                # A line that continues a statement can be indented to line up with what
+                # it continues, like the arguments of a function.
+                code_byte = last(rng) + 1
+                blank = is_blank_line(n.source, pos[1])
+                any_item = this.align_with_any_item
+                if !blank && !is_lined_up(n.source, n.raw, code_byte; any_item)
+                    # Lines that are wrong in the same way as the one above, like the rest
+                    # of a block, are not reported again.
+                    repeats = _continues_run(n.source, previous, pos[1], indentation)
+                    repeats || report_violation(ctxt, this, pos, rng, synopsis(this))
+                    previous = (pos[1], indentation)
                 end
             end
         end
     end)
 
     return nothing
+end
+
+"""
+Whether line `line` has the same indentation, `indentation`, as the line of `previous`, a
+line and its indentation, and there is nothing but blank lines between them.
+"""
+function _continues_run(
+    source::SourceFile, previous::Tuple{Int, Int}, line::Int, indentation::Int
+)::Bool
+    previous_line, previous_indentation = previous
+    if previous_line == 0 || previous_indentation != indentation
+        return false
+    end
+    return all(between -> is_blank_line(source, between), (previous_line + 1):(line - 1))
 end
 
 end # module IndentationLevelsAreFourSpaces

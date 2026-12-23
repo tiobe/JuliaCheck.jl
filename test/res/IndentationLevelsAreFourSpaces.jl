@@ -30,6 +30,8 @@ function get_data!(lote_inventory, item)
     result[Key_QueryStatus], result[Key_QueryResult] =
         # ruleid: indentation-levels-are-four-spaces
           AlignmentAnalyzer.RetrieveData.retrieveDataFrame!(lote_inventory, request)
+# ruleid: indentation-levels-are-four-spaces
+      result[Key_Query] = item[Key_Query]
     return result
 # ruleid: indentation-levels-are-four-spaces
  end
