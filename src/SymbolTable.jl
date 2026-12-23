@@ -7,18 +7,21 @@ using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_flattened
     get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
     is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes,
     is_broadcasting
-using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees
+using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees, assigned_names
 using ..TypeHelpers: get_variable_type_from_node, is_different_type, TypeSpecifier
 
 export Module, SymbolTableItem, SymbolTableStruct, enter_main_module!, exit_main_module!, update_symbol_table_on_node_enter!
 export update_symbol_table_on_node_leave!, is_global, type_has_changed_from_init, get_initial_type_of_node
 
 struct SymbolTableItem
-    declaration_node::SyntaxNode # The node where this symbol was first seen and thus declared
+    declaration_node::SyntaxNode # The first node that gives this symbol a value, if one does
     all_nodes::Vector{SyntaxNode} # Keep a set of all nodes that we encounter for this symbol
     initial_type::TypeSpecifier
+    is_assigned::Bool # `false` as long as the symbol is only named, as in `global x`
 end
-SymbolTableItem(node, type) = SymbolTableItem(node, Vector{SyntaxNode}([node]), type)
+function SymbolTableItem(node, type, is_assigned::Bool)::SymbolTableItem
+    return SymbolTableItem(node, Vector{SyntaxNode}([node]), type, is_assigned)
+end
 
 #=
 A scope is represented by a vector (because we would like to keep the ordering!)
@@ -79,8 +82,10 @@ SymbolTableStruct
 """
 struct SymbolTableStruct
     stack::Stack{Module}
+    # For a scope, the names that it declares with `global` (`true`) or `local` (`false`).
+    declared::IdDict{Scope, Dict{String, Bool}}
 
-    SymbolTableStruct() = new(Stack{Module}())
+    SymbolTableStruct() = new(Stack{Module}(), IdDict{Scope, Dict{String, Bool}}())
 end
 
 ## Functions
@@ -155,7 +160,7 @@ function _enter_scope!(table::SymbolTableStruct)::Nothing
 end
 
 function _exit_scope!(table::SymbolTableStruct)::Nothing
-    pop!(scopes_within_module(table))
+    delete!(table.declared, pop!(scopes_within_module(table)))
     return nothing
 end
 
@@ -198,12 +203,19 @@ Register an identifier.
 """
 _declare!(table::SymbolTableStruct, symbol::SyntaxNode) = _declare_on_scope!(_current_scope(table), symbol, nothing)
 
-function _declare_on_scope!(scp::Scope, node::SyntaxNode, type_spec::TypeSpecifier)::Nothing
+function _declare_on_scope!(
+        scp::Scope, node::SyntaxNode, type_spec::TypeSpecifier; is_assigned::Bool=true
+    )::Nothing
     symbol_id = _get_symbol_id(node)
-    if haskey(scp, symbol_id)
-        push!(scp[symbol_id].all_nodes, node)
+    item = get(scp, symbol_id, nothing)
+    if isnothing(item)
+        scp[symbol_id] = SymbolTableItem(node, type_spec, is_assigned)
     else
-        scp[symbol_id] = SymbolTableItem(node, type_spec)
+        push!(item.all_nodes, node)
+        if is_assigned && !item.is_assigned
+            # The first value of a symbol that was only named until now.
+            scp[symbol_id] = SymbolTableItem(node, item.all_nodes, type_spec, true)
+        end
     end
     return nothing
 end
@@ -216,7 +228,49 @@ Global identifiers have their own convenience method. Special checks exist on gl
 and potentially global identifiers / variables might also be changed in a way that crosses through
 the scope they are changed in.
 """
-_declare_global!(table::SymbolTableStruct, symbol::SyntaxNode) = _declare_on_scope!(_global_scope(table), symbol, nothing)
+function _declare_global!(table::SymbolTableStruct, symbol::SyntaxNode)::Nothing
+    return _declare_on_scope!(_global_scope(table), symbol, nothing; is_assigned=false)
+end
+
+"Record that the current scope declares `names` with `global` or with `local`."
+function _declare_names!(
+        table::SymbolTableStruct, names::Vector{SyntaxNode}; is_global::Bool
+    )::Nothing
+    if !isempty(names)
+        declared = get!(Dict{String, Bool}, table.declared, _current_scope(table))
+        foreach(name -> declared[_get_symbol_id(name)] = is_global, names)
+    end
+    return nothing
+end
+
+"The names that a `global` or `local` statement, or a binding of a `let`, declares."
+function _names_of_declaration(node::SyntaxNode)::Vector{SyntaxNode}
+    if kind(node) in KSet"global local const"
+        return mapreduce(_names_of_declaration, vcat, children(node); init=SyntaxNode[])
+    elseif kind(node) in KSet"= op="
+        return assigned_names(first(children(node)))
+    elseif kind(node) in KSet"Identifier :: tuple"
+        return assigned_names(node)
+    end
+    # As in `global function f(x) ... end`, where the names in the function are its own.
+    return SyntaxNode[]
+end
+
+"""
+The scope that `name` belongs to, as seen from the current scope: the global one, if the
+closest scope that says something about the name declares it `global`, and `default` else.
+"""
+function _scope_of(table::SymbolTableStruct, name::String, default::Scope)::Scope
+    for scp in scopes_within_module(table)
+        declared = get(table.declared, scp, nothing)
+        if !isnothing(declared) && haskey(declared, name)
+            return declared[name] ? _global_scope(table) : default
+        elseif haskey(scp, name)
+            return default
+        end
+    end
+    return default
+end
 
 _get_symbol_id(node::SyntaxNode)::String = string(node)
 
@@ -246,11 +300,18 @@ function update_symbol_table_on_node_enter!(table::SymbolTableStruct, node::Synt
         is_assignment_to_global = _is_in_global_statement(node) ||
             is_mod_toplevel(node.parent) # Top-level assignment defines a global variable
         scope = is_assignment_to_global ? _global_scope(table) : _current_scope(table)
-        _process_assignment!(scope, node)
+        _process_assignment!(table, scope, node)
     elseif kind(node) == K"->"
         _process_lambda!(table, node)
+    elseif kind(node) == K"local"
+        _declare_names!(table, _names_of_declaration(node); is_global=false)
     elseif opens_scope(node)
         _enter_scope!(table)
+        if kind(node) == K"let"
+            bindings = children(first(children(node)))
+            names = mapreduce(_names_of_declaration, vcat, bindings; init=SyntaxNode[])
+            _declare_names!(table, names; is_global=false)
+        end
     end
     return nothing
 end
@@ -305,7 +366,7 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     # is encountered in `update_symbol_table_on_node_enter!`, because the check might listen to `is_global_decl` event.
     assignments = _assignments_of_statement(node)
     for assignment in assignments
-        _process_assignment!(_global_scope(table), assignment)
+        _process_assignment!(table, _global_scope(table), assignment)
         _declare_changed_globals!(table, first(children(assignment)))
     end
 
@@ -317,6 +378,11 @@ function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
         if kind(variable) == K"Identifier"
             _declare_global!(table, variable)
         end
+    end
+
+    # The later assignments in this scope are to the global too, as in `global x; x = 1`.
+    if kind(node) == K"global"
+        _declare_names!(table, _names_of_declaration(node); is_global=true)
     end
 
     # Handle statements like 'global x, y'
@@ -352,17 +418,21 @@ function _process_argument!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     return nothing
 end
 
-function _process_assignment!(scope::Scope, node::SyntaxNode)::Nothing
+function _process_assignment!(
+        table::SymbolTableStruct, default::Scope, node::SyntaxNode
+    )::Nothing
     @assert kind(node) == K"=" "Expected a [=] node, got [$(kind(node))]."
     assignees = get_all_assignees(node)
     if length(assignees) == 1
         # For now, we can only infer the type for statements with only one assignee
         var_node = first(assignees)
         type_of_node = get_variable_type_from_node(node)
+        scope = _scope_of(table, _get_symbol_id(var_node), default)
         _declare_on_scope!(scope, var_node, type_of_node)
     else
         # In case of multiple assignees, we register the variables, but without a type for now
         for var_node in assignees
+            scope = _scope_of(table, _get_symbol_id(var_node), default)
             _declare_on_scope!(scope, var_node, nothing)
         end
     end
@@ -386,18 +456,24 @@ function update_symbol_table_on_node_leave!(table::SymbolTableStruct, node::Synt
 end
 
 function get_initial_type_of_node(table::SymbolTableStruct, assignment_node::SyntaxNode)::TypeSpecifier
-    scp = _current_scope(table)
     var_node = get_var_from_assignment(assignment_node)
-    if !isnothing(var_node) && haskey(scp, var_node)
+    if isnothing(var_node)
+        return nothing
+    end
+    scp = _scope_of(table, var_node, _current_scope(table))
+    if haskey(scp, var_node)
         return scp[var_node].initial_type
     end
     return nothing
 end
 
 function type_has_changed_from_init(table::SymbolTableStruct, assignment_node::SyntaxNode)::Bool
-    scp = _current_scope(table)
     var_node = get_var_from_assignment(assignment_node)
-    if !isnothing(var_node) && haskey(scp, var_node)
+    if isnothing(var_node)
+        return false
+    end
+    scp = _scope_of(table, var_node, _current_scope(table))
+    if haskey(scp, var_node)
         current_type = get_variable_type_from_node(assignment_node)
         return is_different_type(scp[var_node].initial_type, current_type)
     end
