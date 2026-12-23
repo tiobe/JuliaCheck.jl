@@ -12,20 +12,23 @@ end
 @testitem "Annotation on a line of its own" begin
     using JuliaCheck.AnnotationHelpers: silenced_rules
 
-    @test silenced_rules("# juliacheck: ignore rule-a\nx = 1\ny = 2\n") ==
-        Dict(2 => Set(["rule-a"]))
-    # Blank lines and comments are skipped, also a block comment.
-    code = "# juliacheck: ignore rule-a\n\n# why\n#=\nmore\n=#\n    x = 1\n"
-    @test silenced_rules(code) == Dict(7 => Set(["rule-a"]))
+    a = Set(["rule-a"])
+
+    code = "# juliacheck: ignore rule-a\nx = 1\ny = 2\n"
+    @test silenced_rules(code) == Dict(1 => a, 2 => a)
+    # Blank lines and comments are covered too, also a block comment.
+    code = "# juliacheck: ignore rule-a\n\n# why\n#=\nmore\n=#\n    x = 1\ny = 2\n"
+    @test silenced_rules(code) == Dict(line => a for line in 1:7)
     # Two annotations for one line.
     code = """
     # juliacheck: ignore rule-a
     # juliacheck: ignore rule-b
     x = 1 # juliacheck: ignore rule-c
     """
-    @test silenced_rules(code) == Dict(3 => Set(["rule-a", "rule-b", "rule-c"]))
-    # No code follows.
-    @test isempty(silenced_rules("x = 1\n# juliacheck: ignore rule-a\n"))
+    @test silenced_rules(code)[3] == Set(["rule-a", "rule-b", "rule-c"])
+    # No code follows: the comments down to the end of the file are covered.
+    code = "x = 1\n# juliacheck: ignore rule-a\n# note"
+    @test silenced_rules(code) == Dict(2 => a, 3 => a)
 end
 
 @testitem "Spelling of an annotation" begin
@@ -58,4 +61,49 @@ end
     code = "x = \"é\" # juliacheck: ignore rule-a\n("
     @test silenced_rules(code) == Dict(1 => Set(["rule-a"]))
     @test isempty(silenced_rules(""))
+end
+
+@testitem "Annotations silence the named rules" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    code = """
+    BadName() = 1 # juliacheck: ignore function-identifiers-in-lower-snake-case
+    OtherName() = 2 # juliacheck: ignore do-not-set-variables-to-nan
+    # juliacheck: ignore do-not-set-variables-to-nan
+    ThirdName() = NaN
+    # juliacheck: ignore function-identifiers-in-lower-snake-case
+    function FourthName()
+
+        return x = NaN
+    end
+    """
+    checks = Analysis.Check[
+        Analysis.FunctionIdentifiersInLowerSnakeCase.Check(),
+        Analysis.DoNotSetVariablesToNan.Check(),
+    ]
+    violations = Analysis.run_analysis(SourceFile(code), checks)
+    reported = sort([(v.linepos[1], Analysis.id(v.check)) for v in violations])
+
+    @test reported == [
+        (2, "function-identifiers-in-lower-snake-case"),
+        (4, "function-identifiers-in-lower-snake-case"),
+        (8, "do-not-set-variables-to-nan"),
+    ]
+end
+
+@testitem "Reports on comment lines can be silenced" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    code = """
+    # juliacheck: ignore line-length-limit
+    # $("long " ^ 20)
+    x = 1
+    # $("long " ^ 20)
+    """
+    checks = Analysis.Check[Analysis.LineLengthLimit.Check()]
+    violations = Analysis.run_analysis(SourceFile(code), checks)
+
+    @test [v.linepos[1] for v in violations] == [4]
 end
