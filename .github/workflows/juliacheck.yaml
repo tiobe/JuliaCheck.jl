@@ -1,16 +1,24 @@
 name: JuliaCheck on JuliaCheck
 
 # Runs JuliaCheck on the Julia files that a pull request changes, and reports the findings that
-# are on the lines of the pull request as annotations, see scripts/GitHubAnnotations.jl.
+# are on the lines of the pull request as annotations, see scripts/GitHubAnnotations.jl. The
+# table of these findings is also put in a comment on the pull request, which later runs update.
 # It only reports: the job does not fail because of the findings.
 
 on:
   pull_request:
 
 # The annotations are workflow commands, which need no token to write: this also works for a
-# pull request from a fork, whose token cannot write.
+# pull request from a fork, whose token cannot write. The comment needs one, so a pull request
+# from a fork gets none, and has the table in the summary of the job only.
 permissions:
   contents: read
+  pull-requests: write
+
+# One run at a time for a pull request, so that two of them do not each add a comment.
+concurrency:
+  group: juliacheck-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   juliacheck:
@@ -44,4 +52,34 @@ jobs:
           julia --project=. -m JuliaCheck --config juliacheck.toml --output json --outputfile "$RUNNER_TEMP/findings.json" "${files[@]}"
       - name: Report the findings
         if: steps.changes.outputs.files != '0'
-        run: julia --project=. scripts/GitHubAnnotations.jl "$RUNNER_TEMP/findings.json" "$RUNNER_TEMP/changes.diff"
+        # The script writes the table to the summary of the job: it is kept in a file too,
+        # for the comment.
+        run: |
+          GITHUB_STEP_SUMMARY="$RUNNER_TEMP/table.md" julia --project=. scripts/GitHubAnnotations.jl "$RUNNER_TEMP/findings.json" "$RUNNER_TEMP/changes.diff"
+          cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          marker='<!-- juliacheck -->'
+          table="$RUNNER_TEMP/table.md"
+          body="$RUNNER_TEMP/comment.md"
+          # There is no table if the pull request changes no Julia file.
+          if [ ! -f "$table" ]; then
+            printf '## JuliaCheck\n\nNo findings on the lines that this pull request changes.\n' > "$table"
+          fi
+          # A comment holds 65536 characters at most: the rows that do not fit are left out.
+          echo "$marker" > "$body"
+          LC_ALL=C awk '{ size += length($0) + 1 }
+            size > 60000 { print "\nThe table is cut off here, see the summary of the job for the rest."; exit }
+            { print }' "$table" >> "$body"
+          id=$(gh api --paginate "$COMMENTS" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$body"
+          elif grep -q '^|' "$table"; then
+            # Without findings there is nothing to say on a pull request that has no comment yet.
+            gh api --silent --method POST "$COMMENTS" -F body=@"$body"
+          fi
