@@ -160,6 +160,23 @@
         @test is_float(in_function("    x = 0.5\n    x .= 1"))
     end
 
+    @testset "names of values" begin
+        # A keyword argument and a field of a named tuple declare no variable.
+        for statements in ["    g(x=0.5)", "    g(; x=0.5)", "    g.(y; x=0.5)", "    g(y; x=0.5) do z\n    end",
+                           "    y = (x=0.5,)", "    y = (x=0.5, z=1)", "    y = (; x=0.5)"]
+            @test !is_float(in_function(statements))
+        end
+        # So they do not hide the variable of the scope around either.
+        @test is_float("const x = 0.5\nfunction f()\n    g(x=1)\n    value == x\nend")
+        # The default of a parameter is still a declaration, whatever the form of the function.
+        for code in ["function f(x=0.5)::Bool where T\n    value == x\nend", "f(x=0.5) = value == x",
+                     "function (x=0.5)\n    value == x\nend", "(x=0.5) -> value == x",
+                     "(z; x=0.5) -> value == x",
+                     "function (z; x::Float64)\n    value == x\nend", "x::Float64 -> value == x"]
+            @test is_float(code)
+        end
+    end
+
     @testset "destructuring" begin
         for statements in ["    x, y = 0.5, 1", "    y, x = 1, 0.5", "    (x, y) = (0.5, 1)",
                            "    x, y = 0.5, 1, 2", "    y, (z, x) = 1, (2, 0.5)",
