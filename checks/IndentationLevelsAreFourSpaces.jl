@@ -1,7 +1,8 @@
 module IndentationLevelsAreFourSpaces
 
 using ...CharacterHelpers: without_byte_order_mark
-using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width
+using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width,
+    is_lined_up
 using ...LineHelpers: is_blank_line
 using ...Properties: is_root_node
 
@@ -48,7 +49,11 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 pos = source_location(n.source, rng.start)
                 # A line of white space only has no indentation: its white space is trailing
                 # white space, which `omit-trailing-white-space` reports.
-                if !is_blank_line(n.source, pos[1])
+                # A line that continues a statement can be indented to line up with what
+                # it continues, like the arguments of a function.
+                code_byte = last(rng) + 1
+                blank = is_blank_line(n.source, pos[1])
+                if !blank && !is_lined_up(n.source, n.raw, code_byte)
                     report_violation(ctxt, this, pos, rng, synopsis(this))
                 end
             end

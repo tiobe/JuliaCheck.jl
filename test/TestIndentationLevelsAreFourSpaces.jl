@@ -177,3 +177,46 @@ a test file with indented lines could not show clearly.
         end
     end
 end
+
+@testitem "Continuation lines can be lined up with what they continue" begin
+    using JuliaCheck: Analysis
+    using JuliaSyntax: SourceFile
+    using .Analysis.IndentationLevelsAreFourSpaces: Check
+
+    "The numbers of the lines of `code` that the rule reports."
+    function lines_of(code)
+        source = SourceFile(code; filename="test_file.jl")
+        violations = Analysis.run_analysis(source, Analysis.Check[Check()])
+        return sort([v.linepos[1] for v in violations])
+    end
+
+    for code in (
+        "f(a,\n  b)", "x = g(a,\n      b\n     )", "x = [1,\n     2]",
+        "x = [1 2\n     3 4]", "T{A,\n  B}", "f(;  a,\n     b)", "f(x; a,\n     b)",
+        "g(f(a,\n    b),\n  c)", "f(α, g(a,\n       b))",
+        "f(a,\n  # why\n  b)", "function f()\n    return a ||\n           b\nend",
+        "x = a &&\n    b &&\n    c", "if a ||\n   b\nend", "f(x, a ||\n     b)",
+        "x = a ||\n    b ||\n    c", "@test a ==\n      b", "xs = v |>\n     f",
+        "let a = 1,\n    b = 2\nend",
+    )
+        @test lines_of(code) == []
+    end
+
+    for code in (
+        "f(a,\n b)", "f(\n  a)", "f(a, g(b,\n  c))",
+        "x = a &&\n  b", "x =\n  1", "return a ||\n  b", "f(x) =\n  x",
+        "x = foo(a) do y\n  y\nend",
+    )
+        @test lines_of(code) == [2]
+    end
+
+    @test lines_of("x = g(a,\n      b\n   )") == [3]
+
+    # A line that starts a statement is not lined up with anything.
+    for code in (
+        "function f()\n  x\nend", "g(function ()\n  x\nend)", "x = 1\n  y = 2",
+        "if a\n    b\n  else\nend",
+    )
+        @test !isempty(lines_of(code))
+    end
+end

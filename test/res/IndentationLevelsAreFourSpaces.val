@@ -1,4 +1,3 @@
-
 >> Processing file 'IndentationLevelsAreFourSpaces.jl'...
 
 IndentationLevelsAreFourSpaces.jl(26, 1):
@@ -19,7 +18,13 @@ IndentationLevelsAreFourSpaces.jl(32, 1):
 Indentation should be a multiple of four spaces.
 Rule: indentation-levels-are-four-spaces. Severity: 7
 
-IndentationLevelsAreFourSpaces.jl(35, 1):
+IndentationLevelsAreFourSpaces.jl(34, 1):
+      result[Key_Query] = item[Key_Query]
+└────┘ ── Indentation should be a multiple of four spaces.
+Indentation should be a multiple of four spaces.
+Rule: indentation-levels-are-four-spaces. Severity: 7
+
+IndentationLevelsAreFourSpaces.jl(37, 1):
  end
 ╙ ── Indentation should be a multiple of four spaces.
 Indentation should be a multiple of four spaces.
