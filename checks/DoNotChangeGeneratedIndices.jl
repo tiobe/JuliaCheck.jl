@@ -1,5 +1,6 @@
 module DoNotChangeGeneratedIndices
 
+using ...GlobalVariableHelpers: assigned_identifiers
 using ...IterationHelpers: INDEX_FUNCTIONS, iteration_specifications
 using ...Properties: first_child, is_assignment, is_quoted_code, is_range, is_separate_code
 
@@ -96,23 +97,8 @@ function _assigned_variables(node::SyntaxNode, var_name::String)::Vector{SyntaxN
         return SyntaxNode[]
     end
 
-    return filter(target -> string(target) == var_name, _targets(first_child(node)))
-end
-
-"""
-The variables that are given a value when `lhs` is the left side of an assignment, in
-source order: the variable itself, the ones in a tuple, `a, b` and `(a, b)`, a named tuple,
-`(; a, b)`, with its splats, `a, b...`, and types, `a::Int`.
-"""
-function _targets(lhs::SyntaxNode)::Vector{SyntaxNode}
-    if kind(lhs) == K"Identifier"
-        return [lhs]
-    elseif kind(lhs) == K"::" && numchildren(lhs) > 0
-        return _targets(first_child(lhs))
-    elseif kind(lhs) in KSet"tuple parameters ..."
-        return reduce(vcat, map(_targets, children(lhs)); init=SyntaxNode[])
-    end
-    return SyntaxNode[]
+    targets = assigned_identifiers(first_child(node); named=true)
+    return filter(target -> string(target) == var_name, targets)
 end
 
 """
@@ -151,7 +137,8 @@ function _has_name(pattern::SyntaxNode, var_name::String)::Bool
     if kind(pattern) == K"=" && numchildren(pattern) > 0
         pattern = first_child(pattern)
     end
-    return any(target -> string(target) == var_name, _targets(pattern))
+    targets = assigned_identifiers(pattern; named=true)
+    return any(target -> string(target) == var_name, targets)
 end
 
 """
