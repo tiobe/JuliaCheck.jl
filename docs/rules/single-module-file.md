@@ -11,6 +11,8 @@ A file with one module is easy to find and to reason about: the name of the modu
 ## What is reported
 
 - A top-level module with a name that is not the name of its file, without the `.jl`. The message gives the name of the file.
+  The file name may also be the module name in lowercase, like `precompilation.jl` for
+  `module Precompilation`. Any other difference in case is reported.
 - A second module at the top level of a file. The message asks to move it inside the first module, or into a file of its own.
 
 ## Examples

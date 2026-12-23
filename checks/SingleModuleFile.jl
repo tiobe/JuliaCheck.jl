@@ -14,6 +14,11 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
+# Julia names its files in lowercase, like `precompilation.jl` for `Precompilation`.
+function _matches_file_name(mod_name::String, file_name::AbstractString)::Bool
+    return file_name == mod_name || file_name == lowercase(mod_name)
+end
+
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
     father = module_node.parent
     kids = children(father)
@@ -21,7 +26,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
         mod_id = children(module_node)[1]
         mod_name = string(mod_id)
         file_name = basename(filename(module_node))[1:end-3]
-        if mod_name !== file_name
+        if !_matches_file_name(mod_name, file_name)
             report_violation(ctxt, this, mod_id,
                     "Module name $mod_id should match its file name: $file_name."
                     )
