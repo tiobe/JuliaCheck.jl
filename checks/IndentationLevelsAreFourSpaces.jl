@@ -13,7 +13,7 @@ include("_common.jl")
 The check has one option, `align_with_any_item`, `true` by default: whether a continuation
 line can be lined up with any item on the line of its bracket, and not only with the first.
 """
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     align_with_any_item::Bool
 
     Check(; align_with_any_item::Bool=true) = new(align_with_any_item)

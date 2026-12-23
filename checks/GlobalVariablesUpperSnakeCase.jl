@@ -7,7 +7,7 @@ using ...TypeAliasHelpers: is_plain_alias, is_type_alias
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "global-variables-upper-snake-case"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Casing of globals"

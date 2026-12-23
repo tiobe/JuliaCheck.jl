@@ -6,7 +6,7 @@ using ...OrderingHelpers: first_out_of_order
 
 using ...Properties: is_export, is_module, module_body
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-single-export-line"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line, in alphabetical order"

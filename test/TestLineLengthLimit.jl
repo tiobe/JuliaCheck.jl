@@ -14,7 +14,7 @@ prevent these from being auto-converted out by e.g. Git or VSCode.
 
     function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check(; options...)])
     end
     positions(text; options...) = [v.linepos for v in violations(text; options...)]
 

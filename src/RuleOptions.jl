@@ -1,6 +1,6 @@
 module RuleOptions
 
-using ..Analysis: Check, id, options, path_options, shared_options
+using ..Analysis: AbstractCheck, id, options, path_options, shared_options
 
 export parse_rule_arguments, parse_option_arguments, merge_settings, rule_settings,
     create_check
@@ -180,7 +180,7 @@ error to give an option that the rule does not have, or a value that is not of i
 when more than one is wrong the error is about the first in alphabetical order.
 """
 function rule_settings(
-        check_type::Type{<:Check}, settings::AbstractDict{Symbol, String}
+        check_type::Type{<:AbstractCheck}, settings::AbstractDict{Symbol, String}
     )::Dict{Symbol, Any}
     known = options(check_type)
     rule = id(check_type())
@@ -201,7 +201,9 @@ text: it has to have the type of its option. A relative path, in an option of
 `path_options`, is relative to the folder of the file. An error names the file.
 """
 function file_settings(
-        check_type::Type{<:Check}, values::AbstractDict{Symbol, Any}, path::AbstractString
+        check_type::Type{<:AbstractCheck},
+        values::AbstractDict{Symbol, Any},
+        path::AbstractString
     )::Dict{Symbol, Any}
     known = options(check_type)
     rule = id(check_type())
@@ -253,7 +255,9 @@ end
 _typed(::Type{Bool}, value::Integer) = value isa Bool ? value : nothing
 
 "The check of type `check_type` with the given settings, see `rule_settings`."
-function create_check(check_type::Type{<:Check}, settings::AbstractDict{Symbol, Any})::Check
+function create_check(
+    check_type::Type{<:AbstractCheck}, settings::AbstractDict{Symbol, Any}
+)::AbstractCheck
     return check_type(; settings...)
 end
 

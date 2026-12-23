@@ -3,7 +3,7 @@
     using JuliaCheck: Analysis
 
     function reports(code::String)::Int
-        checks = Analysis.Check[Analysis.SpaceAroundBinaryInfixOperators.Check()]
+        checks = Analysis.AbstractCheck[Analysis.SpaceAroundBinaryInfixOperators.Check()]
         return length(Analysis.run_analysis(SourceFile(code), checks))
     end
 

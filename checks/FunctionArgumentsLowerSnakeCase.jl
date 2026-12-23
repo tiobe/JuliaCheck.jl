@@ -5,7 +5,7 @@ using ...Properties: find_lhs_of_kind, is_lower_snake, get_func_name,
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "function-arguments-lower-snake-case"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Function arguments must be written in \"lower_snake_case\""

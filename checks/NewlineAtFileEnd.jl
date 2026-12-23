@@ -9,7 +9,7 @@ include("_common.jl")
 "A newline: the `\\r\\n` of Windows is one, so the match is atomic."
 const NEWLINE_REGEX = r"(?>\r\n|\r|\n)"
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "newline-at-file-end"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Single newline at the end of file"

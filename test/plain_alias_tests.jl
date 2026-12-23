@@ -3,7 +3,7 @@
     using JuliaCheck: Analysis
 
     function casing(code::String)::Vector{String}
-        checks = Analysis.Check[Analysis.GlobalVariablesUpperSnakeCase.Check()]
+        checks = Analysis.AbstractCheck[Analysis.GlobalVariablesUpperSnakeCase.Check()]
         return [code[v.bufferrange] for v in Analysis.run_analysis(SourceFile(code), checks)]
     end
 

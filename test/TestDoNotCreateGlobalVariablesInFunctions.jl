@@ -10,7 +10,7 @@ complementary, so a global is reported by one of them and not by both.
 
     function violations(check, text)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[check])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[check])
     end
     creating(text) = violations(DoNotCreateGlobalVariablesInFunctions.Check(), text)
     avoiding(text) = violations(AvoidGlobalVariables.Check(), text)

@@ -11,7 +11,7 @@ and a byte order mark without Git or an editor converting them.
 
     function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check(; options...)])
     end
     positions(text; options...) = [v.linepos for v in violations(text; options...)]
     messages(text; options...) = [v.msg for v in violations(text; options...)]

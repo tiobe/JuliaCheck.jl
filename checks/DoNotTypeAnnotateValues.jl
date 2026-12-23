@@ -6,7 +6,7 @@ using ...Properties: get_parameter_nodes, is_anonymous_function, is_function, is
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "do-not-type-annotate-values"
 Analysis.severity(::Check) = 2
 Analysis.synopsis(::Check) = "Do not type annotate values"

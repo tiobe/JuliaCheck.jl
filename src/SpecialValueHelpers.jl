@@ -13,7 +13,7 @@ Make `check` report each assignment whose value is one of `values`, like `x = Na
 report is on the value, with the synopsis of the check.
 """
 function report_special_assignments(
-        check::Analysis.Check, ctxt::AnalysisContext, values::Set{String}
+        check::Analysis.AbstractCheck, ctxt::AnalysisContext, values::Set{String}
     )::Nothing
     register_syntaxnode_action(ctxt, is_assignment, node -> begin
         if numchildren(node) != 2
@@ -35,7 +35,7 @@ Make `check` report each operand of a comparison that is one of `values`, like t
 `!==` alone.
 """
 function report_special_comparisons(
-        check::Analysis.Check, ctxt::AnalysisContext, is_comparison::Function, values::Set{String}
+        check::Analysis.AbstractCheck, ctxt::AnalysisContext, is_comparison::Function, values::Set{String}
     )::Nothing
     register_syntaxnode_action(ctxt, is_comparison, node -> begin
         for operand in infix_operands(node)

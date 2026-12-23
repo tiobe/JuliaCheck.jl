@@ -4,7 +4,7 @@ using ...TypeAliasHelpers: alias_name, is_type_variable, union_value
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "implement-unions-as-consts"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Implement Unions as const"

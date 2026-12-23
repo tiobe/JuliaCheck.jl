@@ -157,7 +157,7 @@ end
         write(file, "é = 1\nü = 2\nö = 3\n")
         source = SourceFile(read(file, String); filename=file)
         violations = Analysis.run_analysis(
-            source, Analysis.Check[AvoidNonAsciiCharacters.Check()])
+            source, Analysis.AbstractCheck[AvoidNonAsciiCharacters.Check()])
         findings_file = joinpath(root, "findings.json")
         printer = Output.select_violation_printer("json")
         Output.print_violations(printer, findings_file, violations)
@@ -209,7 +209,7 @@ end
     function commands(text, check)
         return mktempdir() do root
             source = SourceFile(text; filename=joinpath(root, "a.jl"))
-            violations = Analysis.run_analysis(source, Analysis.Check[check])
+            violations = Analysis.run_analysis(source, Analysis.AbstractCheck[check])
             file = joinpath(root, "findings.json")
             printer = Output.select_violation_printer("json")
             Output.print_violations(printer, file, violations)

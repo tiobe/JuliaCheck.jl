@@ -3,7 +3,7 @@ module TooManyTypesInUnions
 include("_common.jl")
 using ...Properties: is_union_decl
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "too-many-types-in-unions"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Too many types in Unions"

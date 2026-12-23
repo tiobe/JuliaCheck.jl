@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: MISSING_VALUES
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-ismissing-to-check-for-missing-values"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use ismissing to check for missing values"

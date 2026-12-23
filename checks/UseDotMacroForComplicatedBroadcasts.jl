@@ -4,7 +4,7 @@ using ...BroadcastHelpers: BroadcastDots, broadcast_dots, is_broadcast_root, nee
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-dot-macro-for-complicated-broadcasts"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use the @. macro for complicated broadcasting"

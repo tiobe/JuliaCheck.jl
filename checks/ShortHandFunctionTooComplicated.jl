@@ -20,7 +20,7 @@ const MAX_BODY_SIZE = 10
 The check has no option of its own. It takes `max_line_length` from `line-length-limit`,
 `MAX_LINE_LENGTH` if that is not set.
 """
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     max_line_length::Int
 
     function Check(; max_line_length::Int=MAX_LINE_LENGTH)

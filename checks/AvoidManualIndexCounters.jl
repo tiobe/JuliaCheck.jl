@@ -12,7 +12,7 @@ include("_common.jl")
 "The result for a counter that does not start at 0 or at 1, or does not start at all."
 const NO_START = -1
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "avoid-manual-index-counters"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Do not implement your own index counter"

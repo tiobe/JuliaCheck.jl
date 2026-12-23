@@ -9,7 +9,7 @@ instead of files. That makes it easy to check exact positions, byte ranges and l
 
     function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check(; options...)])
     end
     positions(text) = [v.linepos for v in violations(text)]
     "The text each violation of `text` covers, sliced from the bytes of the source."

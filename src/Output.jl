@@ -1,16 +1,17 @@
 module Output
 
-export ViolationPrinter, get_available_printers, shorthand, requiresfile, print_violations,
+export AbstractViolationPrinter, get_available_printers, shorthand, requiresfile,
+    print_violations,
         select_violation_printer, parse_output_file_arg
 
 import ..Analysis: Violation
 import InteractiveUtils: subtypes
 
 "The abstract base type for all violation printers."
-abstract type ViolationPrinter end
-shorthand(::ViolationPrinter) = error("shorthand() not implemented for this violation printer")
-requiresfile(::ViolationPrinter) = error("requiresfile() not implemented for this violation printer")
-print_violations(::ViolationPrinter, outputfile::String, violations::Vector{Violation}) = error("print_violations() not implemented for this violation printer")
+abstract type AbstractViolationPrinter end
+shorthand(::AbstractViolationPrinter) = error("shorthand() not implemented for this violation printer")
+requiresfile(::AbstractViolationPrinter) = error("requiresfile() not implemented for this violation printer")
+print_violations(::AbstractViolationPrinter, outputfile::String, violations::Vector{Violation}) = error("print_violations() not implemented for this violation printer")
 
 "Load all violation printers in printers directory."
 function discover_violation_printers()::Nothing
@@ -27,7 +28,7 @@ function discover_violation_printers()::Nothing
     return nothing
 end
 
-function select_violation_printer(output_arg::String)::ViolationPrinter
+function select_violation_printer(output_arg::String)::AbstractViolationPrinter
     for printer in get_available_printers()
         if output_arg == shorthand(printer)
             return printer
@@ -37,7 +38,7 @@ function select_violation_printer(output_arg::String)::ViolationPrinter
     return nothing
 end
 
-function parse_output_file_arg(violation_printer::ViolationPrinter, output_file_arg::Union{String, Nothing})::String
+function parse_output_file_arg(violation_printer::AbstractViolationPrinter, output_file_arg::Union{String, Nothing})::String
     if isnothing(output_file_arg)
         if requiresfile(violation_printer)
             shorthand_msg = shorthand(violation_printer)
@@ -53,6 +54,6 @@ function parse_output_file_arg(violation_printer::ViolationPrinter, output_file_
     return output_file_arg
 end
 
-get_available_printers() = map(p -> p(), subtypes(ViolationPrinter))
+get_available_printers() = map(p -> p(), subtypes(AbstractViolationPrinter))
 
 end # module Output

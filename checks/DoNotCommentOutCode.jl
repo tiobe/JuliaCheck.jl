@@ -35,7 +35,7 @@ A macro call after the label, as in `TODO: @test x`, is code that is commented o
 """
 const LABELLED_PROSE_REGEX = r"^\s*\p{L}[\p{L}\p{N}_-]*:[ \t]+(?!@)[^\n]*$"
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "do-not-comment-out-code"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Do not comment out code"

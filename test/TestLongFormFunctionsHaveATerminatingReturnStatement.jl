@@ -6,7 +6,7 @@
     function violations(text)
         source = SourceFile(text; filename="test_file.jl")
 
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
 
     @testset "if/elseif without else branch" begin

@@ -7,7 +7,7 @@ include("_common.jl")
 "The number of consecutive line comments from which they should be a block comment."
 const LARGE_BLOCK_LINES = 5
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "multiline-comments-for-many-lines"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Use multiline comments for large blocks"

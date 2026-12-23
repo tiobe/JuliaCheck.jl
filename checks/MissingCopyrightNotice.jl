@@ -22,7 +22,7 @@ with `--option missing-copyright-notice:company="Foobar Systems B.V."`, or with
 The file is read once, when the check is created, so a file that is missing, cannot be read
 or has no names is an error before the first file is checked.
 """
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     company::String
     company_file::String
     owners::Vector{String}

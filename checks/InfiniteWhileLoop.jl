@@ -2,7 +2,7 @@ module InfiniteWhileLoop
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "infinite-while-loop"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) = "Do not use while true"

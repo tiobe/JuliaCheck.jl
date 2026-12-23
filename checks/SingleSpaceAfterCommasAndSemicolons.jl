@@ -16,7 +16,7 @@ except a name that is written as a string, like `var"a,b"`.
 """
 const TEXT_KINDS = KSet"Char Comment String CmdString Identifier"
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "single-space-after-commas-and-semicolons"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Commas and semicolons are followed, but not preceded, by a space"
