@@ -401,7 +401,8 @@ level of a module or file. An assignment to fields and elements only, like `x.a 
 function is_global_decl(node::AnyTree)::Bool
     if kind(node) ∈ KSet"global const"
         return true
-    elseif kind(node) ∉ KSet"= ::" || !is_mod_toplevel(node.parent)
+    elseif kind(node) ∉ KSet"= ::" || !is_mod_toplevel(node.parent) || is_dotted(node)
+        # A broadcast, `X .= v`, fills what `X` already is, and declares nothing.
         return false
     end
     return !_is_member_target(kind(node) == K"=" ? first(children(node)) : node)

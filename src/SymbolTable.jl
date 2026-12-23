@@ -5,7 +5,8 @@ import DataStructures: Stack
 using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext, @KSet_str
 using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_flattened_fn_arg_nodes,
     get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
-    is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes
+    is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes,
+    is_broadcasting
 using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees
 using ..TypeHelpers: get_variable_type_from_node, is_different_type, TypeSpecifier
 
@@ -242,7 +243,8 @@ function update_symbol_table_on_node_enter!(table::SymbolTableStruct, node::Synt
         _process_function!(table, node)
     elseif is_global_decl(node)
         _process_global!(table, node)
-    elseif is_assignment(node)
+    elseif is_assignment(node) && !is_broadcasting(node)
+        # A broadcast, `x .= v`, fills what `x` already is, and declares nothing.
         is_assignment_to_global = _is_in_global_statement(node) ||
             is_mod_toplevel(node.parent) # Top-level assignment defines a global variable
         scope = is_assignment_to_global ? _global_scope(table) : _current_scope(table)

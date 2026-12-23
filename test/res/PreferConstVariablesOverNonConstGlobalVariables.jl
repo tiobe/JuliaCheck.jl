@@ -50,3 +50,7 @@ GLOBAL.field = "val" # Mutation, not declaration -> OK here
 dict_data = Dict() # Should report here
 dict_data["string1"] = "string test" # Mutation of a dict should not trigger rule
 dict_data["int1"] = 31 # Mutation of a dict should not trigger rule
+
+# A broadcast fills what the name already is, and creates no global.
+filled .= 1.0
+also_filled .+= 1.0
