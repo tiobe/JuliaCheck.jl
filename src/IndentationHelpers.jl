@@ -112,7 +112,9 @@ end
 
 """
 Whether the line that starts with the code or comment at byte `byte` of `source`, whose tree
-is `root`, continues a statement and is lined up with the code that it continues:
+is `root`, is lined up with code on an earlier line. A keyword like `end` or `else` is lined up
+at the column of the keyword that opened its block, like the `if` of an `if` block. Any other
+line has to continue a statement, and be lined up with the code that it continues:
 
 - with the first item after the innermost bracket that is open there, or with the first one
   after a `;` in those brackets;
@@ -125,11 +127,14 @@ is `root`, continues a statement and is lined up with the code that it continues
 function is_lined_up(
     source::SourceFile, root::GreenNode, byte::Int; any_item::Bool
 )::Bool
-    if starts_statement(root, byte)
-        return false
-    end
     column = visual_column(source, byte)
     is_at_column(other::Int) = visual_column(source, other) == column
+    opener = _block_opener(root, byte)
+    if !isnothing(opener)
+        return is_at_column(opener)
+    elseif starts_statement(root, byte)
+        return false
+    end
     path = _path_in_statement(root, byte)
     bracketed, opening = _innermost_bracket(path, byte)
 
@@ -156,6 +161,37 @@ function is_lined_up(
     end
 
     return any(is_at_column, anchors)
+end
+
+"""
+The byte of the keyword that opened the block of the keyword at byte `byte`, as the `if` of an
+`else` or `end`, or the `try` of a `catch`. It is `nothing` if there is no keyword like
+`end` at `byte`.
+"""
+function _block_opener(root::GreenNode, byte::Int)::Union{Int, Nothing}
+    path = Tuple{GreenNode, Int}[(root, 1)]
+    node = root
+    start = 1
+    while !isnothing(children(node)) && !isempty(children(node))
+        parts = children(node)
+        index = 1
+        while start + span(parts[index]) <= byte
+            start += span(parts[index])
+            index += 1
+        end
+        node = parts[index]
+        push!(path, (node, start))
+    end
+    if length(path) == 1 || !(kind(node) in KEYWORDS_OF_A_LINE)
+        return nothing
+    end
+
+    # An `elseif` and a `catch` are nodes of their own, inside the `if` or `try`.
+    index = length(path) - 1
+    while kind(first(path[index])) in KSet"elseif else catch finally"
+        index -= 1
+    end
+    return _first_code_byte(path[index]...)
 end
 
 """

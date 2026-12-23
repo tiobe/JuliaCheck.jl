@@ -49,3 +49,33 @@ function get_data!(lote_inventory, item)
         result[Key_QueryData] = item[Key_QueryData]
         result[Key_QueryResult] = quest result data
 =#
+
+# The keywords that close a block can be at the column of the one that opened it.
+let compile = if interactive
+        1
+              elseif script
+        2
+              else
+        3
+              end
+end
+foreach(tasks,
+        begin
+            run
+        end)
+style = Face(color,
+             try
+    parse(underline)
+             catch err
+    nothing
+             finally
+    close(io)
+             end)
+let compile = if interactive
+        1
+# ruleid: indentation-levels-are-four-spaces
+             else
+        2
+# ruleid: indentation-levels-are-four-spaces
+               end
+end
