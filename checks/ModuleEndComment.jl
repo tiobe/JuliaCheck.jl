@@ -28,16 +28,12 @@ function _check(this::Check, ctxt::AnalysisContext, mod::SyntaxNode)::Nothing
         comment_range = comment_start:eol
         comment = code[comment_range]
         (_, mod_name_str) = get_module_name(mod)
-        if !_matches_module_name(mod_name_str, comment)
+        if !isnothing(mod_name_str) && !occursin(mod_name_str, comment)
             filepos = source_location(mod.source, mod_end)
             report_violation(ctxt, this, filepos, comment_range, synopsis(this))
         end
     end
     return nothing
-end
-
-function _matches_module_name(mod_name::AbstractString, comment::AbstractString)::Bool
-    return occursin(Regex("(module[ ]+)?" * mod_name), comment)
 end
 
 end # module ModuleEndComment
