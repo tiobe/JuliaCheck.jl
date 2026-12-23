@@ -78,7 +78,7 @@ end
         return x = NaN
     end
     """
-    checks = Analysis.Check[
+    checks = Analysis.AbstractCheck[
         Analysis.FunctionIdentifiersInLowerSnakeCase.Check(),
         Analysis.DoNotSetVariablesToNan.Check(),
     ]
@@ -102,7 +102,7 @@ end
     x = 1
     # $("long " ^ 20)
     """
-    checks = Analysis.Check[Analysis.LineLengthLimit.Check()]
+    checks = Analysis.AbstractCheck[Analysis.LineLengthLimit.Check()]
     violations = Analysis.run_analysis(SourceFile(code), checks)
 
     @test [v.linepos[1] for v in violations] == [4]
