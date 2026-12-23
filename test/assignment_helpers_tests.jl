@@ -225,3 +225,22 @@ end
     # Quoted code does not run here.
     @test mutated("function f(a) quote push!(a, 1) end end") == Set{String}()
 end
+
+@testitem "The argument that lmul! and ldiv! overwrite" begin
+    using JuliaSyntax: SyntaxNode, parsestmt
+    using JuliaCheck: MutatingFunctionsHelpers
+
+    mutated(call::String) = MutatingFunctionsHelpers.get_mutated_variables_in_scope(
+        parsestmt(SyntaxNode, call))
+
+    for (call, name) in [
+            "lmul!(a, b)" => "b", "lmul!(2.0, b)" => "b", "lmul!(f(a), b)" => "b",
+            "ldiv!(a, b)" => "b", "ldiv!(transpose(a), b)" => "b", "ldiv!(y, a, b)" => "y",
+            "ldiv!(a, b; check=false)" => "b", "rmul!(a, b)" => "a", "rdiv!(a, b)" => "a",
+            "mul!(y, a, b)" => "y"]
+        @test mutated(call) == Set([name])
+    end
+    for call in ["lmul!(a, b.data)", "lmul!(a)", "ldiv!(a, view(b, 1:2))", "rmul!(a.data, b)"]
+        @test isempty(mutated(call))
+    end
+end

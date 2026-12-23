@@ -11,7 +11,7 @@ A function that changes several of its arguments has effects that are hard to se
 ## What is reported
 
 - A function that changes an argument other than the first one. The report is on that argument, and the message names it.
-- A change is an assignment to the argument, to one of its elements or fields, a broadcast assignment, or a call of a function whose name ends with `!` with the argument.
+- A change is an assignment to the argument, to one of its elements or fields, a broadcast assignment, or a call of a function whose name ends with `!` that changes the argument: its first argument, but the second one for `lmul!(A, B)` and `ldiv!(A, B)`.
 
 ## Examples
 
