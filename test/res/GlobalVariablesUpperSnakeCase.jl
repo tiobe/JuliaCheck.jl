@@ -116,3 +116,30 @@ function values_of_a_global()
     end
     global OUTER_NAME = chained_name = 2 # Bad: chained_name
 end
+
+function declared_first()
+    global assigned_later
+    assigned_later = 1 # Bad: assigned_later
+    assigned_later = 2 # Good: already reported
+    global never_assigned # Good
+    global shadowed
+    let shadowed = 1
+        shadowed = 2 # Good: a local of the `let`
+    end
+    function inside()
+        local shadowed = 3
+        shadowed = 4 # Good: local
+    end
+    inner() = (shadowed = 5) # Bad: shadowed
+    return nothing
+end
+
+global declared_at_top
+declared_at_top = 1 # Bad: declared_at_top
+
+let
+    global function declared_as_function(argument)
+        inside_it = argument # Good: local
+        return inside_it
+    end
+end
