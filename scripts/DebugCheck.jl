@@ -12,7 +12,7 @@ The rule shares the same name as the specified file, which is expected to be a c
 (Same as filename, with '-' instead of '_').
 This is used for debugging purposes in VSCode (to enable pressing F5 to debug when editing a check).
 """
-function Debug(filename::String)
+function debug_check(filename::String)
     dir = basename(dirname(filename))
     if startswith(dir, "checks") || startswith(dir, "test")
         testfile = realpath(joinpath(dirname(filename), "..", "test", "res", basename(filename)))
@@ -24,4 +24,4 @@ function Debug(filename::String)
 end
 
 
-Debug(ARGS[1]) # This will be set by the launch.json configuration in VSCode
+debug_check(ARGS[1]) # This will be set by the launch.json configuration in VSCode
