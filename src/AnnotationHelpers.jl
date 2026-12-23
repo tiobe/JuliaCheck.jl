@@ -47,7 +47,8 @@ function _scan(code::AbstractString)
     filter!(annotation -> !isempty(last(annotation)), annotations)
 
     trivia = KSet"Comment Whitespace NewlineWs"
-    spans = map(filter(t -> !(kind(t) in trivia), tokens)) do token
+    code_tokens = filter(t -> !(kind(t) in trivia), tokens)
+    spans = map(code_tokens) do token
         # A string can cover several lines, and each of them has code.
         stop = thisind(code, last(token.range))
         start = first(token.range)
