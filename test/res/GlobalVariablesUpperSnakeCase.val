@@ -96,3 +96,21 @@ GlobalVariablesUpperSnakeCase.jl(117, 25):
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
 
+GlobalVariablesUpperSnakeCase.jl(122, 5):
+    assigned_later = 1 # Bad: assigned_later
+#   └────────────┘ ── Variable 'assigned_later' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(133, 16):
+    inner() = (shadowed = 5) # Bad: shadowed
+#              └──────┘ ── Variable 'shadowed' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(138, 1):
+declared_at_top = 1 # Bad: declared_at_top
+└─────────────┘ ── Variable 'declared_at_top' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+

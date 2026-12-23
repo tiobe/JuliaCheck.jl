@@ -271,19 +271,20 @@ function _has_julia_ext(file_arg::String)::Bool
     return lowercase(splitext(file_arg)[end]) == ".jl"
 end
 
+function _find_julia_files(directory::String)::Vector{String}
+    per_folder = map(collect(walkdir(directory))) do (root, _, files)
+        return abspath.(joinpath.(root, filter(_has_julia_ext, files)))
+    end
+    return reduce(vcat, per_folder; init=String[])
+end
+
 function _get_files_to_analyze(file_arg::Vector{String})::Vector{String}
     file_set = Vector{String}()
     for element in file_arg
         if isfile(element) && _has_julia_ext(element)
             push!(file_set, element)
         elseif isdir(element)
-            for (root, _, files) in walkdir(element)
-                for file in files
-                    if _has_julia_ext(file)
-                        push!(file_set, abspath(joinpath(root, file)))
-                    end
-                end
-            end
+            append!(file_set, _find_julia_files(element))
         else
             error("No Julia file found at $element")
         end

@@ -9,12 +9,16 @@ export comment_line_numbers
 export visual_column
 export starts_statement, is_lined_up
 
-"The number of columns of one level of indentation, as in `indentation-levels-are-four-spaces`."
+"""
+The number of columns of one level of indentation, as in
+`indentation-levels-are-four-spaces`.
+"""
 const INDENT_WIDTH = 4
 
 """
-The number of columns that a tab counts for in the indentation rules: one level of indentation,
-so that a tab is reported by `use-spaces-instead-of-tabs` and not also as a wrong indentation.
+The number of columns that a tab counts for in the indentation rules: one level of
+indentation, so that a tab is reported by `use-spaces-instead-of-tabs` and not also as a
+wrong indentation.
 """
 const TAB_WIDTH = INDENT_WIDTH
 
@@ -112,9 +116,9 @@ end
 
 """
 Whether the line that starts with the code or comment at byte `byte` of `source`, whose tree
-is `root`, is lined up with code on an earlier line. A keyword like `end` or `else` is lined up
-at the column of the keyword that opened its block, like the `if` of an `if` block. Any other
-line has to continue a statement, and be lined up with the code that it continues:
+is `root`, is lined up with code on an earlier line. A keyword like `end` or `else` is lined
+up at the column of the keyword that opened its block, like the `if` of an `if` block. Any
+other line has to continue a statement, and be lined up with the code that it continues:
 
 - with the first item after the innermost bracket that is open there, or with the first one
   after a `;` in those brackets;
@@ -149,7 +153,9 @@ function is_lined_up(
         if any_item
             line = source_location(source, opening)[1]
             items = _items(bracket_node..., byte)
-            append!(anchors, filter(item -> source_location(source, item)[1] == line, items))
+            append!(
+                anchors, filter(item -> source_location(source, item)[1] == line, items)
+            )
         end
     end
     line_start = source.line_starts[source_location(source, byte)[1]]
@@ -164,8 +170,8 @@ function is_lined_up(
 end
 
 """
-The byte of the keyword that opened the block of the keyword at byte `byte`, as the `if` of an
-`else` or `end`, or the `try` of a `catch`. It is `nothing` if there is no keyword like
+The byte of the keyword that opened the block of the keyword at byte `byte`, as the `if` of
+an `else` or `end`, or the `try` of a `catch`. It is `nothing` if there is no keyword like
 `end` at `byte`.
 """
 function _block_opener(root::GreenNode, byte::Int)::Union{Int, Nothing}

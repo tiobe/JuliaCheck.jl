@@ -160,9 +160,7 @@ function _labels_closer(
             end
             if kind(leaf) ∉ TRIVIA
                 first_code = index
-                if isnothing(last_code)
-                    last_code = index
-                end
+                last_code = something(last_code, index)
             end
         end
         index -= 1
