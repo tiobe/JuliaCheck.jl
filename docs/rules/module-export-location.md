@@ -10,7 +10,8 @@ The exports of a module are its public interface. Keeping them together, after t
 
 ## What is reported
 
-- An `export` that comes after code, that is, after anything other than an `import`, a `using`, an `include` or another `export`.
+- An `export` that comes after code, that is, after anything other than an `import`, a `using`, an `include`, a `public` statement or another `export`.
+  A `public` statement is part of the interface too.
 
 ## Examples
 

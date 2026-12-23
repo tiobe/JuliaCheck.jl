@@ -2,7 +2,8 @@ module ModuleExportLocation
 
 include("_common.jl")
 
-using ...Properties: is_export, is_import, is_module, module_body
+using ...Properties: is_export, is_import, is_module, is_public,
+    module_body
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-export-location"
@@ -14,11 +15,13 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
-_no_ex_imports(node::SyntaxNode) = ! (is_import(node) || is_export(node))
+# Not an import, nor a statement of the public interface of the module.
+_is_interface(node::SyntaxNode)::Bool = is_export(node) || is_public(node)
+_is_code(node::SyntaxNode)::Bool = !(is_import(node) || _is_interface(node))
 
 function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothing
     mod_body = children(module_body(modjule))
-    code_begin = findfirst(_no_ex_imports, mod_body)
+    code_begin = findfirst(_is_code, mod_body)
     if isnothing(code_begin)
         # Nothing to check that is not yet covered by other rules.
         return nothing

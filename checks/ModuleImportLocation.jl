@@ -2,7 +2,8 @@ module ModuleImportLocation
 
 include("_common.jl")
 
-using ...Properties: is_import, is_include, is_module, module_body
+using ...Properties: get_imported_pkg, haschildren, is_import, is_include, is_module,
+    module_body
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "module-import-location"
@@ -14,12 +15,53 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
+"""
+Whether the `import` or `using` in `node` only names modules that the statements `before` it
+define, like `using .X` after `include("X.jl")` or after `module X ... end`. It cannot move
+above that code.
+"""
+function _needs_earlier_code(node::SyntaxNode, before::AbstractVector{SyntaxNode})::Bool
+    defined = Set{String}(Iterators.filter(!isnothing, Iterators.map(_defined_module, before)))
+    return all(path -> _local_module(path) in defined, children(node))
+end
+
+"""
+The name of the module that the statement `node` defines: that of a `module`, or the name of
+an included file, which is taken to define a module of the same name. `nothing` for any other
+statement.
+"""
+function _defined_module(node::SyntaxNode)::Union{String, Nothing}
+    if kind(node) == K"doc"
+        node = last(children(node))
+    end
+    if is_module(node)
+        return string(first(children(node)))
+    end
+    return is_include(node) ? get_imported_pkg(node) : nothing
+end
+
+"""
+The `X` of a path `.X` or `.X.Y`, also when names are taken from it or it has an alias, as in
+`.X: a` and `.X as Y`. `nothing` for any other path, like `X` or `..X`.
+"""
+function _local_module(path::SyntaxNode)::Union{String, Nothing}
+    while kind(path) in KSet": as" && haschildren(path)
+        path = first(children(path))
+    end
+    parts = string.(children(path))
+    if length(parts) < 2 || parts[1] != "." || parts[2] == "."
+        return nothing
+    end
+    return parts[2]
+end
+
 function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothing
     mod_body = children(module_body(modjule))
     code_starts_here = findfirst(!is_import, mod_body)
     if ! isnothing(code_starts_here)
-        for node in mod_body[code_starts_here:end]
-            if is_import(node) && !is_include(node)
+        for (i, node) in enumerate(mod_body)
+            if i > code_starts_here && is_import(node) && !is_include(node) &&
+               !_needs_earlier_code(node, view(mod_body, 1:i - 1))
                 # We can skip include's because they are followed by an import
                 # or a using (we made sure in 'is_import').
                 report_violation(ctxt, this, node,
