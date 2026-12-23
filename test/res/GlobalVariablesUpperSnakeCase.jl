@@ -107,3 +107,12 @@ source_stream = "text" # Bad: the keyword above did not declare it
 # A broadcast fills what the name already is, and creates no global.
 filled .= 1.0
 also_filled .+= 1.0
+
+function values_of_a_global()
+    # Good: only the name of the global is a global, not what its value assigns.
+    global COMPUTED_VALUE = begin
+        inner_local = 1
+        inner_local + 1
+    end
+    global OUTER_NAME = chained_name = 2 # Bad: chained_name
+end
