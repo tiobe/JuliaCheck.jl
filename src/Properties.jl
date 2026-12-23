@@ -868,14 +868,20 @@ function get_field_name(declaration::SyntaxNode)::NullableNode
     return nothing
 end
 
+"""
+The node of the name of the module `node`, and the name. For `module var"odd name"` it is
+`odd name`. It is `nothing` when the name is computed, as in `module \$name`.
+"""
 function get_module_name(node::SyntaxNode)::NodeAndString
     @assert kind(node) == K"module" "Expected a [module] node, got [$(kind(node))]."
     @assert haschildren(node) "An empty module with no name? That can't be valid!"
     id_node = children(node)[1]
-    @assert kind(id_node) == K"Identifier" """
-        The first child of a [module] node is not its identifier!
-    """
-    return (id_node, string(id_node))
+    name_node = id_node
+    if kind(name_node) == K"var" && haschildren(name_node)
+        name_node = first(children(name_node))
+    end
+    name = kind(name_node) == K"Identifier" ? string(name_node) : nothing
+    return (id_node, name)
 end
 
 """
