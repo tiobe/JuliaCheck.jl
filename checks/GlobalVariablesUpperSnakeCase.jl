@@ -27,7 +27,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             end
             var_name::String = string(id)
             if !is_fat_snake_case(var_name)
-                report_violation(ctxt, this, id, "Variable '$var_name' should be written in UPPER_SNAKE_CASE")
+                report_violation(ctxt, this, id,
+                    "Variable '$var_name' should be written in UPPER_SNAKE_CASE")
 
             end
         end

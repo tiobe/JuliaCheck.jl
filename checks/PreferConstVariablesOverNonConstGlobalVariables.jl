@@ -11,15 +11,18 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Prefer const variables over non-const global variables"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> is_global_decl(n) && is_assignment(n), node -> begin
+    register_syntaxnode_action(ctxt, n -> is_global_decl(n) && is_assignment(n),
+        node -> begin
         lhs = first(children(node))
-        if kind(lhs) ∈ KSet". ref" # Exclude mutation (field assignment `A.x = 1` or array mutation `A[i] = 1`)
+        # Exclude mutation (field assignment `A.x = 1` or array mutation `A[i] = 1`)
+        if kind(lhs) ∈ KSet". ref"
             return nothing
         end
         glob_vars = get_all_assignees(node)
         for glob_var in glob_vars
             if !isnothing(glob_var) && !_has_const_annotation(glob_var)
-                report_violation(ctxt, this, glob_var, "Consider making global variable '$glob_var' a const.")
+                report_violation(ctxt, this, glob_var,
+                    "Consider making global variable '$glob_var' a const.")
             end
         end
     end)

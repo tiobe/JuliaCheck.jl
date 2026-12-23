@@ -21,7 +21,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             text = sourcetext(comment)
             if startswith(text, ML_COMMENT) # We are only interested in multiline comments
                 # Search for next comment inside comment
-                found::Union{UnitRange{Int}, Nothing} = findnext(ML_COMMENT, text, length(ML_COMMENT))
+                found::Union{UnitRange{Int}, Nothing} =
+                    findnext(ML_COMMENT, text, length(ML_COMMENT))
                 if !isnothing(found)
                     found = (comment.range.start - 1) .+ found
                     report_violation(ctxt, this,

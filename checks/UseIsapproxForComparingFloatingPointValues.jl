@@ -13,9 +13,11 @@ Analysis.synopsis(::Check) = "Use isapprox for comparing floating point values"
 
 """
 The message for a comparison with zero. The default tolerance of `isapprox` is relative, so
-`isapprox(x, 0.0)` is true for no value but zero, as `x == 0.0` is: an absolute tolerance is needed.
+`isapprox(x, 0.0)` is true for no value but zero, as `x == 0.0` is: an absolute tolerance is
+needed.
 """
-const ZERO_MESSAGE = "Use isapprox with an explicit atol for comparing floating point values with zero"
+const ZERO_MESSAGE =
+    "Use isapprox with an explicit atol for comparing floating point values with zero"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_equality_comparison, n -> _check(this, ctxt, n))
@@ -23,13 +25,13 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 """
-Whether `node` is a zero that is written in the code: a number like `0`, `0.0` or `-0.0`, or a
-call of `zero`, like `zero(Float64)` or `Base.zero(Float64)`.
+Whether `node` is a zero that is written in the code: a number like `0`, `0.0` or `-0.0`, or
+a call of `zero`, like `zero(Float64)` or `Base.zero(Float64)`.
 """
 function _is_zero(node::SyntaxNode)::Bool
     if kind(node) == K"call"
-        # The first child of an operator like `zero + 0.1`, or `zero + a + 0.1`, is an operand,
-        # not the callee.
+        # The first child of an operator like `zero + 0.1`, or `zero + a + 0.1`, is an
+        # operand, not the callee.
         return isnothing(infix_call(node)) &&
             unqualified_name(first(children(node))) == "zero"
     end
@@ -37,9 +39,10 @@ function _is_zero(node::SyntaxNode)::Bool
 end
 
 """
-Report the comparison `node` if one of its operands is a floating-point number, as far as the
-code shows. The comparison with `NaN` or `Inf` is the business of `use-isnan-to-check-for-nan`
-and `use-isinf-to-check-for-infinite`, and `isapprox` is not the answer to it.
+Report the comparison `node` if one of its operands is a floating-point number, as far as
+the code shows. The comparison with `NaN` or `Inf` is the business of
+`use-isnan-to-check-for-nan` and `use-isinf-to-check-for-infinite`, and `isapprox` is not
+the answer to it.
 """
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     lhs, _, rhs = children(node)

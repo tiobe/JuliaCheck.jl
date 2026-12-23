@@ -7,7 +7,8 @@ using ...SyntaxNodeHelpers: ancestors
 include("_common.jl")
 
 "The kinds of node in which a `;` does not separate statements."
-const ARRAY_AND_PARAMETER_KINDS = KSet"parameters vcat typed_vcat hcat typed_hcat ncat typed_ncat"
+const ARRAY_AND_PARAMETER_KINDS =
+    KSet"parameters vcat typed_vcat hcat typed_hcat ncat typed_ncat"
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "one-expression-per-line"
@@ -36,16 +37,17 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
         end
 
         if !_has_only_trivia_until_line_end(ctxt.greenleaves, i)
-            report_violation(ctxt, this, source_location(sf, pos), cur.range, "Do not concatenate statements with a semicolon.")
+            report_violation(ctxt, this, source_location(sf, pos), cur.range,
+                "Do not concatenate statements with a semicolon.")
         end
     end
     return nothing
 end
 
 """
-Excludes array literals and `parameter` usage of `;`. In an array, `;` concatenates, `;;` and
-longer runs concatenate along further dimensions, and `;;` at the end of a line continues a
-row on the next one, which makes the array an `hcat`.
+Excludes array literals and `parameter` usage of `;`. In an array, `;` concatenates, `;;`
+and longer runs concatenate along further dimensions, and `;;` at the end of a line
+continues a row on the next one, which makes the array an `hcat`.
 
 See the Julia documentation:
 https://docs.julialang.org/en/v1/base/punctuation/
@@ -55,7 +57,8 @@ https://docs.julialang.org/en/v1/base/punctuation/
 > for vertical concatenation
 """
 function _should_check(node::SyntaxNode)::Bool
-    return !any(n -> kind(n) ∈ ARRAY_AND_PARAMETER_KINDS, ancestors(node, include_self=true))
+    is_array_or_parameter(n) = kind(n) ∈ ARRAY_AND_PARAMETER_KINDS
+    return !any(is_array_or_parameter, ancestors(node, include_self=true))
 end
 
 """

@@ -1,6 +1,7 @@
 module DoNotCommentOutCode
 
-using ...CommentHelpers: Comment, CommentBlock, contains_comments, get_comment_blocks, get_range, get_text
+using ...CommentHelpers: Comment, CommentBlock, contains_comments, get_comment_blocks,
+    get_range, get_text
 using JuliaSyntax: kind, parseall, source_location
 using ...WhitespaceHelpers: combine_ranges
 
@@ -9,7 +10,8 @@ include("_common.jl")
 const CommentOrCommentBlock = Union{Comment, CommentBlock}
 
 """
-Some keywords and other signifiers that need to be in the string in order for it to be considered code
+Some keywords and other signifiers that need to be in the string in order for it to be
+considered code
 
 Based on [keywords from JuliaSyntax.jl](https://github.com/JuliaLang/JuliaSyntax.jl/blob/99e975a726a82994de3f8e961e6fa8d39aed0d37/src/julia/kinds.jl#L209)
 """
@@ -76,7 +78,8 @@ Returns true only for comments that look code-like and can be parsed as Julia co
 """
 function _contains_code(text::AbstractString)::Bool
     if _is_single_identifier(text)
-        # A single identifier is valid Julia code, but should not be considered commented-out code
+        # A single identifier is valid Julia code, but should not be considered
+        # commented-out code
         return false
     end
 

@@ -18,11 +18,14 @@ include_dependency(WORD_LIST_PATH) # Mark the file as precompilation dependency
 The British spellings, each with its line in the word list: a report names the words that it
 found in the order of the list.
 """
-const BRITISH_WORDS = Dict(word => line for (line, word) in enumerate(readlines(WORD_LIST_PATH)))
+const BRITISH_WORDS =
+    Dict(word => line for (line, word) in enumerate(readlines(WORD_LIST_PATH)))
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, contains_comments, n -> _check_comment(this, ctxt, n))
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"doc", n -> _check_docstring(this, ctxt, n))
+    register_syntaxnode_action(
+        ctxt, n -> kind(n) == K"doc", n -> _check_docstring(this, ctxt, n)
+    )
     return nothing
 end
 
@@ -46,7 +49,8 @@ function _check_for_british_spellings(
     )::Nothing
     british_words = _british_words_in(text)
     if !isempty(british_words)
-        report_violation(ctxt, this, range, "Text contains British spelling: $(join(british_words, ", ")).")
+        words = join(british_words, ", ")
+        report_violation(ctxt, this, range, "Text contains British spelling: $words.")
     end
     return nothing
 end

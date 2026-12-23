@@ -372,10 +372,14 @@ end
 
 "Whether the search for the `global` of `node` goes on above `parent`."
 function _leads_to_statement(node::SyntaxNode, parent::SyntaxNode)::Bool
-    return kind(parent) == K"const" || (kind(parent) == K"=" && last(children(parent)) === node)
+    return kind(parent) == K"const" ||
+        (kind(parent) == K"=" && last(children(parent)) === node)
 end
 
-"Whether `node` is one of the assignments of a `global` statement, see `_assignments_of_statement`."
+"""
+Whether `node` is one of the assignments of a `global` statement, see
+`_assignments_of_statement`.
+"""
 function _is_in_global_statement(node::SyntaxNode)::Bool
     parent = node.parent
     while !isnothing(parent) && _leads_to_statement(node, parent)

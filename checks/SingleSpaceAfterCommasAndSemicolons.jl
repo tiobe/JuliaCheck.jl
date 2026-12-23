@@ -19,12 +19,15 @@ const TEXT_KINDS = KSet"Char Comment String CmdString Identifier"
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "single-space-after-commas-and-semicolons"
 Analysis.severity(::Check) = 7
-Analysis.synopsis(::Check) = "Commas and semicolons are followed, but not preceded, by a space"
+Analysis.synopsis(::Check) =
+    "Commas and semicolons are followed, but not preceded, by a space"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, node -> begin
         code = node.source.code
-        report_if_space(pos::Int, forward::Bool, shouldhave::Integer, msg::String)::Nothing = begin
+        report_if_space(
+            pos::Int, forward::Bool, shouldhave::Integer, msg::String
+        )::Nothing = begin
             range = find_whitespace_range(code, pos; forward)
             # A range with a newline is not checked.
             if length(range) == shouldhave || contains(code[range], '\n')
@@ -97,8 +100,8 @@ end
 
 """
 Whether the `;` at byte `pos` of `code` starts a `;;` that ends its line, maybe before a
-comment. That is how a row of an array is continued on the next line, as in `[1 2 ;;`, and the
-Julia manual writes it with a space in front.
+comment. That is how a row of an array is continued on the next line, as in `[1 2 ;;`, and
+the Julia manual writes it with a space in front.
 """
 function _continues_line(code::AbstractString, pos::Integer)::Bool
     return startswith(SubString(code, pos), LINE_CONTINUATION)

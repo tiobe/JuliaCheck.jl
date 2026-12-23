@@ -10,7 +10,8 @@ using ..Properties: is_array_assignment,
 """Returns a set of all variables that are mutated within a given scope.
 
 Finds this out by walking through the function, and picking out all assignments and calls
-that mutate a variable. The walk does not go into quoted code, which does not run here. Currently, this list is:
+that mutate a variable. The walk does not go into quoted code, which does not run here.
+Currently, this list is:
 * assignments to an array element      (eg. x[1] = 1)
 * mutating function calls              (eg. push!(x, 1)), of the argument that they
   overwrite: the first one, but the second one for `lmul!(a, x)` and `ldiv!(a, x)`

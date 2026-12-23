@@ -14,7 +14,9 @@ Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Do not add whitespace around type operators"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, _is_type_assertion_or_constraint, n -> _check(this, ctxt, n))
+    register_syntaxnode_action(
+        ctxt, _is_type_assertion_or_constraint, n -> _check(this, ctxt, n)
+    )
     return nothing
 end
 

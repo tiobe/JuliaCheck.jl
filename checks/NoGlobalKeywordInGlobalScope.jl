@@ -11,7 +11,8 @@ Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "The keyword 'global' should not be used in global scope."
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"global" && is_in_global_scope(n), node -> begin
+    register_syntaxnode_action(ctxt, n -> kind(n) == K"global" && is_in_global_scope(n),
+        node -> begin
         _check(this, ctxt, node)
     end)
     return nothing

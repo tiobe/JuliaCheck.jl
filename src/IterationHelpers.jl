@@ -44,10 +44,12 @@ const ENUMERATE_NAMES = (
 )
 
 """
-The variable and what it iterates over, for each `var in expr` of a `for` loop: there is more
-than one in `for i in 1:3, j in 1:3`. It is empty for any other node.
+The variable and what it iterates over, for each `var in expr` of a `for` loop: there is
+more than one in `for i in 1:3, j in 1:3`. It is empty for any other node.
 """
-function iteration_specifications(for_loop::SyntaxNode)::Vector{Tuple{SyntaxNode, SyntaxNode}}
+function iteration_specifications(
+    for_loop::SyntaxNode
+)::Vector{Tuple{SyntaxNode, SyntaxNode}}
     if kind(for_loop) != K"for" || numchildren(for_loop) == 0 ||
             kind(first(children(for_loop))) != K"iteration"
         return Tuple{SyntaxNode, SyntaxNode}[]
@@ -95,7 +97,8 @@ function _end_of_range_call(arguments::AbstractVector{SyntaxNode})::NullableNode
         end
     end
     # From 1, the length of a range is its end.
-    ends = [positional[2:end]; [keywords[k] for k in (:stop, :length) if haskey(keywords, k)]]
+    given = [keywords[k] for k in (:stop, :length) if haskey(keywords, k)]
+    ends = [positional[2:end]; given]
     start = isempty(positional) ? get(keywords, :start, nothing) : first(positional)
     is_unit = issubset(keys(keywords), (:start, :stop, :length))
     return !isnothing(start) && _is_one(start) && is_unit && length(ends) == 1 ?
@@ -312,7 +315,8 @@ A broadcast, `index .+= 1` or `@. index += 1`, is not one, and neither is any ot
 operator.
 """
 function incremented_name(node::SyntaxNode)::NullableSymbol
-    if kind(node) == K"op=" && !is_broadcasting(node) && numchildren(node) == INFIX_CALL_CHILDREN
+    if kind(node) == K"op=" && !is_broadcasting(node) &&
+            numchildren(node) == INFIX_CALL_CHILDREN
         target, operator, step = children(node)
         if kind(target) == K"Identifier" && _is_plus(operator) && _is_one(step)
             return target.val
@@ -328,7 +332,8 @@ end
 
 "Whether `node` is `name + 1` or `1 + name`."
 function _is_sum_with_one(node::SyntaxNode, name::Symbol)::Bool
-    if kind(node) != K"call" || !is_infix_op_call(node) || numchildren(node) != INFIX_CALL_CHILDREN
+    if kind(node) != K"call" || !is_infix_op_call(node) ||
+            numchildren(node) != INFIX_CALL_CHILDREN
         return false
     end
     left, operator, right = children(node)
@@ -338,7 +343,10 @@ function _is_sum_with_one(node::SyntaxNode, name::Symbol)::Bool
     return _is_plus(operator) && (is_name_plus_one || is_one_plus_name)
 end
 
-_is_name(node::SyntaxNode, name::Symbol)::Bool = kind(node) == K"Identifier" && node.val == name
+function _is_name(node::SyntaxNode, name::Symbol)::Bool
+    return kind(node) == K"Identifier" && node.val == name
+end
+
 _is_plus(node::SyntaxNode)::Bool = _is_name(node, :+)
 _is_one(node::SyntaxNode)::Bool = kind(node) == K"Integer" && node.val == 1
 

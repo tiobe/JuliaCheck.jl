@@ -60,7 +60,8 @@ function _parse_commandline(args::Vector{String})
             The rules and their options can also be set in a configuration file, by default
             '~/.config/juliacheck/config.toml'. The command line wins over the file.
             """,
-            add_version=true, version=project_version(joinpath(@__DIR__, "..", "Project.toml")))
+            add_version=true,
+            version=project_version(joinpath(@__DIR__, "..", "Project.toml")))
 
     shorthand_ids = map(shorthand, get_available_printers())
     printer_string = join(shorthand_ids, ", ")
@@ -107,7 +108,8 @@ function _parse_commandline(args::Vector{String})
             arg_type = String
             default = "highlighting"
         "--outputfile"
-            help = "Write output to the given file. If left empty, this will write to command line."
+            help = "Write output to the given file. If left empty, this will write to " *
+                "command line."
             arg_type = String
         "infiles"
             help = "One or more Julia files or directories to check with available rules."

@@ -1,6 +1,7 @@
 module DocumentConstants
 
-using ...Properties: find_lhs_of_kind, get_macro_name, haschildren, is_constant, is_module, is_struct
+using ...Properties: find_lhs_of_kind, get_macro_name, haschildren, is_constant, is_module,
+    is_struct
 using ...SyntaxNodeHelpers: find_descendants
 using ...TypeAliasHelpers: is_type_alias
 
@@ -113,8 +114,8 @@ end
 """
 Whether `node` is a field of a struct: a child of the body of the struct, like
 `const bits::Vector{UInt64}`. A macro call or a docstring can wrap the field, as in
-`@annotate const limit::Int = 10`, so those are looked through. A `const` inside the body of an
-inner constructor does not count: the `block` it is in belongs to a `function`.
+`@annotate const limit::Int = 10`, so those are looked through. A `const` inside the body of
+an inner constructor does not count: the `block` it is in belongs to a `function`.
 """
 function _is_struct_field(node::SyntaxNode)::Bool
     parent = node.parent

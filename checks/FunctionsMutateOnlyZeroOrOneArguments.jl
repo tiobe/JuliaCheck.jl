@@ -17,7 +17,9 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
-function _check_function(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
+function _check_function(
+    this::Check, ctxt::AnalysisContext, function_node::SyntaxNode
+)::Nothing
     body = get_func_body(function_node)
     if isnothing(body)
         # A function stub (`function f end`) has no body, so it cannot mutate anything.
@@ -31,7 +33,8 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
         func_arg_string = get_string_arg(func_arg)
         if func_arg_string ∈ all_mutated_variables
             report_violation(ctxt, this, func_arg,
-                "Function mutates variable $(string(func_arg_string)) while it is not the first argument.")
+                "Function mutates variable $(string(func_arg_string)) while it is not " *
+                "the first argument.")
         end
     end
     return nothing

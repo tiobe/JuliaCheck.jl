@@ -33,7 +33,9 @@ function _last_character(violation::Violation)::Int
     return thisind(violation.sourcefile, violation.bufferrange.stop)
 end
 
-function Output.print_violations(this::ViolationPrinter, outputfile::String, violations::Vector{Violation})::Nothing
+function Output.print_violations(
+    this::ViolationPrinter, outputfile::String, violations::Vector{Violation}
+)::Nothing
     append_period(s::String) = endswith(s, ".") ? s : s * "."
     output_violations = Vector{ViolationOutput}()
     for v in violations

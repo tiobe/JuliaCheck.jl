@@ -35,7 +35,10 @@ Make `check` report each operand of a comparison that is one of `values`, like t
 `!==` alone.
 """
 function report_special_comparisons(
-        check::Analysis.AbstractCheck, ctxt::AnalysisContext, is_comparison::Function, values::Set{String}
+        check::Analysis.AbstractCheck,
+        ctxt::AnalysisContext,
+        is_comparison::Function,
+        values::Set{String}
     )::Nothing
     register_syntaxnode_action(ctxt, is_comparison, node -> begin
         for operand in infix_operands(node)

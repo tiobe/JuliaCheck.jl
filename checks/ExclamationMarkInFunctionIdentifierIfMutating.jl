@@ -13,7 +13,9 @@ Analysis.synopsis(::Check) =
     "Only functions postfixed with an exclamation mark can mutate an argument"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, _is_nonmutating_fn, n -> _check_function(this, ctxt, n))
+    register_syntaxnode_action(
+        ctxt, _is_nonmutating_fn, n -> _check_function(this, ctxt, n)
+    )
     return nothing
 end
 
@@ -26,7 +28,9 @@ function _is_nonmutating_fn(n::SyntaxNode)::Bool
     return !isnothing(name) && !endswith(string(name), "!")
 end
 
-function _check_function(this::Check, ctxt::AnalysisContext, function_node::SyntaxNode)::Nothing
+function _check_function(
+    this::Check, ctxt::AnalysisContext, function_node::SyntaxNode
+)::Nothing
     body = get_func_body(function_node)
     if isnothing(body)
         # A function stub (`function f end`) has no body, so it cannot mutate anything.
@@ -37,7 +41,8 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
     for func_arg in func_arg_strings
         if func_arg ∈ all_mutated_variables
             report_violation(ctxt, this, function_node,
-                "Function mutates argument $(string(func_arg)) without having an exclamation mark.")
+                "Function mutates argument $(string(func_arg)) without having an " *
+                "exclamation mark.")
         end
     end
     return nothing

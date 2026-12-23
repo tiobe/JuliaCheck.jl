@@ -15,7 +15,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         if ! isnothing(identifier)
             name = string(identifier)
             if ! is_upper_camel_case(name)
-                report_violation(ctxt, this, identifier, "Type names such as '$name' should be written in \"UpperCamelCase\".")
+                report_violation(ctxt, this, identifier,
+                    "Type names such as '$name' should be written in \"UpperCamelCase\".")
             end
         end
     end)

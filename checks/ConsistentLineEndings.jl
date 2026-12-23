@@ -21,7 +21,7 @@ struct LineEnding
     pattern::Regex
 end
 
-"Line ending options we consider, the most common one present is seen as 'correct' for a file"
+"Line ending options we consider, the most common one present is 'correct' for a file"
 const LINE_END_OPTIONS = [
     LineEnding("CRLF", r"\r\n"),
     LineEnding("CR", r"\r(?!\n)"),
@@ -29,7 +29,9 @@ const LINE_END_OPTIONS = [
 ]
 
 function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
-    matches = map(le -> (le, collect(eachmatch(le.pattern, node.source.code))), LINE_END_OPTIONS)
+    matches = map(
+        le -> (le, collect(eachmatch(le.pattern, node.source.code))), LINE_END_OPTIONS
+    )
     # Of endings that are equally common, the last one of the options is seen as correct.
     most_common_le = argmax(m -> length(m[2]), reverse(matches))
     incorrect_newline_matches = filter(!=(most_common_le), matches)
@@ -38,7 +40,10 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
         for match in incorrect_newline_type[2]
             line = JS.source_line(node.source, match.offset)
             range = full_line_range(node.source, match.offset)
-            report_violation(ctxt, this, (line, 0), range, "Inconsistent line ending $(incorrect_newline_type[1].name), should match rest of the file ($(most_common_le[1].name))")
+            found, expected = incorrect_newline_type[1].name, most_common_le[1].name
+            report_violation(ctxt, this, (line, 0), range,
+                "Inconsistent line ending $found, should match rest of the file " *
+                "($expected)")
         end
     end
     return nothing

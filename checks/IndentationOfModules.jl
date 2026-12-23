@@ -26,22 +26,32 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
 
     mod_contents_node = module_body(module_node)
     green_children = children(mod_contents_node.raw)
-    green_ranges = [normalized_green_child_range(mod_contents_node, i) for i in eachindex(green_children)]
+    green_ranges = [
+        normalized_green_child_range(mod_contents_node, i)
+        for i in eachindex(green_children)
+    ]
     for content_node in children(mod_contents_node)
         # Match by position: green nodes with the same kind and length compare equal, and a
-        # statement in parentheses is inside a `parens` node that the syntax tree does not have.
+        # statement in parentheses is inside a `parens` node that the syntax tree does not
+        # have.
         green_idx = findfirst(r -> content_node.position in r, green_ranges)
 
         prev_i = prevind(green_children, green_idx)
-        prev_sibling = checkbounds(Bool, green_children, prev_i) ? green_children[prev_i] : nothing
+        is_child = checkbounds(Bool, green_children, prev_i)
+        prev_sibling = is_child ? green_children[prev_i] : nothing
 
-        if !isnothing(prev_sibling) && kind(prev_sibling) == K"NewlineWs" # Previous node is indent
+        # Previous node is indent
+        if !isnothing(prev_sibling) && kind(prev_sibling) == K"NewlineWs"
             ws_range = normalized_green_child_range(mod_contents_node, prev_i)
-            actual_indent = length(strip(view(module_node.source, ws_range), ['\r', '\n'])) # Only report on indent on current line (not newlines)
+            # Only report on indent on current line (not newlines)
+            whitespace = view(module_node.source, ws_range)
+            actual_indent = length(strip(whitespace, ['\r', '\n']))
 
             if exp_indent != actual_indent
                 nudged_range = range(; stop=ws_range.stop, length=actual_indent)
-                report_violation(ctxt, this, nudged_range, "Contents of module '$module_name' should have an indentation of width $exp_indent, but found $actual_indent")
+                report_violation(ctxt, this, nudged_range,
+                    "Contents of module '$module_name' should have an " *
+                    "indentation of width $exp_indent, but found $actual_indent")
             end
         end
     end

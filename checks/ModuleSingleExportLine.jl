@@ -9,7 +9,8 @@ using ...Properties: is_export, is_module, module_body
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-single-export-line"
 Analysis.severity(::Check) = 9
-Analysis.synopsis(::Check) = "The list of exports should contain one identifier per line, in alphabetical order"
+Analysis.synopsis(::Check) =
+    "The list of exports should contain one identifier per line, in alphabetical order"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_module, n -> _check(this, ctxt, n))
@@ -76,7 +77,8 @@ function _check_ordering(
     first_unordered = first_out_of_order(_name(identifier) for identifier in named)
     if !isnothing(first_unordered)
         identifier = named[first_unordered]
-        _report(this, ctxt, identifier, identifier, "Exported identifiers should be in alphabetical order.")
+        _report(this, ctxt, identifier, identifier,
+            "Exported identifiers should be in alphabetical order.")
     end
     return nothing
 end

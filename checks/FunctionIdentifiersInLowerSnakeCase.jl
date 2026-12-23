@@ -15,17 +15,20 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
         fname = get_func_name(node)
         if isnothing(fname) || is_qualified_name(fname) || string(fname) in imported
-            return #RM-37316: do not trigger on extension of a function defined in another module
+            #RM-37316: do not trigger on extension of a function defined in another module
+            return
         end
         _check_function_name(this, ctxt, fname)
     end)
     return nothing
 end
 
-function _check_function_name(this::Check, ctxt::AnalysisContext, func_name::SyntaxNode)::Nothing
+function _check_function_name(
+    this::Check, ctxt::AnalysisContext, func_name::SyntaxNode
+)::Nothing
     if kind(func_name) != K"Identifier"
-        # A method of an operator whose token is not an identifier, as in `(&)(a, b) = a` and
-        # `function (:)(a, b) ... end`: operators have no case to check.
+        # A method of an operator whose token is not an identifier, as in `(&)(a, b) = a`
+        # and `function (:)(a, b) ... end`: operators have no case to check.
         return nothing
     end
 

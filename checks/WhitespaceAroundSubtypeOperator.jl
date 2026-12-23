@@ -19,7 +19,8 @@ end
 """
 Whether the node is a use of `<:` as an infix operator: `A <: B` is a node of its own. The
 unary form, as in `{<:B}`, is left to `no-whitespace-around-type-operators`. In a chain like
-`A <: T <: B` the operators are leaves of a `comparison`. Any other leaf `<:` is the operator used as a function, as in `(<:)(A, B)`.
+`A <: T <: B` the operators are leaves of a `comparison`. Any other leaf `<:` is the
+operator used as a function, as in `(<:)(A, B)`.
 """
 function _is_subtype_operator(node::SyntaxNode)::Bool
     if is_leaf(node)
