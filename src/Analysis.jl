@@ -17,6 +17,7 @@ export known_types
 # Here to keep Properties importable as ..Properties by SymbolTable.
 # Mainly to ensure that it's imported in the same way by both
 # production code and tests.
+using ..AnnotationHelpers: silenced_rules
 using ..Properties
 using ..SymbolTable
 using ..TypeAliasHelpers: known_type_names
@@ -353,7 +354,17 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
     end
 
     _invoke_checks(ctxt, syntaxNode)
-    return ctxt.violations
+    return _without_silenced(ctxt.violations, silenced_rules(sourcefile.code))
+end
+
+"The violations that no comment silences on the line where they start."
+function _without_silenced(
+    violations::Vector{Violation}, silenced::Dict{Int, Set{String}}
+)::Vector{Violation}
+    return filter(violations) do violation
+        line = first(violation.linepos)
+        return !haskey(silenced, line) || !(id(violation.check) in silenced[line])
+    end
 end
 
 end # module Analysis

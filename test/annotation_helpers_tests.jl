@@ -59,3 +59,32 @@ end
     @test silenced_rules(code) == Dict(1 => Set(["rule-a"]))
     @test isempty(silenced_rules(""))
 end
+
+@testitem "Annotations silence the named rules" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    code = """
+    BadName() = 1 # juliacheck: ignore function-identifiers-in-lower-snake-case
+    OtherName() = 2 # juliacheck: ignore do-not-set-variables-to-nan
+    # juliacheck: ignore do-not-set-variables-to-nan
+    ThirdName() = NaN
+    # juliacheck: ignore function-identifiers-in-lower-snake-case
+    function FourthName()
+
+        return x = NaN
+    end
+    """
+    checks = Analysis.Check[
+        Analysis.FunctionIdentifiersInLowerSnakeCase.Check(),
+        Analysis.DoNotSetVariablesToNan.Check(),
+    ]
+    violations = Analysis.run_analysis(SourceFile(code), checks)
+    reported = sort([(v.linepos[1], Analysis.id(v.check)) for v in violations])
+
+    @test reported == [
+        (2, "function-identifiers-in-lower-snake-case"),
+        (4, "function-identifiers-in-lower-snake-case"),
+        (8, "do-not-set-variables-to-nan"),
+    ]
+end

@@ -130,6 +130,25 @@ A value of the file has the type of its option: `max_line_length = 100`, not `"1
 
 The whole file is checked before the first Julia file is read. A table or key that is not one of the above, an unknown rule, an unknown option or a value of the wrong type is an error, also for a rule that does not run.
 
+## Silencing a report on one line
+
+A comment that names rules removes their reports from one line:
+
+```julia
+x = compute()  # juliacheck: ignore avoid-global-variables
+
+# juliacheck: ignore avoid-global-variables global-variables-upper-snake-case
+y = compute()
+```
+
+- A comment at the end of a line of code is about that line. A comment on a line of its own is about the next line that has code.
+- Only the named rules are silenced. Their ids are separated by spaces.
+- A reason can follow the ids, after `--` or `#`: `# juliacheck: ignore rule-id -- why`.
+- A report belongs to the line where it starts. A rule that reports a whole function, for example, is silenced on the first line of the function.
+- `line-length-limit` counts the comment as part of the line. If the comment would make the line too long, put it on the line above.
+
+To silence a rule everywhere, use the [configuration file](#configuration-file) or `--disable`.
+
 ## Available rules
 
 Each rule has its own page, with its goal, what it reports, and examples of bad and good style.
