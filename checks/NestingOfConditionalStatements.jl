@@ -22,7 +22,8 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     if _conditional_nesting_level(node) > MAX_ALLOWED_NESTING_LEVELS
         length_of_keyword = length(string(kind(node)))
         report_violation(ctxt, this, node,
-            "This conditional expression is too deeply nested (deeper than $MAX_ALLOWED_NESTING_LEVELS levels)."
+            "This conditional expression is too deeply nested (deeper than " *
+            "$MAX_ALLOWED_NESTING_LEVELS levels)."
             ; offsetspan=(0, length_of_keyword)
             )
     end

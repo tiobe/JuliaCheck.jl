@@ -21,7 +21,9 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
-function _check_argument(this::Check, ctxt::AnalysisContext, f_name::AbstractString, f_arg::SyntaxNode)::Nothing
+function _check_argument(
+    this::Check, ctxt::AnalysisContext, f_name::AbstractString, f_arg::SyntaxNode
+)::Nothing
     if kind(f_arg) == K"::"
         f_arg = numchildren(f_arg) == 1 ? nothing : children(f_arg)[1]
     end
@@ -38,7 +40,8 @@ function _check_argument(this::Check, ctxt::AnalysisContext, f_name::AbstractStr
     arg_name = string(f_arg)
     if ! is_lower_snake(arg_name)
         report_violation(ctxt, this, f_arg,
-            "Argument '$arg_name' of function '$f_name' must be written in \"lower_snake_case\"."
+            "Argument '$arg_name' of function '$f_name' must be written in " *
+            "\"lower_snake_case\"."
             )
     end
     return nothing

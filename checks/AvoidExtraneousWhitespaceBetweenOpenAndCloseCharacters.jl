@@ -95,7 +95,8 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
         end
 
         if !isnothing(expected_spaces) && length(cur.range) != expected_spaces
-            msg = "Expected $expected_spaces " * (expected_spaces == 1 ? "space" : "spaces") * location_msg
+            spaces = expected_spaces == 1 ? "space" : "spaces"
+            msg = "Expected $expected_spaces " * spaces * location_msg
             report_violation(ctxt, this, source_location(sf, pos), cur.range, msg)
         end
     end

@@ -3,7 +3,8 @@ module LocationOfGlobalVariables
 include("_common.jl")
 
 using ...GlobalVariableHelpers: constant_assignments
-using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel, is_public
+using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel,
+    is_public
 using ...TypeAliasHelpers: is_type_alias, uses_known_type
 
 struct Check <: Analysis.AbstractCheck end
@@ -48,8 +49,8 @@ end
 
 """
 Whether `glob_decl` comes after some code that is not an import, an `export`, a `public`
-statement or another global declaration, in the module or file that it is in. It is the declaration that is
-misplaced, so it is reported once, however much code there is before it.
+statement or another global declaration, in the module or file that it is in. It is the
+declaration that is misplaced, so it is reported once, however much code there is before it.
 """
 function _comes_after_other_code(glob_decl::SyntaxNode)::Bool
     for node in children(glob_decl.parent)

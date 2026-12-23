@@ -10,8 +10,13 @@ Analysis.id(::Check) = "global-non-const-variables-should-have-type-annotations"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Global non-const variables should have type annotations"
 
+function _is_module_level_global(node::SyntaxNode)::Bool
+    return is_global_decl(node) && !is_constant(node) && !isnothing(node.parent) &&
+        is_mod_toplevel(node.parent)
+end
+
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> is_global_decl(n) && !is_constant(n) && !isnothing(n.parent) && is_mod_toplevel(n.parent), node -> begin
+    register_syntaxnode_action(ctxt, _is_module_level_global, node -> begin
         _check(this, ctxt, node)
     end)
     return nothing
@@ -26,7 +31,8 @@ function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothi
     for target in mapreduce(_targets, vcat, declarations; init=SyntaxNode[])
         for name in _names_without_type(target)
             report_violation(ctxt, this, name,
-                "Global non-const variable '$(sourcetext(name))' does not have a type annotation."
+                "Global non-const variable '$(sourcetext(name))' does not have a type " *
+                "annotation."
                 )
         end
     end
@@ -34,9 +40,9 @@ function _check(this::Check, ctxt::AnalysisContext, glob_var::SyntaxNode)::Nothi
 end
 
 """
-What `declaration` declares: the left-hand side of an assignment, and of each assignment that
-is chained to it, as in `a = b = 1`. A name without a value, like in `global a`, is itself
-the target.
+What `declaration` declares: the left-hand side of an assignment, and of each assignment
+that is chained to it, as in `a = b = 1`. A name without a value, like in `global a`, is
+itself the target.
 """
 function _targets(declaration::SyntaxNode)::Vector{SyntaxNode}
     if kind(declaration) ∉ KSet"= op="
@@ -48,7 +54,8 @@ end
 
 """
 The names in `target`, the left-hand side of a declaration, that have no type annotation. In
-`a, b::Int = 1, 2` it is `a`. A field and an element, like `x.a` and `x[1]`, declare no global.
+`a, b::Int = 1, 2` it is `a`. A field and an element, like `x.a` and `x[1]`, declare no
+global.
 """
 function _names_without_type(target::SyntaxNode)::Vector{SyntaxNode}
     if kind(target) in KSet":: . ref"

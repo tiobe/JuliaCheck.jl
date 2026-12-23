@@ -2,7 +2,8 @@ using InteractiveUtils
 using JuliaCheck: Analysis
 
 """
-Prints table of all rules (ID, linked to its page in docs/rules, and synopsis) in Markdown format.
+Prints table of all rules (ID, linked to its page in docs/rules, and synopsis) in Markdown
+format.
 """
 function rules()::Nothing
     available_checks = map(c -> c(), subtypes(Analysis.AbstractCheck))

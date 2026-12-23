@@ -31,7 +31,9 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     return nothing
 end
 
-function _check_multiple_imports_on_line(this::Check, ctxt::AnalysisContext, imports::Vector{SyntaxNode})::Nothing
+function _check_multiple_imports_on_line(
+    this::Check, ctxt::AnalysisContext, imports::Vector{SyntaxNode}
+)::Nothing
     for node in filter(!is_include, imports)
         if numchildren(node) > 1
             report_violation(ctxt, this, node, "Import only one package per line.")

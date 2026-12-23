@@ -34,10 +34,12 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
 end
 
 """
-Report the blank lines at the end of the file, lines with only white space included: the white
-space that the file ends with has one newline, which ends its last line.
+Report the blank lines at the end of the file, lines with only white space included: the
+white space that the file ends with has one newline, which ends its last line.
 """
-function _check_blank_lines(this::Check, ctxt::AnalysisContext, text::AbstractString)::Nothing
+function _check_blank_lines(
+    this::Check, ctxt::AnalysisContext, text::AbstractString
+)::Nothing
     after_content = ncodeunits(rstrip(text)) + 1
     newlines = collect(eachmatch(NEWLINE_REGEX, SubString(text, after_content)))
     if length(newlines) >= 2

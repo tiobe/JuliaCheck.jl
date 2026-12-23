@@ -33,11 +33,12 @@ const BRACKETED_KINDS = KSet"
     "
 
 """
-Whether `avoid-extraneous-whitespace-between-open-and-close-characters` checks the white space
-in `node`, the node at the position of that white space.
+Whether `avoid-extraneous-whitespace-between-open-and-close-characters` checks the white
+space in `node`, the node at the position of that white space.
 """
 function is_in_checked_brackets(node::SyntaxNode)::Bool
-    # Spaces around the '=' of a keyword argument, and in a row of a matrix, belong to the parent.
+    # Spaces around the '=' of a keyword argument, and in a row of a matrix, belong to the
+    # parent.
     relnode = is_name_value_pair(node) || kind(node) == K"row" ? node.parent : node
     if kind(relnode) == K"block"
         # Only `(a; b; c)`: a `block` is also used for struct default value assignments.

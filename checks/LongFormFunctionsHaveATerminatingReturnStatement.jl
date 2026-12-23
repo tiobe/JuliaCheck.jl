@@ -52,7 +52,8 @@ function _ends_with_return(node::SyntaxNode)::Bool
         # An empty block is odd, but happens. It should contain "return nothing".
         return haschildren(node) && _ends_with_return(children(node)[end])
     elseif kind(node) ∈ KSet"if elseif ?"
-        # A 2-child [if]/[elseif] has no [else] branch, so it can fall through without returning.
+        # A 2-child [if]/[elseif] has no [else] branch, so it can fall through without
+        # returning.
         if numchildren(node) < 3
             return false
         end
@@ -74,14 +75,17 @@ function _ends_with_return(node::SyntaxNode)::Bool
     end
 end
 
-"Whether `node` calls `throw`, `error` or `rethrow`, qualified with `Base` or `Core` or not."
+"""
+Whether `node` calls `throw`, `error` or `rethrow`, qualified with `Base` or `Core` or not.
+"""
 function _is_throwing_call(node::SyntaxNode)::Bool
     return is_base_name(first(children(node)), THROWING_FUNCTIONS)
 end
 
 """
 Whether a `try` statement ends in a `return`: its `finally` block does, or both the way
-without an exception, through the `try` block and the `else` block, and the `catch` block do.
+without an exception, through the `try` block and the `else` block, and the `catch` block
+do.
 """
 function _try_ends_with_return(node::SyntaxNode)::Bool
     body_returns = _ends_with_return(first(children(node)))
@@ -100,8 +104,8 @@ function _try_ends_with_return(node::SyntaxNode)::Bool
 end
 
 """
-Whether `node` is a `while true` loop that is only left through a `return`: it has one, and it
-has no `break`.
+Whether `node` is a `while true` loop that is only left through a `return`: it has one, and
+it has no `break`.
 """
 function _is_endless_loop_that_returns(node::SyntaxNode)::Bool
     condition, body = children(node)

@@ -8,7 +8,9 @@ struct ViolationPrinter <: Output.AbstractViolationPrinter end
 Output.shorthand(::ViolationPrinter) = "highlighting"
 Output.requiresfile(::ViolationPrinter) = false
 
-function Output.print_violations(this::ViolationPrinter, outputfile::String, violations::Vector{Violation})::Nothing
+function Output.print_violations(
+    this::ViolationPrinter, outputfile::String, violations::Vector{Violation}
+)::Nothing
     append_period(s::String) = endswith(s, ".") ? s : s * "."
     for v in violations
         _report_violation(
@@ -19,14 +21,16 @@ function Output.print_violations(this::ViolationPrinter, outputfile::String, vio
             col=v.linepos[2],
             severity=severity(v.check),
             user_msg=append_period(v.msg),
-            summary=append_period(synopsis(v.check)), # Do we want to add a dot after each synopsis?
+            # Do we want to add a dot after each synopsis?
+            summary=append_period(synopsis(v.check)),
             rule_id=id(v.check)
             )
     end
     return nothing
 end
 
-function _report_violation(sourcefile::SourceFile; index::Int, len::Int, line::Int, col::Int,
+function _report_violation(
+        sourcefile::SourceFile; index::Int, len::Int, line::Int, col::Int,
                             severity::Int, user_msg::String,
                             summary::String, rule_id::String)::Nothing
     printstyled("\n$(filename(sourcefile))($line, $col):\n";

@@ -2,7 +2,8 @@ module LineHelpers
 
 using JuliaSyntax: SourceFile, source_line_range
 
-export source_lines, byte_range_from_char, trimmed_line_range, is_blank_line, full_line_range
+export source_lines, byte_range_from_char, trimmed_line_range, is_blank_line,
+    full_line_range
 
 """
 Return the lines of `source` as a lazy iterator of `(line_nr, text)` tuples, to loop over

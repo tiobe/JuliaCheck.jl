@@ -1,4 +1,7 @@
-"What the name of a method says about who chose it, for the rules about the names of functions."
+"""
+What the name of a method says about who chose it, for the rules about the names of
+functions.
+"""
 module FunctionNameHelpers
 
 using JuliaSyntax: SyntaxNode, children, kind, numchildren, @K_str, @KSet_str
@@ -36,8 +39,8 @@ function imported_names(root::SyntaxNode)::Set{String}
     names = Set{String}()
     for statement in find_descendants(n -> kind(n) == K"import", root)
         parts = children(statement)
-        # In `import M: a, b` the names follow that of the module, and in `import A.b, C` each
-        # part is a path of its own.
+        # In `import M: a, b` the names follow that of the module, and in `import A.b, C`
+        # each part is a path of its own.
         if length(parts) == 1 && kind(first(parts)) == K":"
             foreach(part -> _add_name!(names, part), children(first(parts))[2:end])
         else

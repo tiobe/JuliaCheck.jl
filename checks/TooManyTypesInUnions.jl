@@ -16,7 +16,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         local union_types = children(node)[2:end] # discard the 1st, which is "Union"
         local count = length(union_types)
         if count > MAX_UNION_TYPES
-            report_violation(ctxt, this, node, "Union has too many types ($count > $MAX_UNION_TYPES).")
+            report_violation(ctxt, this, node,
+                "Union has too many types ($count > $MAX_UNION_TYPES).")
         end
     end)
     return nothing

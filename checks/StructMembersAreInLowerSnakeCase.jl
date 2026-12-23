@@ -34,7 +34,8 @@ Examples, with the declaration as source text:
 function _check(this::Check, ctxt::AnalysisContext, field::SyntaxNode)::Nothing
     field_name = get_field_name(field)
     if !isnothing(field_name) && !is_lower_snake(string(field_name))
-        report_violation(ctxt, this, field_name, "Field '$field_name' not in \"lower_snake_case\"")
+        report_violation(ctxt, this, field_name,
+            "Field '$field_name' not in \"lower_snake_case\"")
     end
     return nothing
 end

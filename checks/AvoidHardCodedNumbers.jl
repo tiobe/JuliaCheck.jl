@@ -60,15 +60,23 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
             first_instance_line, _ = source_location(this.number_occurrence[n])
             current_instance_line, _ = source_location(node)
             number_text = sourcetext(node)
-            extra_msg = first_instance_line == current_instance_line ? "earlier on the same line" : "at line $first_instance_line"
-            report_violation(ctxt, this, node, "Hard-coded number '$number_text' (first used $extra_msg) should be a const variable.")
+            extra_msg = if first_instance_line == current_instance_line
+                "earlier on the same line"
+            else
+                "at line $first_instance_line"
+            end
+            report_violation(ctxt, this, node,
+                "Hard-coded number '$number_text' (first used " *
+                "$extra_msg) should be a const variable.")
         end
     end
     return nothing
 end
 
 "Whether the literal number `node` is part of the declaration of a constant."
-_is_in_constant(node::SyntaxNode)::Bool = is_constant(node) || any(is_constant, ancestors(node))
+function _is_in_constant(node::SyntaxNode)::Bool
+    return is_constant(node) || any(is_constant, ancestors(node))
+end
 
 function _in_array_assignment(node::SyntaxNode)::Bool
     p = node.parent

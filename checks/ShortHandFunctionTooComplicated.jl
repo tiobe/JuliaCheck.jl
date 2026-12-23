@@ -46,12 +46,15 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     return nothing
 end
 
-function _check(this::Check, ctxt::AnalysisContext, func::SyntaxNode, body::SyntaxNode)::Nothing
+function _check(
+    this::Check, ctxt::AnalysisContext, func::SyntaxNode, body::SyntaxNode
+)::Nothing
     function report()::Nothing
         name = get_func_name(func)
         label = isnothing(name) ? "<unnamed>" : string(name)
         report_violation(ctxt, this, body,
-            "Function '$label' is too complex for the shorthand notation; use keyword 'function'."
+            "Function '$label' is too complex for the shorthand notation; use keyword " *
+            "'function'."
         )
         return nothing
     end

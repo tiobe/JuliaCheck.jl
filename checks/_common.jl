@@ -1,2 +1,3 @@
 using ..Analysis
-using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, kind, children, numchildren, source_location
+using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, kind, children, numchildren,
+    source_location

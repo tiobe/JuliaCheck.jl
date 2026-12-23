@@ -14,7 +14,9 @@ Analysis.synopsis(::Check) =
     "Use eachindex() instead of a constructed range for iteration over a collection"
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"for", node -> _check(this, ctxt, node))
+    register_syntaxnode_action(
+        ctxt, n -> kind(n) == K"for", node -> _check(this, ctxt, node)
+    )
     return nothing
 end
 
@@ -30,9 +32,13 @@ function _check(this::Check, ctxt::AnalysisContext, for_node::SyntaxNode)::Nothi
     return nothing
 end
 
-"Whether a variable named as `loop_var` is the one index of an indexing expression in `for_node`."
+"""
+Whether a variable named as `loop_var` is the one index of an indexing expression in
+`for_node`.
+"""
 function _is_used_as_index(loop_var::SyntaxNode, for_node::SyntaxNode)::Bool
-    # Do simple name resolution: `index` in `collection[index]` has the name of the variable.
+    # Do simple name resolution: `index` in `collection[index]` has the name of the
+    # variable.
     return any(find_descendants(n -> kind(n) == K"ref", for_node)) do ref
         parts = children(ref)
         return length(parts) == 2 && kind(parts[2]) == K"Identifier" &&

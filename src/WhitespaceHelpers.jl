@@ -60,7 +60,8 @@ function char_range(source::SourceFile, byte_range::UnitRange{Int})::UnitRange{I
 end
 
 """
-Get the absolute byte range in the source file for the given relative range to the SyntaxNode.
+Get the absolute byte range in the source file for the given relative range to the
+SyntaxNode.
 """
 function normalize_range(base_node::SyntaxNode, relative_range::UnitRange)::UnitRange{Int}
     start = relative_range.start + base_node.position - 1
@@ -82,7 +83,8 @@ function range_without_leading_whitespace(node::SyntaxNode)::UnitRange{Int}
 end
 
 """
-Get the normalized range of the GreenNode at descendant path `path` from the GreenNode corresponding to SyntaxNode `sn`
+Get the normalized range of the GreenNode at descendant path `path` from the GreenNode
+corresponding to SyntaxNode `sn`
 
 See `JuliaSyntax.child_position_span(::GreenNode, ::Int..)`
 """
@@ -106,8 +108,8 @@ function operator_token_range(node::SyntaxNode)::NullableRange
 end
 
 """
-Get the byte ranges of the tokens of `node` itself that read `operator`, in source order, like
-both `&&` of `a && b && c`. The tokens inside its operands are not included.
+Get the byte ranges of the tokens of `node` itself that read `operator`, in source order,
+like both `&&` of `a && b && c`. The tokens inside its operands are not included.
 """
 function operator_token_ranges(
     node::SyntaxNode, operator::AbstractString

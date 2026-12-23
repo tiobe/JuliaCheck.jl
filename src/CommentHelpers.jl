@@ -1,9 +1,11 @@
 module CommentHelpers
 
-using JuliaSyntax: @K_str, @KSet_str, SyntaxNode, kind, child_position_span, view, JuliaSyntax as JS
+using JuliaSyntax: @K_str, @KSet_str, SyntaxNode, kind, child_position_span, view,
+    JuliaSyntax as JS
 using ..WhitespaceHelpers: combine_ranges, normalized_green_child_range
 
-export Comment, CommentBlock, get_comments, get_comment_blocks, get_range, get_text, contains_comments
+export Comment, CommentBlock, get_comments, get_comment_blocks, get_range, get_text,
+    contains_comments
 
 struct Comment
     range::UnitRange{Int}
@@ -35,7 +37,8 @@ end
 
 """
 Get the range and text representation of the direct children that are comment nodes.
-Subsequent single-line comments are merged. Only sibling comments can ever belong to the same block.
+Subsequent single-line comments are merged. Only sibling comments can ever belong to the
+same block.
 """
 function get_comment_blocks(sn::SyntaxNode)::Vector{CommentBlock}
     blocks = Vector{CommentBlock}()

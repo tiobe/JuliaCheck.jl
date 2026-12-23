@@ -50,7 +50,8 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
                 mod_id = first(children(node))
                 mod_name = _name_to_show(node)
                 report_violation(ctxt, this, mod_id,
-                        "Module '$mod_name' should be inside '$name_1st_mod' or in its own file."
+                        "Module '$mod_name' should be inside '$name_1st_mod' " *
+                        "or in its own file."
                         )
             end
         end

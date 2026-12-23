@@ -1,7 +1,8 @@
 module VariablesHaveFixedTypes
 
 using ...Properties: is_assignment, NullableNode
-using ...SymbolTable: get_initial_type_of_node, get_var_from_assignment, type_has_changed_from_init
+using ...SymbolTable: get_initial_type_of_node, get_var_from_assignment,
+    type_has_changed_from_init
 using ...TypeHelpers: get_variable_type_from_node, is_different_type
 
 include("_common.jl")
@@ -39,7 +40,8 @@ function _check(this::Check, ctxt::AnalysisContext, assignment_node::SyntaxNode)
         initial_type = get_initial_type_of_node(ctxt.symboltable, assignment_node)
         current_type = get_variable_type_from_node(assignment_node)
         report_violation(ctxt, this, assignment_node,
-            "Variable '$assigned_variable' has changed type (from $initial_type to $current_type)."
+            "Variable '$assigned_variable' has changed type " *
+            "(from $initial_type to $current_type)."
             )
     end
     return nothing

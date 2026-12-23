@@ -12,8 +12,8 @@ Analysis.synopsis(::Check) = "Omit white space at the end of a line"
 """
 A run of horizontal white space at the end of a line: the spaces and tabs, and the other
 characters that are white space but do not end a line, such as the no-break space. The line
-ends with `\\n` or `\\r\\n`, or with the end of the file, so the last line is checked even if
-it has no line terminator.
+ends with `\\n` or `\\r\\n`, or with the end of the file, so the last line is checked even
+if it has no line terminator.
 """
 const TRAILING_WHITE_SPACE = r"\h+(?=\r?\n|\z)"
 

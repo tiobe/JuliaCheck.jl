@@ -21,13 +21,14 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     comment_blocks::Vector{CommentBlock} = get_comment_blocks(node)
     for block in comment_blocks
         if _too_large(block)
-            report_violation(ctxt, this, get_range(block), "Replace many comments with a single block comment.")
+            report_violation(ctxt, this, get_range(block),
+                "Replace many comments with a single block comment.")
         end
     end
     return nothing
 end
 
-"Whether `block` has enough consecutive inline comments to replace them with a block comment."
+"Whether `block` has enough consecutive inline comments to make a block comment of them."
 function _too_large(block::CommentBlock)::Bool
     return length(block) >= LARGE_BLOCK_LINES
 end

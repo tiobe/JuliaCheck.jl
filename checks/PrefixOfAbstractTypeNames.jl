@@ -9,7 +9,9 @@ Analysis.severity(::Check) = 4
 Analysis.synopsis(::Check) = "Abstract type names should be prefixed by \"Abstract\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) == K"abstract", node -> _check(this, ctxt, node))
+    register_syntaxnode_action(
+        ctxt, n -> kind(n) == K"abstract", node -> _check(this, ctxt, node)
+    )
     return nothing
 end
 
