@@ -97,7 +97,7 @@ function _assigned_variables(node::SyntaxNode, var_name::String)::Vector{SyntaxN
         return SyntaxNode[]
     end
 
-    targets = assigned_identifiers(first_child(node); named=true)
+    targets = assigned_identifiers(first_child(node))
     return filter(target -> string(target) == var_name, targets)
 end
 
@@ -137,7 +137,7 @@ function _has_name(pattern::SyntaxNode, var_name::String)::Bool
     if kind(pattern) == K"=" && numchildren(pattern) > 0
         pattern = first_child(pattern)
     end
-    targets = assigned_identifiers(pattern; named=true)
+    targets = assigned_identifiers(pattern)
     return any(target -> string(target) == var_name, targets)
 end
 
