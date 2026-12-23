@@ -11,6 +11,7 @@ struct Check <: Analysis.Check
     already_reported::Set{SyntaxNode}
     Check() = new(Set{SyntaxNode}())
 end
+
 Analysis.id(::Check) = "avoid-global-variables"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Avoid global variables when possible"
@@ -21,13 +22,16 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         if isnothing(id)
             return
         end
+
         if any(is_constant, ancestors(id))
             # Const global is OK
             return
         end
+
         if !is_global(ctxt.symboltable, id)
             return
         end
+
         if id ∈ this.already_reported
             return
         end

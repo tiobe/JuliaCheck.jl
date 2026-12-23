@@ -47,6 +47,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
                 if !_continues_line(code, pos)
                     report_if_space(pos, false, 0, "Unexpected whitespace")
                 end
+
                 if !_needs_no_space_after(code, pos)
                     report_if_space(pos, true, 1, "Expected single whitespace")
                 end

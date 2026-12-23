@@ -128,9 +128,11 @@ function check_page(id::String, synopsis::String, readme::String)::Vector{String
     if first(lines) != "# `$id`"
         push!(problems, "$id.md: the first line must be \"# `$id`\"")
     end
+
     if length(lines) < 3 || !startswith(lines[3], synopsis)
         push!(problems, "$id.md: the third line must start with the synopsis: $synopsis")
     end
+
     if !occursin("[`$id`](docs/rules/$id.md)", readme)
         push!(problems, "README.md: the rule $id has no link to docs/rules/$id.md")
     end
@@ -138,6 +140,7 @@ function check_page(id::String, synopsis::String, readme::String)::Vector{String
     if !any(e -> e.expect_report, found) || !any(e -> !e.expect_report, found)
         push!(problems, "$id.md: needs a bad style and a good style example")
     end
+
     for example in found
         example.verified && append!(problems, check_example(id, example))
     end
@@ -153,6 +156,7 @@ function check_docs(rules::Vector{String}=String[])::Vector{String}
     for id in selected
         append!(problems, check_page(id, synopses[id], readme))
     end
+
     if isempty(rules)
         for file in readdir(DOCS_DIR)
             if endswith(file, ".md") && !haskey(synopses, chopsuffix(file, ".md"))

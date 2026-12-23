@@ -40,7 +40,6 @@ Analysis.id(::Check) = "do-not-comment-out-code"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Do not comment out code"
 
-
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, contains_comments, n -> _check(this, ctxt, n))
     return nothing
@@ -80,12 +79,15 @@ function _contains_code(text::AbstractString)::Bool
         # A single identifier is valid Julia code, but should not be considered commented-out code
         return false
     end
+
     if occursin(LABELLED_PROSE_REGEX, rstrip(text))
         return false
     end
+
     if !_has_code_markers(text)
         return false
     end
+
     try
         parseall(SyntaxNode, text)
     catch

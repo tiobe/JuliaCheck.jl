@@ -40,6 +40,7 @@ struct Check <: Analysis.Check
     # probably use a tolerance to compare them.
     Check() = new(Dict{Number, SyntaxNode}())
 end
+
 Analysis.id(::Check) = "avoid-hard-coded-numbers"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Avoid hard-coded numbers"

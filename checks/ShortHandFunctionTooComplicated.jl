@@ -30,6 +30,7 @@ struct Check <: Analysis.Check
         return new(max_line_length)
     end
 end
+
 Analysis.id(::Check) = "short-hand-function-too-complicated"
 Analysis.severity(::Check) = 3
 Analysis.shared_options(::Type{Check}) = (max_line_length="line-length-limit",)

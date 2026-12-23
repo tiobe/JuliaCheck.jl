@@ -79,6 +79,7 @@ struct GreenLeaf
     # it is a valid index range: `sourcefile.code[range]` is the text of the leaf.
     range::UnitRange{Int}
 end
+
 "Returns the source code for the GreenLeaf."
 sourcetext(gl::GreenLeaf)::String = gl.sourcefile.code[gl.range]
 "Returns the kind of the GreenNode inside the GreenLeaf."
@@ -209,7 +210,6 @@ function find_syntaxnode_at_position(
 )::NullableSyntaxNode
     return find_syntaxnode_at_position(ctxt.root_node, pos)
 end
-
 
 "Should be called by checks in their init function to register actions."
 function register_syntaxnode_action(
@@ -347,6 +347,7 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
         println("Showing AST:")
         show(stdout, MIME"text/plain"(), syntaxNode)
     end
+
     if print_llt
         println("Showing green tree:")
         show(stdout, MIME"text/plain"(), syntaxNode.raw, sourcefile.code)

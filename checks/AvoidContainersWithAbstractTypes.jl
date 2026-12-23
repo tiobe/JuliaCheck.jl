@@ -112,6 +112,7 @@ function _is_type_bound(node::SyntaxNode)::Bool
     while kind(node) ∈ KSet"ref call"
         node = children(node)[1]
     end
+
     if kind(node) != K"curly"
         return false
     end

@@ -190,6 +190,7 @@ function find_descendants(
             return out
         end
     end
+
     if !is_leaf(node)
         for child in children(node)
             append!(out, find_descendants(pred, child, stop_traversal))

@@ -25,6 +25,7 @@ struct SymbolTableItem
     initial_type::TypeSpecifier
     is_assigned::Bool # `false` as long as the symbol is only named, as in `global x`
 end
+
 function SymbolTableItem(node, type, is_assigned::Bool)::SymbolTableItem
     return SymbolTableItem(node, Vector{SyntaxNode}([node]), type, is_assigned)
 end
@@ -58,6 +59,7 @@ struct Module
     mod_name::String
     nested_scopes::NestedScopes
 end
+
 Module(identifier::String) = Module(identifier, [Scope()])  # Start with global scope
 
 """
@@ -234,7 +236,6 @@ function _declare_on_scope!(
     end
     return nothing
 end
-
 
 """
 Register a (change to a) global identifier.
