@@ -50,7 +50,8 @@ function _scan(code::AbstractString)
     spans = map(filter(t -> !(kind(t) in trivia), tokens)) do token
         # A string can cover several lines, and each of them has code.
         stop = thisind(code, last(token.range))
-        return line_of(first(token.range)):line_of(stop)
+        start = first(token.range)
+        return line_of(start):line_of(stop)
     end
     lines = collect(Int, Iterators.flatten(spans))
     return annotations, unique!(lines)
