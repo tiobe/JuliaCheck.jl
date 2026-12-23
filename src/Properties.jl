@@ -1058,6 +1058,8 @@ Given a node, checks whether it's a mutating call. For instance:
 push!(a, b) returns true.
 length(a) returns false.
 
+The name of the function can be written with its module, as in `Base.push!(a, b)`.
+
 Naïve implementation. Does not recurse. Assumption is that we can trust
 whether a function has been marked as mutating (so has the !).
 
@@ -1077,7 +1079,9 @@ function is_mutating_call(node::SyntaxNode)::Bool
 end
 
 function _call_name_has_exclamation(call_node::SyntaxNode)::Bool
-    return endswith(get_call_name_from_call_node(call_node), "!")
+    name = unqualified_name(first(children(call_node)))
+    # `Base.:!(x)` is a call of the operator `!`, which changes nothing.
+    return !isnothing(name) && name != "!" && endswith(name, "!")
 end
 
 """

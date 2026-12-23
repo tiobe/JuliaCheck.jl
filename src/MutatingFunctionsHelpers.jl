@@ -4,7 +4,8 @@ export get_mutated_variables_in_scope, overwrites_second_argument
 
 using JuliaSyntax: SyntaxNode, children, is_leaf, kind, @KSet_str, @K_str
 using ..Properties: is_array_assignment,
-    is_broadcasting_assignment, is_call, is_field_assignment, is_operator, is_quoted_code
+    is_broadcasting_assignment, is_call, is_field_assignment, is_operator, is_quoted_code,
+    unqualified_name
 
 """Returns a set of all variables that are mutated within a given scope.
 
@@ -56,9 +57,9 @@ function _overwritten_argument(node::SyntaxNode)::Union{SyntaxNode, Nothing}
         return nothing
     end
 
-    name = _last_name(first(children(node)))
+    name = unqualified_name(first(children(node)))
     # `Base.:!(x)` is a call of the operator `!`, which changes nothing.
-    if name == "!" || !endswith(name, "!")
+    if isnothing(name) || name == "!" || !endswith(name, "!")
         return nothing
     end
 
@@ -73,21 +74,13 @@ function _overwritten_argument(node::SyntaxNode)::Union{SyntaxNode, Nothing}
     return kind(argument) == K"Identifier" ? argument : nothing
 end
 
-"The last part of a name: `push!` of `push!` and of `Base.push!`, `BLAS` of `A.BLAS`."
-function _last_name(name::SyntaxNode)::String
-    while kind(name) in KSet". quote parens" && !is_leaf(name)
-        name = last(children(name))
-    end
-    return string(name)
-end
-
 "The module that the call `node` names, like `BLAS` for `BLAS.scal!(x)`, or `nothing`."
 function _module_name(node::SyntaxNode)::Union{String, Nothing}
     callee = first(children(node))
     if kind(callee) != K"."
         return nothing
     end
-    return _last_name(first(children(callee)))
+    return unqualified_name(first(children(callee)))
 end
 
 """

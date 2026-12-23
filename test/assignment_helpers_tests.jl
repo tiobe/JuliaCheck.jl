@@ -275,3 +275,21 @@ end
         @test reports(code) == 1
     end
 end
+
+@testitem "Resizing calls that name their module" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    function reports(code)
+        check = Analysis.AvoidResizingArraysAndVectorsAfterInitialization.Check()
+        source = SourceFile(code; filename="test_file.jl")
+        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+    end
+
+    for code in ["push!(v, 1)", "Base.push!(v, 1)", "Base.:push!(v, 1)", "A.B.empty!(v)"]
+        @test reports(code) == 1
+    end
+    for code in ["Base.sort!(v)", "Base.:!(v)", "Base.length(v)", "push!.(v, 1)"]
+        @test reports(code) == 0
+    end
+end
