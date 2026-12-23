@@ -1058,7 +1058,8 @@ Given a node, checks whether it's a mutating call. For instance:
 push!(a, b) returns true.
 length(a) returns false.
 
-The name of the function can be written with its module, as in `Base.push!(a, b)`.
+The name of the function can be written with its module, as in `Base.push!(a, b)`, and the
+argument can be any expression, as in `push!(s.items, b)`.
 
 Naïve implementation. Does not recurse. Assumption is that we can trust
 whether a function has been marked as mutating (so has the !).
@@ -1067,15 +1068,30 @@ This call check explicitly excludes operators. Mutating calls and mutating opera
 are marked via different paths in the check on mutating functions, as they both look for
 different markers in the call resp. operator.
 
-Furthermore, the second child should be an identifier - otherwise we might
-be checking against the actual function definition itself rather than its invocation.
+The signature of a method, like `push!(s::Stack, x)` in a definition, is not a call.
 """
 function is_mutating_call(node::SyntaxNode)::Bool
     return is_call(node) &&
-            numchildren(node) >= 2 &&  # `setup!()` has no second child, nothing to mutate
+            numchildren(node) >= 2 &&  # `setup!()` has no argument, nothing to mutate
             !is_operator(node) &&
             _call_name_has_exclamation(node) &&
-            kind(children(node)[2]) == K"Identifier"
+            !_is_method_signature(node)
+end
+
+"Whether `node` is what a definition says of its method: the `f!(x)` of `f!(x)::Int = 1`."
+function _is_method_signature(node::SyntaxNode)::Bool
+    current = node
+    parent = current.parent
+    while !isnothing(parent) && current === first(children(parent))
+        if kind(parent) == K"function"
+            return true
+        elseif !(kind(parent) in KSet":: where")
+            break
+        end
+        current = parent
+        parent = current.parent
+    end
+    return false
 end
 
 function _call_name_has_exclamation(call_node::SyntaxNode)::Bool

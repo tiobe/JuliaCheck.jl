@@ -10,7 +10,8 @@ Growing or shrinking an array moves its data in memory and allocates, which is s
 
 ## What is reported
 
-- A call of one of the functions that change the size of a collection: `push!`, `pushfirst!`, `pop!`, `popfirst!`, `popat!`, `append!`, `prepend!`, `insert!`, `deleteat!`, `splice!`, `empty!` and `resize!`. The name can be written with its module, as in `Base.push!(values, 1)`.
+- A call of one of the functions that change the size of a collection: `push!`, `pushfirst!`, `pop!`, `popfirst!`, `popat!`, `append!`, `prepend!`, `insert!`, `deleteat!`, `splice!`, `empty!` and `resize!`. The name can be written with its module, as in `Base.push!(values, 1)`. The argument can be any expression, as in `push!(stack.items, 1)` and `push!(rows[i], 1)`.
+- The definition of a method, like `Base.push!(stack::Stack, item) = ...`, is not a call, and is not reported.
 
 ## Examples
 

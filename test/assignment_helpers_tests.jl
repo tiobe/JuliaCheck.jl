@@ -293,3 +293,26 @@ end
         @test reports(code) == 0
     end
 end
+
+@testitem "Resizing calls on any argument, but not method definitions" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    function reports(code)
+        check = Analysis.AvoidResizingArraysAndVectorsAfterInitialization.Check()
+        source = SourceFile(code; filename="test_file.jl")
+        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+    end
+
+    for code in ["push!(s.items, 1)", "push!(d[k], 1)", "resize!(nonzeros(a), 2)",
+            "push!(s.items::Vector{Int}, 1)", "append!([1], v)", "pop!(() -> 1, s, k)",
+            "f(x) = push!(x.items, 1)", "x = push!(s.v, 1)::Vector",
+            "function f(s)\n    push!(s.v, 1)\nend"]
+        @test reports(code) == 1
+    end
+    for code in ["push!()", "function Base.push!(s::Stack, x)\nend", "push!(s::Stack, x) = s",
+            "Base.push!(s::S{T}, x)::S{T} where {T} = s", "push!(A, a, b) = A",
+            "function pop!(s)::Int where {T}\nend", "function empty! end"]
+        @test reports(code) == 0
+    end
+end
