@@ -99,7 +99,11 @@ Push a new module (with its identifier) on top of the stack.
 
 This introduces a new global scope (thus, a new stack of scopes).
 """
-_enter_module!(table::SymbolTableStruct, modjule::SyntaxNode)::Nothing = _enter_module!(table, get_module_name(modjule)[2])
+function _enter_module!(table::SymbolTableStruct, modjule::SyntaxNode)::Nothing
+    id_node, name = get_module_name(modjule)
+    # A computed name is not known, so the module goes by the code that gives it.
+    return _enter_module!(table, something(name, sourcetext(id_node)))
+end
 # Call the next method with the name (string) of the [module] node.
 
 function _enter_module!(table::SymbolTableStruct, name::AbstractString)::Nothing

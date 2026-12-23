@@ -1,8 +1,8 @@
 module SingleModuleFile
 
 include("_common.jl")
-using JuliaSyntax: filename
-using ...Properties: is_module
+using JuliaSyntax: filename, sourcetext
+using ...Properties: get_module_name, is_module
 
 struct Check <: Analysis.Check end
 Analysis.id(::Check) = "single-module-file"
@@ -19,16 +19,21 @@ function _matches_file_name(mod_name::String, file_name::AbstractString)::Bool
     return file_name == mod_name || file_name == lowercase(mod_name)
 end
 
+# A computed name is not known, so the code that gives it is shown.
+function _name_to_show(module_node::SyntaxNode)::String
+    id_node, name = get_module_name(module_node)
+    return something(name, sourcetext(id_node))
+end
+
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
     father = module_node.parent
     kids = children(father)
     if kind(father) == K"toplevel"
-        mod_id = children(module_node)[1]
-        mod_name = string(mod_id)
+        mod_id, mod_name = get_module_name(module_node)
         file_name = basename(filename(module_node))[1:end-3]
-        if !_matches_file_name(mod_name, file_name)
+        if !isnothing(mod_name) && !_matches_file_name(mod_name, file_name)
             report_violation(ctxt, this, mod_id,
-                    "Module name $mod_id should match its file name: $file_name."
+                    "Module name $mod_name should match its file name: $file_name."
                     )
         end
         if length(kids) > 1
@@ -39,11 +44,10 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
                 # Everything else below has already been reported
                 return nothing
             end
-            mod_id = children(modules[1])[1]
-            name_1st_mod = string(mod_id)
+            name_1st_mod = _name_to_show(modules[1])
             for node in modules[2:end]  # all modules but the 1st
-                mod_id = children(node)[1]
-                mod_name = string(mod_id)
+                mod_id = first(children(node))
+                mod_name = _name_to_show(node)
                 report_violation(ctxt, this, mod_id,
                         "Module '$mod_name' should be inside '$name_1st_mod' or in its own file."
                         )

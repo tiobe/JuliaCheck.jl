@@ -12,7 +12,7 @@ Analysis.synopsis(::Check) =
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, n -> kind(n) == K"module", node -> begin
         (mod_id_node, module_name) = get_module_name(node)
-            if ! is_upper_camel_case(module_name)
+            if !isnothing(module_name) && !is_upper_camel_case(module_name)
                 report_violation(ctxt, this, mod_id_node, "Module name '$module_name' should be written in UpperCamelCase.")
             end
     end)
