@@ -9,11 +9,12 @@ include("_common.jl")
 
 const CommentOrCommentBlock = Union{Comment, CommentBlock}
 
+# The keywords are based on those of JuliaSyntax.jl:
+# juliacheck: ignore line-length-limit
+# https://github.com/JuliaLang/JuliaSyntax.jl/blob/99e975a726a82994de3f8e961e6fa8d39aed0d37/src/julia/kinds.jl#L209
 """
 Some keywords and other signifiers that need to be in the string in order for it to be
 considered code
-
-Based on [keywords from JuliaSyntax.jl](https://github.com/JuliaLang/JuliaSyntax.jl/blob/99e975a726a82994de3f8e961e6fa8d39aed0d37/src/julia/kinds.jl#L209)
 """
 const KEYWORDS = ["baremodule", "begin", "break", "const", "continue", "do", "export",
         "for", "function", "global", "if", "import", "let", "local", "macro", "module",

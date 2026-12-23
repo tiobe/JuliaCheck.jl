@@ -140,6 +140,9 @@ const NOTHING_VALUES = Set(["nothing", "Nothing"])
 """ Set of all special values. """
 const SPECIAL_VALUES = union(INF_VALUES, NAN_VALUES, MISSING_VALUES, NOTHING_VALUES)
 
+# The special values of floating-point numbers are described in:
+# juliacheck: ignore line-length-limit
+# https://docs.julialang.org/en/v1/manual/integers-and-floating-point-numbers/#Special-floating-point-values
 """
 Extract special value from given expression.
 Special values are `Inf`, `NaN`, `nothing`, `missing`, and variants (Inf16, NaN64, etc).
@@ -149,8 +152,6 @@ Example input -> output:
     Base.Inf32 -> Inf32
     Inf64 -> Inf64
     ````
-
-See https://docs.julialang.org/en/v1/manual/integers-and-floating-point-numbers/#Special-floating-point-values
 """
 function extract_special_value(expr::SyntaxNode)::Union{String, Nothing}
     if kind(expr) == K"call" && numchildren(expr) > 1
