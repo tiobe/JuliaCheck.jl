@@ -206,20 +206,20 @@ Examples:
 """
 function get_all_assignees(node::SyntaxNode)::Vector{SyntaxNode}
     @assert kind(node) == K"=" "Expected a [=] node, got [$(kind(node))]."
-    return _assigned_names(first(children(node)))
+    return assigned_names(first(children(node)))
 end
 
 "The nodes of the names that the left-hand side `target` of an assignment gives a value to."
-function _assigned_names(target::SyntaxNode)::Vector{SyntaxNode}
+function assigned_names(target::SyntaxNode)::Vector{SyntaxNode}
     if kind(target) == K"Identifier"
         return [target]
     elseif kind(target) in KSet". ref" || is_leaf(target)
         return SyntaxNode[]
     elseif kind(target) in KSet":: curly where"
         # What comes after the first child is a type or a parameter, and not a name.
-        return _assigned_names(first(children(target)))
+        return assigned_names(first(children(target)))
     end
-    return mapreduce(_assigned_names, vcat, children(target); init=SyntaxNode[])
+    return mapreduce(assigned_names, vcat, children(target); init=SyntaxNode[])
 end
 
 """
