@@ -30,3 +30,7 @@ holder.field, fifth_one = 1, 2
 # Every name in a chain of assignments is a global
 sixth_one = seventh_one::Int = eighth_one = 1
 global ninth_one = tenth_one = 2
+
+# A broadcast fills what the name already is, and creates no global.
+filled .= 1.0
+also_filled .+= 1.0

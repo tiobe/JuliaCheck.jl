@@ -103,3 +103,7 @@ const first_union_name, second_union_name = Union{Int64, Missing} # Bad: not a n
 make_widget(widget_label = "x", Widget_Limit = 5) # Good: keyword arguments
 fetch_data(url, source_stream = IOBuffer(data)) # Good: a keyword argument
 source_stream = "text" # Bad: the keyword above did not declare it
+
+# A broadcast fills what the name already is, and creates no global.
+filled .= 1.0
+also_filled .+= 1.0

@@ -129,3 +129,7 @@ module ManyStatementsPackage
 end # module ManyStatementsPackage
 
 end # module module_include_location
+
+# A broadcast fills what the name already is, and creates no global.
+filled .= 1.0
+also_filled .+= 1.0

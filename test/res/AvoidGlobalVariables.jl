@@ -36,3 +36,7 @@ function increase_globals()
     global some_number += 1  # Bad: changes a global of the module
     return nothing
 end
+
+# A broadcast fills what the name already is, and creates no global.
+filled .= 1.0
+also_filled .+= 1.0
