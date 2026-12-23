@@ -52,11 +52,16 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
         if _contains_code(block) # Check if entire block is code
             _report(ctxt, this, get_range(block))
         else # Check if individual lines in block are comment
-            for comment in block
-                if _contains_code(comment)
-                    _report(ctxt, this, get_range(comment))
-                end
-            end
+            _check_lines(this, ctxt, block)
+        end
+    end
+    return nothing
+end
+
+function _check_lines(this::Check, ctxt::AnalysisContext, block::CommentBlock)::Nothing
+    for comment in block
+        if _contains_code(comment)
+            _report(ctxt, this, get_range(comment))
         end
     end
     return nothing
