@@ -240,7 +240,38 @@ end
             "mul!(y, a, b)" => "y"]
         @test mutated(call) == Set([name])
     end
-    for call in ["lmul!(a, b.data)", "lmul!(a)", "ldiv!(a, view(b, 1:2))", "rmul!(a.data, b)"]
+    for call in ["lmul!(a, b.data)", "ldiv!(a, view(b, 1:2))", "rmul!(a.data, b)"]
         @test isempty(mutated(call))
+    end
+end
+
+@testitem "Mutating calls with a module, and methods of lmul! and ldiv!" begin
+    using JuliaSyntax: SyntaxNode, parsestmt, SourceFile
+    using JuliaCheck: MutatingFunctionsHelpers, Analysis
+
+    mutated(call::String) = MutatingFunctionsHelpers.get_mutated_variables_in_scope(
+        parsestmt(SyntaxNode, call))
+
+    for (call, name) in ["Base.push!(a, 1)" => "a", "A.B.push!(a, 1)" => "a",
+            "LinearAlgebra.lmul!(a, b)" => "b", "Base.:push!(a, 1)" => "a"]
+        @test mutated(call) == Set([name])
+    end
+    for call in ["Base.:!(a)", "Base.:!=(a, b)", "Base.length(a)", "!a",
+            "BLAS.gemv!(a, b, c)", "LinearAlgebra.LAPACK.trtrs!(a, b)"]
+        @test isempty(mutated(call))
+    end
+
+    function reports(code)
+        check = Analysis.FunctionsMutateOnlyZeroOrOneArguments.Check()
+        source = SourceFile(code; filename="test_file.jl")
+        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+    end
+    for name in ["lmul!", "ldiv!", "LinearAlgebra.ldiv!"]
+        @test reports("function $name(a, b)\n    b .= 0\nend") == 0
+        @test reports("$name(a, b::T; c=1) where {T} = fill!(b, 0)") == 0
+    end
+    for code in ["ldiv!(y, a, b) = fill!(a, 0)", "rmul!(a, b) = fill!(b, 0)",
+            "f!(a, b) = fill!(b, 0)", "lmul!(a, b; c) = fill!(c, 0)"]
+        @test reports(code) == 1
     end
 end
