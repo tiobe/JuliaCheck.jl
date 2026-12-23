@@ -88,7 +88,7 @@ end
     @test isempty(imported("using Base: show\nusing M"))
 
     function reports(check, code::String)::Vector{String}
-        violations = Analysis.run_analysis(SourceFile(code), Analysis.Check[check])
+        violations = Analysis.run_analysis(SourceFile(code), Analysis.AbstractCheck[check])
         return [code[v.bufferrange] for v in violations]
     end
     underscore(code) = reports(Analysis.UnderscorePrefixForPrivateFunctions.Check(),
@@ -114,7 +114,7 @@ end
     using JuliaCheck: Analysis
 
     function casing(code::String)::Vector{String}
-        checks = Analysis.Check[Analysis.FunctionIdentifiersInLowerSnakeCase.Check()]
+        checks = Analysis.AbstractCheck[Analysis.FunctionIdentifiersInLowerSnakeCase.Check()]
         return [code[v.bufferrange] for v in Analysis.run_analysis(SourceFile(code), checks)]
     end
 

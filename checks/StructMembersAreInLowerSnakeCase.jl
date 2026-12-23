@@ -4,7 +4,7 @@ include("_common.jl")
 
 using ...Properties: get_field_name, get_struct_fields, is_lower_snake, is_struct
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "struct-members-are-in-lower-snake-case"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Struct members should be in \"lower_snake_case\""

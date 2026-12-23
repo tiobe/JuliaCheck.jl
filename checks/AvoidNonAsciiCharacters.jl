@@ -5,7 +5,7 @@ using ...Properties: is_root_node
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "avoid-non-ascii-characters"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Avoid non-ascii characters such as ∈, ∉, ≈, ≠, ≤, ≥"

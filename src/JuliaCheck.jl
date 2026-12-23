@@ -146,7 +146,7 @@ function _configure(arguments::AbstractDict)::Tuple{Vector, RuleSettings}
     option_arguments = parse_option_arguments(_flatten(arguments["options"]))
     cli_enable = collect(keys(enabled_arguments))
     cli_disable = _flatten(arguments["disabled"])
-    available_checks = map(c -> c(), subtypes(Analysis.Check))
+    available_checks = map(c -> c(), subtypes(Analysis.AbstractCheck))
     all_ids = String[id(c) for c in available_checks]
     _refuse_unknown_rules(
         all_ids, union(cli_enable, cli_disable, keys(option_arguments)), config)
@@ -246,7 +246,7 @@ function @main(args::Vector{String})::Union{Int, Nothing}
             sourcefile::SourceFile = SourceFile(; filename=in_file)
 
             # Reinstantiate Checks to clear any variables they might have
-            fresh_checks::Vector{Check} =
+            fresh_checks::Vector{AbstractCheck} =
                 map(c -> create_check(typeof(c), settings[id(c)]), checks_to_run)
 
             try

@@ -11,7 +11,7 @@ The check has one option, `max_line_length`: the number of characters that a lin
 `--option line-length-limit:max_line_length=100`, or with `--enable` and the same
 setting, which checks only this rule.
 """
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     max_line_length::Int
 
     function Check(; max_line_length::Int=MAX_LINE_LENGTH)

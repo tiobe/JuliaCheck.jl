@@ -4,7 +4,7 @@ include("_common.jl")
 
 using ...Properties: is_flow_cntrl, is_stop_point
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "nesting-of-conditional-statements"
 Analysis.severity(::Check) = 4
 Analysis.synopsis(::Check) = "Avoid deep nesting of conditional statements"

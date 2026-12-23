@@ -34,7 +34,7 @@ end
 
     function lines_reported(code::String)::Vector{Int}
         check = Analysis.FunctionIdentifiersInLowerSnakeCase.Check()
-        violations = Analysis.run_analysis(SourceFile(code), Analysis.Check[check])
+        violations = Analysis.run_analysis(SourceFile(code), Analysis.AbstractCheck[check])
         return [violation.linepos[1] for violation in violations]
     end
 

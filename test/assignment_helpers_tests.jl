@@ -264,7 +264,7 @@ end
     function reports(code)
         check = Analysis.FunctionsMutateOnlyZeroOrOneArguments.Check()
         source = SourceFile(code; filename="test_file.jl")
-        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+        return length(Analysis.run_analysis(source, Analysis.AbstractCheck[check]))
     end
     for name in ["lmul!", "ldiv!", "LinearAlgebra.ldiv!"]
         @test reports("function $name(a, b)\n    b .= 0\nend") == 0
@@ -283,7 +283,7 @@ end
     function reports(code)
         check = Analysis.AvoidResizingArraysAndVectorsAfterInitialization.Check()
         source = SourceFile(code; filename="test_file.jl")
-        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+        return length(Analysis.run_analysis(source, Analysis.AbstractCheck[check]))
     end
 
     for code in ["push!(v, 1)", "Base.push!(v, 1)", "Base.:push!(v, 1)", "A.B.empty!(v)"]
@@ -301,7 +301,7 @@ end
     function reports(code)
         check = Analysis.AvoidResizingArraysAndVectorsAfterInitialization.Check()
         source = SourceFile(code; filename="test_file.jl")
-        return length(Analysis.run_analysis(source, Analysis.Check[check]))
+        return length(Analysis.run_analysis(source, Analysis.AbstractCheck[check]))
     end
 
     for code in ["push!(s.items, 1)", "push!(d[k], 1)", "resize!(nonzeros(a), 2)",

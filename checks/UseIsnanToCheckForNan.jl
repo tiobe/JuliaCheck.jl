@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: NAN_VALUES
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-isnan-to-check-for-nan"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Use isnan to check for not-a-number values"

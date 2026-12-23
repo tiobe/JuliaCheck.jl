@@ -15,7 +15,7 @@ using TestItems: @testitem
     """
     function positions(text, check)
         source = SourceFile(text; filename="test_file.jl")
-        violations = Analysis.run_analysis(source, Analysis.Check[check])
+        violations = Analysis.run_analysis(source, Analysis.AbstractCheck[check])
         printer = Output.select_violation_printer("json")
         return mktempdir() do dir
             file = joinpath(dir, "violations.json")
@@ -88,7 +88,7 @@ end
     # What the printer writes to the standard output for the violations of the check.
     function printed(text, check)
         source = SourceFile(text; filename="test_file.jl")
-        violations = Analysis.run_analysis(source, Analysis.Check[check])
+        violations = Analysis.run_analysis(source, Analysis.AbstractCheck[check])
         printer = Output.select_violation_printer("highlighting")
         return mktempdir() do dir
             file = joinpath(dir, "output.txt")

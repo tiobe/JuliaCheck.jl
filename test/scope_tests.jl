@@ -7,7 +7,7 @@ using TestItems: @testitem
     "The text that the rule about the names of globals reports in `code`."
     function reported(code::String)::Vector{String}
         check = Analysis.GlobalVariablesUpperSnakeCase.Check()
-        violations = Analysis.run_analysis(SourceFile(code), Analysis.Check[check])
+        violations = Analysis.run_analysis(SourceFile(code), Analysis.AbstractCheck[check])
         return [code[v.bufferrange] for v in violations]
     end
 
@@ -28,8 +28,8 @@ end
     using JuliaSyntax: SourceFile
     using JuliaCheck: Analysis
 
-    function reports(check::Analysis.Check, code::String)::Vector{String}
-        violations = Analysis.run_analysis(SourceFile(code), Analysis.Check[check])
+    function reports(check::Analysis.AbstractCheck, code::String)::Vector{String}
+        violations = Analysis.run_analysis(SourceFile(code), Analysis.AbstractCheck[check])
         return [code[v.bufferrange] for v in violations]
     end
     casing(code) = reports(Analysis.GlobalVariablesUpperSnakeCase.Check(), code)

@@ -8,7 +8,7 @@ include("_common.jl")
 "The characters that can be in front of a unary operator without whitespace in between."
 const OPENING_BRACKETS = ('{', '(', '[')
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "no-whitespace-around-type-operators"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Do not add whitespace around type operators"

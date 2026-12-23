@@ -4,7 +4,7 @@ using ...GlobalVariableHelpers: created_globals
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "do-not-create-global-variables-in-functions"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Create global variables at the module level"

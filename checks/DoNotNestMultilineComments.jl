@@ -8,7 +8,7 @@ include("_common.jl")
 """ Start of multiline comment in Julia """
 const ML_COMMENT = "#="
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "do-not-nest-multiline-comments"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Don't nest multiline comments"

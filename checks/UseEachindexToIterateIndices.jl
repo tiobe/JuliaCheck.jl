@@ -7,7 +7,7 @@ using JuliaSyntax: sourcetext
 using ...Properties: NullableString
 using ...SyntaxNodeHelpers: find_descendants
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-eachindex-to-iterate-indices"
 Analysis.severity(::Check) = 5
 Analysis.synopsis(::Check) =

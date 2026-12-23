@@ -7,7 +7,7 @@ using ...Properties: get_func_name, is_export, is_function, is_module, is_public
     is_qualified_name,
     module_body
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) =

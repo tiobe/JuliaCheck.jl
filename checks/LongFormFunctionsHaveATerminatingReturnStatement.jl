@@ -12,7 +12,7 @@ const TASK_MACROS = Set(["@async", "@spawn", "@spawnat"])
 "Functions that never return, as they throw an exception."
 const THROWING_FUNCTIONS = Set(["throw", "error", "rethrow"])
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "long-form-functions-have-a-terminating-return-statement"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) =

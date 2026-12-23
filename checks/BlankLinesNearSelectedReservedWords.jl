@@ -17,7 +17,7 @@ Blocks that define something, which always get an empty line around them.
 """
 const DEFINITION_KINDS = KSet"function macro struct module"
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "blank-lines-near-selected-reserved-words"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Insert one empty line around a multiline block"

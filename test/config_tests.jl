@@ -158,7 +158,7 @@ end
     using JuliaCheck: Analysis
     using InteractiveUtils: subtypes
 
-    for type in subtypes(Analysis.Check), name in Analysis.path_options(type)
+    for type in subtypes(Analysis.AbstractCheck), name in Analysis.path_options(type)
         @test Analysis.options(type)[name] == String
     end
 end
@@ -261,7 +261,7 @@ end
     path = joinpath(pkgdir(JuliaCheck), "docs", "juliacheck.example.toml")
     # A checkout on Windows may end the lines with `\r\n`.
     text = replace(read(path, String), "\r\n" => "\n")
-    all_ids = sort!([Analysis.id(type()) for type in subtypes(Analysis.Check)])
+    all_ids = sort!([Analysis.id(type()) for type in subtypes(Analysis.AbstractCheck)])
 
     # The lines of the list of `enable`, each a rule that is commented out. A new rule has
     # to be added there, in alphabetical order.
@@ -287,7 +287,7 @@ end
     @test all(isempty, values(config.options))
 
     # With every line that is commented out in use, it is still right.
-    checks = Dict(Analysis.id(type()) => type for type in subtypes(Analysis.Check))
+    checks = Dict(Analysis.id(type()) => type for type in subtypes(Analysis.AbstractCheck))
     mktempdir() do dir
         uncommented = joinpath(dir, "config.toml")
         text = replace(read(path, String), r"^( *)# (?=\"|[a-z_]+ = )"m => s"\1")
@@ -299,7 +299,7 @@ end
         @test all(!isempty, values(config.options))
         for (rule, options) in config.options
             settings = RuleOptions.file_settings(checks[rule], options, uncommented)
-            @test RuleOptions.create_check(checks[rule], settings) isa Analysis.Check
+            @test RuleOptions.create_check(checks[rule], settings) isa Analysis.AbstractCheck
         end
     end
 end

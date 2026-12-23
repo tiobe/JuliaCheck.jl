@@ -9,7 +9,7 @@ include("_common.jl")
 "The kinds of node in which a `;` does not separate statements."
 const ARRAY_AND_PARAMETER_KINDS = KSet"parameters vcat typed_vcat hcat typed_hcat ncat typed_ncat"
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "one-expression-per-line"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "The number of expressions per line is limited to one"

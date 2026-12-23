@@ -10,7 +10,7 @@ non-ASCII characters, and to check the exact byte ranges.
 
     function violations(text)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
     positions(text) = [v.linepos for v in violations(text)]
     # The text each violation underlines.

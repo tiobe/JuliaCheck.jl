@@ -9,7 +9,7 @@ using ...SyntaxNodeHelpers: find_descendants, get_assigned_field_names
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "prefer-immutable-structs"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable structs"
