@@ -145,6 +145,7 @@ y = compute()
 - Only the named rules are silenced. Their ids are separated by spaces.
 - A reason can follow the ids, after `--` or `#`: `# juliacheck: ignore rule-id -- why`.
 - A report belongs to the line where it starts. A rule that reports a whole function, for example, is silenced on the first line of the function.
+- An unknown rule id or a comment that starts with `juliacheck:` and cannot be read gives a warning, and the run goes on.
 - `line-length-limit` counts the comment as part of the line. If the comment would make the line too long, put it on the line above.
 
 To silence a rule everywhere, use the [configuration file](#configuration-file) or `--disable`.
