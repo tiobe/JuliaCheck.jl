@@ -141,7 +141,7 @@ x = compute()  # juliacheck: ignore avoid-global-variables
 y = compute()
 ```
 
-- A comment at the end of a line of code is about that line. A comment on a line of its own is about the next line that has code.
+- A comment at the end of a line of code is about that line. A comment on a line of its own is about every line down to the next one that has code, and that one, so it also silences reports on the comment lines in between.
 - Only the named rules are silenced. Their ids are separated by spaces.
 - A reason can follow the ids, after `--` or `#`: `# juliacheck: ignore rule-id -- why`.
 - A report belongs to the line where it starts. A rule that reports a whole function, for example, is silenced on the first line of the function.

@@ -5,7 +5,7 @@ Reads the comments that silence rules on one line:
     # juliacheck: ignore rule-id -- why the rule does not apply here
 
 A comment at the end of a line of code is about that line. A comment on a line of its own is
-about the next line that has code.
+about every line down to the next one that has code, and that one.
 """
 module AnnotationHelpers
 
@@ -21,11 +21,13 @@ const ANNOTATION_REGEX = r"^juliacheck\s*:\s*ignore\s+(?<rest>.*)$"i
 function silenced_rules(code::AbstractString)::Dict{Int, Set{String}}
     annotations, code_lines = _scan(code)
     silenced = Dict{Int, Set{String}}()
+    last_line = count('\n', code) + 1
     for (line, ids) in annotations
-        # The line of the comment, or the first one after it that has code.
+        # The line of the comment if it has code, or down to the next one that has it.
         index = searchsortedfirst(code_lines, line)
-        if index <= length(code_lines)
-            union!(get!(Set{String}, silenced, code_lines[index]), ids)
+        stop = index <= length(code_lines) ? code_lines[index] : last_line
+        for covered in line:stop
+            union!(get!(Set{String}, silenced, covered), ids)
         end
     end
     return silenced
