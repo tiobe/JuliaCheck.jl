@@ -306,7 +306,8 @@ end
 
 "The declaration of the variable `name` that is `node` itself, if it is one."
 function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Nothing}
-    if kind(node) == K"=" && numchildren(node) == 2
+    if kind(node) == K"=" && numchildren(node) == 2 && !is_broadcasting(node)
+        # Not `x .= 0.5`, which fills an array and says nothing about the variable.
         target, value = children(node)
         kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
