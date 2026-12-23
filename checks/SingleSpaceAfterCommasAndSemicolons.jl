@@ -4,7 +4,7 @@ include("_common.jl")
 
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
-using ...BracketHelpers: is_in_checked_brackets, OPENING_BRACKETS, CLOSING_BRACKETS
+using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 using ...WhitespaceHelpers: find_whitespace_range
 
 "A `;;`, and not a longer run, with nothing but a comment after it on its line."
