@@ -4,36 +4,25 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
     untokenize, JuliaSyntax as JS
 
-export AnyTree, NullableNode, NullableString, NullableSyntaxNode,
-    MAX_LINE_LENGTH, MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name, module_body,
-
-    children, expr_depth, expr_size,
-
-    find_lhs_of_kind, first_child,
-
-    get_assignee, get_call_name_from_call_node, get_field_name, get_flattened_fn_arg_nodes,
-    get_func_arguments, get_func_body, get_func_name,
-    get_imported_pkg, get_macro_name, get_module_name, get_number,
+export AnyTree, NullableNode, NullableString, NullableSyntaxNode, MAX_LINE_LENGTH,
+    MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name, module_body, children, expr_depth,
+    expr_size, find_lhs_of_kind, first_child, get_assignee, get_call_name_from_call_node,
+    get_field_name, get_flattened_fn_arg_nodes, get_func_arguments, get_func_body,
+    get_func_name, get_imported_pkg, get_macro_name, get_module_name, get_number,
     get_parameter_nodes, get_string_arg, get_string_fn_args, get_struct_field_names,
     get_struct_fields, get_struct_members, get_struct_name, get_var_from_assignment,
-
-    haschildren, infix_operator_name,
-    is_abstract, is_anonymous_function, is_array_assignment, is_array_indx, is_assignment,
-    is_boolean_operator,
-    call_style, is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot, is_dot_macro_call,
-    is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison, is_eval_call, is_export,
-    is_public,
-    is_fat_snake_case, is_field_assignment, is_flow_cntrl, is_function, is_function_call,
-    is_global_decl,
-    is_import, is_include, is_infix_operator, is_interpolated, is_keyword_argument,
-    is_literal_number, is_loop, is_lower_snake, is_macro,
-    is_module, is_parametric_alias, is_mutable_struct, is_mutating_call, is_name_value_pair, is_named_union,
-    is_operator, is_parenthesized, is_qualified_name, is_quoted_code, is_range, is_root_node,
-    is_stop_point,
-    is_struct, is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect,
-    is_call, is_mod_toplevel, inside,
-
-    opens_scope, is_function_like, is_separate_code
+    haschildren, infix_operator_name, is_abstract, is_anonymous_function,
+    is_array_assignment, is_array_indx, is_assignment, is_boolean_operator, call_style,
+    is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot,
+    is_dot_macro_call, is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison,
+    is_eval_call, is_export, is_public, is_fat_snake_case, is_field_assignment,
+    is_flow_cntrl, is_function, is_function_call, is_global_decl, is_import, is_include,
+    is_infix_operator, is_interpolated, is_keyword_argument, is_literal_number, is_loop,
+    is_lower_snake, is_macro, is_module, is_parametric_alias, is_mutable_struct,
+    is_mutating_call, is_name_value_pair, is_named_union, is_operator, is_parenthesized,
+    is_qualified_name, is_quoted_code, is_range, is_root_node, is_stop_point, is_struct,
+    is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect, is_call,
+    is_mod_toplevel, inside, opens_scope, is_function_like, is_separate_code
 
 
 ## Types
@@ -231,7 +220,10 @@ is_broadcasting(node::SyntaxNode)::Bool = is_dotted(node) || is_dotted_by_macro(
 
 is_broadcasting_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_broadcasting(n)
 is_field_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_dot(first(children(n)))
-is_array_assignment(n::SyntaxNode)::Bool = is_array_indx(n) && is_assignment(n.parent) && _is_first_child(n)
+
+function is_array_assignment(n::SyntaxNode)::Bool
+    return is_array_indx(n) && is_assignment(n.parent) && _is_first_child(n)
+end
 
 # When searching for a parent node of a certain kind, we stop at these nodes:
 is_stop_point(node::AnyTree)::Bool =
@@ -288,9 +280,9 @@ function is_base_name(node::AnyTree, names)::Bool
 end
 
 """
-The name of the macro that a macro call invokes, as written after the last dot: it is the same
-with and without the module that qualifies it. It is `nothing` for a node that is not a macro
-call.
+The name of the macro that a macro call invokes, as written after the last dot: it is the
+same with and without the module that qualifies it. It is `nothing` for a node that is not a
+macro call.
 
 Examples:
 * `@eval f()` and `Base.@eval f()` both give `"@eval"`.
@@ -370,7 +362,8 @@ end
 Whether `node` calls the macro `@eval`, qualified or not.
 
 Examples:
-* `@eval struct Point end`, `Base.@eval struct Point end` and `Core.@eval f()` are eval calls.
+* `@eval struct Point end`, `Base.@eval struct Point end` and `Core.@eval f()` are eval
+  calls.
 * `@evalpoly x 1 2` and `eval(:(x + 1))` are not: another macro, and a function.
 """
 function is_eval_call(node::AnyTree)::Bool
@@ -415,7 +408,8 @@ function _is_member_target(node::AnyTree)::Bool
     elseif kind(node) == K"::"
         return numchildren(node) == 2 && _is_member_target(first(children(node)))
     end
-    return kind(node) == K"tuple" && haschildren(node) && all(_is_member_target, children(node))
+    return kind(node) == K"tuple" && haschildren(node) &&
+        all(_is_member_target, children(node))
 end
 """
 Whether `node` declares a constant: a `const`, a `global const`, or a parametric type alias,
@@ -439,7 +433,8 @@ function is_in_const_statement(node::AnyTree)::Bool
         return false
     end
     return is_constant(parent) ||
-        (kind(parent) == K"global" && !isnothing(parent.parent) && is_constant(parent.parent))
+        (kind(parent) == K"global" && !isnothing(parent.parent) &&
+            is_constant(parent.parent))
 end
 
 """
@@ -470,24 +465,26 @@ Whether `node` declares a named union: a `const` assignment of a `Union{...}`, l
 `const MyUnion = Union{Int64, Missing}` or `const Optional{T} = Union{T, Nothing}`. The
 forms `global const` and `const global` count as well, and so does a union with `where`
 clauses, like `const Optional = Union{T, Nothing} where T`.
-Only a single name is recognized: a tuple of names, as in `const A, B = Union{...}`, is not, and
-neither is a left side without a name, as in the malformed `const 1 = Union{...}`. Hence
+Only a single name is recognized: a tuple of names, as in `const A, B = Union{...}`, is not,
+and neither is a left side without a name, as in the malformed `const 1 = Union{...}`. Hence
 `get_assignee` always finds the name of a named union.
 """
 function is_named_union(node::SyntaxNode)::Bool
-    # The parser gives an `=` with children a left and a right side, also in malformed code. The
-    # right side is read by index below, so check it here instead of relying on the parser.
+    # The parser gives an `=` with children a left and a right side, also in malformed code.
+    # The right side is read by index below, so check it here instead of relying on the
+    # parser.
     if !is_assignment(node) || numchildren(node) != 2
         return false
     end
-    # Julia accepts `const 1 = ...` and `const ((),) = ...` when it parses, and rejects or fails on
-    # them later. Neither has a name to check, and a tuple has several of them.
+    # Julia accepts `const 1 = ...` and `const ((),) = ...` when it parses, and rejects or
+    # fails on them later. Neither has a name to check, and a tuple has several of them.
     target = first(children(node))
     if kind(target) == K"tuple" || isnothing(find_lhs_of_kind(K"Identifier", target))
         return false
     end
     value = children(node)[2]
-    # Each `where` clause wraps the union in a node of its own, as in `(where (where U T) S)`.
+    # Each `where` clause wraps the union in a node of its own, like
+    # `(where (where U T) S)`.
     while kind(value) == K"where"
         value = first(children(value))
     end
@@ -531,8 +528,8 @@ const OPERATOR_FUNCTIONS = ("isa", "in")
 
 """
 How the call `node` is written: `:infix` for `a + b` and `a isa T`, `:prefix` for `-a` and
-`!a`, `:postfix` for `a'`, and `:call` for `f(a)`, `f.(a)` and `+(a, b)`. It is `nothing` for a
-node that is not a `call` or a `dotcall`.
+`!a`, `:postfix` for `a'`, and `:call` for `f(a)`, `f.(a)` and `+(a, b)`. It is `nothing`
+for a node that is not a `call` or a `dotcall`.
 """
 function call_style(node::AnyTree)::Union{Symbol, Nothing}
     if !(kind(node) in KSet"call dotcall")
@@ -574,8 +571,8 @@ const EQUALITY_OPERATORS = ("==", "!=", "≠")
 Whether `node` is a comparison of two operands with `==` or `!=`, like `x == 0.5`. Unlike
 `is_eq_neq_comparison`, it is not true for `===` and `!==`, which compare identity.
 
-A chain of comparisons, like `x == 0.5 == y`, is not one: JuliaSyntax reads it as a node of its
-own, a `comparison` and not a `call`.
+A chain of comparisons, like `x == 0.5 == y`, is not one: JuliaSyntax reads it as a node of
+its own, a `comparison` and not a `call`.
 """
 is_equality_comparison(node::AnyTree)::Bool =
     kind(node) == K"call" && infix_operator_name(node) ∈ EQUALITY_OPERATORS
@@ -610,8 +607,8 @@ Whether an ancestor of `node` satisfies `predicate`. The node itself is not test
 Examples:
 * With `is_function` as predicate, `x` is inside in `function f() x end`, but not in `x = 1`
   at the top level of a file.
-* With `n -> kind(n) == K"quote"` as predicate, `x` is inside in `quote x end`, and the `quote`
-  node itself is not.
+* With `n -> kind(n) == K"quote"` as predicate, `x` is inside in `quote x end`, and the
+  `quote` node itself is not.
 """
 function inside(node::SyntaxNode, predicate::Function)::Bool
     return !isnothing(node.parent) && (     # if we reach the top, return false
@@ -635,11 +632,13 @@ end
 
 """
 The macros that are known to leave a variable in the scope that they are called in: the ones
-that run their code as it is, maybe with a condition, a measurement or an annotation around it.
+that run their code as it is, maybe with a condition, a measurement or an annotation around
+it.
 """
 const MACROS_WITHOUT_SCOPE = (
     # Run code.
-    "@static", "@inbounds", "@boundscheck", "@fastmath", "@simd", "@views", "@atomic", "@show",
+    "@static", "@inbounds", "@boundscheck", "@fastmath", "@simd", "@views", "@atomic",
+    "@show",
     # Measure code.
     "@time", "@timev", "@timed", "@elapsed", "@allocated", "@allocations",
     # Annotate definitions.
@@ -685,15 +684,18 @@ end
 """
 Return the node carrying the function's name, or `nothing` when it has none.
 
-A method of a callable object, `(::Foo)(x)`, `(f::Foo)(x)`, and a method that makes an object of
-a type that is a parameter, `(::Type{T})(x)`, have no name: what comes first in the signature is
-a type or the variable that holds the object, and not the name of a function.
+A method of a callable object, `(::Foo)(x)`, `(f::Foo)(x)`, and a method that makes an
+object of a type that is a parameter, `(::Type{T})(x)`, have no name: what comes first in
+the signature is a type or the variable that holds the object, and not the name of a
+function.
 
-An anonymous function in the long form, `function (x) ... end`, has no name either: what comes
-first in the signature is its first parameter.
+An anonymous function in the long form, `function (x) ... end`, has no name either: what
+comes first in the signature is its first parameter.
 """
 function get_func_name(node::SyntaxNode)::NullableNode
-    @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
+    found = kind(node)
+    @assert(is_function(node) || is_macro(node),
+        "Expected a [function] or [macro] node, got [$found].")
     if _is_callable_object_method(node) || is_anonymous_function(node)
         return nothing
     end
@@ -704,7 +706,8 @@ function get_func_name(node::SyntaxNode)::NullableNode
         return _is_exception_op_redef(children(node)[1])
     end
     if kind(fname.parent) == K"."  # In this case, what was found is a module name
-        # With several modules, `A.B.f` is `(. (. A B) f)`: the name is last in the outermost `.`
+        # With several modules, `A.B.f` is `(. (. A B) f)`: the name is last in the
+        # outermost `.`
         dot = fname.parent
         while kind(dot.parent) == K"."
             dot = dot.parent
@@ -729,8 +732,8 @@ function is_qualified_name(name::SyntaxNode)::Bool
     return !isnothing(parent) && kind(parent) == K"."
 end
 
-# Whether what is called in the signature is a `::`, as in `function (f::Foo)(x)`: the object
-# of the type is called, instead of a function of a name.
+# Whether what is called in the signature is a `::`, as in `function (f::Foo)(x)`: the
+# object of the type is called, instead of a function of a name.
 function _is_callable_object_method(node::SyntaxNode)::Bool
     call = find_lhs_of_kind(K"call", children(node)[1])
     return !isnothing(call) && kind(children(call)[1]) == K"::"
@@ -756,7 +759,9 @@ This does not cover anonymous functions, as they have no `call` node: use
 `get_parameter_nodes` for those.
 """
 function get_func_arguments(node::SyntaxNode)::Vector{SyntaxNode}
-    @assert (is_function(node) || is_macro(node)) "Expected a [function] or [macro] node, got [$(kind(node))]."
+    found = kind(node)
+    @assert(is_function(node) || is_macro(node),
+        "Expected a [function] or [macro] node, got [$found].")
     call = find_lhs_of_kind(K"call", children(node)[1])
     if isnothing(call)
         # Probably a function "stub", which declares a function name but no methods.
@@ -769,7 +774,7 @@ function get_func_arguments(node::SyntaxNode)::Vector{SyntaxNode}
     - only keyword arguments    (grandchildren, children of a parameters node)
     - both                      (combination of children and parameters->grandchildren)
     =#
-    return children(call)[2:end]    # discard the function's name (1st identifier in this list)
+    return children(call)[2:end] # discard the function's name (1st identifier in this list)
 end
 
 function get_func_body(node::SyntaxNode)::NullableNode
@@ -817,8 +822,8 @@ not fields and are left out.
 
 Examples, as source text of the declarations that are returned:
 * `struct Point; x::Int; const y; end` gives `x::Int` and `const y`.
-* `struct Sensor; "The serial number."; serial::Int; end` gives `serial::Int`: the docstring is
-  dropped.
+* `struct Sensor; "The serial number."; serial::Int; end` gives `serial::Int`: the docstring
+  is dropped.
 * `mutable struct Account; balance::Int; Account() = new(0); end` gives `balance::Int`: the
   inner constructor is not a field.
 * `struct Token end` gives nothing.
@@ -905,14 +910,17 @@ function get_imported_pkg(node::SyntaxNode)::String
     if is_include(node)
         pkg = _extract_included_file(node)
         if isnothing(pkg)
-            @debug "No file name found in an [include] node $(JS.source_location(node))" node
+            location = JS.source_location(node)
+            @debug "No file name found in an [include] node $location" node
             return ""
         end
         str = string(pkg)
         if startswith(str, '"') && endswith(str, ".jl\"")
             str = basename(str[2:end-4])
         else
-            @debug "File name of submodule is not double-quotted and/or does not end with '.jl'! $(JS.source_location(node))" str
+            location = JS.source_location(node)
+            @debug("File name of submodule is not double-quotted and/or does not end " *
+                "with '.jl'! $location", str)
         end
     else
         pkg = children(node)[1]
@@ -1007,7 +1015,8 @@ function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
         # treat them differently from positional arguments. This is underspecified.
         if kind(arg) == K"parameters"
             if ! haschildren(arg)
-                @debug "Odd case of childless [parameters] node $(JS.source_location(arg)):" arg
+                location = JS.source_location(arg)
+                @debug "Odd case of childless [parameters] node $location:" arg
                 continue
             end
             for child_arg in children(arg)

@@ -5,7 +5,8 @@ using JuliaSyntax:
     is_infix_op_call,
     SourceFile,
     JuliaSyntax as JS
-using ...Properties: call_style, get_macro_name, is_infix_operator, is_name_value_pair, is_type_op,
+using ...Properties: call_style, get_macro_name, is_infix_operator, is_name_value_pair,
+    is_type_op,
     MACROS_WITHOUT_SCOPE
 using ...TypeAliasHelpers: is_known_type
 using ...WhitespaceHelpers:
@@ -22,7 +23,8 @@ struct Check <: Analysis.Check end
 Analysis.id(::Check) = "space-around-binary-infix-operators"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =
-    "Selected binary infix operators and the = character are followed and preceded by a single space"
+    "Selected binary infix operators and the = character are followed and preceded by a " *
+    "single space"
 
 """
 Kinds for which the rule will assert no whitespace surrounds them
@@ -72,9 +74,10 @@ Whether `node` is the `name=value` of an option of a macro, like `atol=1e-8` in
 `@test x ≈ y atol=1e-8`, which is written like a keyword argument.
 
 It cannot be told from the call what a macro does with its arguments. An assignment is taken
-to be an option when it gives a value to a plain name, the macro has other arguments too, and
-it is not one of `MACROS_WITHOUT_SCOPE`, which run their code as it is: the assignments of
-`@inbounds x[i] = v`, `@async result = f()` and `@time "label" result = f()` are not options.
+to be an option when it gives a value to a plain name, the macro has other arguments too,
+and it is not one of `MACROS_WITHOUT_SCOPE`, which run their code as it is: the assignments
+of `@inbounds x[i] = v`, `@async result = f()` and `@time "label" result = f()` are not
+options.
 """
 function _is_macro_option(node::SyntaxNode)::Bool
     call = node.parent
@@ -97,13 +100,18 @@ function _check_whitespace(
     for op_range in op_ranges
         if !isnothing(op_range)
             expected_ws_length = no_space ? 0 : 1
-            start_whitespace = find_whitespace_range(node.source.code, op_range.start, forward=false)
-            end_whitespace = find_whitespace_range(node.source.code, op_range.stop, forward=true)
+            start_whitespace = find_whitespace_range(
+                node.source.code, op_range.start, forward=false
+            )
+            end_whitespace = find_whitespace_range(
+                node.source.code, op_range.stop, forward=true
+            )
 
             start_ws_ok = _whitespace_ok(start_whitespace, expected_ws_length, node.source)
             end_ws_ok = (
                 _whitespace_ok(end_whitespace, expected_ws_length, node.source) ||
-                followed_by_comment(end_whitespace, node.source)    # Whitespace before inline comment is allowed
+                # Whitespace before inline comment is allowed
+                followed_by_comment(end_whitespace, node.source)
             )
 
             if !(start_ws_ok && end_ws_ok)
@@ -111,7 +119,9 @@ function _check_whitespace(
                     node.source,
                     combine_ranges([start_whitespace, op_range, end_whitespace])
                 )
-                msg = "Expected $(no_space ? "no" : "single") whitespace around '$(JS.view(node.source, op_range))'."
+                expected = no_space ? "no" : "single"
+                operator = JS.view(node.source, op_range)
+                msg = "Expected $expected whitespace around '$operator'."
                 report_violation(
                     ctxt,
                     this,
@@ -138,7 +148,8 @@ function _is_in_index(node::SyntaxNode, known::Set{String})::Bool
             return false
         end
         current = current.parent
-        if !isnothing(current) && kind(current) == K"ref" && !_is_typed_array(current, known)
+        if !isnothing(current) && kind(current) == K"ref" &&
+                !_is_typed_array(current, known)
             return true
         end
     end
@@ -146,8 +157,9 @@ function _is_in_index(node::SyntaxNode, known::Set{String})::Bool
 end
 
 """
-Whether the `ref` node makes an array with a type for its elements, `Int[a, b]`: the syntax is
-that of an index, `values[a, b]`, so this is only so when the name is that of a known type.
+Whether the `ref` node makes an array with a type for its elements, `Int[a, b]`: the syntax
+is that of an index, `values[a, b]`, so this is only so when the name is that of a known
+type.
 """
 function _is_typed_array(node::SyntaxNode, known::Set{String})::Bool
     return is_known_type(first(children(node)), known)
@@ -211,11 +223,13 @@ end
 
 """
 Get the string representation of the operator represented by the given SyntaxNode.
-This is needed because operators are parsed with kind Identifier, and we need to get the actual operator type.
+This is needed because operators are parsed with kind Identifier, and we need to get the
+actual operator type.
 """
 function _get_operator_string(node::SyntaxNode)::String
     if node.val isa Symbol
-        return String(node.val) # For operators with kind Identifier, get the operator type from the 'val' field.
+        # For operators with kind Identifier, get the operator type from the 'val' field.
+        return String(node.val)
     else
         return kind(node) |> string
     end

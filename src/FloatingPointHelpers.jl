@@ -10,10 +10,10 @@ export infix_call, is_float_expression, is_float_type
 
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point
-number can only be guessed from the code. This module reports what the code shows: a literal,
-a conversion, an arithmetic operation with such a value, or a variable that is declared,
-assigned or updated with one in a scope that the expression can see. When nothing shows it,
-the answer is no.
+number can only be guessed from the code. This module reports what the code shows: a
+literal, a conversion, an arithmetic operation with such a value, or a variable that is
+declared, assigned or updated with one in a scope that the expression can see. When nothing
+shows it, the answer is no.
 =#
 
 "The names of the floating-point types."
@@ -27,8 +27,9 @@ The functions that return a floating-point number for a real number, also for an
 `float` and the constructors of the floating-point types do the same.
 """
 const FLOAT_FUNCTIONS = Set([
-    "float", "sqrt", "cbrt", "hypot", "exp", "exp2", "exp10", "expm1", "log", "log2", "log10",
-    "log1p", "sin", "cos", "tan", "sec", "csc", "cot", "asin", "acos", "atan", "sinh", "cosh",
+    "float", "sqrt", "cbrt", "hypot",
+    "exp", "exp2", "exp10", "expm1", "log", "log2", "log10", "log1p",
+    "sin", "cos", "tan", "sec", "csc", "cot", "asin", "acos", "atan", "sinh", "cosh",
     "tanh", "asinh", "acosh", "atanh", "sind", "cosd", "tand", "deg2rad", "rad2deg",
 ])
 
@@ -77,13 +78,14 @@ is_float_type(node::SyntaxNode)::Bool = unqualified_name(node) ∈ FLOAT_TYPES
 Whether `node` is an expression that is a floating-point number, as far as the code shows:
 
 - a literal, like `0.1`, `1e-3` and `1.0f0`, or a constant like `pi` or `Base.pi`;
-- a conversion or a function that returns a float, like `Float64(x)`, `float(x)` or `sqrt(x)`;
+- a conversion or a function that returns a float, like `Float64(x)`, `float(x)` or
+  `sqrt(x)`;
 - an arithmetic operation with an operand that is one, like `x * 0.5`, or a division, which
   gives a float also for integers;
 - a variable that is declared as a float, like `x::Float64`, or that is assigned an
   expression that is one, also by destructuring, like `a, b = 0.5, 1`, or updated with one,
-  like `x += 0.5` or `x /= 2`, in a scope that `node` can see. For this the node must be part
-  of a tree that has the declaration, as the ones that `parseall` gives;
+  like `x += 0.5` or `x /= 2`, in a scope that `node` can see. For this the node must be
+  part of a tree that has the declaration, as the ones that `parseall` gives;
 - an update, like `x += 0.5`, which has the value of the operation, in the same way.
 
 An expression that is none of these is not reported, also if it is a float when running.
@@ -111,9 +113,9 @@ function _is_float(node::SyntaxNode, followed::Followed)::Bool
 end
 
 """
-Whether the update `x op= value` is a float. It is the value of `x op value`, so it is one for
-a division, and for the other arithmetic operators if one of the two is. The update of an array
-by broadcasting, like `x .+= 0.5` and `@. x += 0.5`, is not one: it is for arrays.
+Whether the update `x op= value` is a float. It is the value of `x op value`, so it is one
+for a division, and for the other arithmetic operators if one of the two is. The update of
+an array by broadcasting, like `x .+= 0.5` and `@. x += 0.5`, is not one: it is for arrays.
 """
 function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
     if numchildren(node) != INFIX_CALL_CHILDREN || is_broadcasting(node)
@@ -127,8 +129,8 @@ function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
 end
 
 """
-The operator, as its name, and the operands of the infix operator call `node`, like `a + b` or
-`a .+ b`, or `nothing` for any other node, also for a call like `f(a, b)`.
+The operator, as its name, and the operands of the infix operator call `node`, like `a + b`
+or `a .+ b`, or `nothing` for any other node, also for a call like `f(a, b)`.
 
 A chain of `+`, `*` or `++`, like `a + b + 0.5`, is one call with all the operands, and the
 operator is in the children only once, after the first operand: `a`, `+`, `b` and `0.5`.
@@ -147,7 +149,8 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
     infix = infix_call(node)
     if !isnothing(infix)
         operator, operands = infix
-        # The division of two integers is a float, and it is the one that is most often found.
+        # The division of two integers is a float, and it is the one that is most often
+        # found.
         operator == "/" && return true
         return operator ∈ ARITHMETIC_OPERATORS &&
             any(operand -> _is_float(operand, followed), operands)
@@ -172,8 +175,8 @@ end
 
 """
 Whether a call of `rand` or `randn` with these arguments gives one float: `rand()`,
-`rand(Float64)` and `rand(rng, Float64)`. `rand(1:6)` is not one, and `rand(Float64, 3)` is an
-array.
+`rand(Float64)` and `rand(rng, Float64)`. `rand(1:6)` is not one, and `rand(Float64, 3)` is
+an array.
 """
 function _is_random_float(arguments::AbstractVector{SyntaxNode})::Bool
     isempty(arguments) && return true
@@ -204,9 +207,9 @@ end
 Whether the variable `name`, used at `node`, is a float, as far as its innermost declaration
 shows. If it is declared more than once there, one declaration that shows it is enough.
 
-The updates, like `x += 1`, are not declarations: a scope that has only those does not hide the
-variable of the scope around it, and they count as declarations of that variable. If there is
-no other, they are all there is.
+The updates, like `x += 1`, are not declarations: a scope that has only those does not hide
+the variable of the scope around it, and they count as declarations of that variable. If
+there is no other, they are all there is.
 """
 function _is_float_variable(node::SyntaxNode, name::String, followed::Followed)::Bool
     updates = Declaration[]
@@ -225,13 +228,18 @@ function _is_float_variable(node::SyntaxNode, name::String, followed::Followed):
 end
 
 """
-Whether one of the `declarations` is a float, while the variables of the `scopes`, each as the
-scope and the name, are not followed again.
+Whether one of the `declarations` is a float, while the variables of the `scopes`, each as
+the scope and the name, are not followed again.
 """
-function _is_float_one_of(declarations::Vector{Declaration}, scopes::Vector{Tuple{UInt, String}},
-    followed::Followed)::Bool
+function _is_float_one_of(
+    declarations::Vector{Declaration},
+    scopes::Vector{Tuple{UInt, String}},
+    followed::Followed
+)::Bool
     union!(followed, scopes)
-    is_float = any(declaration -> _is_float_declaration(declaration, followed), declarations)
+    is_float = any(
+        declaration -> _is_float_declaration(declaration, followed), declarations
+    )
     setdiff!(followed, scopes)
     return is_float
 end
@@ -279,7 +287,9 @@ function _parameter_declarations(parameter::SyntaxNode, name::String)::Vector{De
     return isnothing(declaration) ? Declaration[] : [declaration]
 end
 
-function _collect_declarations!(found::Vector{Declaration}, node::SyntaxNode, name::String)::Nothing
+function _collect_declarations!(
+    found::Vector{Declaration}, node::SyntaxNode, name::String
+)::Nothing
     for child in something(children(node), SyntaxNode[])
         if is_separate_code(child)
             append!(found, _updates_of_nested_scope(child, name))
@@ -301,14 +311,15 @@ variables of the scope around.
 function _updates_of_nested_scope(nested::SyntaxNode, name::String)::Vector{Declaration}
     kind(nested) ∈ KSet"module struct" && return Declaration[]
     declarations = _declarations(nested, name)
-    return all(declaration -> declaration.update, declarations) ? declarations : Declaration[]
+    is_update_only = all(declaration -> declaration.update, declarations)
+    return is_update_only ? declarations : Declaration[]
 end
 
 "The declaration of the variable `name` that is `node` itself, if it is one."
 function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Nothing}
     if is_assignment(node) && numchildren(node) == 2 && !is_broadcasting(node)
-        # Not the `x = 0.5` of `f(x = 0.5)` and `(x = 0.5,)`, which only name a value, and not
-        # `x .= 0.5`, which fills an array and says nothing about the variable.
+        # Not the `x = 0.5` of `f(x = 0.5)` and `(x = 0.5,)`, which only name a value, and
+        # not `x .= 0.5`, which fills an array and says nothing about the variable.
         target, value = children(node)
         kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
@@ -330,13 +341,13 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
 end
 
 """
-The declaration of the variable `name` in a destructuring, like `a, b = 0.5, 1`, where `target`
-is the tuple on the left and `value` what is assigned. If the name is more than once in the
-target, which is not realistic, the first one is the declaration.
+The declaration of the variable `name` in a destructuring, like `a, b = 0.5, 1`, where
+`target` is the tuple on the left and `value` what is assigned. If the name is more than
+once in the target, which is not realistic, the first one is the declaration.
 
 The names have the values at the same position, if the value is a tuple, as far as there are
-no splats. For any other value, like a call, the names are declared without a value: they hide
-the variables of the scope around, but nothing shows that they are floats.
+no splats. For any other value, like a call, the names are declared without a value: they
+hide the variables of the scope around, but nothing shows that they are floats.
 """
 function _declaration_of_tuple(target::SyntaxNode, value::Union{SyntaxNode, Nothing},
                                name::String)::Union{Declaration, Nothing}
@@ -358,8 +369,9 @@ ones that are not known: all of them if `value` is not a tuple, and, if it is, t
 from the first splat on, on either side. `a, b = 1, 2, 3` ignores the extra values, as Julia
 does.
 """
-function _matched_values(elements::AbstractVector{SyntaxNode},
-                         value::Union{SyntaxNode, Nothing})::Vector{Union{SyntaxNode, Nothing}}
+function _matched_values(
+    elements::AbstractVector{SyntaxNode}, value::Union{SyntaxNode, Nothing}
+)::Vector{Union{SyntaxNode, Nothing}}
     matched = Union{SyntaxNode, Nothing}[nothing for _ in elements]
     (isnothing(value) || kind(value) != K"tuple") && return matched
     for (index, (element, element_value)) in enumerate(zip(elements, children(value)))
@@ -372,8 +384,8 @@ function _matched_values(elements::AbstractVector{SyntaxNode},
 end
 
 """
-The declaration of the variable `name` that an element of a destructuring is, with `value` as
-the value that it is assigned, if it is known. A tuple inside is destructured too, and a
+The declaration of the variable `name` that an element of a destructuring is, with `value`
+as the value that it is assigned, if it is known. A tuple inside is destructured too, and a
 splat, like `rest...`, is a collection of the values: declared, but not a float.
 """
 function _declaration_of_element(element::SyntaxNode, value::Union{SyntaxNode, Nothing},
@@ -389,11 +401,12 @@ function _declaration_of_element(element::SyntaxNode, value::Union{SyntaxNode, N
 end
 
 """
-The declaration that `target` is, if it is the variable `name`, with `value` as its value: it
-is either the name itself or the name with a type annotation, like `x::Float64`.
+The declaration that `target` is, if it is the variable `name`, with `value` as its value:
+it is either the name itself or the name with a type annotation, like `x::Float64`.
 """
-function _declaration_of_target(target::SyntaxNode, name::String,
-                                value::Union{SyntaxNode, Nothing}=nothing)::Union{Declaration, Nothing}
+function _declaration_of_target(
+    target::SyntaxNode, name::String, value::Union{SyntaxNode, Nothing}=nothing
+)::Union{Declaration, Nothing}
     if kind(target) == K"Identifier" && string(target) == name
         return Declaration(nothing, value)
     elseif kind(target) == K"::" && numchildren(target) == 2

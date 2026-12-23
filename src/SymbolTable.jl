@@ -3,19 +3,25 @@ module SymbolTable
 import DataStructures: Stack
 
 using JuliaSyntax: SyntaxNode, @K_str, children, head, kind, sourcetext, @KSet_str
-using ..Properties: find_lhs_of_kind, get_func_name, get_assignee, get_flattened_fn_arg_nodes,
-    get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function, is_macro,
+using ..Properties: find_lhs_of_kind, get_func_name, get_assignee,
+    get_flattened_fn_arg_nodes,
+    get_module_name, get_var_from_assignment, haschildren, is_assignment, is_function,
+    is_macro,
     is_global_decl, is_module, opens_scope, is_mod_toplevel, get_parameter_nodes,
     is_broadcasting
 using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees, assigned_names
 using ..TypeHelpers: get_variable_type_from_node, is_different_type, TypeSpecifier
 
-export Module, SymbolTableItem, SymbolTableStruct, enter_main_module!, exit_main_module!, update_symbol_table_on_node_enter!
-export update_symbol_table_on_node_leave!, is_global, type_has_changed_from_init, get_initial_type_of_node
+export Module, SymbolTableItem, SymbolTableStruct, enter_main_module!, exit_main_module!,
+    update_symbol_table_on_node_enter!
+export update_symbol_table_on_node_leave!, is_global, type_has_changed_from_init,
+    get_initial_type_of_node
 
 struct SymbolTableItem
-    declaration_node::SyntaxNode # The first node that gives this symbol a value, if one does
-    all_nodes::Vector{SyntaxNode} # Keep a set of all nodes that we encounter for this symbol
+    # The first node that gives this symbol a value, if one does
+    declaration_node::SyntaxNode
+    # Keep a set of all nodes that we encounter for this symbol
+    all_nodes::Vector{SyntaxNode}
     initial_type::TypeSpecifier
     is_assigned::Bool # `false` as long as the symbol is only named, as in `global x`
 end
@@ -142,7 +148,9 @@ Return the symbols table for the current module.
 
 The current module is the one at the peak of the stack of modules.
 """
-scopes_within_module(table::SymbolTableStruct)::NestedScopes = _current_module(table).nested_scopes
+function scopes_within_module(table::SymbolTableStruct)::NestedScopes
+    return _current_module(table).nested_scopes
+end
 
 _current_module(table::SymbolTableStruct)::Module = first(table.stack)
 
@@ -172,7 +180,8 @@ Check if an item (the identifier in the node) is declared in any scope in the
 current module.
 """
 function is_declared(table::SymbolTableStruct, node::SyntaxNode)::Bool
-    return !isempty(table.stack) && any(scp -> _node_is_in_scope(node, scp), scopes_within_module(table))
+    return !isempty(table.stack) &&
+        any(scp -> _node_is_in_scope(node, scp), scopes_within_module(table))
 end
 
 """
@@ -186,9 +195,13 @@ function node_is_declaration_of_global(table::SymbolTableStruct, node::SyntaxNod
     return haskey(scp, name) && scp[name].declaration_node === node
 end
 
-_is_declared_in_current_scope(table::SymbolTableStruct, node::SyntaxNode)::Bool = _node_is_in_scope(node, _current_scope(table))
+function _is_declared_in_current_scope(table::SymbolTableStruct, node::SyntaxNode)::Bool
+    return _node_is_in_scope(node, _current_scope(table))
+end
 
-is_global(table::SymbolTableStruct, node::SyntaxNode)::Bool = _node_is_in_scope(node, _global_scope(table))
+function is_global(table::SymbolTableStruct, node::SyntaxNode)::Bool
+    return _node_is_in_scope(node, _global_scope(table))
+end
 
 function _node_is_in_scope(node::SyntaxNode, scp::Scope)::Bool
     symbol_id = _get_symbol_id(node)
@@ -201,7 +214,9 @@ end
 """
 Register an identifier.
 """
-_declare!(table::SymbolTableStruct, symbol::SyntaxNode) = _declare_on_scope!(_current_scope(table), symbol, nothing)
+function _declare!(table::SymbolTableStruct, symbol::SyntaxNode)
+    return _declare_on_scope!(_current_scope(table), symbol, nothing)
+end
 
 function _declare_on_scope!(
         scp::Scope, node::SyntaxNode, type_spec::TypeSpecifier; is_assigned::Bool=true
@@ -224,9 +239,9 @@ end
 """
 Register a (change to a) global identifier.
 
-Global identifiers have their own convenience method. Special checks exist on global variables,
-and potentially global identifiers / variables might also be changed in a way that crosses through
-the scope they are changed in.
+Global identifiers have their own convenience method. Special checks exist on global
+variables, and potentially global identifiers / variables might also be changed in a way
+that crosses through the scope they are changed in.
 """
 function _declare_global!(table::SymbolTableStruct, symbol::SyntaxNode)::Nothing
     return _declare_on_scope!(_global_scope(table), symbol, nothing; is_assigned=false)
@@ -288,7 +303,9 @@ while preserving the state in between.
 
 Currently logs new modules, functions, and (global) variables.
 """
-function update_symbol_table_on_node_enter!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
+function update_symbol_table_on_node_enter!(
+    table::SymbolTableStruct, node::SyntaxNode
+)::Nothing
     if is_module(node)
         _enter_module!(table, node)
     elseif is_function(node) || is_macro(node)
@@ -324,7 +341,9 @@ function _process_function!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
         end
     end
     _enter_scope!(table)
-    foreach(argument -> _process_argument!(table, argument), get_flattened_fn_arg_nodes(node))
+    foreach(
+        argument -> _process_argument!(table, argument), get_flattened_fn_arg_nodes(node)
+    )
     return nothing
 end
 
@@ -366,8 +385,9 @@ end
 
 function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
     # Handle statements like `global x, y = 1, 2`
-    # We need to handle assignment here and cannot wait until the descendant 'assignment' expression
-    # is encountered in `update_symbol_table_on_node_enter!`, because the check might listen to `is_global_decl` event.
+    # We need to handle assignment here and cannot wait until the descendant 'assignment'
+    # expression is encountered in `update_symbol_table_on_node_enter!`, because the check
+    # might listen to `is_global_decl` event.
     assignments = _assignments_of_statement(node)
     for assignment in assignments
         _process_assignment!(table, _global_scope(table), assignment)
@@ -434,7 +454,7 @@ function _process_assignment!(
         scope = _scope_of(table, _get_symbol_id(var_node), default)
         _declare_on_scope!(scope, var_node, type_of_node)
     else
-        # In case of multiple assignees, we register the variables, but without a type for now
+        # In case of multiple assignees, we register the variables, without a type for now
         for var_node in assignees
             scope = _scope_of(table, _get_symbol_id(var_node), default)
             _declare_on_scope!(scope, var_node, nothing)
@@ -450,7 +470,9 @@ When a module or a scope-opening function is left, this is then
 used to exit scopes and move back to the table below it (so scoped
 variables within the current scope are no longer present then).
 """
-function update_symbol_table_on_node_leave!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
+function update_symbol_table_on_node_leave!(
+    table::SymbolTableStruct, node::SyntaxNode
+)::Nothing
     if is_module(node)
         exit_module!(table)
     elseif opens_scope(node)
@@ -459,7 +481,9 @@ function update_symbol_table_on_node_leave!(table::SymbolTableStruct, node::Synt
     return nothing
 end
 
-function get_initial_type_of_node(table::SymbolTableStruct, assignment_node::SyntaxNode)::TypeSpecifier
+function get_initial_type_of_node(
+    table::SymbolTableStruct, assignment_node::SyntaxNode
+)::TypeSpecifier
     var_node = get_var_from_assignment(assignment_node)
     if isnothing(var_node)
         return nothing
@@ -471,7 +495,9 @@ function get_initial_type_of_node(table::SymbolTableStruct, assignment_node::Syn
     return nothing
 end
 
-function type_has_changed_from_init(table::SymbolTableStruct, assignment_node::SyntaxNode)::Bool
+function type_has_changed_from_init(
+    table::SymbolTableStruct, assignment_node::SyntaxNode
+)::Bool
     var_node = get_var_from_assignment(assignment_node)
     if isnothing(var_node)
         return false

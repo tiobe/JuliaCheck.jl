@@ -10,16 +10,17 @@ The intent of this rule is to work with the Julia optimization:
 https://docs.julialang.org/en/v1/manual/arrays/
 https://docs.julialang.org/en/v1/manual/performance-tips/#man-performance-abstract-container
 
-> In general, unlike many other technical computing languages, Julia does not expect programs to be written
-> in a vectorized style for performance. Julia's compiler uses type inference and generates optimized code
-> for scalar array indexing, allowing programs to be written in a style that is convenient and readable,
-> without sacrificing performance, and using less memory at times.
+> In general, unlike many other technical computing languages, Julia does not expect
+> programs to be written in a vectorized style for performance. Julia's compiler uses type
+> inference and generates optimized code for scalar array indexing, allowing programs to be
+> written in a style that is convenient and readable, without sacrificing performance, and
+> using less memory at times.
 
 And if any abstract number type is used, then I presume that Julia cannot do this.
 
-Unfortunately, it does not seem to be possible to do this programmatically. JuliaSyntax has no
-in-depth knowledge of the Julia type system, and to check it as types in Julia itself seems to
-require eval hackery, which is potentially risky.
+Unfortunately, it does not seem to be possible to do this programmatically. JuliaSyntax has
+no in-depth knowledge of the Julia type system, and to check it as types in Julia itself
+seems to require eval hackery, which is potentially risky.
 =#
 
 """
@@ -80,7 +81,8 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
                 ctxt,
                 this,
                 id_type_node,
-                "Type '$type_to_check' is an abstract number type and should not be used as a container type.",
+                "Type '$type_to_check' is an abstract number type and should not be used " *
+                "as a container type.",
             )
         end
     end
