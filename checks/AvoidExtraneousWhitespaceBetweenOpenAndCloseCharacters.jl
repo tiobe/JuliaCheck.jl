@@ -50,7 +50,8 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
         prev = ctxt.greenleaves[i-1]
         prev_leaf_text = sourcetext(prev)
         next_leaf_text = sourcetext(next)
-        at_bracket = prev_leaf_text in OPENING_BRACKETS || next_leaf_text in CLOSING_BRACKETS
+        after_opening = prev_leaf_text in OPENING_BRACKETS
+        at_bracket = after_opening || next_leaf_text in CLOSING_BRACKETS
         # Just inside a bracket the space can be in the node of a pair, as in `f( a => b)`.
         if !_should_check(node, at_bracket)
             continue

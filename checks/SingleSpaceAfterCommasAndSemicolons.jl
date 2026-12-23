@@ -26,8 +26,12 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         code = node.source.code
         report_if_space(pos::Int, forward::Bool, shouldhave::Integer, msg::String)::Nothing = begin
             range = find_whitespace_range(code, pos; forward)
-            if length(range) != shouldhave && !contains(code[range], '\n') && # skip check if range contains a newline
-                    !_is_just_inside_brackets(ctxt, code, range)
+            # A range with a newline is not checked.
+            if length(range) == shouldhave || contains(code[range], '\n')
+                return nothing
+            end
+
+            if !_is_just_inside_brackets(ctxt, code, range)
                 report_violation(ctxt, this,
                     source_location(node.source, range.start),
                     range,
