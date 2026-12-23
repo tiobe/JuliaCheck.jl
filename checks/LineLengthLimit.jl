@@ -21,6 +21,7 @@ struct Check <: Analysis.Check
         return new(max_line_length)
     end
 end
+
 Analysis.id(::Check) = "line-length-limit"
 Analysis.severity(::Check) = 9
 Analysis.options(::Type{Check}) = (max_line_length=Int,)

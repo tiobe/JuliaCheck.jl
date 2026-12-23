@@ -47,6 +47,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     if any(operand -> !isnothing(extract_special_value(operand)), operands)
         return nothing
     end
+
     if any(is_float_expression, operands)
         message = any(_is_zero, operands) ? ZERO_MESSAGE : synopsis(this)
         report_violation(ctxt, this, node, message)

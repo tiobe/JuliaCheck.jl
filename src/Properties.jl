@@ -62,7 +62,6 @@ function is_fat_snake_case(s::AbstractString)::Bool
     return !isnothing(m) && length(m.match) == length(s)
 end
 
-
 is_toplevel(node::AnyTree)::Bool = kind(node) == K"toplevel"
 is_module(node::AnyTree)::Bool = kind(node) == K"module"
 
@@ -189,7 +188,9 @@ function _function_signature(function_node::AnyTree)::AnyTree
     end
     return signature
 end
+
 is_struct(node::AnyTree)::Bool = kind(node) == K"struct"
+
 """
 Whether `node` is a `mutable struct`.
 
@@ -200,6 +201,7 @@ Examples:
 function is_mutable_struct(node::AnyTree)::Bool
     return is_struct(node) && has_flags(head(node), MUTABLE_FLAG)
 end
+
 is_abstract(node::AnyTree)::Bool = kind(node) == K"abstract"
 is_array_indx(node::AnyTree)::Bool = kind(node) == K"ref"
 is_vect(node::AnyTree)::Bool = kind(node) == K"vect"
@@ -386,6 +388,7 @@ function is_mod_toplevel(node::AnyTree)::Bool
     return is_toplevel(node) ||
             (kind(node) == K"block" && is_module(node.parent))
 end
+
 """
 Whether `node` declares a global: a `global` or `const`, or an assignment or `::` at the top
 level of a module or file. An assignment to fields and elements only, like `x.a = 1` or
@@ -411,6 +414,7 @@ function _is_member_target(node::AnyTree)::Bool
     return kind(node) == K"tuple" && haschildren(node) &&
         all(_is_member_target, children(node))
 end
+
 """
 Whether `node` declares a constant: a `const`, a `global const`, or a parametric type alias,
 see `is_parametric_alias`, also with `global` in front of it.
@@ -496,6 +500,7 @@ function is_operator(node::AnyTree)::Bool
             is_infix_operator(node) ||
             JS.is_postfix_op_call(node)
 end
+
 function is_infix_operator(node::AnyTree)::Bool
     return JS.is_infix_op_call(node) || JS.is_operator(node)
 end
@@ -596,10 +601,10 @@ function is_include(node::AnyTree)::Bool
     end
     return false
 end
+
 is_import(node::AnyTree)::Bool = kind(node) in KSet"import using" || is_include(node)
 is_export(node::AnyTree)::Bool = kind(node) == K"export"
 is_public(node::AnyTree)::Bool = kind(node) == K"public"
-
 
 """
 Whether an ancestor of `node` satisfies `predicate`. The node itself is not tested.
@@ -705,6 +710,7 @@ function get_func_name(node::SyntaxNode)::NullableNode
         # the name of the operator being redefined, or `nothing`.
         return _is_exception_op_redef(children(node)[1])
     end
+
     if kind(fname.parent) == K"."  # In this case, what was found is a module name
         # With several modules, `A.B.f` is `(. (. A B) f)`: the name is last in the
         # outermost `.`
@@ -714,6 +720,7 @@ function get_func_name(node::SyntaxNode)::NullableNode
         end
         fname = last(children(dot))
     end
+
     if kind(fname) == K"quote"  # Overloading an operator, which comes next
         fname = children(fname)[1]
     end
@@ -785,7 +792,6 @@ function get_func_body(node::SyntaxNode)::NullableNode
     end
     return children(node)[2]
 end
-
 
 function get_assignee(node::SyntaxNode)::NodeAndString
     @assert kind(node) == K"=" "Expected a [=] node, got [$(kind(node))]."
@@ -954,7 +960,6 @@ function _extract_included_file(included::SyntaxNode)::NullableNode
     return nothing
 end
 
-
 haschildren(node::AnyTree)::Bool = numchildren(node) > 0
 children(node::AnyTree)::Vector{AnyTree} = isnothing(node.children) ?
                                                 AnyTree[] : node.children
@@ -1019,6 +1024,7 @@ function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
                 @debug "Odd case of childless [parameters] node $location:" arg
                 continue
             end
+
             for child_arg in children(arg)
                 push!(func_arg_nodes, child_arg)
             end

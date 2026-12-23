@@ -52,6 +52,7 @@ function _check(this::Check, ctxt::AnalysisContext, head::SyntaxNode)::Nothing
             "Do not use a pipe to pass a value to a function: start with a function " *
             "call, or pass the value as an argument.")
     end
+
     if length(pipes) > MAX_PIPES
         report_violation(ctxt, this, operators[MAX_PIPES+1],
             "This expression chains $(length(pipes)) pipe operators, " *

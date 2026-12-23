@@ -11,7 +11,6 @@ Analysis.id(::Check) = "consistent-line-endings"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Make sure that the line endings are consistent within a file"
 
-
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_root_node, n -> _check(this, ctxt, n))
     return nothing

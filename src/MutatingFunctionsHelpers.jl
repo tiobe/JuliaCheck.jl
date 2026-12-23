@@ -19,6 +19,7 @@ that mutate a variable. The walk does not go into quoted code, which does not ru
 """
 function get_mutated_variables_in_scope(scope_node::SyntaxNode)::Set{String}
     all_mutated_variables = Set{String}()
+
     function visit(n::SyntaxNode)::Nothing
         argument = _overwritten_argument(n)
         if !isnothing(argument)
@@ -34,11 +35,13 @@ function get_mutated_variables_in_scope(scope_node::SyntaxNode)::Set{String}
             mutated_var = string(first(children(field_assignment)))
             push!(all_mutated_variables, mutated_var)
         end
+
         if !is_leaf(n) && !is_quoted_code(n)
             foreach(visit, children(n))
         end
         return nothing
     end
+
     visit(scope_node)
     return all_mutated_variables
 end
@@ -51,6 +54,7 @@ function _overwritten_argument(node::SyntaxNode)::Union{SyntaxNode, Nothing}
     if !is_call(node) || is_operator(node)
         return nothing
     end
+
     # The `!` functions of BLAS and LAPACK often take flags first, like `tA` or `uplo`, so
     # which argument they overwrite cannot be told from the call.
     if _module_name(node) in ("BLAS", "LAPACK")

@@ -72,6 +72,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
                 report_violation(ctxt, this, function_name_node,
                     "$(declared_as) function $(function_name) starts with an underscore.")
             end
+
             if !has_underscore && !is_api
                 report_violation(ctxt, this, function_name_node,
                     "Non-exported function $(function_name) does not start with an " *
