@@ -88,7 +88,7 @@ function _end_of_range_call(arguments::AbstractVector{SyntaxNode})::NullableNode
             if kind(part) == K"=" && kind(first(children(part))) == K"Identifier"
                 keywords[first(children(part)).val] = last(children(part))
             elseif kind(part) == K"Identifier" && kind(argument) == K"parameters"
-                keywords[part.val] = part # `range(1; length)`
+                keywords[part.val] = part # as `length` in `range(1; length)`
             else
                 push!(positional, part)
             end

@@ -113,7 +113,7 @@ end
 
 """
 The names that are known to be types in the file of `ctxt`, see `known_type_names`. The
-tree is walked the first time that a check asks, and the checks that analyse the file after
+tree is walked the first time that a check asks, and the checks that analyze the file after
 that share the result.
 """
 function known_types(ctxt::AnalysisContext)::Set{String}
