@@ -5,7 +5,8 @@ import InteractiveUtils: subtypes
 using JuliaSyntax
 import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 
-export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, report_violation
+export AnalysisContext, Violation, run_analysis, register_syntaxnode_action,
+    report_violation
 export Check, id, synopsis, severity, init, options
 export path_options
 export GreenLeaf, find_greenleaf, kind, sourcetext
@@ -55,8 +56,8 @@ path_options(::Type{<:Check}) = ()
 """
 The options that a type of check takes from another rule, as `name=rule-id`: the check has a
 keyword `name` in its constructor, which gets the value that the option `name` of the rule
-`rule-id` is set to, also if that rule does not run. It is not an option of the check itself,
-so it is not set for it. The documentation of the rule has to say which rule to set.
+`rule-id` is set to, also if that rule does not run. It is not an option of the check
+itself, so it is not set for it. The documentation of the rule has to say which rule to set.
 """
 shared_options(::Type{<:Check}) = NamedTuple()
 
@@ -64,9 +65,9 @@ struct Violation
     check::Check
     sourcefile::SourceFile
     linepos::Tuple{Int, Int} # The line and column of the violation
-    # The byte range in the source code. It ends on the last byte of the text, as the range of
-    # a syntax node does, or on the first byte of the last character, as the range of a green
-    # leaf does, which is the same unless that character takes more than one byte.
+    # The byte range in the source code. It ends on the last byte of the text, as the range
+    # of a syntax node does, or on the first byte of the last character, as the range of a
+    # green leaf does, which is the same unless that character takes more than one byte.
     bufferrange::UnitRange{Int}
     msg::String
 end
@@ -74,8 +75,8 @@ end
 struct GreenLeaf
     sourcefile::SourceFile
     node::GreenNode
-    # The byte range in the source code. It ends on the first byte of the last character, so it
-    # is a valid index range: `sourcefile.code[range]` is the text of the leaf.
+    # The byte range in the source code. It ends on the first byte of the last character, so
+    # it is a valid index range: `sourcefile.code[range]` is the text of the leaf.
     range::UnitRange{Int}
 end
 "Returns the source code for the GreenLeaf."
@@ -90,7 +91,8 @@ const NullableGreenLeaf = Union{GreenLeaf, Nothing}
 const NullableTypeNames = Union{Set{String}, Nothing}
 
 struct CheckRegistration
-    predicate::Function # A predicate function that determines if the action applies to a SyntaxNode
+    # A predicate function that determines if the action applies to a SyntaxNode
+    predicate::Function
     action::Function # The action to be performed on SyntaxNode when the predicate applies
 end
 
@@ -150,7 +152,9 @@ function _find_greenleaf(leaves::Vector{GreenLeaf}, pos::Int)::NullableGreenLeaf
     return nothing
 end
 
-function _get_green_leaves!(list::Vector{GreenLeaf}, sf::SourceFile, node::GreenNode, pos::Int)::Nothing
+function _get_green_leaves!(
+    list::Vector{GreenLeaf}, sf::SourceFile, node::GreenNode, pos::Int
+)::Nothing
     cs = children(node)
     if isnothing(cs)
         rng = range(pos, prevind(sf.code, pos + node.span))
@@ -200,13 +204,17 @@ end
 
 Finds the most specific SyntaxNode that spans the byte position `pos` of the source code.
 """
-function find_syntaxnode_at_position(ctxt::AnalysisContext, pos::Integer)::NullableSyntaxNode
+function find_syntaxnode_at_position(
+    ctxt::AnalysisContext, pos::Integer
+)::NullableSyntaxNode
     return find_syntaxnode_at_position(ctxt.root_node, pos)
 end
 
 
 "Should be called by checks in their init function to register actions."
-function register_syntaxnode_action(ctxt::AnalysisContext, predicate::Function, func::Function)::Nothing
+function register_syntaxnode_action(
+    ctxt::AnalysisContext, predicate::Function, func::Function
+)::Nothing
     push!(ctxt.registrations, CheckRegistration(predicate, func))
     return nothing
 end
@@ -216,7 +224,8 @@ end
 
     Use `offsetspan` to specify the range of the violation relative to the node's position.
  """
-function report_violation(ctxt::AnalysisContext, check::Check, node::SyntaxNode, msg::String;
+function report_violation(
+    ctxt::AnalysisContext, check::Check, node::SyntaxNode, msg::String;
     offsetspan::Union{Nothing, Tuple{Int, Int}}=nothing
     )::Nothing
     linepos = JuliaSyntax.source_location(node)
@@ -258,7 +267,9 @@ function report_violation(ctxt::AnalysisContext, check::Check,
     return nothing
 end
 
-function dfs_traversal(ctxt::AnalysisContext, node::SyntaxNode, visitor_func::Function)::Nothing
+function dfs_traversal(
+    ctxt::AnalysisContext, node::SyntaxNode, visitor_func::Function
+)::Nothing
     # 1. Update the symbol table before running on the node.
     update_symbol_table_on_node_enter!(ctxt.symboltable, node)
 
@@ -323,8 +334,8 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
         throw(ArgumentError("No rules to check"))
     end
 
-    # A warning of the parser, such as parentheses that are not needed, is about code that can
-    # be checked like any other. Errors still throw.
+    # A warning of the parser, such as parentheses that are not needed, is about code that
+    # can be checked like any other. Errors still throw.
     syntaxNode = JuliaSyntax.parseall(
         SyntaxNode, sourcefile.code; filename=sourcefile.filename, ignore_warnings=true)
     ctxt = AnalysisContext(syntaxNode, _get_green_leaves(syntaxNode))

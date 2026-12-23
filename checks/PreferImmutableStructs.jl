@@ -1,7 +1,8 @@
 module PreferImmutableStructs
 
 using JuliaSyntax: is_leaf
-using ...Properties: get_macro_name, get_struct_field_names, get_struct_fields, get_struct_name,
+using ...Properties: get_macro_name, get_struct_field_names, get_struct_fields,
+    get_struct_name,
     inside, is_broadcasting, is_interpolated, is_mutable_struct, is_quoted_code,
     is_root_node
 using ...SyntaxNodeHelpers: find_descendants, get_assigned_field_names
@@ -17,14 +18,16 @@ Analysis.synopsis(::Check) = "Immutable structs are preferred over mutable struc
 Functions that need a mutable object, or change a field of one, without saying which. The
 struct is not in their definition, only in the code that calls them:
 
-- `setfield!` and `setproperty!` change a field without the syntax `point.x = value`, and so do
-  their variants that modify, swap, replace or set once. They do not need an `@atomic` field.
+- `setfield!` and `setproperty!` change a field without the syntax `point.x = value`, and so
+  do their variants that modify, swap, replace or set once. They do not need an `@atomic`
+  field.
 - `finalizer` and `pointer_from_objref` fail on an immutable struct, as the object needs an
   identity: `finalizer(close, handle)` is the usual way to release a resource.
 """
 const NEED_MUTABILITY = (
     "setfield!", "modifyfield!", "swapfield!", "replacefield!", "setfieldonce!",
-    "setproperty!", "modifyproperty!", "swapproperty!", "replaceproperty!", "setpropertyonce!",
+    "setproperty!", "modifyproperty!", "swapproperty!", "replaceproperty!",
+    "setpropertyonce!",
     "finalizer", "pointer_from_objref",
 )
 
@@ -46,10 +49,12 @@ as a change of the field `x` of every struct in the file. This favours not repor
 Examples, for a file that has these structs:
 * `mutable struct Wafer; diameter::Float64; end` is reported: nothing assigns `diameter`.
 * The same struct is not reported if the file has `wafer.diameter = 300.0`.
-* `mutable struct Employee; const id::Int; salary::Int; end` and `mutable struct Token end` are
-  not reported: a `const` field is deliberate, and a struct without fields is an identity.
+* `mutable struct Employee; const id::Int; salary::Int; end` and `mutable struct Token end`
+  are not reported: a `const` field is deliberate, and a struct without fields is an
+  identity.
 * A struct in `quote ... end`, in `@eval` or `Base.@eval`, and a struct with an interpolated
-  name, as in `@generate mutable struct \$T ... end`, are templates, so they are not reported.
+  name, as in `@generate mutable struct \$T ... end`, are templates, so they are not
+  reported.
 """
 function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
     mutable_structs = find_descendants(is_mutable_struct, root)
@@ -96,8 +101,8 @@ variable of a `for` loop. Broadcast assignments (`point.x .= v`, `point.x .+= v`
 Examples, for a file with these statements:
 * `point.x = 1` and `point.x += 1` give `"x"`.
 * `point.x, total = 1, 2` gives `"x"`, and `for line.slope in 1:3` gives `"slope"`.
-* `point.coordinates[1] = 1` and `point.coordinates .= 1` give nothing: they change the contents
-  of the field `coordinates`, not the field.
+* `point.coordinates[1] = 1` and `point.coordinates .= 1` give nothing: they change the
+  contents of the field `coordinates`, not the field.
 """
 function _assigned_fields(root::SyntaxNode)::Set{String}
     assignments = find_descendants(_is_reassignment, root)
@@ -108,10 +113,10 @@ end
 """
 Whether the node is an assignment that gives a new value to its left-hand side: `=`, an
 updating assignment such as `+=`, or the `in` of a `for` loop or a comprehension, as in
-`for point.x in 1:3`, which assigns the loop variable on each pass. A loop is not parsed as an
-`=`. A bare operator, as in `:(=)` or `:(+=)`, has the same kind but is a token without operands,
-and so is the operator `in` of an expression like `x in values`. Only the `in` of a loop has an
-`iteration` as parent.
+`for point.x in 1:3`, which assigns the loop variable on each pass. A loop is not parsed as
+an `=`. A bare operator, as in `:(=)` or `:(+=)`, has the same kind but is a token without
+operands, and so is the operator `in` of an expression like `x in values`. Only the `in` of
+a loop has an `iteration` as parent.
 
 Examples:
 * `point.x = 1`, `point.x += 1` and the `in` of `for point.x in 1:3` are reassignments.
@@ -121,7 +126,8 @@ Examples:
 """
 function _is_reassignment(node)::Bool
     if kind(node) == K"in"
-        return !is_leaf(node) && !isnothing(node.parent) && kind(node.parent) == K"iteration"
+        return !is_leaf(node) && !isnothing(node.parent) &&
+            kind(node.parent) == K"iteration"
     end
     return kind(node) in KSet"= op=" && !is_leaf(node) && !is_broadcasting(node)
 end

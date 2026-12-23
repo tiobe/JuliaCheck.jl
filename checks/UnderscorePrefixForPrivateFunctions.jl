@@ -3,7 +3,8 @@ module UnderscorePrefixForPrivateFunctions
 include("_common.jl")
 
 using ...FunctionNameHelpers: imported_names, is_outer_constructor
-using ...Properties: get_func_name, is_export, is_function, is_module, is_public, is_qualified_name,
+using ...Properties: get_func_name, is_export, is_function, is_module, is_public,
+    is_qualified_name,
     module_body
 
 struct Check <: Analysis.Check end
@@ -24,9 +25,10 @@ Checks for whether:
 
 There seem to be two attitudes with regard to writing Julia modules.
 
-One is to have one-module-per-file in the same way as we do here. If it's one-module-per-file,
-this rule works just fine as we have all data we need in the tree (since if there's only one
-file per module, the export statement is guaranteed to be findable).
+One is to have one-module-per-file in the same way as we do here. If it's
+one-module-per-file, this rule works just fine as we have all data we need in the tree
+(since if there's only one file per module, the export statement is guaranteed to be
+findable).
 
 Another is the typical idiom as can be seen in JuliaSyntax:
 
@@ -39,11 +41,11 @@ export fn_file_a, fn_file_b
 
 end
 
-In that case this rule won't help as currently it is not the intent to check the entire project
-(or at least, to track in _which_ module a given source file actually resides). As such, if we
-want to support the second case then it's not coverable as of yet. This rule will only be
-triggered on a module statement. If there is no module to be found in a file (implying it's either
-a script or a part of a different module) this rule will not trigger.
+In that case this rule won't help as currently it is not the intent to check the entire
+project (or at least, to track in _which_ module a given source file actually resides). As
+such, if we want to support the second case then it's not coverable as of yet. This rule
+will only be triggered on a module statement. If there is no module to be found in a file
+(implying it's either a script or a part of a different module) this rule will not trigger.
 """
 function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::Nothing
     module_content_node = module_body(module_node)
@@ -58,7 +60,8 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
             # A method of a function of another module, qualified or imported, a constructor
             # and an operator have names that cannot be given an underscore.
             if is_qualified_name(function_name_node) || function_name ∈ imported ||
-                    is_outer_constructor(function_name_node, known) || _is_operator_name(function_name)
+                    is_outer_constructor(function_name_node, known) ||
+                    _is_operator_name(function_name)
                 continue
             end
             has_underscore = startswith(function_name, "_")
@@ -71,7 +74,8 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
             end
             if !has_underscore && !is_api
                 report_violation(ctxt, this, function_name_node,
-                    "Non-exported function $(function_name) does not start with an underscore.")
+                    "Non-exported function $(function_name) does not start with an " *
+                    "underscore.")
             end
         end
     end
@@ -87,7 +91,7 @@ function _get_function_nodes(node::SyntaxNode)::Vector{SyntaxNode}
     return filter(is_function, children(node))
 end
 
-"The names in the statements of the module for which `is_declaration` holds, `export` or `public`."
+"The names in the module statements for which `is_declaration` holds, `export` or `public`."
 function _get_declared_names(module_node::SyntaxNode, is_declaration::Function)::Set{String}
     declared_names = Set{String}()
     for child_node in children(module_node)

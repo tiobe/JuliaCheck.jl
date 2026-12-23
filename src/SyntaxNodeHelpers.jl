@@ -12,12 +12,13 @@ export unwrap_statement, spans_lines
 export enclosing_module, tree_root
 
 """
-The children of an infix operator call, like `a + b`, and of an update, like `a += b`: the left
-operand, the operator, the right operand. A chain like `a + b + c` is one call with more.
+The children of an infix operator call, like `a + b`, and of an update, like `a += b`: the
+left operand, the operator, the right operand. A chain like `a + b + c` is one call with
+more.
 """
 const INFIX_CALL_CHILDREN = 3
 
-"The children of `a && b` and `a || b`: the left and the right operand, as the operator is a token."
+"The children of `a && b` and `a || b`: the two operands, as the operator is a token."
 const BOOLEAN_OPERATOR_CHILDREN = 2
 
 "Returns list of ancestors for given node, excluding self, ordered by increasing distance."
@@ -176,9 +177,12 @@ end
 
 """
 Return a list of all descendant nodes of the given node that match the predicate.
-By default visits the full tree. Use `stop_traversal=true` to stop recursing into subtree when a node matches predicate.
+By default visits the full tree. Use `stop_traversal=true` to stop recursing into subtree
+when a node matches predicate.
 """
-function find_descendants(pred::Function, node::AnyTree, stop_traversal::Bool=false)::Vector{AnyTree}
+function find_descendants(
+    pred::Function, node::AnyTree, stop_traversal::Bool=false
+)::Vector{AnyTree}
     out = Vector{AnyTree}()
     if pred(node)
         push!(out, node)
@@ -195,7 +199,8 @@ function find_descendants(pred::Function, node::AnyTree, stop_traversal::Bool=fa
 end
 
 """
-Return a list of `Identifier` SyntaxNodes representing all assignees of the given assignment node.
+Return a list of `Identifier` SyntaxNodes representing all assignees of the given assignment
+node.
 
 Examples:
 * `a::Int64, b::String, c = someFunc()` returns `[a, b, c]`
@@ -227,13 +232,14 @@ The names of the fields that the left-hand side `lhs` of an assignment gives a v
 
 Examples, where the left-hand side is the part before the `=`:
 * `point.x = 1` returns `["x"]`.
-* `point.x::Int, line.slope, total = 1, 2, 3` returns `["x", "slope"]`: `total` is a variable.
+* `point.x::Int, line.slope, total = 1, 2, 3` returns `["x", "slope"]`: `total` is a
+  variable.
 * `point.x, line.rest... = 1, 2, 3` returns `["x", "rest"]`: a splat assigns the field too.
-* `point.:x = 1` and `point.var"x" = 1` return `["x"]`: they are the same field as `point.x`.
-  `var"..."` is the way to write a name that is not an identifier, so `point.var"odd name" = 1`
-  returns `["odd name"]`.
-* `point.coordinates[1] = 1` returns `[]` and `point.origin.x = 1` returns `["x"]`: they change
-  the contents of a field (`coordinates`, `origin`), not the field itself.
+* `point.:x = 1` and `point.var"x" = 1` return `["x"]`: they are the same field as
+  `point.x`. `var"..."` is the way to write a name that is not an identifier, so
+  `point.var"odd name" = 1` returns `["odd name"]`.
+* `point.coordinates[1] = 1` returns `[]` and `point.origin.x = 1` returns `["x"]`: they
+  change the contents of a field (`coordinates`, `origin`), not the field itself.
 * `point.:(x + 1) = 1` returns `[]`: the name is computed, so it is not known.
 """
 function get_assigned_field_names(lhs::SyntaxNode)::Vector{String}
@@ -265,11 +271,11 @@ Whether this node is in global scope: it is part of a module body (or of a file)
 construct that could open a local scope sits between the node and that module.
 
 Only `begin` blocks, `if` and `elseif` statements, the ternary operator, the boolean
-operators `&&` and `||`, `const` declarations, docstrings and the macro calls that `opens_scope`
-knows to have no scope, like `@static`, are known to leave the scope alone, as are the module
-(`module` and `baremodule`) and file (`toplevel`) levels themselves. Any other ancestor is
-assumed to open a scope, which includes loops, `let`, `try`, functions, lambdas and other macro
-calls. When in doubt the answer is `false`.
+operators `&&` and `||`, `const` declarations, docstrings and the macro calls that
+`opens_scope` knows to have no scope, like `@static`, are known to leave the scope alone, as
+are the module (`module` and `baremodule`) and file (`toplevel`) levels themselves. Any
+other ancestor is assumed to open a scope, which includes loops, `let`, `try`, functions,
+lambdas and other macro calls. When in doubt the answer is `false`.
 """
 function is_in_global_scope(node::SyntaxNode)::Bool
     return all(ancestors(node)) do ancestor
