@@ -17,8 +17,7 @@ export known_types
 # Here to keep Properties importable as ..Properties by SymbolTable.
 # Mainly to ensure that it's imported in the same way by both
 # production code and tests.
-using ..AnnotationHelpers: annotation_problems
-using ..AnnotationHelpers: silenced_rules
+using ..AnnotationHelpers: annotation_problems, silenced_rules
 using ..Properties
 using ..SymbolTable
 using ..TypeAliasHelpers: known_type_names
@@ -365,7 +364,7 @@ Warns about the annotations of a file that do not do what they say. The ids of a
 known, so an annotation for a rule that does not run is not a mistake.
 """
 function _warn_about_annotations(sourcefile::SourceFile)::Nothing
-    known_ids = String[id(check()) for check in subtypes(Check)]
+    known_ids = String[id(check()) for check in subtypes(AbstractCheck)]
     for (line, problem) in annotation_problems(sourcefile.code, known_ids)
         @warn "$(sourcefile.filename):$line: $problem"
     end

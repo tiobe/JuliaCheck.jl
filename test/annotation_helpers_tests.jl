@@ -133,7 +133,7 @@ end
     using JuliaSyntax: SourceFile
     using JuliaCheck: Analysis
 
-    checks = Analysis.Check[Analysis.LineLengthLimit.Check()]
+    checks = Analysis.AbstractCheck[Analysis.LineLengthLimit.Check()]
     run(code) = Analysis.run_analysis(SourceFile(code; filename="a.jl"), checks)
 
     # A rule that does not run is known.
