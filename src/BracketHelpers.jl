@@ -6,7 +6,10 @@ using ..Properties: is_name_value_pair
 
 export is_in_checked_brackets, OPENING_BRACKETS, CLOSING_BRACKETS
 
+"The brackets that open a list, as the texts of their tokens."
 const OPENING_BRACKETS = ("(", "[", "{")
+
+"The brackets that close a list, as the texts of their tokens."
 const CLOSING_BRACKETS = (")", "]", "}")
 
 """

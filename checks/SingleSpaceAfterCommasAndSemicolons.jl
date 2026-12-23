@@ -80,17 +80,18 @@ function _is_just_inside_brackets(
 end
 
 """
-Whether no space is wanted after the character at byte `pos` of `code`, because it is a `;`
-of a run like `;;` or `;;;` in an array: the run is one separator, so there is no space inside
-it, and none between it and the `]` that closes the array, as in `[x;;]`.
+Whether no space is wanted after the character at byte `pos` of `code`:
+- a `,` or `;` that a closing bracket follows, as in `(1,)`, `f(x;)` and `[x;;]`;
+- a `;` of a run like `;;` or `;;;` in an array: the run is one separator, so there is no
+  space inside it.
 """
 function _needs_no_space_after(code::AbstractString, pos::Integer)::Bool
-    if code[pos] != ';'
+    if pos == ncodeunits(code)
         return false
     end
-    is_at(index::Integer, char::Char) = 1 <= index <= ncodeunits(code) &&
-        codeunit(code, index) == UInt8(char)
-    return is_at(pos + 1, ';') || (is_at(pos - 1, ';') && is_at(pos + 1, ']'))
+    next = Char(codeunit(code, pos + 1))
+    is_in_run = code[pos] == ';' && next == ';'
+    return is_in_run || any(bracket -> next == only(bracket), CLOSING_BRACKETS)
 end
 
 """
