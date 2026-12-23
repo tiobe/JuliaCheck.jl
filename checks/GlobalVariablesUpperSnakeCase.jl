@@ -1,7 +1,7 @@
 module GlobalVariablesUpperSnakeCase
 
 using ...Properties: is_fat_snake_case, is_assignment, is_field_assignment
-using ...SymbolTable: is_global, node_is_declaration_of_variable
+using ...SymbolTable: node_is_declaration_of_global
 using ...SyntaxNodeHelpers: get_all_assignees
 using ...TypeAliasHelpers: is_plain_alias, is_type_alias
 
@@ -22,10 +22,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
     register_syntaxnode_action(ctxt, is_checked, n -> begin
         ids = get_all_assignees(n)
         for id in ids
-            if !is_global(ctxt.symboltable, id)
-                continue
-            end
-            if !node_is_declaration_of_variable(ctxt.symboltable, id)
+            if !node_is_declaration_of_global(ctxt.symboltable, id)
                 continue
             end
             var_name::String = string(id)

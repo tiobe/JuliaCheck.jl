@@ -11,6 +11,7 @@ Writing global variables in UPPER_SNAKE_CASE makes them stand out from local var
 ## What is reported
 
 - A global variable with a name that is not made only of uppercase letters, digits and underscores. The report is on the declaration of the variable, once, and not on the assignments that follow.
+- A global that is first assigned in a function, as in `global max_items = 10`, is reported there. A name that is declared with a bare `global max_items` and assigned on another line is not.
 - Local variables, fields (`object.field = 1`) and elements (`dictionary["a"] = 1`) are not reported.
 - A variable in a macro call, like `@testset`, is not a global, as the macro may wrap its code in a scope. So an argument like the `rtol=0.1` of `@test` is not reported either. The macros that are known to have no scope, like `@static`, `@inbounds` and `@time`, are the exception: a variable in them is checked.
 - A keyword argument of a call, like `make(widget_label = "x")`, or of a signature, is not a variable: it is not reported, and it does not count as the declaration of a variable with the same name.

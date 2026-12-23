@@ -171,16 +171,14 @@ function is_declared(table::SymbolTableStruct, node::SyntaxNode)::Bool
 end
 
 """
-Check if an item is the declaration (ie. the first assignment) of a variable
-within the given scope. This is a common operation, as often we wish to check
-whether a declaration meets certain requirements, and we wish to be able to
-treat the first item (ie. the declaration) different from others - as we
-then want to check whether certain operations might be redefining.
+Check if `node` is the declaration (ie. the first assignment) of a global of the current
+module. It can be in a function, as in `global x = 1`. A check can use this to treat the
+declaration different from the later assignments.
 """
-function node_is_declaration_of_variable(table::SymbolTableStruct, node::SyntaxNode)::Bool
-    var_node = string(node.data.val)
-    scp = _current_scope(table)
-    return haskey(scp, var_node) && scp[var_node].declaration_node === node
+function node_is_declaration_of_global(table::SymbolTableStruct, node::SyntaxNode)::Bool
+    name = _get_symbol_id(node)
+    scp = _global_scope(table)
+    return haskey(scp, name) && scp[name].declaration_node === node
 end
 
 _is_declared_in_current_scope(table::SymbolTableStruct, node::SyntaxNode)::Bool = _node_is_in_scope(node, _current_scope(table))
@@ -277,29 +275,28 @@ function _process_lambda!(table::SymbolTableStruct, node::SyntaxNode)::Nothing
 end
 
 """
-The assignments that are part of the statement `node` itself, `node` included. The ones in a
-scope that is inside it, as in `const R = map(x -> (y = x), data)`, are of that scope.
+The assignments that the statement `node` itself makes: `node`, if it is one, those of a
+`global` or `const`, and the ones that are chained to them, as in `global a = b = 1`. An
+assignment that is inside a value, as the one to `y` in `global x = (y = 1; y)`, makes no
+global in a function.
 """
 function _assignments_of_statement(node::SyntaxNode)::Vector{SyntaxNode}
-    assignments = is_assignment(node) ? SyntaxNode[node] : SyntaxNode[]
-    for child in something(node.children, SyntaxNode[])
-        if !opens_scope(child)
-            append!(assignments, _assignments_of_statement(child))
-        end
+    if kind(node) in KSet"global const"
+        return mapreduce(_assignments_of_statement, vcat, children(node); init=SyntaxNode[])
+    elseif !is_assignment(node)
+        return SyntaxNode[]
     end
-    return assignments
+    return [node; _assignments_of_statement(last(children(node)))]
 end
 
-"Whether `node` is in a `global` statement, with no scope between the two."
+"Whether `node` is one of the assignments of a `global` statement, see `_assignments_of_statement`."
 function _is_in_global_statement(node::SyntaxNode)::Bool
     parent = node.parent
-    while !isnothing(parent) && !opens_scope(parent)
-        if kind(parent) == K"global"
-            return true
-        end
-        parent = parent.parent
+    while !isnothing(parent) &&
+            (kind(parent) == K"const" || kind(parent) == K"=" && last(children(parent)) === node)
+        node, parent = parent, parent.parent
     end
-    return false
+    return !isnothing(parent) && kind(parent) == K"global"
 end
 
 function _process_global!(table::SymbolTableStruct, node::SyntaxNode)::Nothing

@@ -24,6 +24,12 @@ another_number, another_number2 = 42506, 512 # Bad: two violations expected
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
 
+GlobalVariablesUpperSnakeCase.jl(7, 29):
+    global another_number2, fresh_number = 7.0, 8.0 # Bad: one violation expected for fresh_number
+#                           └──────────┘ ── Variable 'fresh_number' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
 GlobalVariablesUpperSnakeCase.jl(34, 7):
 const dict = Dict() # Bad: `dict` should be upper case
 #     └──┘ ── Variable 'dict' should be written in UPPER_SNAKE_CASE.
@@ -81,6 +87,12 @@ Rule: global-variables-upper-snake-case. Severity: 3
 GlobalVariablesUpperSnakeCase.jl(105, 1):
 source_stream = "text" # Bad: the keyword above did not declare it
 └───────────┘ ── Variable 'source_stream' should be written in UPPER_SNAKE_CASE.
+Casing of globals.
+Rule: global-variables-upper-snake-case. Severity: 3
+
+GlobalVariablesUpperSnakeCase.jl(117, 25):
+    global OUTER_NAME = chained_name = 2 # Bad: chained_name
+#                       └──────────┘ ── Variable 'chained_name' should be written in UPPER_SNAKE_CASE.
 Casing of globals.
 Rule: global-variables-upper-snake-case. Severity: 3
 
