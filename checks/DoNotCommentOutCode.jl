@@ -19,9 +19,13 @@ const KEYWORDS = ["baremodule", "begin", "break", "const", "continue", "do", "ex
         "elseif", "end", "abstract", "as", "doc", "mutable", "outer", "primitive", "public",
         "type", "var"]
 
+"Matches any of the `KEYWORDS` as a whole word."
 const KEYWORD_REGEX = Regex("\\b(" * join(KEYWORDS, "|") * ")\\b")
 
+"Brackets and operators: a comment that holds one of them may be code."
 const SYMBOL_HINTS = ["(", ")", "[", "]", "{", "}", "=", "::", "->"]
+
+"Matches a text that is one identifier, written in ASCII, and nothing else."
 const SINGLE_IDENTIFIER_REGEX = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
 """

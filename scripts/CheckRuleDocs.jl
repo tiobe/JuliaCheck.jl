@@ -20,12 +20,25 @@ using InteractiveUtils: subtypes
 using JuliaCheck
 using JuliaCheck: Analysis
 
+"The root folder of the repository."
 const ROOT = dirname(@__DIR__)
+
+"The folder of the documentation pages of the rules."
 const DOCS_DIR = joinpath(ROOT, "docs", "rules")
+
+"The start of the line before an example that the rule must report."
 const BAD_LABEL = "**Bad style:**"
+
+"The start of the line before an example that the rule must not report."
 const GOOD_LABEL = "**Good style:**"
+
+"The mark, on the line of a label, of an example that is not verified."
 const UNVERIFIED = "<!-- unverified -->"
+
+"The mark, on the line of a label, that gives the file name of the example."
 const FILE_NAME = r"<!-- file: (\S+) -->"
+
+"The mark, on the line of a label, that gives the options to run the rule with."
 const OPTIONS = r"<!-- options: (.+?) -->"
 
 struct Example
