@@ -4,6 +4,7 @@ using ArgParse: ArgParseSettings, project_version, @add_arg_table!, parse_args
 using InteractiveUtils
 using JuliaSyntax: first_byte, last_byte, ParseError, SourceFile
 
+include("AnnotationHelpers.jl")
 include("Properties.jl")
 include("TypeHelpers.jl")
 include("SyntaxNodeHelpers.jl")
