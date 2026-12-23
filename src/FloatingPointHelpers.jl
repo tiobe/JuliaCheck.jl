@@ -2,8 +2,8 @@ module FloatingPointHelpers
 
 using JuliaSyntax: SyntaxNode, @K_str, @KSet_str, children, is_infix_op_call, kind
 using JuliaSyntax: numchildren
-using ..Properties: get_func_arguments, is_broadcasting, unqualified_name,
-    is_separate_code
+using ..Properties: get_parameter_nodes, is_assignment, is_broadcasting, is_separate_code,
+    unqualified_name
 using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN, ancestors
 
 export infix_call, is_float_expression, is_float_type
@@ -259,10 +259,10 @@ function _declarations(scope::SyntaxNode, name::String)::Vector{Declaration}
 end
 
 function _parameters(scope::SyntaxNode)::Vector{SyntaxNode}
-    if kind(scope) ∈ KSet"function macro"
-        return get_func_arguments(scope)
-    elseif kind(scope) ∈ KSet"-> do" && numchildren(scope) > 0
-        # The parameters and then the body, in the lambda and in the block of a `do`.
+    if kind(scope) ∈ KSet"function macro ->"
+        return get_parameter_nodes(scope)
+    elseif kind(scope) == K"do" && numchildren(scope) > 0
+        # The parameters and then the body of the block.
         return [first(children(scope))]
     end
     return SyntaxNode[]
@@ -306,8 +306,9 @@ end
 
 "The declaration of the variable `name` that is `node` itself, if it is one."
 function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Nothing}
-    if kind(node) == K"=" && numchildren(node) == 2 && !is_broadcasting(node)
-        # Not `x .= 0.5`, which fills an array and says nothing about the variable.
+    if is_assignment(node) && numchildren(node) == 2 && !is_broadcasting(node)
+        # Not the `x = 0.5` of `f(x = 0.5)` and `(x = 0.5,)`, which only name a value, and not
+        # `x .= 0.5`, which fills an array and says nothing about the variable.
         target, value = children(node)
         kind(target) == K"tuple" && return _declaration_of_tuple(target, value, name)
         return _declaration_of_target(target, name, value)
