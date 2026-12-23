@@ -1,9 +1,9 @@
 module Analysis
 
-using JuliaSyntax
-
-import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 import InteractiveUtils: subtypes
+
+using JuliaSyntax
+import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 
 export AnalysisContext, Violation, run_analysis, register_syntaxnode_action, report_violation
 export Check, id, synopsis, severity, init, options

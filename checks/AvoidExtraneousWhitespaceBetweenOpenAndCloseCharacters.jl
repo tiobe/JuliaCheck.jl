@@ -1,8 +1,8 @@
 module AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters
 
+using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 using JuliaSyntax: SourceFile, is_prefix_call
 using ...Properties: is_root_node
-using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 
 include("_common.jl")
 

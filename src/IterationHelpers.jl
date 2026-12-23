@@ -1,9 +1,9 @@
 module IterationHelpers
 
+using ..GlobalVariableHelpers: assigned_identifiers
 using JuliaSyntax: SyntaxNode, children, is_infix_op_call, is_leaf
 using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
 using JuliaSyntax: @K_str, @KSet_str
-using ..GlobalVariableHelpers: assigned_identifiers
 using ..Properties: NullableNode, is_broadcasting
 using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN
 

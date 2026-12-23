@@ -1,8 +1,8 @@
 "What the rules about special values, like `Inf` and `NaN`, have in common."
 module SpecialValueHelpers
 
-using JuliaSyntax: SyntaxNode, children, numchildren
 using ..Analysis: Analysis, AnalysisContext, register_syntaxnode_action, report_violation
+using JuliaSyntax: SyntaxNode, children, numchildren
 using ..Properties: is_assignment
 using ..SyntaxNodeHelpers: extract_special_value, infix_operands
 
