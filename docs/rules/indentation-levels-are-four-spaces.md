@@ -12,6 +12,15 @@ One indentation width makes the structure of code visible at a glance, and avoid
 
 - A line that is indented with a number of spaces that is not a multiple of four. A tab counts as four spaces.
 - A line that continues a statement is not reported when it is lined up with what it continues: with the first item after the innermost open bracket, or the first one after a `;` in it; a closing bracket with its opening one; or with the start of an expression that began on an earlier line, like the `a` of `return a ||`.
+- `end`, `else`, `elseif`, `catch` and `finally` can be at the column of the keyword that opened their block, like the `if` below. The lines inside the block are checked like any other.
+
+  ```julia
+  compile = if interactive
+      1
+            elseif script
+      2
+            end
+  ```
 - Names can be lined up with the first name of an `export`, `public`, `using` or `import` list.
 - Of the lines that follow each other with the same wrong indentation, only the first one is reported. Blank lines do not end such a block.
 - Only the width is checked, not whether the depth is right for the code on the line.

@@ -29,3 +29,16 @@ IndentationLevelsAreFourSpaces.jl(37, 1):
 ╙ ── Indentation should be a multiple of four spaces.
 Indentation should be a multiple of four spaces.
 Rule: indentation-levels-are-four-spaces. Severity: 7
+
+IndentationLevelsAreFourSpaces.jl(77, 1):
+             else
+└───────────┘ ── Indentation should be a multiple of four spaces.
+Indentation should be a multiple of four spaces.
+Rule: indentation-levels-are-four-spaces. Severity: 7
+
+IndentationLevelsAreFourSpaces.jl(80, 1):
+               end
+└─────────────┘ ── Indentation should be a multiple of four spaces.
+Indentation should be a multiple of four spaces.
+Rule: indentation-levels-are-four-spaces. Severity: 7
+
