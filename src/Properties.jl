@@ -86,7 +86,7 @@ function is_assignment(node::AnyTree)::Bool
         return false
     end
 
-    return kind(node.parent) ∉ KSet"parameters tuple" && !is_keyword_argument(node)
+    return !(kind(node.parent) in KSet"parameters tuple") && !is_keyword_argument(node)
 end
 
 """
@@ -229,7 +229,7 @@ end
 
 # When searching for a parent node of a certain kind, we stop at these nodes:
 is_stop_point(node::AnyTree)::Bool =
-    kind(node) ∈ KSet"function module do -> let toplevel macro"
+    kind(node) in KSet"function module do -> let toplevel macro"
 
 function is_root_node(node::AnyTree)::Bool
     return isnothing(node.parent)
@@ -274,11 +274,11 @@ with one of the two. The name after another qualifier, as in `obj.eval`, may be 
 function is_base_name(node::AnyTree, names)::Bool
     if kind(node) == K"." && numchildren(node) == 2
         module_name = unqualified_name(first(children(node)))
-        if kind(first(children(node))) == K"." || module_name ∉ BASE_MODULES
+        if kind(first(children(node))) == K"." || !(module_name in BASE_MODULES)
             return false
         end
     end
-    return unqualified_name(node) ∈ names
+    return unqualified_name(node) in names
 end
 
 """
@@ -395,9 +395,9 @@ level of a module or file. An assignment to fields and elements only, like `x.a 
 `x[1] = 2`, changes what is in a variable and declares none.
 """
 function is_global_decl(node::AnyTree)::Bool
-    if kind(node) ∈ KSet"global const"
+    if kind(node) in KSet"global const"
         return true
-    elseif kind(node) ∉ KSet"= ::" || !is_mod_toplevel(node.parent) || is_dotted(node)
+    elseif !(kind(node) in KSet"= ::") || !is_mod_toplevel(node.parent) || is_dotted(node)
         # A broadcast, `X .= v`, fills what `X` already is, and declares nothing.
         return false
     end
@@ -513,7 +513,7 @@ Broadcasting is not part of the name: tell `a .+ b` from `a + b` by the kind of 
 (`dotcall` instead of `call`).
 """
 function infix_operator_name(node::AnyTree)::NullableString
-    is_infix_call = kind(node) ∈ KSet"call dotcall" && JS.is_infix_op_call(node)
+    is_infix_call = kind(node) in KSet"call dotcall" && JS.is_infix_op_call(node)
     if is_infix_call && numchildren(node) == 3
         return string(children(node)[2])
     end
@@ -566,7 +566,7 @@ end
 
 function is_eq_neq_comparison(node::AnyTree)::Bool
     return kind(node) == K"call" &&
-            infix_operator_name(node) ∈ ["==", "===", "≡", "!=", "≠", "!==", "≢"]
+            infix_operator_name(node) in ["==", "===", "≡", "!=", "≠", "!==", "≢"]
 end
 
 "The operators that compare for equality: `!=` and `≠` are the same operator."
@@ -580,7 +580,7 @@ A chain of comparisons, like `x == 0.5 == y`, is not one: JuliaSyntax reads it a
 its own, a `comparison` and not a `call`.
 """
 is_equality_comparison(node::AnyTree)::Bool =
-    kind(node) == K"call" && infix_operator_name(node) ∈ EQUALITY_OPERATORS
+    kind(node) == K"call" && infix_operator_name(node) in EQUALITY_OPERATORS
 
 function is_range(node::SyntaxNode)::Bool
     if kind(node) == K"call" && numchildren(node) >= 2
@@ -662,10 +662,10 @@ are known not to, qualified or not.
 """
 function opens_scope(node::AnyTree)::Bool
     if kind(node) == K"macrocall"
-        return get_macro_name(node) ∉ MACROS_WITHOUT_SCOPE
+        return !(get_macro_name(node) in MACROS_WITHOUT_SCOPE)
     end
     return is_function(node) ||
-            kind(node) ∈ KSet"for while try do let macro generator struct ->"
+            kind(node) in KSet"for while try do let macro generator struct ->"
 end
 
 """
@@ -749,7 +749,7 @@ end
 function _is_exception_op_redef(node::SyntaxNode)::NullableNode
     if kind(node) == K"call"
         fname = children(node)[1]
-        if kind(fname) ∈ KSet"$ & :"
+        if kind(fname) in KSet"$ & :"
             return fname
 
         elseif kind(fname) == K"quote"

@@ -32,7 +32,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
             return
         end
 
-        if id ∈ this.already_reported
+        if id in this.already_reported
             return
         end
         push!(this.already_reported, id)

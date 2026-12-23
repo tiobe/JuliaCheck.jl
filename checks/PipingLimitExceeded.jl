@@ -82,11 +82,11 @@ Whether `node` is a value, and not the result of a function call. These are valu
 What is not listed counts as a call, such as a macro call, so that it is not reported.
 """
 function _is_value(node::SyntaxNode)::Bool
-    if kind(node) ∈ ACCESS_KINDS
+    if kind(node) in ACCESS_KINDS
         return _is_value(first(children(node)))
     end
-    is_operator_call = kind(node) ∈ KSet"call dotcall" && is_operator(node)
-    return kind(node) ∈ VALUE_KINDS || kind(node) ∈ NUMBER_KINDS || is_operator_call
+    is_operator_call = kind(node) in KSet"call dotcall" && is_operator(node)
+    return kind(node) in VALUE_KINDS || kind(node) in NUMBER_KINDS || is_operator_call
 end
 
 end # module PipingLimitExceeded

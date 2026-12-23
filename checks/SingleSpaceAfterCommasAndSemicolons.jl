@@ -46,7 +46,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         for m in eachmatch(r"[;,]", code) # Find each occurrence in code
             pos = m.offset
             leaf = find_greenleaf(ctxt, pos) # Find the GreenLeaf containing the character
-            if kind(leaf.node) ∉ TEXT_KINDS
+            if !(kind(leaf.node) in TEXT_KINDS)
                 if !_continues_line(code, pos)
                     report_if_space(pos, false, 0, "Unexpected whitespace")
                 end

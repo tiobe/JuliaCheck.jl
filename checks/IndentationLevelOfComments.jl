@@ -88,7 +88,7 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
         accepted = _accepted_indentations(this, source, leaves, i)
         for line_nr in comment_line_numbers(source, leaf.range)
             found = line_indentation(source, line_nr)
-            if found ∉ accepted
+            if !(found in accepted)
                 report_violation(ctxt, this, trimmed_line_range(source, line_nr),
                     _message(found, accepted))
             end
@@ -164,7 +164,7 @@ function _labels_closer(
                 break
             end
 
-            if kind(leaf) ∉ TRIVIA
+            if !(kind(leaf) in TRIVIA)
                 first_code = index
                 last_code = something(last_code, index)
             end
@@ -175,7 +175,7 @@ function _labels_closer(
     if isnothing(first_code)
         return false
     end
-    return kind(leaves[first_code]) ∈ CLOSERS ||
+    return kind(leaves[first_code]) in CLOSERS ||
         _ends_block_of_earlier_line(root, leaves[last_code], line)
 end
 
@@ -191,7 +191,7 @@ it is complete on the line and the `end` labels nothing. If the node is not foun
 not end with the `end`, the answer is no: the rule says nothing when it is not sure.
 """
 function _ends_block_of_earlier_line(root::SyntaxNode, leaf::GreenLeaf, line::Int)::Bool
-    if kind(leaf) ∉ BLOCK_KEYWORDS
+    if !(kind(leaf) in BLOCK_KEYWORDS)
         return false
     end
 
@@ -219,7 +219,7 @@ line, or indented like the code before it.
 function _accepted_indentations(
     this::Check, source::SourceFile, leaves::Vector{GreenLeaf}, i::Int
 )::Vector{Int}
-    next_index = findnext(leaf -> kind(leaf) ∉ TRIVIA, leaves, i + 1)
+    next_index = findnext(leaf -> !(kind(leaf) in TRIVIA), leaves, i + 1)
     accepted = Int[]
     if isnothing(next_index)
         push!(accepted, 0)
@@ -227,13 +227,13 @@ function _accepted_indentations(
         next_indentation =
             line_indentation(source, _line_of(source, first(leaves[next_index].range)))
         push!(accepted, next_indentation)
-        if kind(leaves[next_index]) ∈ CLOSERS
+        if kind(leaves[next_index]) in CLOSERS
             push!(accepted, next_indentation + this.body_indentation)
         end
     end
 
-    if isnothing(next_index) || kind(leaves[next_index]) ∈ CLOSERS
-        previous_index = findprev(leaf -> kind(leaf) ∉ TRIVIA, leaves, i - 1)
+    if isnothing(next_index) || kind(leaves[next_index]) in CLOSERS
+        previous_index = findprev(leaf -> !(kind(leaf) in TRIVIA), leaves, i - 1)
         if !isnothing(previous_index)
             last_byte = last(leaves[previous_index].range)
             push!(accepted, line_indentation(source, _line_of(source, last_byte)))

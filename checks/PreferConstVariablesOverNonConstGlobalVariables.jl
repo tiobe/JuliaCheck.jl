@@ -15,7 +15,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         node -> begin
         lhs = first(children(node))
         # Exclude mutation (field assignment `A.x = 1` or array mutation `A[i] = 1`)
-        if kind(lhs) ∈ KSet". ref"
+        if kind(lhs) in KSet". ref"
             return nothing
         end
         glob_vars = get_all_assignees(node)

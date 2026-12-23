@@ -86,7 +86,7 @@ function _is_macro_option(node::SyntaxNode)::Bool
     end
     # The first child of a macro call is the name of the macro.
     return numchildren(call) > 2 && kind(first(children(node))) == K"Identifier" &&
-        get_macro_name(call) ∉ MACROS_WITHOUT_SCOPE
+        !(get_macro_name(call) in MACROS_WITHOUT_SCOPE)
 end
 
 function _check_whitespace(
@@ -95,7 +95,7 @@ function _check_whitespace(
     op_node = _get_op_node(node)
     no_space =
         _is_in_index(node, known) ||
-        _get_operator_string(op_node) ∈ NO_WHITESPACE_KINDS
+        _get_operator_string(op_node) in NO_WHITESPACE_KINDS
     op_ranges = _find_operator_ranges(node)
     for op_range in op_ranges
         if !isnothing(op_range)

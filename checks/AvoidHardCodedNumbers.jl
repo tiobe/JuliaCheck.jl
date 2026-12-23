@@ -14,7 +14,7 @@ const POWERS_OF_TEN_POSITIVE = Set{Int64}([10^i for i in 1:18])
 const POWERS_OF_TEN_NEGATIVE = Set{Int64}([-i for i in POWERS_OF_TEN_POSITIVE])
 
 """ Positive and negative powers of 10 """
-const POWERS_OF_TEN = POWERS_OF_TEN_POSITIVE ∪ POWERS_OF_TEN_NEGATIVE
+const POWERS_OF_TEN = union(POWERS_OF_TEN_POSITIVE, POWERS_OF_TEN_NEGATIVE)
 
 """ Positive powers of 2 (up till 2^20) """
 const POWERS_OF_TWO = Set{Int64}([2^i for i in 1:20])
@@ -26,12 +26,14 @@ const SOME_SPECIAL_INTS = Set{Int64}([0, 1,
                                     ])
 
 """ Integers that are not considered magical and may appear as constants. """
-const KNOWN_INTS = SOME_SPECIAL_INTS ∪ POWERS_OF_TEN ∪ POWERS_OF_TWO
+const KNOWN_INTS = union(SOME_SPECIAL_INTS, POWERS_OF_TEN, POWERS_OF_TWO)
 
 """ Floats that are not considered magical and may appear as constants. """
-const KNOWN_FLOATS = Set{Float64}([0.1, 0.01, 0.001, 0.0001, 0.5]) ∪
-                    Set{Float64}(convert.(Float64, POWERS_OF_TEN)) ∪
-                    Set{Float64}(convert.(Float64, SOME_SPECIAL_INTS))
+const KNOWN_FLOATS = union(
+    Set{Float64}([0.1, 0.01, 0.001, 0.0001, 0.5]),
+    Set{Float64}(convert.(Float64, POWERS_OF_TEN)),
+    Set{Float64}(convert.(Float64, SOME_SPECIAL_INTS))
+)
 
 struct Check <: Analysis.AbstractCheck
     number_occurrence::Dict{Number, SyntaxNode}
@@ -94,7 +96,7 @@ i.e., one usually found in initializations.
 function _is_magic_number(node::SyntaxNode)::Bool
     n = get_number(node)
     return !isnothing(n) && (
-                kind(node) == K"Float" ? n ∉ KNOWN_FLOATS : n ∉ KNOWN_INTS
+                kind(node) == K"Float" ? !(n in KNOWN_FLOATS) : !(n in KNOWN_INTS)
                 # Especial case π: return 3.14 <= n <= 3.15
             )
 end

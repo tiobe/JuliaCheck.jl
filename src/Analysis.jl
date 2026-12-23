@@ -139,7 +139,7 @@ function _find_greenleaf(leaves::Vector{GreenLeaf}, pos::Int)::NullableGreenLeaf
     low = 1
     high = length(leaves)
     while low <= high
-        mid_idx = low + (high - low) ÷ 2
+        mid_idx = low + div(high - low, 2)
         mid_leaf = leaves[mid_idx]
         mid_range = mid_leaf.range
 

@@ -128,7 +128,7 @@ around it do not matter. Returns `nothing` if the node is not such an infix node
 """
 function infix_operator_range(node::SyntaxNode)::NullableRange
     green_children = something(children(node.raw), GreenNode[])
-    parts = findall(c -> kind(c) ∉ KSet"Whitespace NewlineWs Comment", green_children)
+    parts = findall(c -> !(kind(c) in KSet"Whitespace NewlineWs Comment"), green_children)
     if length(parts) != 3 || !is_leaf(green_children[parts[2]])
         return nothing
     end
@@ -163,7 +163,7 @@ node of its own, like the call `x > 1` in `a || x > 1 && c`, the trivia is insid
 function _leading_trivia_length(green::GreenNode)::Int
     trivia_length = 0
     for child in something(children(green), GreenNode[])
-        if is_leaf(child) && kind(child) ∈ KSet"Whitespace NewlineWs Comment"
+        if is_leaf(child) && kind(child) in KSet"Whitespace NewlineWs Comment"
             trivia_length += span(child)
         else
             return trivia_length + (is_leaf(child) ? 0 : _leading_trivia_length(child))

@@ -76,7 +76,7 @@ function _check(this::Check, ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     assignment_rhs = children(node)[2]
     for id_type_node in _get_identifier_nodes_to_check(assignment_rhs)
         type_to_check = String(id_type_node.val)
-        if type_to_check ∈ ABSTRACT_NUMBER_TYPES
+        if type_to_check in ABSTRACT_NUMBER_TYPES
             report_violation(
                 ctxt,
                 this,
@@ -109,7 +109,7 @@ end
 
 # Whether the container in `node` is a `Union` or a (named) tuple, see `TYPE_BOUNDS`.
 function _is_type_bound(node::SyntaxNode)::Bool
-    while kind(node) ∈ KSet"ref call"
+    while kind(node) in KSet"ref call"
         node = children(node)[1]
     end
 
@@ -117,7 +117,7 @@ function _is_type_bound(node::SyntaxNode)::Bool
         return false
     end
     name = children(node)[1]
-    return kind(name) == K"Identifier" && String(name.val) ∈ TYPE_BOUNDS
+    return kind(name) == K"Identifier" && String(name.val) in TYPE_BOUNDS
 end
 
 function _collect_identifier_nodes!(found::Vector{SyntaxNode}, node::SyntaxNode)::Nothing

@@ -51,7 +51,7 @@ function _ends_with_return(node::SyntaxNode)::Bool
     if kind(node) == K"block"
         # An empty block is odd, but happens. It should contain "return nothing".
         return haschildren(node) && _ends_with_return(children(node)[end])
-    elseif kind(node) ∈ KSet"if elseif ?"
+    elseif kind(node) in KSet"if elseif ?"
         # A 2-child [if]/[elseif] has no [else] branch, so it can fall through without
         # returning.
         if numchildren(node) < 3
@@ -61,7 +61,7 @@ function _ends_with_return(node::SyntaxNode)::Bool
         return all(_ends_with_return, children(node)[2:end])
     elseif kind(node) == K"macrocall" && get_macro_name(node) in TASK_MACROS
         return false
-    elseif kind(node) ∈ KSet"let macrocall parens"
+    elseif kind(node) in KSet"let macrocall parens"
         # The body of a `let` and the argument of a macro, as in `@inbounds return x`.
         return haschildren(node) && _ends_with_return(children(node)[end])
     elseif kind(node) == K"try"

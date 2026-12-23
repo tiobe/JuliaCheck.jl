@@ -72,7 +72,7 @@ const Followed = Set{Tuple{UInt, String}}
 """
 Whether `node` is the name of a floating-point type, like `Float64` or `Base.Float64`.
 """
-is_float_type(node::SyntaxNode)::Bool = unqualified_name(node) ∈ FLOAT_TYPES
+is_float_type(node::SyntaxNode)::Bool = unqualified_name(node) in FLOAT_TYPES
 
 """
 Whether `node` is an expression that is a floating-point number, as far as the code shows:
@@ -93,18 +93,18 @@ An expression that is none of these is not reported, also if it is a float when 
 is_float_expression(node::SyntaxNode)::Bool = _is_float(node, Followed())
 
 function _is_float(node::SyntaxNode, followed::Followed)::Bool
-    if kind(node) ∈ KSet"Float Float32"
+    if kind(node) in KSet"Float Float32"
         return true
     elseif kind(node) == K"Identifier"
         name = string(node)
-        return name ∈ FLOAT_CONSTANTS || _is_float_variable(node, name, followed)
+        return name in FLOAT_CONSTANTS || _is_float_variable(node, name, followed)
     elseif kind(node) == K"."
         # A qualified constant, like `Base.pi`.
-        return unqualified_name(node) ∈ FLOAT_CONSTANTS
+        return unqualified_name(node) in FLOAT_CONSTANTS
     elseif kind(node) == K"::"
         # A type assertion: `(x::Float64)`.
         return numchildren(node) == 2 && is_float_type(children(node)[2])
-    elseif kind(node) ∈ KSet"call dotcall"
+    elseif kind(node) in KSet"call dotcall"
         return _is_float_call(node, followed)
     elseif kind(node) == K"op="
         return _is_float_update(node, followed)
@@ -124,7 +124,7 @@ function _is_float_update(node::SyntaxNode, followed::Followed)::Bool
     target, operator, value = children(node)
     operator_name = string(operator)
     operator_name == "/" && return true
-    return operator_name ∈ ARITHMETIC_OPERATORS &&
+    return operator_name in ARITHMETIC_OPERATORS &&
         (_is_float(target, followed) || _is_float(value, followed))
 end
 
@@ -137,7 +137,7 @@ operator is in the children only once, after the first operand: `a`, `+`, `b` an
 The chains of the other operators, like `a - b - c`, are calls inside calls.
 """
 function infix_call(node::SyntaxNode)::Union{Tuple{String, Vector{SyntaxNode}}, Nothing}
-    is_call = kind(node) ∈ KSet"call dotcall" && is_infix_op_call(node)
+    is_call = kind(node) in KSet"call dotcall" && is_infix_op_call(node)
     if !is_call || numchildren(node) < INFIX_CALL_CHILDREN
         return nothing
     end
@@ -152,7 +152,7 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
         # The division of two integers is a float, and it is the one that is most often
         # found.
         operator == "/" && return true
-        return operator ∈ ARITHMETIC_OPERATORS &&
+        return operator in ARITHMETIC_OPERATORS &&
             any(operand -> _is_float(operand, followed), operands)
     end
 
@@ -160,13 +160,13 @@ function _is_float_call(node::SyntaxNode, followed::Followed)::Bool
     name = unqualified_name(callee)
     if isnothing(name)
         return false
-    elseif name ∈ ("-", "+") && length(arguments) == 1
+    elseif name in ("-", "+") && length(arguments) == 1
         return _is_float(only(arguments), followed)
-    elseif name ∈ FLOAT_TYPES || name ∈ FLOAT_FUNCTIONS
+    elseif name in FLOAT_TYPES || name in FLOAT_FUNCTIONS
         return true
-    elseif name ∈ RANDOM_FUNCTIONS
+    elseif name in RANDOM_FUNCTIONS
         return _is_random_float(arguments)
-    elseif name ∈ FUNCTIONS_OF_A_TYPE
+    elseif name in FUNCTIONS_OF_A_TYPE
         # `parse(Float64, text)` is a float, and `parse(Int, text)` is not.
         return !isempty(arguments) && is_float_type(first(arguments))
     end
@@ -216,7 +216,7 @@ function _is_float_variable(node::SyntaxNode, name::String, followed::Followed):
     passed = Tuple{UInt, String}[]
     for scope in _enclosing_scopes(node)
         key = (objectid(scope), name)
-        key ∈ followed && return false
+        key in followed && return false
         push!(passed, key)
         declarations = _declarations(scope, name)
         if !all(declaration -> declaration.update, declarations)
@@ -267,7 +267,7 @@ function _declarations(scope::SyntaxNode, name::String)::Vector{Declaration}
 end
 
 function _parameters(scope::SyntaxNode)::Vector{SyntaxNode}
-    if kind(scope) ∈ KSet"function macro ->"
+    if kind(scope) in KSet"function macro ->"
         return get_parameter_nodes(scope)
     elseif kind(scope) == K"do" && numchildren(scope) > 0
         # The parameters and then the body of the block.
@@ -277,7 +277,7 @@ function _parameters(scope::SyntaxNode)::Vector{SyntaxNode}
 end
 
 function _parameter_declarations(parameter::SyntaxNode, name::String)::Vector{Declaration}
-    if kind(parameter) ∈ KSet"parameters tuple"
+    if kind(parameter) in KSet"parameters tuple"
         return reduce(vcat, [_parameter_declarations(p, name) for p in children(parameter)];
                       init=Declaration[])
     elseif kind(parameter) == K"Identifier"
@@ -309,7 +309,7 @@ parameter or as an assignment, are the updates of that one. A module and a struc
 variables of the scope around.
 """
 function _updates_of_nested_scope(nested::SyntaxNode, name::String)::Vector{Declaration}
-    kind(nested) ∈ KSet"module struct" && return Declaration[]
+    kind(nested) in KSet"module struct" && return Declaration[]
     declarations = _declarations(nested, name)
     is_update_only = all(declaration -> declaration.update, declarations)
     return is_update_only ? declarations : Declaration[]
@@ -329,7 +329,7 @@ function _declaration_in(node::SyntaxNode, name::String)::Union{Declaration, Not
         declaration = _declaration_of_target(first(children(node)), name, node)
         isnothing(declaration) && return nothing
         return Declaration(declaration.annotation, node, true)
-    elseif kind(node) ∈ KSet"local global"
+    elseif kind(node) in KSet"local global"
         # `local x::Float64`, without a value.
         for target in children(node)
             kind(target) == K"::" || continue
