@@ -1,5 +1,6 @@
 module Analysis
 
+using ..AnnotationHelpers: annotation_problems, silenced_rules
 import InteractiveUtils: subtypes
 
 using JuliaSyntax
@@ -17,7 +18,6 @@ export known_types
 # Here to keep Properties importable as ..Properties by SymbolTable.
 # Mainly to ensure that it's imported in the same way by both
 # production code and tests.
-using ..AnnotationHelpers: annotation_problems, silenced_rules
 using ..Properties
 using ..SymbolTable
 using ..TypeAliasHelpers: known_type_names
