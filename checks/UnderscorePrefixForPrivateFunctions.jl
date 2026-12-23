@@ -49,7 +49,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
     module_content_node = module_body(module_node)
     all_exported_names = _get_declared_names(module_content_node, is_export)
     all_public_names = _get_declared_names(module_content_node, is_public)
-    imported = imported_names(ctxt.rootNode)
+    imported = imported_names(ctxt.root_node)
     known = known_types(ctxt)
     for function_node in _get_function_nodes(module_content_node)
         function_name_node = get_func_name(function_node)
