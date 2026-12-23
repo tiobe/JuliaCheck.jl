@@ -11,9 +11,9 @@ Whitespace just inside brackets, or more than one space between the elements, ma
 ## What is reported
 
 - Whitespace after an opening `(`, `[` or `{`, and before a closing `)`, `]` or `}`.
-- Whitespace before a `,` or `;`.
 - Whitespace around the `=` of a keyword argument, as in `f(rows = 2)` and `f(a; rows = 2)`, of the default value of a parameter, as in `function f(rows = 2)`, and of a field of a named tuple, as in `(rows = 2, cols = 3)`.
-- More than one space between the elements of a call, a tuple, an array, a dictionary and similar constructs.
+- More than one space between the elements of a call, a tuple, an array and similar constructs.
+- Other whitespace next to a `,` or `;` is left to `single-space-after-commas-and-semicolons`, and that around an operator, like the `=>` of a dictionary, to `space-around-binary-infix-operators`.
 - Whitespace followed by a comment, and whitespace that contains a line break, are not reported.
 - An assignment is not a keyword argument, and its `=` keeps the spaces: `x = 10`, the assignment between parentheses in `f((rows = 2))`, and an assignment in the arguments of a macro call, `@m(rows = 2)`.
 

@@ -1,7 +1,8 @@
 module AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters
 
-using JuliaSyntax: SourceFile, has_flags, head, PARENS_FLAG, is_prefix_call
-using ...Properties: is_name_value_pair, is_root_node
+using JuliaSyntax: SourceFile, is_prefix_call
+using ...Properties: is_root_node
+using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 
 include("_common.jl")
 
@@ -12,58 +13,27 @@ Analysis.synopsis(::Check) =
     "Avoid extraneous whitespace inside parentheses, square brackets or braces"
 
 """
-Syntax node types for which whitespace should be checked.
-See https://docs.julialang.org/en/v1/devdocs/ast/#Bracketed-forms for an overview.
+Whether white space is checked. `owner` is the node that it belongs to: for white space just
+inside a bracket the node of the bracket, and otherwise the node at the white space itself.
+`inner` is the node at white space that is just inside a bracket.
 """
-const NODE_TYPES_TO_CHECK = KSet"
-    ref
-    typed_vcat
-    typed_hcat
-    typed_ncat
-    curly
-    vect
-    hcat
-    vcat
-    ncat
-    comprehension
-    typed_comprehension
-    tuple
-    parameters
-    "
-
-function _get_relevant_node(n::SyntaxNode)::SyntaxNode
-    if is_name_value_pair(n)
-        # Find spaces around '=' used for keyword arguments
-        return n.parent
-    elseif kind(n) == K"row"
-        return n.parent
-    else
-        return n
+function _should_check(
+    owner::Union{SyntaxNode, Nothing}, inner::Union{SyntaxNode, Nothing}=nothing
+)::Bool
+    if isnothing(owner)
+        return false
+    elseif is_in_checked_brackets(owner)
+        return true
     end
+    # Parentheses around a pair are no node of their own, as in `x = ( a => b)`.
+    return !isnothing(inner) && _is_pair(inner)
 end
 
-function _should_check(node::Union{SyntaxNode, Nothing})::Bool
-    if isnothing(node)
+function _is_pair(node::SyntaxNode)::Bool
+    if kind(node) != K"call" || is_prefix_call(node)
         return false
     end
-    relnode = _get_relevant_node(node)
-    if kind(relnode) == K"block" && has_flags(head(relnode), PARENS_FLAG)
-        # Do not check every `block` node, because this is also used for struct default value assignments.
-        # Only check `block-p` syntax: e.g.: (a; b; c)
-        return true
-    elseif kind(relnode) == K"call"
-        if is_prefix_call(relnode)
-            # Check normal prefix function calls: f(a, b)
-            return true
-        elseif sourcetext(relnode.children[2]) == "=>"
-            # Check spaces around dictionary pair (a => 1, b => 2)
-            return true
-        else
-            # Skip other calls
-            return false
-        end
-    end
-    return kind(relnode) in NODE_TYPES_TO_CHECK
+    return sourcetext(node.children[2]) == "=>"
 end
 
 function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
@@ -84,19 +54,39 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
         end
 
         pos = cur.range.start
+        prev = ctxt.greenleaves[i-1]
+        prev_leaf_text = sourcetext(prev)
+        next_leaf_text = sourcetext(next)
+        after_opening = prev_leaf_text in OPENING_BRACKETS
+        at_bracket = after_opening || next_leaf_text in CLOSING_BRACKETS
         node = find_syntaxnode_at_position(ctxt, pos)
-        if !_should_check(node)
+        # The node at white space can be inside the brackets, like `a+b` in `f( a+b)`, as
+        # its range starts with that white space. The node at the bracket is the outer one.
+        is_checked = if at_bracket
+            bracket = after_opening ? prev : next
+            _should_check(find_syntaxnode_at_position(ctxt, bracket.range.start), node)
+        else
+            _should_check(node)
+        end
+
+        if !is_checked
             continue
         end
 
         expected_spaces = nothing
         location_msg = ""
-        prev_leaf_text = sourcetext(ctxt.greenleaves[i-1])
-        next_leaf_text = sourcetext(next)
-        if prev_leaf_text ∈ ("[", "(", "{", "=")
+        # The space next to a comma or semicolon is left to
+        # single-space-after-commas-and-semicolons, except just inside a bracket.
+        separators = KSet", ;"
+        by_separator = kind(prev) in separators || kind(next) in separators
+        if by_separator && !at_bracket
+            continue
+        end
+
+        if prev_leaf_text in OPENING_BRACKETS || prev_leaf_text == "="
             expected_spaces = 0 # No space after open delimiter
             location_msg = " after '$prev_leaf_text'"
-        elseif next_leaf_text ∈ ("]", ")", "}", "=", ";", ",")
+        elseif next_leaf_text in CLOSING_BRACKETS || next_leaf_text == "="
             expected_spaces = 0 # No space before close delimiter
             location_msg = " before '$next_leaf_text'"
         else

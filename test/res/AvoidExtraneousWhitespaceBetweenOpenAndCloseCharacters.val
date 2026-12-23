@@ -48,12 +48,6 @@ y = [  1, 3,  5 ]
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(8, 13):
-y = [  1, 3,  5 ]
-#           └┘ ── Expected 1 space between ',' and '5'.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
 AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(8, 16):
 y = [  1, 3,  5 ]
 #              ╙ ── Expected 0 spaces before ']'.
@@ -84,27 +78,9 @@ y_dict = Dict{ String, Int}( "apple" =>  1, "banana"  => 2)
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(10, 40):
-y_dict = Dict{ String, Int}( "apple" =>  1, "banana"  => 2)
-#                                      └┘ ── Expected 1 space between '=>' and '1'.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(10, 53):
-y_dict = Dict{ String, Int}( "apple" =>  1, "banana"  => 2)
-#                                                   └┘ ── Expected 1 space between '"' and '=>'.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
 AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(11, 10):
 tuple = ( a , b, c )
 #        ╙ ── Expected 0 spaces after '('.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(11, 12):
-tuple = ( a , b, c )
-#          ╙ ── Expected 0 spaces before ','.
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 
@@ -117,12 +93,6 @@ Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(12, 10):
 block = ( a ; b; c )
 #        ╙ ── Expected 0 spaces after '('.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(12, 12):
-block = ( a ; b; c )
-#          ╙ ── Expected 0 spaces before ';'.
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 
@@ -177,12 +147,6 @@ Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(54, 10):
 foo(rows= 2)
 #        ╙ ── Expected 0 spaces after '='.
-Avoid extraneous whitespace inside parentheses, square brackets or braces.
-Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
-
-AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.jl(55, 7):
-foo(a,  rows=2)
-#     └┘ ── Expected 1 space between ',' and 'rows'.
 Avoid extraneous whitespace inside parentheses, square brackets or braces.
 Rule: avoid-extraneous-whitespace-between-open-and-close-characters. Severity: 7
 

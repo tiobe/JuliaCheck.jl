@@ -52,7 +52,6 @@ function _node_applicable(node::SyntaxNode)::Bool
             # No spaces around the '=' of a keyword argument, see
             # avoid-extraneous-whitespace-between-open-and-close-characters
             is_name_value_pair(node) ||
-            kind(node.parent) in KSet"parameters" ||
             _get_operator_string(_get_op_node(node)) in EXCLUDED_KINDS
         return false
     end
