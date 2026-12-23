@@ -11,7 +11,7 @@ Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Function name should be written in \"lower_snake_case\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    imported = imported_names(ctxt.rootNode)
+    imported = imported_names(ctxt.root_node)
     register_syntaxnode_action(ctxt, n -> kind(n) == K"function", node -> begin
         fname = get_func_name(node)
         if isnothing(fname) || is_qualified_name(fname) || string(fname) in imported

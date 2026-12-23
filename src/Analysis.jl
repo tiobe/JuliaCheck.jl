@@ -95,7 +95,7 @@ struct CheckRegistration
 end
 
 struct AnalysisContext
-    rootNode::SyntaxNode
+    root_node::SyntaxNode
     greenleaves::Vector{GreenLeaf}
     registrations::Vector{CheckRegistration} # Holds registrations of syntax node actions.
     violations::Vector{Violation}
@@ -103,9 +103,9 @@ struct AnalysisContext
     # The names of the types of the file, filled the first time that a check asks for them.
     known_type_names::Ref{NullableTypeNames}
 
-    function AnalysisContext(node::SyntaxNode, greenLeaves::Vector{GreenLeaf})
+    function AnalysisContext(node::SyntaxNode, greenleaves::Vector{GreenLeaf})
         return new(
-            node, greenLeaves, CheckRegistration[], Violation[], SymbolTableStruct(),
+            node, greenleaves, CheckRegistration[], Violation[], SymbolTableStruct(),
             Ref{NullableTypeNames}(nothing)
         )
     end
@@ -119,7 +119,7 @@ that share the result.
 function known_types(ctxt::AnalysisContext)::Set{String}
     known = ctxt.known_type_names[]
     if isnothing(known)
-        known = known_type_names(ctxt.rootNode)
+        known = known_type_names(ctxt.root_node)
         ctxt.known_type_names[] = known
     end
     return known
@@ -201,7 +201,7 @@ end
 Finds the most specific SyntaxNode that spans the byte position `pos` of the source code.
 """
 function find_syntaxnode_at_position(ctxt::AnalysisContext, pos::Integer)::NullableSyntaxNode
-    return find_syntaxnode_at_position(ctxt.rootNode, pos)
+    return find_syntaxnode_at_position(ctxt.root_node, pos)
 end
 
 
@@ -226,7 +226,8 @@ function report_violation(ctxt::AnalysisContext, check::Check, node::SyntaxNode,
         bufferrange = range(bufferrange.start + offsetspan[1], length=offsetspan[2])
     end
 
-    push!(ctxt.violations, Violation(check, ctxt.rootNode.source, linepos, bufferrange, msg))
+    source = ctxt.root_node.source
+    push!(ctxt.violations, Violation(check, source, linepos, bufferrange, msg))
     return nothing
 end
 
@@ -238,20 +239,22 @@ function report_violation(ctxt::AnalysisContext, check::Check,
     bufferrange::UnitRange{Int},
     msg::String
     )::Nothing
-    push!(ctxt.violations, Violation(check, ctxt.rootNode.source, linepos, bufferrange, msg))
+    source = ctxt.root_node.source
+    push!(ctxt.violations, Violation(check, source, linepos, bufferrange, msg))
     return nothing
 end
 
 """
 Report on `bufferrange` in the current file.
-Note that this assumes `ctxt.rootNode.source` points to the current file.
+Note that this assumes `ctxt.root_node.source` points to the current file.
 """
 function report_violation(ctxt::AnalysisContext, check::Check,
     bufferrange::UnitRange{Int},
     msg::String
     )::Nothing
-    linepos = JuliaSyntax.source_location(ctxt.rootNode.source, bufferrange.start)
-    push!(ctxt.violations, Violation(check, ctxt.rootNode.source, linepos, bufferrange, msg))
+    source = ctxt.root_node.source
+    linepos = JuliaSyntax.source_location(source, bufferrange.start)
+    push!(ctxt.violations, Violation(check, source, linepos, bufferrange, msg))
     return nothing
 end
 
