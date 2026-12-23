@@ -4,6 +4,7 @@ include("_common.jl")
 
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
+using ...BracketHelpers: is_in_checked_brackets, OPENING_BRACKETS, CLOSING_BRACKETS
 using ...WhitespaceHelpers: find_whitespace_range
 
 "A `;;`, and not a longer run, with nothing but a comment after it on its line."
@@ -25,7 +26,8 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         code = node.source.code
         report_if_space(pos::Int, forward::Bool, shouldhave::Integer, msg::String)::Nothing = begin
             range = find_whitespace_range(code, pos; forward)
-            if length(range) != shouldhave && !contains(code[range], '\n') # skip check if range contains a newline
+            if length(range) != shouldhave && !contains(code[range], '\n') && # skip check if range contains a newline
+                    !_is_just_inside_brackets(ctxt, code, range)
                 report_violation(ctxt, this,
                     source_location(node.source, range.start),
                     range,
@@ -48,6 +50,27 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
         end
     end)
     return nothing
+end
+
+"""
+Whether the white space `range` of `code` is just inside a bracket that
+`avoid-extraneous-whitespace-between-open-and-close-characters` checks, like that of `f( ; a)`
+and `(a,  )`: it is left to that rule.
+"""
+function _is_just_inside_brackets(
+    ctxt::AnalysisContext, code::AbstractString, range::UnitRange{Int}
+)::Bool
+    if isempty(range)
+        return false
+    end
+    is_one_of(index::Int, brackets) = checkbounds(Bool, code, index) &&
+        any(bracket -> code[index] == only(bracket), brackets)
+    if !is_one_of(prevind(code, first(range)), OPENING_BRACKETS) &&
+            !is_one_of(nextind(code, last(range)), CLOSING_BRACKETS)
+        return false
+    end
+    node = find_syntaxnode_at_position(ctxt, first(range))
+    return !isnothing(node) && is_in_checked_brackets(node)
 end
 
 """

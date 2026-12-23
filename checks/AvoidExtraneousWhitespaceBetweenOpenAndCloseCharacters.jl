@@ -1,7 +1,8 @@
 module AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters
 
-using JuliaSyntax: SourceFile, has_flags, head, PARENS_FLAG, is_prefix_call
-using ...Properties: is_name_value_pair, is_root_node
+using JuliaSyntax: SourceFile, is_prefix_call
+using ...Properties: is_root_node
+using ...BracketHelpers: is_in_checked_brackets, OPENING_BRACKETS, CLOSING_BRACKETS
 
 include("_common.jl")
 
@@ -11,59 +12,13 @@ Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =
     "Avoid extraneous whitespace inside parentheses, square brackets or braces"
 
-"""
-Syntax node types for which whitespace should be checked.
-See https://docs.julialang.org/en/v1/devdocs/ast/#Bracketed-forms for an overview.
-"""
-const NODE_TYPES_TO_CHECK = KSet"
-    ref
-    typed_vcat
-    typed_hcat
-    typed_ncat
-    curly
-    vect
-    hcat
-    vcat
-    ncat
-    comprehension
-    typed_comprehension
-    tuple
-    parameters
-    "
-
-function _get_relevant_node(n::SyntaxNode)::SyntaxNode
-    if is_name_value_pair(n)
-        # Find spaces around '=' used for keyword arguments
-        return n.parent
-    elseif kind(n) == K"row"
-        return n.parent
-    else
-        return n
-    end
+"Whether the white space in `node` is checked. `at_bracket`: it is just inside a bracket."
+function _should_check(node::Union{SyntaxNode, Nothing}, at_bracket::Bool=false)::Bool
+    return !isnothing(node) && (is_in_checked_brackets(node) || (at_bracket && _is_pair(node)))
 end
 
-function _should_check(node::Union{SyntaxNode, Nothing})::Bool
-    if isnothing(node)
-        return false
-    end
-    relnode = _get_relevant_node(node)
-    if kind(relnode) == K"block" && has_flags(head(relnode), PARENS_FLAG)
-        # Do not check every `block` node, because this is also used for struct default value assignments.
-        # Only check `block-p` syntax: e.g.: (a; b; c)
-        return true
-    elseif kind(relnode) == K"call"
-        if is_prefix_call(relnode)
-            # Check normal prefix function calls: f(a, b)
-            return true
-        elseif sourcetext(relnode.children[2]) == "=>"
-            # Check spaces around dictionary pair (a => 1, b => 2)
-            return true
-        else
-            # Skip other calls
-            return false
-        end
-    end
-    return kind(relnode) in NODE_TYPES_TO_CHECK
+function _is_pair(node::SyntaxNode)::Bool
+    return kind(node) == K"call" && !is_prefix_call(node) && sourcetext(node.children[2]) == "=>"
 end
 
 function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
@@ -85,18 +40,26 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
 
         pos = cur.range.start
         node = find_syntaxnode_at_position(ctxt, pos)
-        if !_should_check(node)
+        prev = ctxt.greenleaves[i-1]
+        prev_leaf_text = sourcetext(prev)
+        next_leaf_text = sourcetext(next)
+        at_bracket = prev_leaf_text ∈ OPENING_BRACKETS || next_leaf_text ∈ CLOSING_BRACKETS
+        # The space just inside a bracket can belong to the node of a pair, as in `f( a => b)`.
+        if !_should_check(node, at_bracket)
             continue
         end
 
         expected_spaces = nothing
         location_msg = ""
-        prev_leaf_text = sourcetext(ctxt.greenleaves[i-1])
-        next_leaf_text = sourcetext(next)
-        if prev_leaf_text ∈ ("[", "(", "{", "=")
+        # The space next to a comma or semicolon is left to
+        # single-space-after-commas-and-semicolons, except just inside a bracket.
+        if !at_bracket && (kind(prev) in KSet", ;" || kind(next) in KSet", ;")
+            continue
+        end
+        if prev_leaf_text ∈ OPENING_BRACKETS || prev_leaf_text == "="
             expected_spaces = 0 # No space after open delimiter
             location_msg = " after '$prev_leaf_text'"
-        elseif next_leaf_text ∈ ("]", ")", "}", "=", ";", ",")
+        elseif next_leaf_text ∈ CLOSING_BRACKETS || next_leaf_text == "="
             expected_spaces = 0 # No space before close delimiter
             location_msg = " before '$next_leaf_text'"
         else

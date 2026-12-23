@@ -39,3 +39,34 @@ end
     # The operators in what is splatted are still checked.
     @test length(violations("f((a+b)...)")) == 1
 end
+
+@testitem "Each white space is reported by one rule" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    brackets = "avoid-extraneous-whitespace-between-open-and-close-characters"
+    commas = "single-space-after-commas-and-semicolons"
+    operators = "space-around-binary-infix-operators"
+    function reported_by(code)
+        checks = Analysis.Check[
+            Analysis.AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.Check(),
+            Analysis.SingleSpaceAfterCommasAndSemicolons.Check(),
+            Analysis.SpaceAroundBinaryInfixOperators.Check()]
+        source = SourceFile(code; filename="test_file.jl")
+        return [Analysis.id(v.check) for v in Analysis.run_analysis(source, checks)]
+    end
+
+    @test reported_by("x = f(a,  b)\n") == [commas]
+    @test reported_by("z = (a ,b)\n") == [commas, commas]
+    @test reported_by("z = [a  ; b]\n") == [commas]
+    @test reported_by("y = Dict(:a  => 1)\n") == [operators]
+    @test reported_by("y = f(; :a  => 1)\n") == [operators]
+
+    # The space just inside a bracket is that of the bracket rule.
+    @test reported_by("z = (a,  )\n") == [brackets]
+    @test reported_by("f( ; a)\n") == [brackets]
+    @test reported_by("y = spdiagm( 0 => x)\n") == [brackets]
+
+    # The bracket rule does not check the brackets of a macro call.
+    @test reported_by("@m(a,  )\n") == [commas]
+end
