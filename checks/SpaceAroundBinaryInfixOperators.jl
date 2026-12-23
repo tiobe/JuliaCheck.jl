@@ -11,8 +11,8 @@ using ...TypeAliasHelpers: is_known_type
 using ...WhitespaceHelpers:
     char_range,
     followed_by_comment,
-    difference,
     normalize_range,
+    operator_token_ranges,
     combine_ranges,
     find_whitespace_range
 
@@ -175,38 +175,8 @@ function _find_operator_ranges(node::SyntaxNode)::Vector{UnitRange{Int}}
             return [dotrange]
         end
     end
-    return _find_operator_token_ranges(node)
-end
-
-"""
-Find byte ranges of all occurrences of the operator in the given SyntaxNode. (e.g. in case of chained operators like a + b + c)
-"""
-function _find_operator_token_ranges(node::SyntaxNode)::Vector{UnitRange{Int}}
-    main_operator_node = node |> _get_op_node
-
-    node_text = JS.sourcetext(node)
-    base_range = JS.byte_range(node)
-
-    if JS.is_leaf(node)
-        return [JS.byte_range(main_operator_node)]
-    end
-    child_ranges = map(JS.byte_range, node.children)
-
-    # Ranges not covered by child SyntaxNodes contain trivia for current node
-    non_child_ranges = difference(base_range, child_ranges)
-    if main_operator_node !== node
-        push!(non_child_ranges, JS.byte_range(main_operator_node))
-    end
-
-    operator_string = _get_operator_string(main_operator_node)
-    tokens::Vector{JS.Token} = JS.tokenize(node_text; operators_as_identifiers=false)
-    filtered_tokens = filter(
-        t ->
-            _token_is_operator(t, operator_string, node_text) &&
-                any(r -> normalize_range(node, t.range) ⊆ r, non_child_ranges),
-        tokens
-    )
-    return [normalize_range(node, t.range) for t in filtered_tokens]
+    # A chain like `a + b + c` has more than one operator.
+    return operator_token_ranges(node, _get_operator_string(_get_op_node(node)))
 end
 
 """
@@ -237,18 +207,6 @@ function _find_dotcall_range(node::SyntaxNode)::Union{UnitRange{Int}, Nothing}
     _, rel_end_pos, end_span = JS.child_position_span(node.raw, op_idx)
     dotcall_range = (rel_start_pos):(rel_end_pos + end_span - 1)
     return normalize_range(node, dotcall_range)
-end
-
-"""
-Return true if the given token matches the given operator kind string representation.
-"""
-function _token_is_operator(
-    token::JS.Token,
-    sn_kind_text::AbstractString,
-    text::AbstractString
-)::Bool
-    token_text = JS.untokenize(token, text)
-    return token_text == sn_kind_text
 end
 
 """
