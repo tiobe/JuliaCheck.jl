@@ -928,7 +928,7 @@ function get_imported_pkg(node::SyntaxNode)::String
 end
 
 function _extract_included_file(included::SyntaxNode)::NullableNode
-    if numchildren(included) < 2  # `include()`
+    if numchildren(included) < 2  # an `include` without a file
         return nothing
     end
     file = children(included)[2]
