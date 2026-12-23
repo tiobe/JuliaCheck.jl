@@ -34,4 +34,17 @@ module GoodStyle
 
 end # module GoodStyle
 
+module PublicStyle
+    import Statistics
+
+    public baz
+    export foo
+
+    foo()::Nothing = nothing
+    bar()::String = "the bar is open"
+
+    export bar # Bad: exports should be placed before the code
+
+end # module PublicStyle
+
 end # module module_export_location
