@@ -151,6 +151,13 @@
                            "    x = \"0.5\"", "    x = nothing", "    x = [0.5]", "    x = (0.5, 1)"]
             @test !is_float(in_function(statements))
         end
+        # A broadcast fills the array that the variable already is.
+        for statements in ["    x .= 0.5", "    x = zeros(3)\n    x .= 0.5", "    @. x = 0.5",
+                           "    x, y .= 0.5, 1"]
+            @test !is_float(in_function(statements))
+        end
+        # It does not change what the declaration shows.
+        @test is_float(in_function("    x = 0.5\n    x .= 1"))
     end
 
     @testset "destructuring" begin
