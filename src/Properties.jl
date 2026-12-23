@@ -921,6 +921,9 @@ function get_imported_pkg(node::SyntaxNode)::String
 end
 
 function _extract_included_file(included::SyntaxNode)::NullableNode
+    if numchildren(included) < 2  # `include()`
+        return nothing
+    end
     file = children(included)[2]
     if kind(file) == K"string" return first_child(file)
 

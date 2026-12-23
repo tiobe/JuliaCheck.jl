@@ -11,6 +11,10 @@ The packages a module depends on are part of its interface. Listing them at the 
 ## What is reported
 
 - An `import` or `using` that comes after code. Imports after an `include` are fine, as long as no other code comes before them.
+- A `using .X` or `import .X` is fine after the `module X` or the `include` that defines `X`,
+  as it cannot move above that code. An included file is taken to define a module with the
+  name of the file, like `X` for `include("X.jl")`. This does not hold for a statement that
+  also names another module, like `using Statistics, .X`.
 - The message asks to move the import to the top of the module, before any actual code.
 
 ## Examples
