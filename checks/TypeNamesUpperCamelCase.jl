@@ -10,7 +10,7 @@ Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Type names should be in \"UpperCamelCase\""
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
-    register_syntaxnode_action(ctxt, n -> kind(n) ∈ KSet"abstract struct", node -> begin
+    register_syntaxnode_action(ctxt, n -> kind(n) in KSet"abstract struct", node -> begin
         identifier = find_lhs_of_kind(K"Identifier", node)
         if ! isnothing(identifier)
             name = string(identifier)

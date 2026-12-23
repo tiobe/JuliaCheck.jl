@@ -37,7 +37,7 @@ follows a comma or `return`, or it is the indentation of a line.
 function _unary_operator_start(node::SyntaxNode, operator::Int)::Int
     code = node.source.code
     previous = findprev(!isspace, code, prevind(code, operator))
-    if isnothing(previous) || code[previous] ∉ OPENING_BRACKETS
+    if isnothing(previous) || !(code[previous] in OPENING_BRACKETS)
         return operator
     end
     return '\n' in code[previous:prevind(code, operator)] ? operator : node.position

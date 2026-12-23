@@ -35,7 +35,7 @@ end
 
 function _check(this::Check, ctxt::AnalysisContext, call_node::SyntaxNode)::Nothing
     name = unqualified_name(first(children(call_node)))
-    if name ∈ ARRAY_MUTATING_CALLS
+    if name in ARRAY_MUTATING_CALLS
         report_violation(ctxt, this, call_node, synopsis(this))
     end
     return nothing

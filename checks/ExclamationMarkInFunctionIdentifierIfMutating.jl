@@ -39,7 +39,7 @@ function _check_function(
     func_arg_strings = get_string_fn_args(function_node)
     all_mutated_variables = get_mutated_variables_in_scope(body)
     for func_arg in func_arg_strings
-        if func_arg ∈ all_mutated_variables
+        if func_arg in all_mutated_variables
             report_violation(ctxt, this, function_node,
                 "Function mutates argument $(string(func_arg)) without having an " *
                 "exclamation mark.")

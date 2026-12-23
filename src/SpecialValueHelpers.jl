@@ -21,7 +21,7 @@ function report_special_assignments(
             return
         end
         value = children(node)[2]
-        if extract_special_value(value) ∈ values
+        if extract_special_value(value) in values
             report_violation(ctxt, check, value, Analysis.synopsis(check))
         end
     end)
@@ -42,7 +42,7 @@ function report_special_comparisons(
     )::Nothing
     register_syntaxnode_action(ctxt, is_comparison, node -> begin
         for operand in infix_operands(node)
-            if extract_special_value(operand) ∈ values
+            if extract_special_value(operand) in values
                 report_violation(ctxt, check, operand, Analysis.synopsis(check))
             end
         end

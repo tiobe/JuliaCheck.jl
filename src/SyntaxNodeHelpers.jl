@@ -156,7 +156,7 @@ Example input -> output:
 function extract_special_value(expr::SyntaxNode)::Union{String, Nothing}
     if kind(expr) == K"call" && numchildren(expr) > 1
         operator, operand = children(expr)[1:2]
-        if kind(operator) == K"Identifier" && string(operator) ∈ ("-", "+")
+        if kind(operator) == K"Identifier" && string(operator) in ("-", "+")
             expr = operand
         end
     end
@@ -168,7 +168,7 @@ function extract_special_value(expr::SyntaxNode)::Union{String, Nothing}
 
     if kind(expr) == K"Identifier"
         value = string(expr)
-        if value ∈ SPECIAL_VALUES
+        if value in SPECIAL_VALUES
             return value
         end
     end

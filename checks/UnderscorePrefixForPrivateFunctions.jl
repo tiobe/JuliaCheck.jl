@@ -59,14 +59,14 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
             function_name = string(function_name_node)
             # A method of a function of another module, qualified or imported, a constructor
             # and an operator have names that cannot be given an underscore.
-            if is_qualified_name(function_name_node) || function_name ∈ imported ||
+            if is_qualified_name(function_name_node) || function_name in imported ||
                     is_outer_constructor(function_name_node, known) ||
                     _is_operator_name(function_name)
                 continue
             end
             has_underscore = startswith(function_name, "_")
-            is_exported = function_name ∈ all_exported_names
-            is_api = is_exported || function_name ∈ all_public_names
+            is_exported = function_name in all_exported_names
+            is_api = is_exported || function_name in all_public_names
             if has_underscore && is_api
                 declared_as = is_exported ? "Exported" : "Public"
                 report_violation(ctxt, this, function_name_node,

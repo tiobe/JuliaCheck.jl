@@ -45,7 +45,7 @@ that is chained to it, as in `a = b = 1`. A name without a value, like in `globa
 itself the target.
 """
 function _targets(declaration::SyntaxNode)::Vector{SyntaxNode}
-    if kind(declaration) ∉ KSet"= op="
+    if !(kind(declaration) in KSet"= op=")
         return [declaration]
     end
     target, value = first(children(declaration)), last(children(declaration))

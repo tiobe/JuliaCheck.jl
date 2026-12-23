@@ -57,7 +57,7 @@ https://docs.julialang.org/en/v1/base/punctuation/
 > for vertical concatenation
 """
 function _should_check(node::SyntaxNode)::Bool
-    is_array_or_parameter(n) = kind(n) ∈ ARRAY_AND_PARAMETER_KINDS
+    is_array_or_parameter(n) = kind(n) in ARRAY_AND_PARAMETER_KINDS
     return !any(is_array_or_parameter, ancestors(node, include_self=true))
 end
 

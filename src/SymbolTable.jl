@@ -208,7 +208,7 @@ end
 function _node_is_in_scope(node::SyntaxNode, scp::Scope)::Bool
     symbol_id = _get_symbol_id(node)
     if haskey(scp, symbol_id)
-        return node ∈ scp[symbol_id].all_nodes
+        return node in scp[symbol_id].all_nodes
     end
     return false
 end

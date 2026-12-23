@@ -50,7 +50,7 @@ function get_comment_blocks(sn::SyntaxNode)::Vector{CommentBlock}
         if kind(ch) == K"Comment"
             range = normalized_green_child_range(sn, i)
             push!(curblock, Comment(range, JS.view(sn.source, range)))
-        elseif kind(ch) ∈ KSet"Whitespace NewlineWs"
+        elseif kind(ch) in KSet"Whitespace NewlineWs"
             continue # Whitespace does not interrupt comment block
         else
             if !isempty(curblock)

@@ -31,7 +31,7 @@ function _check_function(
     first_checked = _is_method_that_overwrites_second(function_node) ? 3 : 2
     for func_arg in func_arg_nodes[first_checked:end]
         func_arg_string = get_string_arg(func_arg)
-        if func_arg_string ∈ all_mutated_variables
+        if func_arg_string in all_mutated_variables
             report_violation(ctxt, this, func_arg,
                 "Function mutates variable $(string(func_arg_string)) while it is not " *
                 "the first argument.")

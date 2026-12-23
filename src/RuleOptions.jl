@@ -294,7 +294,7 @@ function _number(type::Type{<:Number}, pattern::Regex, text, rule, name)
 end
 
 function _convert(::Type{Bool}, text, rule, name)::Bool
-    if text ∉ ("true", "false")
+    if !(text in ("true", "false"))
         throw(ArgumentError(
             "Option '$name' of rule '$rule' needs true or false, not '$text'."))
     end
