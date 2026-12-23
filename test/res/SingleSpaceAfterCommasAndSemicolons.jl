@@ -31,3 +31,15 @@ echo a,b
 ```
 var"a,b" = 1
 pair(`a,b` ,command) # Bad: the comma between the arguments
+
+# No space is wanted between a comma or semicolon and the closing bracket after it.
+single = (1,)
+vector = [1, 2,]
+typed = Dict{Int,}
+call(x,)
+call(x;)
+nothing_named = (;)
+one_named = (a=1;)
+rows = [1 2;]
+call(x ,) # Bad: space before the comma
+call(x,;a=1) # Bad: no space after the comma
