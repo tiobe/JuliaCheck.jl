@@ -1,4 +1,3 @@
-
 >> Processing file 'ModuleImportLocation.jl'...
 
 ModuleImportLocation.jl(11, 5):
@@ -12,3 +11,34 @@ ModuleImportLocation.jl(14, 5):
 #   └────────────────────┘ ── Move imports to the top of the module, before any actual code.
 Packages should be imported after the module keyword.
 Rule: module-import-location. Severity: 9
+
+ModuleImportLocation.jl(56, 5):
+    using .Unknown # Bad: nothing here defines it
+#   └────────────┘ ── Move imports to the top of the module, before any actual code.
+Packages should be imported after the module keyword.
+Rule: module-import-location. Severity: 9
+
+ModuleImportLocation.jl(57, 5):
+    using Shell # Bad: a package, not the module above
+#   └─────────┘ ── Move imports to the top of the module, before any actual code.
+Packages should be imported after the module keyword.
+Rule: module-import-location. Severity: 9
+
+ModuleImportLocation.jl(58, 5):
+    using ..Shell # Bad: a module of the parent
+#   └───────────┘ ── Move imports to the top of the module, before any actual code.
+Packages should be imported after the module keyword.
+Rule: module-import-location. Severity: 9
+
+ModuleImportLocation.jl(59, 5):
+    using Sys, .Shell # Bad: `Sys` can be at the top
+#   └───────────────┘ ── Move imports to the top of the module, before any actual code.
+Packages should be imported after the module keyword.
+Rule: module-import-location. Severity: 9
+
+ModuleImportLocation.jl(60, 5):
+    using .Below # Bad: `Below` is not defined yet
+#   └──────────┘ ── Move imports to the top of the module, before any actual code.
+Packages should be imported after the module keyword.
+Rule: module-import-location. Severity: 9
+
