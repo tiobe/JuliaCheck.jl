@@ -118,9 +118,13 @@ is `root`, continues a statement and is lined up with the code that it continues
   after a `;` in those brackets;
 - as a closing bracket, with the bracket that it closes;
 - with the start of an expression that began on an earlier line, inside those brackets, like
-  the `a` of `return a ||`.
+  the `a` of `return a ||`;
+- with the first name of an `export`, `public`, `using` or `import` list;
+- with `any_item`, with any item of those brackets that is on the line of the bracket.
 """
-function is_lined_up(source::SourceFile, root::GreenNode, byte::Int)::Bool
+function is_lined_up(
+    source::SourceFile, root::GreenNode, byte::Int; any_item::Bool
+)::Bool
     if starts_statement(root, byte)
         return false
     end
@@ -133,7 +137,16 @@ function is_lined_up(source::SourceFile, root::GreenNode, byte::Int)::Bool
         return is_at_column(opening)
     end
 
-    anchors = isnothing(opening) ? Int[] : _item_starts(source, path[bracketed]..., byte)
+    anchors = _list_starts(source, path)
+    if !isnothing(opening)
+        bracket_node = path[bracketed]
+        append!(anchors, _item_starts(source, bracket_node..., byte))
+        if any_item
+            line = source_location(source, opening)[1]
+            items = _items(bracket_node..., byte)
+            append!(anchors, filter(item -> source_location(source, item)[1] == line, items))
+        end
+    end
     line_start = source.line_starts[source_location(source, byte)[1]]
     for (node, start) in view(path, (bracketed + 1):length(path))
         first_byte = _first_code_byte(node, start)
@@ -219,6 +232,62 @@ function _item_starts(
         start += span(part)
     end
     return starts
+end
+
+"The bytes where the items in the brackets of `node` start, before byte `byte`."
+function _items(node::GreenNode, start::Int, byte::Int)::Vector{Int}
+    items = Int[]
+    opened = kind(node) == K"parameters"
+    for part in something(children(node), GreenNode[])
+        if start >= byte
+            break
+        end
+
+        if kind(part) in KSet"( [ {" && isnothing(children(part))
+            opened = true
+        elseif kind(part) == K"parameters"
+            append!(items, _items(part, start, byte))
+        elseif opened && !_is_trivia(part) && !(kind(part) in KSet") ] } , ;")
+            push!(items, _first_code_byte(part, start))
+        end
+        start += span(part)
+    end
+    return items
+end
+
+"""
+The bytes where the names of an `export`, `public`, `using` or `import` statement start:
+that of the first one, and of the first one after a `:`. `path` holds the nodes of the
+statement, see `_path_in_statement`.
+"""
+function _list_starts(source::SourceFile, path::Vector{Tuple{GreenNode, Int}})::Vector{Int}
+    starts = Int[]
+    for (node, start) in path
+        if kind(node) in KSet"export public using import"
+            _add_name_starts!(starts, source, node, start)
+        end
+    end
+    return starts
+end
+
+"Add to `starts` the byte of the name after each keyword or `:` in `node`."
+function _add_name_starts!(
+    starts::Vector{Int}, source::SourceFile, node::GreenNode, start::Int
+)::Nothing
+    for part in something(children(node), GreenNode[])
+        is_token = isnothing(children(part))
+        if is_token && kind(part) in KSet"export public using import :"
+            after = start + span(part)
+            name = findnext(!_is_blank, source.code, after)
+            if !isnothing(name) && !(source.code[name] in "\r\n#")
+                push!(starts, name)
+            end
+        elseif !is_token
+            _add_name_starts!(starts, source, part, start)
+        end
+        start += span(part)
+    end
+    return nothing
 end
 
 "The byte where the code of `node`, which starts at byte `start`, begins: after its trivia."

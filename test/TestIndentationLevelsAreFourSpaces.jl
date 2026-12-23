@@ -24,10 +24,11 @@ a test file with indented lines could not show clearly.
     of code, in one source whose lines end with `eol`.
     """
     function reported(indentations; eol="\n")
-        lines = ["$(indentation)x = 1$eol" for indentation in indentations]
+        # A line that is right ends the block of lines with the same indentation.
+        lines = ["$(indentation)x = 1$(eol)    y = 2$eol" for indentation in indentations]
         violations = violations_of("begin$eol" * join(lines) * "end$eol")
-        # The first line of the source is `begin`, so the indentation of line n is n-1.
-        return sort([indentations[v.linepos[1] - 1] for v in violations])
+        # Line 1 is `begin`, and each indentation is followed by a line: line n has number n/2.
+        return sort([indentations[v.linepos[1] ÷ 2] for v in violations])
     end
 
     "The line terminators that a source can have."
@@ -219,4 +220,38 @@ end
     )
         @test !isempty(lines_of(code))
     end
+end
+
+@testitem "Wrong indentation is reported once for a block, and options of alignment" begin
+    using JuliaCheck: Analysis
+    using JuliaSyntax: SourceFile
+    using .Analysis.IndentationLevelsAreFourSpaces: Check
+
+    function lines_of(code; options...)
+        source = SourceFile(code; filename="test_file.jl")
+        violations = Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        return sort([v.linepos[1] for v in violations])
+    end
+
+    @test lines_of("x = f(a,\n  b,\n  c,\n\n  d)") == [2]
+    @test lines_of("begin\n  a\n  b\nend") == [2]
+    @test lines_of("begin\n  a\n   b\n  c\nend") == [2, 3, 4]
+    @test lines_of("begin\n  a\n    b\n  c\nend") == [2, 4]
+
+    for code in ("export aa,\n       bb", "using A: bb,\n         cc",
+            "using Abc,\n      Def", "import A.B: c,\n            d",
+            "public aa,\n       bb", "module M\n    export aa,\n           bb\nend")
+        @test lines_of(code) == []
+    end
+    @test lines_of("export aa,\n     bb") == [2]
+
+    for code in ("f(aa, bb,\n      cc)", "@enum(T, AA,\n         BB)",
+            "f(a; bbb, cc=1,\n          d)")
+        @test lines_of(code) == []
+        @test lines_of(code; align_with_any_item=false) == [2]
+    end
+    # Only the items on the line of the bracket count.
+    @test lines_of("f(a,\n    b, cc,\n       d)") == [3]
+    @test lines_of("f(aaa,\n  bb)"; align_with_any_item=false) == []
+    @test lines_of("f(aaa,\n   bb)"; align_with_any_item=false) == [2]
 end
