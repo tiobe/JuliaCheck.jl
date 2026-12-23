@@ -3,8 +3,8 @@ module MutatingFunctionsHelpers
 export get_mutated_variables_in_scope
 
 using JuliaSyntax: SyntaxNode, children, is_leaf, kind, @KSet_str, @K_str
-using ..Properties: get_call_name_from_call_node, is_array_assignment, is_broadcasting_assignment,
-    is_call, is_field_assignment, is_operator, is_quoted_code
+using ..Properties: get_call_name_from_call_node, is_array_assignment,
+    is_broadcasting_assignment, is_call, is_field_assignment, is_operator, is_quoted_code
 
 """Returns a set of all variables that are mutated within a given scope.
 
@@ -43,15 +43,15 @@ function get_mutated_variables_in_scope(scope_node::SyntaxNode)::Set{String}
 end
 
 """
-The argument that `node`, a call of a function whose name ends with `!`, overwrites, if it is
-a plain name. It is `nothing` if it is not, and for any other node.
+The argument that `node`, a call of a function with a name that ends in `!`, overwrites, if
+it is a plain name. It is `nothing` if it is not, and for any other node.
 """
 function _overwritten_argument(node::SyntaxNode)::Union{SyntaxNode, Nothing}
     if !is_call(node) || is_operator(node)
         return nothing
     end
     name = get_call_name_from_call_node(node)
-    # The first child is the name of the function, so the first argument is the second child.
+    # The first child is the name of the function, so argument n is child n + 1.
     index = _overwrites_second_argument(name, node) ? 3 : 2
     if !endswith(name, "!") || length(children(node)) < index
         return nothing
