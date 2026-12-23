@@ -3,9 +3,9 @@ module IndentationLevelsAreFourSpaces
 using ...CharacterHelpers: without_byte_order_mark
 using ...IndentationHelpers: INDENT_WIDTH, indentation_length, indentation_width,
     is_lined_up
+using JuliaSyntax: SourceFile
 using ...LineHelpers: is_blank_line
 using ...Properties: is_root_node
-using JuliaSyntax: SourceFile
 
 include("_common.jl")
 

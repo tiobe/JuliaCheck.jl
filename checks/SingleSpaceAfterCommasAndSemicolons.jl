@@ -2,9 +2,9 @@ module SingleSpaceAfterCommasAndSemicolons
 
 include("_common.jl")
 
+using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 using ...Properties: is_root_node
 using ...SyntaxNodeHelpers
-using ...BracketHelpers: CLOSING_BRACKETS, OPENING_BRACKETS, is_in_checked_brackets
 using ...WhitespaceHelpers: find_whitespace_range
 
 "A `;;`, and not a longer run, with nothing but a comment after it on its line."

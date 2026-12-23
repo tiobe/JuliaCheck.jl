@@ -1,8 +1,8 @@
 module IndentationLevelOfComments
 
-using JuliaSyntax: SourceFile, byte_range
 using ...IndentationHelpers: line_indentation, visual_column, starts_line, ends_line,
     comment_line_numbers
+using JuliaSyntax: SourceFile, byte_range
 using ...LineHelpers: trimmed_line_range
 using ...Properties: is_root_node
 
