@@ -21,6 +21,7 @@ function debug_check(filename::String)
     else
         include(filename)
     end
+    return nothing
 end
 
 
