@@ -1,4 +1,4 @@
-module JSONViolationPrinter
+module JsonViolationPrinter
 
 using ...Analysis: Violation, severity, id, synopsis
 using JSON3
@@ -57,4 +57,4 @@ function Output.print_violations(this::ViolationPrinter, outputfile::String, vio
     return nothing
 end
 
-end # module JSONViolationPrinter
+end # module JsonViolationPrinter

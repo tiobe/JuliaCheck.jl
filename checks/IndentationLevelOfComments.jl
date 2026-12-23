@@ -117,7 +117,7 @@ function _continues_trailing_comment(
     column = visual_column(source, first(leaves[i].range))
     while i > 2
         # A line break with the indentation of the comment, and the comment before it.
-        line_break, previous = leaves[i - 1], leaves[i - 2]
+        line_break, previous = leaves[i-1], leaves[i-2]
         if kind(line_break) != K"NewlineWs" || kind(previous) != K"Comment"
             return false
         end
