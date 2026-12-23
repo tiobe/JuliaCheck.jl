@@ -3,6 +3,7 @@ module IterationHelpers
 using JuliaSyntax: SyntaxNode, children, is_infix_op_call, is_leaf
 using JuliaSyntax: is_prec_assignment, kind, numchildren, sourcetext
 using JuliaSyntax: @K_str, @KSet_str
+using ..GlobalVariableHelpers: assigned_identifiers
 using ..Properties: NullableNode, is_broadcasting
 using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN
 
@@ -188,25 +189,14 @@ function loop_variables(node::SyntaxNode)::Vector{Symbol}
     return unique(reduce(vcat, _bound_names.(patterns); init=Symbol[]))
 end
 
-"The kinds of node of a pattern that has names inside that are bound: `(a, b)`, `(; a, b)`."
-const PATTERN_KINDS = KSet"tuple parameters ..."
-
 """
-The names that the pattern of a `for` binds, that is, the names that it declares: the
-identifiers of a tuple, of a named tuple, of a splat and of `x::Int`, as in `binding_names`.
-Unlike it, a node that is not one of these, as the index in `b[i]` and the field in `b.c`,
-is a target that is assigned to, and none of its names is bound.
+The names that the pattern of a `for` binds, that is, the names that it declares, as in
+`assigned_identifiers`. Unlike `binding_names`, a target that is only assigned to, as `b[i]`
+and `b.c`, binds no name. `_` is not a variable.
 """
 function _bound_names(pattern::SyntaxNode)::Vector{Symbol}
-    if kind(pattern) == K"Identifier"
-        return pattern.val == :_ ? Symbol[] : [pattern.val]
-    elseif kind(pattern) == K"::"
-        # `x::Int` binds `x`, and `::Int` binds nothing.
-        return numchildren(pattern) == 2 ? _bound_names(first(children(pattern))) : Symbol[]
-    elseif kind(pattern) in PATTERN_KINDS
-        return reduce(vcat, _bound_names.(children(pattern)); init=Symbol[])
-    end
-    return Symbol[]
+    names = [identifier.val for identifier in assigned_identifiers(pattern)]
+    return filter(name -> name != :_, names)
 end
 
 """

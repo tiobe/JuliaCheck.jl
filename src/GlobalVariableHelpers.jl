@@ -5,7 +5,7 @@ using ..Properties: NullableNode, get_func_name, haschildren, is_anonymous_funct
     is_function_like, is_parametric_alias,
     is_assignment, is_broadcasting, is_dot_macro_call, is_function, is_macro, is_module,
     is_quoted_code, module_body
-using ..SyntaxNodeHelpers: ancestors, enclosing_module
+using ..SyntaxNodeHelpers: ancestors, enclosing_module, find_descendants
 
 export assigned_identifiers
 export constant_assignments
@@ -98,7 +98,9 @@ variable gets a value, so it has no identifiers. Neither has a name that is comp
 function assigned_identifiers(lhs::SyntaxNode)::Vector{SyntaxNode}
     if kind(lhs) == K"Identifier"
         return [lhs]
-    elseif kind(lhs) in KSet":: ..." && haschildren(lhs)
+    elseif (kind(lhs) == K"::" && numchildren(lhs) == 2) ||
+            (kind(lhs) == K"..." && haschildren(lhs))
+        # `x::Int` has a name and a type, and `::Int` only a type.
         return assigned_identifiers(first(children(lhs)))
     elseif kind(lhs) in KSet"tuple parameters"
         return reduce(vcat, map(assigned_identifiers, children(lhs)); init=SyntaxNode[])
@@ -370,7 +372,8 @@ function _collect_names!(names::Set{String}, node::SyntaxNode, everything::Bool)
     elseif node_kind in DEFINITION_KINDS || is_module(node)
         _add_definition_name!(names, node)
     elseif node_kind in KSet"import using"
-        _collect_identifiers!(names, node)
+        identifiers = find_descendants(_is_identifier, node)
+        union!(names, string.(identifiers))
     elseif _is_macro_that_may_assign(node)
         foreach(argument -> _collect_names!(names, argument, true), children(node))
     else
@@ -426,18 +429,6 @@ function _add_definition_name!(names::Set{String}, node::SyntaxNode)::Nothing
         if kind(head) == K"Identifier"
             push!(names, string(head))
         end
-    end
-    return nothing
-end
-
-"Add every identifier in `node`."
-function _collect_identifiers!(names::Set{String}, node::SyntaxNode)::Nothing
-    if kind(node) == K"Identifier"
-        push!(names, string(node))
-    end
-
-    for child in something(children(node), SyntaxNode[])
-        _collect_identifiers!(names, child)
     end
     return nothing
 end
