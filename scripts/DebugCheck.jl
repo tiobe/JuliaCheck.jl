@@ -24,5 +24,4 @@ function debug_check(filename::String)
     return nothing
 end
 
-
 debug_check(ARGS[1]) # This will be set by the launch.json configuration in VSCode

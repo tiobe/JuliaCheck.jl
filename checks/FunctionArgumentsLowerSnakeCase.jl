@@ -25,9 +25,11 @@ function _check_argument(this::Check, ctxt::AnalysisContext, f_name::AbstractStr
     if kind(f_arg) == K"::"
         f_arg = numchildren(f_arg) == 1 ? nothing : children(f_arg)[1]
     end
+
     if ! isnothing(f_arg)
         f_arg = find_lhs_of_kind(K"Identifier", f_arg)
     end
+
     if isnothing(f_arg)
         # Nothing to check; maybe a ::Val or ::Type, or perhaps a semicolon
         # followed by nothing at all (nasty)

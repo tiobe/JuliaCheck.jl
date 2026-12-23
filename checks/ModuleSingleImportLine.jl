@@ -40,7 +40,6 @@ function _check_multiple_imports_on_line(this::Check, ctxt::AnalysisContext, imp
     return nothing
 end
 
-
 "Whether `node` imports from inside its module: its path starts with one dot, like `.X`."
 function _is_submodule_import(node::SyntaxNode)::Bool
     path = first(children(node))

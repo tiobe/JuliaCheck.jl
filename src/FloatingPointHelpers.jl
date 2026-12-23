@@ -356,6 +356,7 @@ function _declaration_of_tuple(target::SyntaxNode, value::Union{SyntaxNode, Noth
         # The fields of an object, as in `(; x, y) = obj`.
         elements = children(first(elements))
     end
+
     for (element, element_value) in zip(elements, _matched_values(elements, value))
         declaration = _declaration_of_element(element, element_value, name)
         isnothing(declaration) || return declaration

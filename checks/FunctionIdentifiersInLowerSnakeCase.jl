@@ -28,6 +28,7 @@ function _check_function_name(this::Check, ctxt::AnalysisContext, func_name::Syn
         # `function (:)(a, b) ... end`: operators have no case to check.
         return nothing
     end
+
     if inside(func_name, is_struct)
         # Inner constructors (functions inside a type definition) must match the
         # type's name, which must follow a different naming convention than
@@ -38,6 +39,7 @@ function _check_function_name(this::Check, ctxt::AnalysisContext, func_name::Syn
     if is_outer_constructor(func_name, known_types(ctxt))
         return nothing
     end
+
     if ! is_lower_snake(fname)
         report_violation(ctxt, this, func_name,
             "Function name $fname should be written in lower_snake_case."

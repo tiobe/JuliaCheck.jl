@@ -188,6 +188,7 @@ function _block_opener(root::GreenNode, byte::Int)::Union{Int, Nothing}
         node = parts[index]
         push!(path, (node, start))
     end
+
     if length(path) == 1 || !(kind(node) in KEYWORDS_OF_A_LINE)
         return nothing
     end

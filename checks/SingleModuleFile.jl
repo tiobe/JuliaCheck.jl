@@ -36,6 +36,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
                     "Module name $mod_name should match its file name: $file_name."
                     )
         end
+
         if length(kids) > 1
             # This is not a submodule, and it has got siblings, which is bad, since
             # the top-level module should contain the whole of the file's contents.

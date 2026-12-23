@@ -48,6 +48,7 @@ struct Check <: Analysis.Check
         return new(body_indentation)
     end
 end
+
 Analysis.id(::Check) = "indentation-level-of-comments"
 Analysis.severity(::Check) = 9
 Analysis.options(::Type{Check}) = (body_indentation=Int,)
@@ -76,9 +77,11 @@ function _check(this::Check, ctxt::AnalysisContext, root::SyntaxNode)::Nothing
         if kind(leaf) != K"Comment"
             continue
         end
+
         if !(starts_line(source, first(leaf.range)) && ends_line(source, last(leaf.range)))
             continue
         end
+
         if _continues_trailing_comment(root, leaves, i)
             continue
         end
@@ -121,9 +124,11 @@ function _continues_trailing_comment(
         if kind(line_break) != K"NewlineWs" || kind(previous) != K"Comment"
             return false
         end
+
         if visual_column(source, first(previous.range)) != column
             return false
         end
+
         if !starts_line(source, first(previous.range))
             return !_labels_closer(root, leaves, i - 2)
         end
@@ -158,6 +163,7 @@ function _labels_closer(
             if _line_of(source, last(leaf.range)) != line
                 break
             end
+
             if kind(leaf) ∉ TRIVIA
                 first_code = index
                 last_code = something(last_code, index)
@@ -165,6 +171,7 @@ function _labels_closer(
         end
         index -= 1
     end
+
     if isnothing(first_code)
         return false
     end
@@ -187,6 +194,7 @@ function _ends_block_of_earlier_line(root::SyntaxNode, leaf::GreenLeaf, line::In
     if kind(leaf) ∉ BLOCK_KEYWORDS
         return false
     end
+
     if kind(leaf) != K"end"
         return true
     end
@@ -223,6 +231,7 @@ function _accepted_indentations(
             push!(accepted, next_indentation + this.body_indentation)
         end
     end
+
     if isnothing(next_index) || kind(leaves[next_index]) ∈ CLOSERS
         previous_index = findprev(leaf -> kind(leaf) ∉ TRIVIA, leaves, i - 1)
         if !isnothing(previous_index)

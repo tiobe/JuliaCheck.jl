@@ -33,6 +33,7 @@ function _check(this::Check, ctxt::AnalysisContext, func_body::SyntaxNode)::Noth
         # It is either a short-form function or an inner constructor.
         return
     end
+
     if !_ends_with_return(func_body)
         parent = func_body.parent
         green_children = children(parent.raw)

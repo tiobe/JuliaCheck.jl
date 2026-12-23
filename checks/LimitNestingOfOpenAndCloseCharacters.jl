@@ -24,6 +24,7 @@ struct Check <: Analysis.Check
         return new(max_nesting)
     end
 end
+
 Analysis.id(::Check) = "limit-nesting-of-open-and-close-characters"
 Analysis.severity(::Check) = 5
 Analysis.options(::Type{Check}) = (max_nesting=Int,)
