@@ -87,7 +87,7 @@ The number of violations of the rule `id` that JuliaCheck reports in `code`, wit
 `options` of the rule, if there are any.
 """
 function count_violations(id::String, file_name::String, options::String, code::String)::Int
-    mktempdir() do dir
+    return mktempdir() do dir
         file = joinpath(dir, file_name)
         write(file, code)
         output = joinpath(dir, "output.txt")
