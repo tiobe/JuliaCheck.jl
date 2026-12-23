@@ -12,13 +12,21 @@ Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) =
     "Avoid extraneous whitespace inside parentheses, square brackets or braces"
 
-"Whether the white space in `node` is checked. `at_bracket`: it is just inside a bracket."
-function _should_check(node::Union{SyntaxNode, Nothing}, at_bracket::Bool=false)::Bool
-    if isnothing(node)
+"""
+Whether white space is checked. `owner` is the node that it belongs to: for white space just
+inside a bracket the node of the bracket, and otherwise the node at the white space itself.
+`inner` is the node at white space that is just inside a bracket.
+"""
+function _should_check(
+    owner::Union{SyntaxNode, Nothing}, inner::Union{SyntaxNode, Nothing}=nothing
+)::Bool
+    if isnothing(owner)
         return false
+    elseif is_in_checked_brackets(owner)
+        return true
     end
-    pair_at_bracket = at_bracket && _is_pair(node)
-    return pair_at_bracket || is_in_checked_brackets(node)
+    # Parentheses around a pair are no node of their own, as in `x = ( a => b)`.
+    return !isnothing(inner) && _is_pair(inner)
 end
 
 function _is_pair(node::SyntaxNode)::Bool
@@ -46,14 +54,22 @@ function _check(this::Check, ctxt::AnalysisContext, sf::SourceFile)::Nothing
         end
 
         pos = cur.range.start
-        node = find_syntaxnode_at_position(ctxt, pos)
         prev = ctxt.greenleaves[i-1]
         prev_leaf_text = sourcetext(prev)
         next_leaf_text = sourcetext(next)
         after_opening = prev_leaf_text in OPENING_BRACKETS
         at_bracket = after_opening || next_leaf_text in CLOSING_BRACKETS
-        # Just inside a bracket the space can be in the node of a pair, as in `f( a => b)`.
-        if !_should_check(node, at_bracket)
+        node = find_syntaxnode_at_position(ctxt, pos)
+        # The node at white space can be inside the brackets, like `a+b` in `f( a+b)`, as
+        # its range starts with that white space. The node at the bracket is the outer one.
+        is_checked = if at_bracket
+            bracket = after_opening ? prev : next
+            _should_check(find_syntaxnode_at_position(ctxt, bracket.range.start), node)
+        else
+            _should_check(node)
+        end
+
+        if !is_checked
             continue
         end
 

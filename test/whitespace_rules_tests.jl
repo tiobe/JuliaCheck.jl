@@ -66,6 +66,11 @@ end
     @test reported_by("z = (a,  )\n") == [brackets]
     @test reported_by("f( ; a)\n") == [brackets]
     @test reported_by("y = spdiagm( 0 => x)\n") == [brackets]
+    @test reported_by("x = ( a => b)\n") == [brackets]
+    for code in ["f( a + b)", "f(a + b )", "v = x[ i+1]", "v = [ a && b]", "f( -a)",
+            "f( x -> x)", "T = Foo{ S <: Real}", "f(; k=( a + b, c))"]
+        @test reported_by(code) == [brackets]
+    end
 
     # The bracket rule does not check the brackets of a macro call.
     @test reported_by("@m(a,  )\n") == [commas]
