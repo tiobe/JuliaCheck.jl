@@ -1,8 +1,10 @@
 module FunctionsMutateOnlyZeroOrOneArguments
 
-using JuliaSyntax: SyntaxNode, children
-using ...MutatingFunctionsHelpers: get_mutated_variables_in_scope
-using ...Properties: get_flattened_fn_arg_nodes, get_func_body, get_string_arg, is_function
+using JuliaSyntax: SyntaxNode, children, kind, @K_str
+using ...MutatingFunctionsHelpers: get_mutated_variables_in_scope,
+    overwrites_second_argument
+using ...Properties: get_flattened_fn_arg_nodes, get_func_arguments, get_func_body,
+    get_func_name, get_string_arg, is_function
 
 include("_common.jl")
 struct Check <: Analysis.Check end
@@ -23,7 +25,9 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
     end
     func_arg_nodes = get_flattened_fn_arg_nodes(function_node)
     all_mutated_variables = get_mutated_variables_in_scope(body)
-    for func_arg in func_arg_nodes[2:end]
+    # A method of `lmul!` or `ldiv!` changes its second argument, and cannot choose another.
+    first_checked = _is_method_that_overwrites_second(function_node) ? 3 : 2
+    for func_arg in func_arg_nodes[first_checked:end]
         func_arg_string = get_string_arg(func_arg)
         if func_arg_string ∈ all_mutated_variables
             report_violation(ctxt, this, func_arg,
@@ -31,6 +35,16 @@ function _check_function(this::Check, ctxt::AnalysisContext, function_node::Synt
         end
     end
     return nothing
+end
+
+function _is_method_that_overwrites_second(function_node::SyntaxNode)::Bool
+    name = get_func_name(function_node)
+    if isnothing(name)
+        return false
+    end
+    arguments = get_func_arguments(function_node)
+    positional = count(argument -> kind(argument) != K"parameters", arguments)
+    return overwrites_second_argument(string(name), positional)
 end
 
 end # end FunctionsMutateOnlyZeroOrOneArguments
