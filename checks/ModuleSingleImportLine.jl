@@ -20,8 +20,11 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
 
     _check_multiple_imports_on_line(this, ctxt, imports)
 
-    # Check imports/usings
-    _check_ordering(this, ctxt, imports, node -> !is_include(node) && numchildren(node) <= 1)
+    # Check imports/usings. A module that is defined inside this one, like `.X`, cannot be
+    # imported before its definition, so these have an order of their own.
+    single = filter(node -> !is_include(node) && numchildren(node) <= 1, imports)
+    _check_ordering(this, ctxt, single, !_is_submodule_import)
+    _check_ordering(this, ctxt, single, _is_submodule_import)
 
     # Check includes
     _check_ordering(this, ctxt, imports, is_include)
@@ -37,6 +40,19 @@ function _check_multiple_imports_on_line(this::Check, ctxt::AnalysisContext, imp
     return nothing
 end
 
+
+"Whether `node` imports from inside its module: its path starts with one dot, like `.X`."
+function _is_submodule_import(node::SyntaxNode)::Bool
+    path = first(children(node))
+    # `using .X: a` and `import .X as Y` have the path one level down.
+    while kind(path) in KSet": as"
+        path = first(children(path))
+    end
+
+    # One dot and then a name: `..X` is outside this module.
+    dots = map(part -> kind(part) == K".", children(path))
+    return findfirst(!, dots) == 2
+end
 
 function _check_ordering(
     this::Check,

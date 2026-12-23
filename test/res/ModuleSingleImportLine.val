@@ -47,3 +47,15 @@ ModuleSingleImportLine.jl(73, 5):
 #   └─────────┘ ── The list of packages should be in alphabetical order.
 The list of packages should be in alphabetical order.
 Rule: module-single-import-line. Severity: 9
+
+ModuleSingleImportLine.jl(91, 5):
+    using .Alpha
+#   └──────────┘ ── The list of packages should be in alphabetical order.
+The list of packages should be in alphabetical order.
+Rule: module-single-import-line. Severity: 9
+
+ModuleSingleImportLine.jl(98, 5):
+    using ..Alpha
+#   └───────────┘ ── The list of packages should be in alphabetical order.
+The list of packages should be in alphabetical order.
+Rule: module-single-import-line. Severity: 9

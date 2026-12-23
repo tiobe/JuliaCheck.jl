@@ -74,4 +74,29 @@ module AccentsAreIgnoredButOrderIsNot
 
 end # module AccentsAreIgnoredButOrderIsNot
 
+module SubmodulesHaveAnOrderOfTheirOwn
+
+    using Test
+    include("Alpha.jl")
+    using .Alpha
+    using .Beta: beta
+    import .Gamma as G
+
+end # module SubmodulesHaveAnOrderOfTheirOwn
+
+module ReportSubmodulesOutOfOrder
+
+    using Test
+    using .Beta
+    using .Alpha
+
+end # module ReportSubmodulesOutOfOrder
+
+module ParentModulesAreSortedWithThePackages
+
+    using Test
+    using ..Alpha
+
+end # module ParentModulesAreSortedWithThePackages
+
 end # module_single_import_line

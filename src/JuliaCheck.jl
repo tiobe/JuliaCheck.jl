@@ -1,8 +1,8 @@
 module JuliaCheck
 
-using JuliaSyntax: first_byte, last_byte, ParseError, SourceFile
 using ArgParse: ArgParseSettings, project_version, @add_arg_table!, parse_args
 using InteractiveUtils
+using JuliaSyntax: first_byte, last_byte, ParseError, SourceFile
 
 include("Properties.jl")
 include("TypeHelpers.jl")
@@ -33,8 +33,8 @@ include("BroadcastHelpers.jl")
 include("SpecialValueHelpers.jl")
 
 using .Analysis
-using .Output
 using .ConfigFile: ConfigSettings, config_path, read_config
+using .Output
 using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
     rule_settings, create_check
 using .RuleOptions: combine_rules, select_rules, file_settings, layer_settings
