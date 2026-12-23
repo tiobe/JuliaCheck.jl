@@ -27,7 +27,7 @@ function _check(this::Check, ctxt::AnalysisContext, modjule::SyntaxNode)::Nothin
         for (i, node) in enumerate(mod_body[includes_start+1 : code_beginning-1])
             if !is_include(node)
                 # It must be an [import] or [using]
-                previous = mod_body[includes_start + i - 1]
+                previous = mod_body[includes_start+i-1]
                 imported_module = get_imported_pkg(node)
                 included_pkg = get_imported_pkg(previous)
                 if !is_include(previous) || imported_module != included_pkg

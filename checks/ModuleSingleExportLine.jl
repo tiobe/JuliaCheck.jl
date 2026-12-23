@@ -47,12 +47,12 @@ function _check_one_identifier_per_line(
 
         last_on_line = first_on_line
         while last_on_line < length(identifiers) &&
-                first(source_location(identifiers[last_on_line + 1])) == line
+                first(source_location(identifiers[last_on_line+1])) == line
             last_on_line += 1
         end
 
         if last_on_line > first_on_line
-            _report(this, ctxt, identifiers[first_on_line + 1], identifiers[last_on_line],
+            _report(this, ctxt, identifiers[first_on_line+1], identifiers[last_on_line],
                 "Export only one identifier per line.")
         end
         first_on_line = last_on_line + 1
