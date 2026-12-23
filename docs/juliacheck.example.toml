@@ -102,6 +102,9 @@ disable = [
 # does not run. It has no option of its own.
 # max_line_length = 100
 
+[options.indentation-levels-are-four-spaces]
+# align_with_any_item = true
+
 [options.limit-nesting-of-open-and-close-characters]
 # max_nesting = 4
 
