@@ -14,7 +14,7 @@ which is what the rule is about, is not changed by the indentation of the test i
     "The violations in `text`, with the options of the check."
     function violations(text; options...)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check(; options...)])
     end
     "The numbers of the lines that are reported."
     reported(text; options...) = [v.linepos[1] for v in violations(text; options...)]

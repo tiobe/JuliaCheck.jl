@@ -3,7 +3,7 @@
     using JuliaCheck: Analysis
     using Base.CoreLogging: Debug
 
-    checks = Analysis.Check[Analysis.FunctionArgumentsLowerSnakeCase.Check()]
+    checks = Analysis.AbstractCheck[Analysis.FunctionArgumentsLowerSnakeCase.Check()]
 
     # The message of the log is built only when debug messages are shown, as with `--verbose`.
     @test_logs (:debug, r"childless \[parameters\]") min_level=Debug match_mode=:any begin
@@ -35,7 +35,7 @@ end
     using JuliaCheck: Analysis
 
     function reports(code::String)::Vector{String}
-        checks = Analysis.Check[
+        checks = Analysis.AbstractCheck[
             Analysis.ModuleNameCasing.Check(),
             Analysis.ModuleEndComment.Check(),
             Analysis.IndentationOfModules.Check(),
@@ -56,7 +56,7 @@ end
     # The file is `Name.jl`.
     function file_reports(code::String)::Vector{String}
         source = SourceFile(code; filename="Name.jl")
-        checks = Analysis.Check[Analysis.SingleModuleFile.Check()]
+        checks = Analysis.AbstractCheck[Analysis.SingleModuleFile.Check()]
         return [v.msg for v in Analysis.run_analysis(source, checks)]
     end
     @test isempty(file_reports("module var\"Name\"\nend"))

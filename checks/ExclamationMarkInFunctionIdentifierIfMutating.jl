@@ -5,7 +5,7 @@ using ...MutatingFunctionsHelpers: get_mutated_variables_in_scope
 using ...Properties: get_func_body, get_func_name, get_string_fn_args, is_function
 
 include("_common.jl")
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 
 Analysis.id(::Check) = "exclamation-mark-in-function-identifier-if-mutating"
 Analysis.severity(::Check) = 4

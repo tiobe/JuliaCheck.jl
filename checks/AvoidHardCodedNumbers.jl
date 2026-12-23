@@ -33,7 +33,7 @@ const KNOWN_FLOATS = Set{Float64}([0.1, 0.01, 0.001, 0.0001, 0.5]) ∪
                     Set{Float64}(convert.(Float64, POWERS_OF_TEN)) ∪
                     Set{Float64}(convert.(Float64, SOME_SPECIAL_INTS))
 
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     number_occurrence::Dict{Number, SyntaxNode}
 
     # FIXME Fine for integers but, for floats, we should

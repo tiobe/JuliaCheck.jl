@@ -3,7 +3,7 @@ module PrefixOfAbstractTypeNames
 include("_common.jl")
 using ...Properties: find_lhs_of_kind
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "prefix-of-abstract-type-names"
 Analysis.severity(::Check) = 4
 Analysis.synopsis(::Check) = "Abstract type names should be prefixed by \"Abstract\""

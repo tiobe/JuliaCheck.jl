@@ -7,7 +7,7 @@ using ...SyntaxNodeHelpers: ancestors, get_all_assignees
 
 include("_common.jl")
 
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     already_reported::Set{SyntaxNode}
     Check() = new(Set{SyntaxNode}())
 end

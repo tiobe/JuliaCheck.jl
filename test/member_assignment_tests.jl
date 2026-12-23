@@ -6,7 +6,7 @@ using TestItems: @testitem
 
     "The reports of the rules about globals on `code`, as the line and the reported text."
     function reports(code::String)::Vector{Tuple{Int, String}}
-        checks = Analysis.Check[
+        checks = Analysis.AbstractCheck[
             Analysis.AvoidGlobalVariables.Check(),
             Analysis.GlobalNonConstVariablesShouldHaveTypeAnnotations.Check(),
             Analysis.GlobalVariablesUpperSnakeCase.Check(),
@@ -49,7 +49,7 @@ end
     using JuliaCheck: Analysis
 
     function reports(code::String)::Vector{String}
-        checks = Analysis.Check[
+        checks = Analysis.AbstractCheck[
             Analysis.AvoidGlobalVariables.Check(),
             Analysis.GlobalNonConstVariablesShouldHaveTypeAnnotations.Check(),
             Analysis.GlobalVariablesUpperSnakeCase.Check(),

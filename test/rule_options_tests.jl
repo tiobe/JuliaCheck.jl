@@ -280,7 +280,7 @@ end
     # What `Analysis.options` documents, for every check that has options: the name is a
     # field of the check and a keyword of its constructor, and the type is the type of the
     # field. The constructor with the value of the field gives the same check.
-    with_options = [type for type in subtypes(Analysis.Check)
+    with_options = [type for type in subtypes(Analysis.AbstractCheck)
                     if !isempty(Analysis.options(type))]
     @test length(with_options) >= 3
     for type in with_options, (name, option_type) in pairs(Analysis.options(type))
@@ -583,7 +583,7 @@ end
     @test settings[short_id] == Dict{Symbol, Any}(:max_line_length => 40)
 
     function lines_reported(code::String; options...)::Vector{Int}
-        checks = Analysis.Check[short_hand(; options...)]
+        checks = Analysis.AbstractCheck[short_hand(; options...)]
         return [v.linepos[1] for v in Analysis.run_analysis(SourceFile(code), checks)]
     end
     definition = "f(values) = sum(abs(value) for value in values)"  # 47 characters

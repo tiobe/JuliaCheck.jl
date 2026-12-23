@@ -6,7 +6,7 @@
 
     function lines(text)
         source = SourceFile(text; filename="test_file.jl")
-        return [v.linepos[1] for v in Analysis.run_analysis(source, Analysis.Check[Check()])]
+        return [v.linepos[1] for v in Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])]
     end
 
     # The line numbers count `\n` only: a file with `\r` alone is one line.
@@ -29,7 +29,7 @@ end
 
     function violations(text)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
 
     for text in ["f(a...)", "g(x...) = 1", "v = [a...; b]", "t = (a..., b...)", "f(; k...)",
@@ -48,7 +48,7 @@ end
     commas = "single-space-after-commas-and-semicolons"
     operators = "space-around-binary-infix-operators"
     function reported_by(code)
-        checks = Analysis.Check[
+        checks = Analysis.AbstractCheck[
             Analysis.AvoidExtraneousWhitespaceBetweenOpenAndCloseCharacters.Check(),
             Analysis.SingleSpaceAfterCommasAndSemicolons.Check(),
             Analysis.SpaceAroundBinaryInfixOperators.Check()]

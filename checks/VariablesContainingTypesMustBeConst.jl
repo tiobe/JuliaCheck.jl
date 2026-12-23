@@ -4,7 +4,7 @@ using ...TypeAliasHelpers: alias_name, is_type_variable
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "variables-containing-types-must-be-const"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) = "Implement variables that contain types as consts"

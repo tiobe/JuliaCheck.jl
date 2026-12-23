@@ -12,7 +12,7 @@ global in a function is reported by one of them and not by two.
 
     function violations(check, text)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[check])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[check])
     end
     unneeded(text) = violations(NoGlobalInFunctionsUnlessChanged.Check(), text)
     avoiding(text) = violations(AvoidGlobalVariables.Check(), text)

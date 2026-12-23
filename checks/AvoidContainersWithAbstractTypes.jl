@@ -48,7 +48,7 @@ still count: `Vector{Union{Real, Nothing}}` stores values of an abstract type.
 """
 const TYPE_BOUNDS = Set(["Union", "Tuple", "NTuple", "NamedTuple"])
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "avoid-containers-with-abstract-types"
 Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Avoid containers with abstract types"

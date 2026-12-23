@@ -5,7 +5,7 @@ include("_common.jl")
 using ...Properties: get_imported_pkg, haschildren, is_import, is_include, is_module,
     module_body
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-import-location"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Packages should be imported after the module keyword"

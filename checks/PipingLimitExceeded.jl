@@ -6,7 +6,7 @@ using ...SyntaxNodeHelpers: chained_operators, is_chain_head, leftmost_operand
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "piping-limit-exceeded"
 Analysis.severity(::Check) = 3
 Analysis.synopsis(::Check) =

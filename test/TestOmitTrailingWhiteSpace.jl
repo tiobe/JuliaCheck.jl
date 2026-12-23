@@ -11,7 +11,7 @@ VSCode would convert.
 
     function violations(text)
         source = SourceFile(text; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
     positions(text) = [v.linepos for v in violations(text)]
     # The ranges end on a space, so the text can be indexed with them.

@@ -20,6 +20,8 @@ using InteractiveUtils: subtypes
 using JuliaCheck
 using JuliaCheck: Analysis
 
+export main
+
 "The root folder of the repository."
 const ROOT = dirname(@__DIR__)
 
@@ -52,7 +54,7 @@ end
 
 "The rule ids and their synopses, as given by the rules themselves."
 function rule_synopses()::Dict{String, String}
-    checks = [check() for check in subtypes(Analysis.Check)]
+    checks = [check() for check in subtypes(Analysis.AbstractCheck)]
     return Dict(Analysis.id(c) => Analysis.synopsis(c) for c in checks)
 end
 
@@ -101,7 +103,7 @@ function count_violations(id::String, file_name::String, options::String, code::
     end
 end
 
-function check_example(id::String, example::Example)::Vector{String}
+function _check_example(id::String, example::Example)::Vector{String}
     where_ = "$id.md:$(example.line)"
     violations = try
         count_violations(id, example.file_name, example.options, example.code)
@@ -116,7 +118,7 @@ function check_example(id::String, example::Example)::Vector{String}
     return String[]
 end
 
-function check_page(id::String, synopsis::String, readme::String)::Vector{String}
+function _check_page(id::String, synopsis::String, readme::String)::Vector{String}
     problems = String[]
     path = joinpath(DOCS_DIR, "$id.md")
     if !isfile(path)
@@ -142,7 +144,7 @@ function check_page(id::String, synopsis::String, readme::String)::Vector{String
     end
 
     for example in found
-        example.verified && append!(problems, check_example(id, example))
+        example.verified && append!(problems, _check_example(id, example))
     end
     return problems
 end
@@ -154,7 +156,7 @@ function check_docs(rules::Vector{String}=String[])::Vector{String}
     selected = isempty(rules) ? sort!(collect(keys(synopses))) : rules
     problems = String[]
     for id in selected
-        append!(problems, check_page(id, synopses[id], readme))
+        append!(problems, _check_page(id, synopses[id], readme))
     end
 
     if isempty(rules)

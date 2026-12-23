@@ -8,7 +8,7 @@ using ...WhitespaceHelpers: normalized_green_child_range
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "indentation-of-modules"
 Analysis.severity(::Check) = 7
 Analysis.synopsis(::Check) = "Do not indent top level module body, do indent submodules"

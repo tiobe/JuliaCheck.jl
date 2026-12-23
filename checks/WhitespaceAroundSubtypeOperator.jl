@@ -6,7 +6,7 @@ using ...WhitespaceHelpers: NullableRange, find_whitespace_range,
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "whitespace-around-subtype-operator"
 Analysis.severity(::Check) = 8
 Analysis.synopsis(::Check) = "Incorrect spacing around <:, the subtype operator"

@@ -5,7 +5,7 @@ using JuliaSyntax: byte_range
 
 include("_common.jl")
 
-struct Check <: Analysis.Check end
+struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-american-english"
 Analysis.severity(::Check) = 9
 Analysis.synopsis(::Check) = "Comments should be in the American-English language"

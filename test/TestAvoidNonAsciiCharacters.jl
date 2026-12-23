@@ -16,7 +16,7 @@ would convert or complete.
     )
         function violations(text)
             source = SourceFile(make(text); filename="test_file.jl")
-            return Analysis.run_analysis(source, Analysis.Check[Check()])
+            return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
         end
         positions(text) = [v.linepos for v in violations(text)]
         "The text each violation of `text` covers, sliced from the bytes of the source."

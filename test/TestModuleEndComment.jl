@@ -6,7 +6,7 @@
     function violations(text)
         source = SourceFile(text; filename="Foo.jl")
 
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
 
     # The message of a module without a comment after its `end`, and the message of a

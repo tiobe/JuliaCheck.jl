@@ -13,7 +13,7 @@ a test file with indented lines could not show clearly.
     "The violations of the rule in `code`."
     function violations_of(code)
         source = SourceFile(code; filename="test_file.jl")
-        return Analysis.run_analysis(source, Analysis.Check[Check()])
+        return Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
     end
 
     "The numbers of the lines of `code` that the rule reports, in order."
@@ -187,7 +187,7 @@ end
     "The numbers of the lines of `code` that the rule reports."
     function lines_of(code)
         source = SourceFile(code; filename="test_file.jl")
-        violations = Analysis.run_analysis(source, Analysis.Check[Check()])
+        violations = Analysis.run_analysis(source, Analysis.AbstractCheck[Check()])
         return sort([v.linepos[1] for v in violations])
     end
 
@@ -229,7 +229,7 @@ end
 
     function lines_of(code; options...)
         source = SourceFile(code; filename="test_file.jl")
-        violations = Analysis.run_analysis(source, Analysis.Check[Check(; options...)])
+        violations = Analysis.run_analysis(source, Analysis.AbstractCheck[Check(; options...)])
         return sort([v.linepos[1] for v in violations])
     end
 

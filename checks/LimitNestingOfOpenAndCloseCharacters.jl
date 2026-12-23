@@ -14,7 +14,7 @@ other, `MAX_NESTING` by default. Set it from the command line with
 `--option limit-nesting-of-open-and-close-characters:max_nesting=4`, or with `--enable`
 and the same setting, which checks only this rule.
 """
-struct Check <: Analysis.Check
+struct Check <: Analysis.AbstractCheck
     max_nesting::Int
 
     function Check(; max_nesting::Int=MAX_NESTING)

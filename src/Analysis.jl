@@ -7,7 +7,7 @@ import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 
 export AnalysisContext, Violation, run_analysis, register_syntaxnode_action,
     report_violation
-export Check, id, synopsis, severity, init, options
+export AbstractCheck, id, synopsis, severity, init, options
 export path_options
 export GreenLeaf, find_greenleaf, kind, sourcetext
 export dfs_traversal, find_syntaxnode_at_position, source_location
@@ -24,11 +24,11 @@ using ..SymbolTable
 using ..TypeAliasHelpers: known_type_names
 
 "The abstract base type for all checks."
-abstract type Check end
-id(this::Check)::String = error("id() not implemented for this check")
-synopsis(this::Check)::String = error("synopsis() not implemented for this check")
-severity(this::Check)::Int = error("severity() not implemented for this check")
-init(this::Check, ctxt) = error("init() not implemented for this check")
+abstract type AbstractCheck end
+id(this::AbstractCheck)::String = error("id() not implemented for this check")
+synopsis(this::AbstractCheck)::String = error("synopsis() not implemented for this check")
+severity(this::AbstractCheck)::Int = error("severity() not implemented for this check")
+init(this::AbstractCheck, ctxt) = error("init() not implemented for this check")
 
 """
 The options of a type of check: a `NamedTuple` with the name and the type of the value of
@@ -46,14 +46,14 @@ that the check cannot use, with an `ArgumentError`: the command line creates eac
 before it reads the first file, which is how a wrong setting is reported at the start, and
 not for the first file that the check reaches.
 """
-options(::Type{<:Check}) = NamedTuple()
+options(::Type{<:AbstractCheck}) = NamedTuple()
 
 """
 The names of the options of a type of check whose value is the path of a file. A relative
 path in the configuration file is relative to the folder of that file, and one on the
 command line is relative to the current folder.
 """
-path_options(::Type{<:Check}) = ()
+path_options(::Type{<:AbstractCheck}) = ()
 
 """
 The options that a type of check takes from another rule, as `name=rule-id`: the check has a
@@ -61,10 +61,10 @@ keyword `name` in its constructor, which gets the value that the option `name` o
 `rule-id` is set to, also if that rule does not run. It is not an option of the check
 itself, so it is not set for it. The documentation of the rule has to say which rule to set.
 """
-shared_options(::Type{<:Check}) = NamedTuple()
+shared_options(::Type{<:AbstractCheck}) = NamedTuple()
 
 struct Violation
-    check::Check
+    check::AbstractCheck
     sourcefile::SourceFile
     linepos::Tuple{Int, Int} # The line and column of the violation
     # The byte range in the source code. It ends on the last byte of the text, as the range
@@ -227,7 +227,7 @@ end
     Use `offsetspan` to specify the range of the violation relative to the node's position.
  """
 function report_violation(
-    ctxt::AnalysisContext, check::Check, node::SyntaxNode, msg::String;
+    ctxt::AnalysisContext, check::AbstractCheck, node::SyntaxNode, msg::String;
     offsetspan::Union{Nothing, Tuple{Int, Int}}=nothing
     )::Nothing
     linepos = JuliaSyntax.source_location(node)
@@ -245,7 +245,7 @@ end
 """
 Reports a violation on location `linepos` and range `bufferrange` in the current context.
 """
-function report_violation(ctxt::AnalysisContext, check::Check,
+function report_violation(ctxt::AnalysisContext, check::AbstractCheck,
     linepos::Tuple{Int, Int},
     bufferrange::UnitRange{Int},
     msg::String
@@ -259,7 +259,7 @@ end
 Report on `bufferrange` in the current file.
 Note that this assumes `ctxt.root_node.source` points to the current file.
 """
-function report_violation(ctxt::AnalysisContext, check::Check,
+function report_violation(ctxt::AnalysisContext, check::AbstractCheck,
     bufferrange::UnitRange{Int},
     msg::String
     )::Nothing
@@ -325,7 +325,7 @@ function _invoke_checks(ctxt::AnalysisContext, node::SyntaxNode)::Nothing
     return nothing
 end
 
-function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
+function run_analysis(sourcefile::SourceFile, checks::Vector{AbstractCheck};
         print_ast::Bool=false,
         print_llt::Bool=false,
     )::Vector{Violation}
