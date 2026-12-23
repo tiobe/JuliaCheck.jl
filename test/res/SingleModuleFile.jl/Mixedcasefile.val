@@ -1,0 +1,8 @@
+>> Processing file 'SingleModuleFile.jl/Mixedcasefile.jl'...
+
+SingleModuleFile.jl/Mixedcasefile.jl(1, 8):
+module MixedCaseFile # Bad: neither the name nor its lowercase form
+#      └───────────┘ ── Module name MixedCaseFile should match its file name: Mixedcasefile.
+Single module per file.
+Rule: single-module-file. Severity: 5
+
