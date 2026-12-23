@@ -107,3 +107,37 @@ end
 
     @test [v.linepos[1] for v in violations] == [4]
 end
+
+@testitem "Problems of annotations" begin
+    using JuliaCheck.AnnotationHelpers: annotation_problems
+
+    known = ["line-length-limit", "use-american-english"]
+    problems(code) = annotation_problems(code, known)
+    malformed = "Expected `juliacheck: ignore rule-id ...` on one line."
+
+    @test isempty(problems("# juliacheck: ignore line-length-limit -- a long URL\n"))
+    @test isempty(problems("x = \"# juliacheck: off\"\n# about juliacheck: nothing\n"))
+    @test problems("x = 1\n# juliacheck: off\n") == [2 => malformed]
+    @test problems("# juliacheck: ignore\n") == [1 => malformed]
+    @test problems("# juliacheck: ignore -- why\n") == [1 => malformed]
+    @test problems("#= juliacheck: ignore\nline-length-limit =#\n") == [1 => malformed]
+
+    code = "# juliacheck: ignore line-lenght-limit, use-american-english\n"
+    @test problems(code) ==
+        [1 => "Unknown rule `line-lenght-limit,`. Did you mean `line-length-limit`?"]
+    code = "# juliacheck: ignore use-american-english because\n"
+    @test problems(code) == [1 => "Unknown rule `because`. A reason starts with `--`."]
+end
+
+@testitem "Annotations of a file are warned about" begin
+    using JuliaSyntax: SourceFile
+    using JuliaCheck: Analysis
+
+    checks = Analysis.Check[Analysis.LineLengthLimit.Check()]
+    run(code) = Analysis.run_analysis(SourceFile(code; filename="a.jl"), checks)
+
+    # A rule that does not run is known.
+    @test_logs run("x = 1 # juliacheck: ignore use-american-english\n")
+    message = "a.jl:1: Unknown rule `no-such-thing`. A reason starts with `--`."
+    @test_logs (:warn, message) run("x = 1 # juliacheck: ignore no-such-thing\n")
+end

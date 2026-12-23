@@ -17,6 +17,7 @@ export known_types
 # Here to keep Properties importable as ..Properties by SymbolTable.
 # Mainly to ensure that it's imported in the same way by both
 # production code and tests.
+using ..AnnotationHelpers: annotation_problems
 using ..AnnotationHelpers: silenced_rules
 using ..Properties
 using ..SymbolTable
@@ -355,7 +356,20 @@ function run_analysis(sourcefile::SourceFile, checks::Vector{Check};
     end
 
     _invoke_checks(ctxt, syntaxNode)
+    _warn_about_annotations(sourcefile)
     return _without_silenced(ctxt.violations, silenced_rules(sourcefile.code))
+end
+
+"""
+Warns about the annotations of a file that do not do what they say. The ids of all rules are
+known, so an annotation for a rule that does not run is not a mistake.
+"""
+function _warn_about_annotations(sourcefile::SourceFile)::Nothing
+    known_ids = String[id(check()) for check in subtypes(Check)]
+    for (line, problem) in annotation_problems(sourcefile.code, known_ids)
+        @warn "$(sourcefile.filename):$line: $problem"
+    end
+    return nothing
 end
 
 "The violations that no comment silences on the line where they start."
