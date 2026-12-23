@@ -2,9 +2,9 @@ module AvoidManualIndexCounters
 
 using ...IterationHelpers: INDEX_FUNCTIONS, assigns_name, binding_names, incremented_name
 using ...IterationHelpers: integer_assignment, is_enumerate_call, is_variable_read
-using ...IterationHelpers: name_mentions
+using ...IterationHelpers: iteration_specifications, name_mentions
 using JuliaSyntax: first_byte, last_byte, sourcetext
-using ...Properties: get_iteration_parts, is_loop, is_range, unqualified_name
+using ...Properties: is_loop, is_range, unqualified_name
 using ...SyntaxNodeHelpers: ancestors, find_descendants
 
 include("_common.jl")
@@ -37,8 +37,13 @@ else, like the elements that pass a test, has no replacement in `enumerate`. See
 `_is_index_counter` for what it takes.
 """
 function _check(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNode)::Nothing
-    loop_variable, collection = get_iteration_parts(for_loop)
-    if isnothing(loop_variable) || !_is_loop_over_collection(for_loop, collection)
+    specifications = iteration_specifications(for_loop)
+    # `enumerate` cannot replace the counter of a loop with more than one variable.
+    if length(specifications) != 1
+        return nothing
+    end
+    loop_variable, collection = only(specifications)
+    if !_is_loop_over_collection(collection)
         return nothing
     end
     body = last(children(for_loop))
@@ -62,12 +67,11 @@ function _check(this::Check, ctxt::AnalysisContext, for_loop::SyntaxNode)::Nothi
 end
 
 """
-Whether `for_loop` has one iteration over a collection of which it does not have the
-indices already: not a range, `eachindex(values)`, `enumerate(values)` and the like.
+Whether `collection` is one of which the loop does not have the indices already: not a
+range, `eachindex(values)`, `enumerate(values)` and the like.
 """
-function _is_loop_over_collection(for_loop::SyntaxNode, collection::SyntaxNode)::Bool
-    has_one_iteration = numchildren(first(children(for_loop))) == 1
-    return has_one_iteration && !(
+function _is_loop_over_collection(collection::SyntaxNode)::Bool
+    return !(
         is_range(collection) || is_enumerate_call(collection) ||
         _is_call_of_index_function(collection)
     )

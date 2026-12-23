@@ -3,9 +3,9 @@ module WhitespaceHelpers
 using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
     is_leaf, kind, byte_range, sourcetext, span, @KSet_str
 
-export followed_by_comment, difference, normalize_range, combine_ranges, find_whitespace_range,
+export followed_by_comment, normalize_range, combine_ranges, find_whitespace_range,
     range_without_leading_whitespace
-export operator_token_range, infix_operator_range, green_child_ranges
+export operator_token_range, operator_token_ranges, infix_operator_range, green_child_ranges
 
 "A byte range in the source code, or `nothing` if there is none."
 const NullableRange = Union{UnitRange{Int}, Nothing}
@@ -60,45 +60,6 @@ function char_range(source::SourceFile, byte_range::UnitRange{Int})::UnitRange{I
 end
 
 """
-Calculate the result of subtracting a set of ranges from `base_range`.
-
-Example: difference(1:20, [3:6, 10:15, 20:25]) = [1:2, 7:9, 16:19].
-"""
-function difference(
-    one::UnitRange{Int},
-    others::Vector{UnitRange{Int}}
-)::Vector{UnitRange{Int}}
-    result = [one]
-    for other in others
-        new_result = Vector{UnitRange{Int}}()
-        for r in result
-            append!(new_result, _difference(r, other))
-        end
-        result = new_result
-    end
-    return result
-end
-
-"""
-Calculate the result of subtracting a range from `base_range`.
-
-Example: difference(1:20, 10:15) = [1:9, 16:20].
-"""
-function _difference(one::UnitRange{Int}, other::UnitRange{Int})::Vector{UnitRange{Int}}
-    if isempty(one) || isempty(other) || one.stop < other.start || other.stop < one.start
-        return [one]
-    end
-    if other.start <= one.start
-        return [(other.stop + 1):(one.stop)]
-    elseif other.stop >= one.stop
-        return [(one.start):(other.start - 1)]
-    else
-        return [(one.start):(other.start - 1), (other.stop + 1):(one.stop)]
-    end
-    return []
-end
-
-"""
 Get the absolute byte range in the source file for the given relative range to the SyntaxNode.
 """
 function normalize_range(base_node::SyntaxNode, relative_range::UnitRange)::UnitRange{Int}
@@ -142,6 +103,19 @@ function operator_token_range(node::SyntaxNode)::NullableRange
     green_children = something(children(node.raw), GreenNode[])
     index = findfirst(c -> is_leaf(c) && kind(c) == kind(node), green_children)
     return isnothing(index) ? nothing : normalized_green_child_range(node, index)
+end
+
+"""
+Get the byte ranges of the tokens of `node` itself that read `operator`, in source order, like
+both `&&` of `a && b && c`. The tokens inside its operands are not included.
+"""
+function operator_token_ranges(
+    node::SyntaxNode, operator::AbstractString
+)::Vector{UnitRange{Int}}
+    green_children = something(children(node.raw), GreenNode[])
+    tokens = findall(is_leaf, green_children)
+    ranges = [normalized_green_child_range(node, index) for index in tokens]
+    return filter(r -> view(node.source, r) == operator, ranges)
 end
 
 """

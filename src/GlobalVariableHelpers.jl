@@ -89,23 +89,19 @@ end
 
 """
 The identifiers that get a value from the left-hand side of an assignment: `a` in `a = 1`
-and `a::Int = 1`, and each name in `a, b = 1, 2`, `(a, b::Int) = 1, 2` and
-`a, rest... = 1, 2, 3`.
+and `a::Int = 1`, and each name in `a, b = 1, 2`, `(a, b::Int) = 1, 2`,
+`a, rest... = 1, 2, 3` and `(; a, b) = values`.
 
 A field or an element, as in `a.b = 1` and `a[1] = 1`, changes what a variable holds, and no
 variable gets a value, so it has no identifiers. Neither has a name that is computed.
-
-The names of a named tuple, `(; a, b) = values`, are only included with `named`.
 """
-function assigned_identifiers(lhs::SyntaxNode; named::Bool=false)::Vector{SyntaxNode}
-    parts(node::SyntaxNode) = assigned_identifiers(node; named=named)
-    lists = named ? KSet"tuple parameters" : KSet"tuple"
+function assigned_identifiers(lhs::SyntaxNode)::Vector{SyntaxNode}
     if kind(lhs) == K"Identifier"
         return [lhs]
     elseif kind(lhs) in KSet":: ..." && haschildren(lhs)
-        return parts(first(children(lhs)))
-    elseif kind(lhs) in lists
-        return reduce(vcat, map(parts, children(lhs)); init=SyntaxNode[])
+        return assigned_identifiers(first(children(lhs)))
+    elseif kind(lhs) in KSet"tuple parameters"
+        return reduce(vcat, map(assigned_identifiers, children(lhs)); init=SyntaxNode[])
     end
     return SyntaxNode[]
 end
