@@ -37,6 +37,11 @@
         @test assigned("global (A, B) = (1, 2)") == [["A", "B"]]
         @test assigned("global A, B::Int = 1, 2") == [["A", "B"]]
         @test assigned("global first, rest... = 1, 2, 3") == [["first", "rest"]]
+        @test assigned("global (; a, b::Int) = values") == [["a", "b"]]
+        @test created(in_function("global (; a, X) = values")) == [["a"]]
+        # An assignment by name changes a variable that is declared.
+        @test unneeded_in("global X, Y\n(; X, Y) = values") == String[]
+        @test names("(; a, b) = values") == Set(["a", "b"])
         # Only the outer assignment: `b` is not declared global, so it is a local variable.
         @test assigned("global a = b = 1") == [["a"]]
         @test assigned("global a, b = c = (1, 2)") == [["a", "b"]]
