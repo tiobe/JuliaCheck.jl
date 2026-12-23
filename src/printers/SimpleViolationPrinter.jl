@@ -12,10 +12,8 @@ function Output.print_violations(this::ViolationPrinter, outputfile::String, vio
         println("No violations found.")
     else
         println("Found $(length(violations)) violations:")
-        idx = 1
-        for v in violations
+        for (idx, v) in enumerate(violations)
             println("$(idx). Check: $(id(v.check)), Line/col: $(v.linepos), Severity: $(severity(v.check)), Message: $(v.msg)")
-            idx += 1
         end
     end
     return nothing
