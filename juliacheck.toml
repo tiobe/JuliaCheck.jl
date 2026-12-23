@@ -1,0 +1,6 @@
+# The configuration of JuliaCheck for its own code, see "Configuration file" in README.md.
+# CI uses it, and it is used by hand with `--config juliacheck.toml`.
+
+[options.limit-nesting-of-open-and-close-characters]
+# The default of 3 reports ordinary code, like a call with an interpolated string in it.
+max_nesting = 4
