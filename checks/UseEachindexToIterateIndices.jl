@@ -2,8 +2,8 @@ module UseEachindexToIterateIndices
 
 include("_common.jl")
 
-using JuliaSyntax: sourcetext
 using ...IterationHelpers: iteration_specifications, one_based_range_end
+using JuliaSyntax: sourcetext
 using ...Properties: NullableString
 using ...SyntaxNodeHelpers: find_descendants
 

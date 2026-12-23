@@ -1,10 +1,10 @@
 module IndentationOfModules
 
+using ...IndentationHelpers: INDENT_WIDTH
 using JuliaSyntax: sourcetext, view
 using ...Properties: is_module, get_module_name, module_body
 using ...SyntaxNodeHelpers: ancestors
 using ...WhitespaceHelpers: normalized_green_child_range
-using ...IndentationHelpers: INDENT_WIDTH
 
 include("_common.jl")
 

@@ -1,8 +1,8 @@
 module NewlineAtFileEnd
 
 using JuliaSyntax
-using ...Properties: is_root_node
 using ...LineHelpers: full_line_range
+using ...Properties: is_root_node
 
 include("_common.jl")
 

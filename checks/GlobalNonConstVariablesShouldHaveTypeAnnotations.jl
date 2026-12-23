@@ -1,8 +1,8 @@
 module GlobalNonConstVariablesShouldHaveTypeAnnotations
 
-using ...Properties: is_constant, is_global_decl, haschildren, is_mod_toplevel
-
 using JuliaSyntax: sourcetext
+
+using ...Properties: is_constant, is_global_decl, haschildren, is_mod_toplevel
 include("_common.jl")
 
 struct Check <: Analysis.Check end
