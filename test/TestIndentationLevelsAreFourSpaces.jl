@@ -177,3 +177,47 @@ a test file with indented lines could not show clearly.
         end
     end
 end
+
+@testitem "Indentation is only checked at the start of a statement" begin
+    using JuliaCheck: Analysis
+    using JuliaSyntax: SourceFile
+    using .Analysis.IndentationLevelsAreFourSpaces: Check
+
+    "The numbers of the lines of `code` that the rule reports."
+    function lines_of(code)
+        source = SourceFile(code; filename="test_file.jl")
+        violations = Analysis.run_analysis(source, Analysis.Check[Check()])
+        return sort([v.linepos[1] for v in violations])
+    end
+
+    # Lines that continue a statement.
+    for code in (
+        "function f(a,\n  b)\nend", "x = g(a,\n  b\n  )", "x = [1,\n  2]",
+        "x = a &&\n  b", "x =\n  1", "f = x ->\n  x", "f(x) =\n  x",
+        "if a &&\n  b\nend", "x = (a;\n  b)", "let a = 1,\n  b = 2\nend",
+        "x = f(a, # why\n  # more\n  b)", "using A: b,\n  c", "x = a ? b :\n  c",
+    )
+        @test lines_of(code) == []
+    end
+
+    # Lines that start a statement, or with the keyword of one.
+    for code in (
+        "function f()\n  x\nend", "struct S\n  a\nend", "module M\n  x\nend",
+        "if a\n  b\nend", "while a\n  b\nend", "for i in v\n  b\nend",
+        "let a = 1\n  b\nend", "begin\n  b\nend", "quote\n  b\nend",
+        "f() do x\n  x\nend", "g(function ()\n  x\nend)", "x = [begin\n  1\nend]",
+        "function f()\n  # comment\n    x\nend",
+        "function f()\n  \"text\"\nend", "\"doc\"\n  function f end", "x = 1\n  y = 2",
+    )
+        @test lines_of(code) == [2]
+    end
+
+    @test lines_of("function f()\n    x\n  # comment\nend") == [3]
+    for keyword in ("else", "elseif b")
+        @test lines_of("if a\n    x\n  $keyword\n    y\nend") == [3]
+    end
+    for keyword in ("catch", "finally")
+        @test lines_of("try\n    x\n  $keyword\n    y\nend") == [3]
+    end
+    @test lines_of("begin\n    x = f(a,\n  b)\n  end") == [4]
+end

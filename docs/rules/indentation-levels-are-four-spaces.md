@@ -10,8 +10,9 @@ One indentation width makes the structure of code visible at a glance, and avoid
 
 ## What is reported
 
-- A line that is indented with a number of spaces that is not a multiple of four. A tab counts as four spaces.
+- A line that starts a statement, or with `end`, `else`, `elseif`, `catch` or `finally`, and is indented with a number of spaces that is not a multiple of four. A tab counts as four spaces.
 - Only spaces and tabs are indentation. The indentation ends at any other character, like a no-break space, which `avoid-non-ascii-characters` reports.
+- A line that continues a statement is not checked, so that it can be lined up with the line before: the arguments of a function, the items of an array, the second line of a condition and so on. A comment is checked when it is between the statements of a block.
 - Only the width is checked, not whether the depth is right for the code on the line.
 - The report covers the indentation of the line.
 - A line with nothing but white space is not reported: it has no indentation, and its white space is trailing white space.
@@ -35,6 +36,15 @@ end
 function greet(name::String)::Nothing
     println("Hello, ", name)
     return nothing
+end
+```
+
+Continuation lines can be indented as needed:
+
+```julia
+function search(s::AbstractString,
+                t::AbstractVector{UInt8},
+                i::Integer)
 end
 ```
 

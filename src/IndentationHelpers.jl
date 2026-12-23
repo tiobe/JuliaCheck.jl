@@ -1,11 +1,13 @@
 module IndentationHelpers
 
-using JuliaSyntax: SourceFile, source_location
+using JuliaSyntax: SourceFile, source_location, GreenNode, children, span, kind, head,
+    has_flags, PARENS_FLAG, @KSet_str, @K_str
 using ..LineHelpers: is_blank_line
 
 export indentation_length, indentation_width, line_indentation, starts_line, ends_line
 export comment_line_numbers
 export visual_column
+export starts_statement
 
 "The number of columns of one level of indentation, as in `indentation-levels-are-four-spaces`."
 const INDENT_WIDTH = 4
@@ -71,6 +73,53 @@ function visual_column(source::SourceFile, byte::Int)::Int
     end
     return column
 end
+
+"The keywords that can start a line of their own, inside the statement that they belong to."
+const KEYWORDS_OF_A_LINE = KSet"end else elseif catch finally"
+
+"""
+Whether the code or comment at byte `byte` of the tree `root`, the first one of its line,
+starts a statement of a block, or is a keyword like `end` or `else`. It is `false` on a line
+that continues a statement, like the second line of a list of arguments or of a condition. A
+comment counts when it is between the statements of a block.
+"""
+function starts_statement(root::GreenNode, byte::Int)::Bool
+    node = root
+    start = 1
+    starts = true
+    in_let = false
+    while !isnothing(children(node)) && !isempty(children(node))
+        parts = children(node)
+        index = 1
+        while start + span(parts[index]) <= byte
+            start += span(parts[index])
+            index += 1
+        end
+
+        if _is_statement_list(node, in_let)
+            starts = true
+        else
+            starts = starts && all(_is_trivia, view(parts, 1:(index - 1)))
+        end
+
+        # The first block of a `let` holds its bindings, which are not statements.
+        in_let = kind(node) == K"let" && index == findfirst(c -> kind(c) == K"block", parts)
+        node = parts[index]
+    end
+
+    return starts || kind(node) in KEYWORDS_OF_A_LINE
+end
+
+"Whether the children of `node` are statements. `bindings`: they are those of a `let`."
+function _is_statement_list(node::GreenNode, bindings::Bool)::Bool
+    if kind(node) == K"block"
+        # `(a; b)` is a `block` between parentheses, and not a list of statements on lines.
+        return !bindings && !has_flags(head(node), PARENS_FLAG)
+    end
+    return kind(node) in KSet"toplevel doc"
+end
+
+_is_trivia(node::GreenNode)::Bool = kind(node) in KSet"Whitespace NewlineWs Comment"
 
 "Whether `char` is a space or a tab: the whitespace that indentation is made of."
 _is_blank(char::AbstractChar)::Bool = char == ' ' || char == '\t'

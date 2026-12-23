@@ -23,13 +23,15 @@ function get_data!(lote_inventory, item)
     request = AlignmentAnalyzer.RetrieveData.Request(
                                                 gofreId = item[Key_GofreId],
                                                 processName = item[Key_Query],
-                                               # ruleid: indentation-levels-are-four-spaces
+                                               # A continuation line is not checked
                                                  dataSpec = item[Key_QueryData],
                                                 saveCalc = true)
 
     result[Key_QueryStatus], result[Key_QueryResult] =
-        # ruleid: indentation-levels-are-four-spaces
+        # Nor is the value on the line after the '='
           AlignmentAnalyzer.RetrieveData.retrieveDataFrame!(lote_inventory, request)
+# ruleid: indentation-levels-are-four-spaces
+      result[Key_Query] = item[Key_Query]
     return result
 # ruleid: indentation-levels-are-four-spaces
  end
