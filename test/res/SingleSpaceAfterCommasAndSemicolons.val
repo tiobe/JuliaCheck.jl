@@ -73,12 +73,6 @@ SingleSpaceAfterCommasAndSemicolons.jl(6, 43):
 Commas and semicolons are followed, but not preceded, by a space.
 Rule: single-space-after-commas-and-semicolons. Severity: 7
 
-SingleSpaceAfterCommasAndSemicolons.jl(9, 6):
-fck(;) = π
-#    └ ── Expected single whitespace.
-Commas and semicolons are followed, but not preceded, by a space.
-Rule: single-space-after-commas-and-semicolons. Severity: 7
-
 SingleSpaceAfterCommasAndSemicolons.jl(21, 19):
 not_continued = [1 ;; 2] # Bad: space before `;;` in the middle of a line
 #                 ╙ ── Unexpected whitespace.
@@ -106,6 +100,24 @@ Rule: single-space-after-commas-and-semicolons. Severity: 7
 SingleSpaceAfterCommasAndSemicolons.jl(33, 13):
 pair(`a,b` ,command) # Bad: the comma between the arguments
 #           └ ── Expected single whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(44, 7):
+call(x ,) # Bad: space before the comma
+#     ╙ ── Unexpected whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(45, 8):
+call(x,;a=1) # Bad: no space after the comma
+#      └ ── Expected single whitespace.
+Commas and semicolons are followed, but not preceded, by a space.
+Rule: single-space-after-commas-and-semicolons. Severity: 7
+
+SingleSpaceAfterCommasAndSemicolons.jl(45, 9):
+call(x,;a=1) # Bad: no space after the comma
+#       └ ── Expected single whitespace.
 Commas and semicolons are followed, but not preceded, by a space.
 Rule: single-space-after-commas-and-semicolons. Severity: 7
 
