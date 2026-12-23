@@ -1,6 +1,7 @@
 module AvoidResizingArraysAndVectorsAfterInitialization
 
-using ...Properties: get_call_name_from_call_node, is_mutating_call
+using JuliaSyntax: children
+using ...Properties: is_mutating_call, unqualified_name
 
 include("_common.jl")
 
@@ -33,7 +34,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _check(this::Check, ctxt::AnalysisContext, call_node::SyntaxNode)::Nothing
-    name = get_call_name_from_call_node(call_node)
+    name = unqualified_name(first(children(call_node)))
     if name ∈ ARRAY_MUTATING_CALLS
         report_violation(ctxt, this, call_node, synopsis(this))
     end

@@ -10,7 +10,7 @@ Growing or shrinking an array moves its data in memory and allocates, which is s
 
 ## What is reported
 
-- A call of one of the functions that change the size of a collection: `push!`, `pushfirst!`, `pop!`, `popfirst!`, `popat!`, `append!`, `prepend!`, `insert!`, `deleteat!`, `splice!`, `empty!` and `resize!`.
+- A call of one of the functions that change the size of a collection: `push!`, `pushfirst!`, `pop!`, `popfirst!`, `popat!`, `append!`, `prepend!`, `insert!`, `deleteat!`, `splice!`, `empty!` and `resize!`. The name can be written with its module, as in `Base.push!(values, 1)`.
 
 ## Examples
 
