@@ -28,13 +28,16 @@ function source_lines(source::SourceFile)::Base.Generator
         code = String(code)
     end
     starts = source.line_starts
+
     # The last `line_starts` entry is a sentinel past the end, not the start of a line. It
     # equals `ncodeunits(code) + 1`, so `- 1` would land inside a multi-byte last character;
     # `prevind` steps back a whole character instead.
-    return (
-        (line_nr, chomp(SubString(code, starts[line_nr], prevind(code, starts[line_nr+1]))))
-        for line_nr in 1:length(starts) - 1
-    )
+    function line_text(line_nr::Int)::SubString
+        next_start = starts[line_nr+1]
+        return chomp(SubString(code, starts[line_nr], prevind(code, next_start)))
+    end
+
+    return ((line_nr, line_text(line_nr)) for line_nr in 1:length(starts) - 1)
 end
 
 """
