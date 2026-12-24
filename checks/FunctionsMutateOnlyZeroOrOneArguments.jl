@@ -28,6 +28,7 @@ function _check_function(
     func_arg_nodes = get_flattened_fn_arg_nodes(function_node)
     all_mutated_variables = get_mutated_variables_in_scope(body)
     # A method of `lmul!` or `ldiv!` changes its second argument, and cannot choose another.
+    # juliacheck: ignore avoid-hard-coded-numbers -- the position of an argument
     first_checked = _is_method_that_overwrites_second(function_node) ? 3 : 2
     for func_arg in func_arg_nodes[first_checked:end]
         func_arg_string = get_string_arg(func_arg)
