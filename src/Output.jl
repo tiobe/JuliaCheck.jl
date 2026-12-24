@@ -1,12 +1,17 @@
 module Output
 
-export AbstractViolationPrinter, get_available_printers, shorthand, requiresfile,
-    print_violations, end_position,
-        select_violation_printer, parse_output_file_arg
-
 import ..Analysis: Violation
 import InteractiveUtils: subtypes
 using JuliaSyntax: source_location
+
+export AbstractViolationPrinter,
+    end_position,
+    get_available_printers,
+    parse_output_file_arg,
+    print_violations,
+    requiresfile,
+    select_violation_printer,
+    shorthand
 
 "The abstract base type for all violation printers."
 abstract type AbstractViolationPrinter end

@@ -16,6 +16,7 @@ include("SymbolTable.jl")
 include("Analysis.jl")
 include("RuleOptions.jl")
 include("DiffHelpers.jl")
+using .DiffHelpers: ChangedLines, changed_lines, is_on_changed_lines, repository_path
 include("Output.jl")
 include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
@@ -36,7 +37,6 @@ include("SpecialValueHelpers.jl")
 
 using .Analysis
 using .ConfigFile: ConfigSettings, config_path, read_config
-using .DiffHelpers: ChangedLines, changed_lines, is_on_changed_lines, repository_path
 using .Output
 using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
     rule_settings, create_check
