@@ -111,6 +111,9 @@ disable = [
 [options.indentation-level-of-comments]
 # body_indentation = 4
 
+[options.functions-in-boolean-expressions]
+# pure_functions = ["isempty", "isnothing"]
+
 [options.missing-copyright-notice]
 # company = "Foobar Systems B.V."
 # company_file = "owners.txt"         # relative to the folder of this file

@@ -6,9 +6,21 @@ using ...WhitespaceHelpers: operator_token_range
 
 include("_common.jl")
 
-struct Check <: Analysis.AbstractCheck end
+"""
+The check has one option, `pure_functions`: the names of functions that change nothing, so
+that it does not matter whether they are called. A call of one of them does not count.
+Set it from the command line with
+`--option functions-in-boolean-expressions:pure_functions=isempty+Base.isodd`.
+"""
+struct Check <: Analysis.AbstractCheck
+    pure_functions::Vector{String}
+
+    Check(; pure_functions::Vector{String}=String[]) = new(pure_functions)
+end
+
 Analysis.id(::Check) = "functions-in-boolean-expressions"
 Analysis.severity(::Check) = 5
+Analysis.options(::Type{Check}) = (pure_functions=Vector{String},)
 Analysis.synopsis(::Check) =
     "Only one boolean operator is allowed if the expression calls one or more functions"
 
@@ -24,7 +36,7 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 """
-Report a boolean expression that calls a function and combines more than
+Report a boolean expression that calls a function that is not pure and combines more than
 `MAX_BOOLEAN_OPERATORS_WITH_CALLS` operators, at the first operator that is one too many.
 
 `&&` and `||` skip the rest of the expression once its result is known, so a function in it
@@ -36,7 +48,8 @@ that is always evaluated, the first one.
 """
 function _check(this::Check, ctxt::AnalysisContext, head::SyntaxNode)::Nothing
     operators = chained_operators(head, is_boolean_operator)
-    if length(operators) > MAX_BOOLEAN_OPERATORS_WITH_CALLS && calls_function(head)
+    if length(operators) > MAX_BOOLEAN_OPERATORS_WITH_CALLS &&
+            calls_function(head, this.pure_functions)
         ranges = sort!(map(operator_token_range, operators); by=first)  # In source order.
         found = length(operators)
         report_violation(ctxt, this, ranges[MAX_BOOLEAN_OPERATORS_WITH_CALLS+1],
