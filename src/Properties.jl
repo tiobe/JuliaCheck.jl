@@ -297,7 +297,10 @@ It takes a `SyntaxNode`, as the macro is looked for in the parents of the node, 
 is_broadcasting(node::SyntaxNode)::Bool = is_dotted(node) || is_dotted_by_macro(node)
 
 is_broadcasting_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_broadcasting(n)
-is_field_assignment(n::SyntaxNode)::Bool = is_assignment(n) && is_dot(first(children(n)))
+
+function is_field_assignment(n::SyntaxNode)::Bool
+    return is_assignment(n) && is_dot(first(children(n)))
+end
 
 function is_array_assignment(n::SyntaxNode)::Bool
     return is_array_indx(n) && is_assignment(n.parent) && _is_first_child(n)
@@ -682,7 +685,10 @@ function is_include(node::AnyTree)::Bool
     return false
 end
 
-is_import(node::AnyTree)::Bool = kind(node) in KSet"import using" || is_include(node)
+function is_import(node::AnyTree)::Bool
+    return kind(node) in KSet"import using" || is_include(node)
+end
+
 is_export(node::AnyTree)::Bool = kind(node) == K"export"
 is_public(node::AnyTree)::Bool = kind(node) == K"public"
 
