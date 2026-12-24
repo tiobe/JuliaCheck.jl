@@ -46,12 +46,10 @@ A name that is computed, `const \$name = 1`, is not an identifier, so it is not 
 Nor is the `const` of a field of a struct, `const bits::Vector{UInt64}`, which has no value.
 """
 function constant_names(node::SyntaxNode)::Vector{SyntaxNode}
-    names = SyntaxNode[]
-    for assignment in constant_assignments(node)
-        left_side = first(children(assignment))
-        append!(names, assigned_identifiers(left_side))
+    names = map(constant_assignments(node)) do assignment
+        return assigned_identifiers(first(children(assignment)))
     end
-    return names
+    return reduce(vcat, names; init=SyntaxNode[])
 end
 
 end # module RedefinitionHelpers

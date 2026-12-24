@@ -36,13 +36,11 @@ is at `3:4`. The ranges are relative to `text`, so for a view on a larger string
 `SubString`, they start from its own first byte.
 """
 function non_ascii_chars(text::AbstractString)::Vector{Tuple{UnitRange{Int}, Char}}
-    found = Tuple{UnitRange{Int}, Char}[]
-    isascii(text) && return found
-    for (first_byte, char) in pairs(text)
-        isascii(char) && continue
-        push!(found, (first_byte:first_byte + ncodeunits(char) - 1, char))
-    end
-    return found
+    isascii(text) && return Tuple{UnitRange{Int}, Char}[]
+    return Tuple{UnitRange{Int}, Char}[
+        (first_byte:first_byte + ncodeunits(char) - 1, char)
+        for (first_byte, char) in pairs(text) if !isascii(char)
+    ]
 end
 
 """

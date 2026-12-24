@@ -1097,28 +1097,26 @@ function get_parameter_nodes(node::SyntaxNode)::Vector{SyntaxNode}
     return _flatten_parameters(arguments)
 end
 
+"""
+The arguments that `arg` stands for: the ones inside it if it holds the keyword (also known
+as named) arguments, else `arg` itself. For now, keyword arguments are not treated
+differently from positional ones. This is underspecified.
+"""
+function _positional_arguments(arg::SyntaxNode)::Vector{SyntaxNode}
+    if kind(arg) != K"parameters"
+        return [arg]
+    elseif !haschildren(arg)
+        location = JS.source_location(arg)
+        @debug "Odd case of childless [parameters] node $location:" arg
+        return SyntaxNode[]
+    end
+
+    return children(arg)
+end
+
 "Replace the `parameters` node with the keyword parameters that it holds."
 function _flatten_parameters(arguments::AbstractVector)::Vector{SyntaxNode}
-    func_arg_nodes = Vector{SyntaxNode}()
-    for arg in arguments
-        # Parameters signifies keyword (also known as named) arguments.
-        # All named arguments are then reported in subnodes. For now, we don't
-        # treat them differently from positional arguments. This is underspecified.
-        if kind(arg) == K"parameters"
-            if ! haschildren(arg)
-                location = JS.source_location(arg)
-                @debug "Odd case of childless [parameters] node $location:" arg
-                continue
-            end
-
-            for child_arg in children(arg)
-                push!(func_arg_nodes, child_arg)
-            end
-        else
-            push!(func_arg_nodes, arg)
-        end
-    end
-    return func_arg_nodes
+    return reduce(vcat, map(_positional_arguments, arguments); init=SyntaxNode[])
 end
 
 """
