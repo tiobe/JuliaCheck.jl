@@ -4,3 +4,23 @@
 [options.limit-nesting-of-open-and-close-characters]
 # The default of 3 reports ordinary code, like a call with an interpolated string in it.
 max_nesting = 4
+
+[options.functions-in-boolean-expressions]
+# Functions that change nothing: queries of Base, predicates of our own, and a few queries of
+# the syntax tree.
+pure_functions = [
+    # Base
+    "endswith", "first", "haskey", "isdisjoint", "isempty", "isnothing", "isprint",
+    "isspace", "isuppercase", "last", "length", "occursin", "string", "textwidth",
+    # The syntax tree
+    "haschildren", "is_infix_op_call", "is_leaf", "is_prefix_op_call",
+    # Our own
+    "inside", "is_anonymous_function", "is_array_indx", "is_assignment", "is_blank_line",
+    "is_broadcasting", "is_call", "is_constant", "is_enumerate_call", "is_export",
+    "is_field_assignment", "is_function", "is_function_like", "is_global_decl", "is_import",
+    "is_in_const_statement", "is_infix_operator", "is_macro", "is_mod_toplevel",
+    "is_module", "is_name_value_pair", "is_operator", "is_outer_constructor",
+    "is_parametric_alias", "is_plain_alias", "is_public", "is_qualified_name",
+    "is_quoted_code", "is_range", "is_struct", "is_toplevel", "is_type_alias",
+    "is_type_op", "name_mentions", "opens_scope", "spans_lines",
+]
