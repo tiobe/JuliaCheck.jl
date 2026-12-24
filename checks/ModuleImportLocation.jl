@@ -1,9 +1,9 @@
 module ModuleImportLocation
 
-include("_common.jl")
-
 using ...Properties: get_imported_pkg, haschildren, is_import, is_include, is_module,
     module_body
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-import-location"

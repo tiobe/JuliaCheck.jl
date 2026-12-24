@@ -12,10 +12,16 @@ using ..Properties: find_lhs_of_kind, get_func_name, get_assignee,
 using ..SyntaxNodeHelpers: ancestors, find_descendants, get_all_assignees, assigned_names
 using ..TypeHelpers: get_variable_type_from_node, is_different_type, TypeSpecifier
 
-export Module, SymbolTableItem, SymbolTableStruct, enter_main_module!, exit_main_module!,
-    update_symbol_table_on_node_enter!
-export update_symbol_table_on_node_leave!, is_global, type_has_changed_from_init,
-    get_initial_type_of_node
+export enter_main_module!
+export exit_main_module!
+export get_initial_type_of_node
+export is_global
+export Module
+export SymbolTableItem
+export SymbolTableStruct
+export type_has_changed_from_init
+export update_symbol_table_on_node_enter!
+export update_symbol_table_on_node_leave!
 
 struct SymbolTableItem
     # The first node that gives this symbol a value, if one does

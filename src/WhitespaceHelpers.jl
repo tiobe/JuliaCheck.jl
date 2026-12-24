@@ -3,9 +3,15 @@ module WhitespaceHelpers
 using JuliaSyntax: SourceFile, SyntaxNode, GreenNode, child_position_span, children,
     is_leaf, kind, byte_range, sourcetext, span, @KSet_str
 
-export followed_by_comment, normalize_range, combine_ranges, find_whitespace_range,
-    range_without_leading_whitespace
-export operator_token_range, operator_token_ranges, infix_operator_range, green_child_ranges
+export combine_ranges
+export find_whitespace_range
+export followed_by_comment
+export green_child_ranges
+export infix_operator_range
+export normalize_range
+export operator_token_range
+export operator_token_ranges
+export range_without_leading_whitespace
 
 "A byte range in the source code, or `nothing` if there is none."
 const NullableRange = Union{UnitRange{Int}, Nothing}

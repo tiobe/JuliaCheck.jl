@@ -1,9 +1,9 @@
 module UseIsnothingToCheckForNothingValues
 
-include("_common.jl")
-
 using ...Properties: is_equality_comparison
 using ...SpecialValueHelpers: report_special_comparisons
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "use-isnothing-to-check-for-nothing-values"

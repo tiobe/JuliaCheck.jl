@@ -6,7 +6,8 @@ using JuliaSyntax: SyntaxNode, children, numchildren
 using ..Properties: is_assignment
 using ..SyntaxNodeHelpers: extract_special_value, infix_operands
 
-export report_special_assignments, report_special_comparisons
+export report_special_assignments
+export report_special_comparisons
 
 """
 Make `check` report each assignment whose value is one of `values`, like `x = NaN`. The

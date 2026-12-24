@@ -6,10 +6,19 @@ using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator, is_function_call, opens_scope, AnyTree
 
-export ancestors, is_scope_construct, is_in_global_scope, extract_special_value
-export calls_function, chained_operators, infix_operands, is_chain_head, leftmost_operand
-export unwrap_statement, spans_lines
-export enclosing_module, tree_root
+export ancestors
+export calls_function
+export chained_operators
+export enclosing_module
+export extract_special_value
+export infix_operands
+export is_chain_head
+export is_in_global_scope
+export is_scope_construct
+export leftmost_operand
+export spans_lines
+export tree_root
+export unwrap_statement
 
 """
 The children of an infix operator call, like `a + b`, and of an update, like `a += b`: the

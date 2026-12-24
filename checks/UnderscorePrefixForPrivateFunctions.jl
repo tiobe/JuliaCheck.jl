@@ -1,11 +1,11 @@
 module UnderscorePrefixForPrivateFunctions
 
-include("_common.jl")
-
 using ...FunctionNameHelpers: imported_names, is_outer_constructor
 using ...Properties: get_func_name, is_export, is_function, is_module, is_public,
     is_qualified_name,
     module_body
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "underscore-prefix-for-private-functions"

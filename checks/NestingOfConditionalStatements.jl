@@ -1,8 +1,8 @@
 module NestingOfConditionalStatements
 
-include("_common.jl")
-
 using ...Properties: is_flow_cntrl, is_stop_point
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "nesting-of-conditional-statements"

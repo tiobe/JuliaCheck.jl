@@ -1,8 +1,8 @@
 module StructMembersAreInLowerSnakeCase
 
-include("_common.jl")
-
 using ...Properties: get_field_name, get_struct_fields, is_lower_snake, is_struct
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "struct-members-are-in-lower-snake-case"

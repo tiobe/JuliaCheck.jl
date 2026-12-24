@@ -1,8 +1,8 @@
 module TypeNamesUpperCamelCase
 
-include("_common.jl")
-
 using ...Properties: is_upper_camel_case, find_lhs_of_kind
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "type-names-upper-camel-case"

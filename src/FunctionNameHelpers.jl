@@ -9,7 +9,8 @@ using ..Properties: haschildren
 using ..SyntaxNodeHelpers: find_descendants
 using ..TypeAliasHelpers: BASE_TYPE_NAMES
 
-export imported_names, is_outer_constructor
+export imported_names
+export is_outer_constructor
 
 """
 Whether the method named `func_name` is an outer constructor, which has the name of its

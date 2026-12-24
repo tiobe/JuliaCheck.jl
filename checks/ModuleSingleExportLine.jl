@@ -1,10 +1,10 @@
 module ModuleSingleExportLine
 
-include("_common.jl")
 using JuliaSyntax: byte_range
 using ...OrderingHelpers: first_out_of_order
-
 using ...Properties: is_export, is_module, module_body
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-single-export-line"

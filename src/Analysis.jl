@@ -6,21 +6,33 @@ import InteractiveUtils: subtypes
 using JuliaSyntax
 import JuliaSyntax: SyntaxNode, GreenNode, kind, sourcetext, source_location
 
-export AnalysisContext, Violation, run_analysis, register_syntaxnode_action,
-    report_violation
-export AbstractCheck, id, synopsis, severity, init, options
-export path_options
-export GreenLeaf, find_greenleaf, kind, sourcetext
-export dfs_traversal, find_syntaxnode_at_position, source_location
-export known_types
-
-
 # Here to keep Properties importable as ..Properties by SymbolTable.
 # Mainly to ensure that it's imported in the same way by both
 # production code and tests.
 using ..Properties
 using ..SymbolTable
 using ..TypeAliasHelpers: known_type_names
+
+export AbstractCheck
+export AnalysisContext
+export dfs_traversal
+export find_greenleaf
+export find_syntaxnode_at_position
+export GreenLeaf
+export id
+export init
+export kind
+export known_types
+export options
+export path_options
+export register_syntaxnode_action
+export report_violation
+export run_analysis
+export severity
+export source_location
+export sourcetext
+export synopsis
+export Violation
 
 "The abstract base type for all checks."
 abstract type AbstractCheck end
