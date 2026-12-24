@@ -56,7 +56,8 @@ function _parse_commandline(args::Vector{String})
             An option of a rule is set with 'rule-id:option=value', as in
             'line-length-limit:max_line_length=100', with '--enable' or with '--option',
             which does not select the rule. Several options of a rule are separated by
-            commas, and a flag can be given more than once.
+            commas, the values of an option that is a list by '+', and a flag can be given
+            more than once.
             The rules and their options can also be set in a configuration file, by default
             '~/.config/juliacheck/config.toml'. The command line wins over the file.
             """,

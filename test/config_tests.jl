@@ -138,6 +138,11 @@ end
     @test typed(Float64, Inf) === nothing
     @test typed(Float64, true) === nothing
     @test typed(String, 1) === nothing
+    # A list is a TOML array of text.
+    @test typed(Vector{String}, Any["a", "B.c"])::Vector{String} == ["a", "B.c"]
+    @test typed(Vector{String}, Any[]) == String[]
+    @test typed(Vector{String}, Any["a", 1]) === nothing
+    @test typed(Vector{String}, "a+b") === nothing
 
     # A path is relative to the folder of the file, and an empty one is no path.
     copyright = Analysis.MissingCopyrightNotice.Check

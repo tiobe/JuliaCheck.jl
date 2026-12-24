@@ -244,6 +244,11 @@ end
 _typed(::Type, value) = nothing
 _typed(::Type{String}, value::AbstractString) = String(value)
 
+function _typed(::Type{Vector{String}}, value::AbstractVector)
+    is_text = all(item -> item isa AbstractString, value)
+    return is_text ? String.(value) : nothing
+end
+
 # `true` is an `Integer` in Julia, and not a number in TOML.
 function _typed(type::Type{<:Integer}, value::Integer)
     fits = !(value isa Bool) && typemin(type) <= value <= typemax(type)
@@ -267,6 +272,22 @@ end
 
 function _convert(::Type{String}, text::AbstractString, rule, name)::String
     return String(text)
+end
+
+"What separates the items of a list in a setting: a comma separates the settings."
+const LIST_SEPARATOR = '+'
+
+# The items are written as they are, and no space around one is taken off, as for a number.
+# An empty text is the empty list, which replaces a list of the configuration file.
+function _convert(::Type{Vector{String}}, text, rule, name)::Vector{String}
+    isempty(text) && return String[]
+    items = String.(split(text, LIST_SEPARATOR))
+    if any(item -> isempty(item) || item != strip(item), items)
+        throw(ArgumentError(
+            "Option '$name' of rule '$rule' needs a list of values separated by " *
+            "'$LIST_SEPARATOR', not '$text'. Write it with no empty value and no spaces."))
+    end
+    return items
 end
 
 "The text of a whole number: an optional sign and decimal digits, and nothing else."
