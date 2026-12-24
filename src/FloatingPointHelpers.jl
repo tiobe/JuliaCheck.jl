@@ -222,28 +222,24 @@ function _is_float_variable(node::SyntaxNode, name::String, followed::Followed):
         push!(passed, key)
         declarations = _declarations(scope, name)
         if !all(declaration -> declaration.update, declarations)
-            return _is_float_one_of!(vcat(declarations, updates), passed, followed)
+            return _is_float_one_of(vcat(declarations, updates), passed, followed)
         end
         append!(updates, declarations)
     end
-    return _is_float_one_of!(updates, passed, followed)
+    return _is_float_one_of(updates, passed, followed)
 end
 
 """
 Whether one of the `declarations` is a float, while the variables of the `scopes`, each as
 the scope and the name, are not followed again.
 """
-function _is_float_one_of!(
+function _is_float_one_of(
     declarations::Vector{Declaration},
     scopes::Vector{Tuple{UInt, String}},
     followed::Followed
 )::Bool
-    union!(followed, scopes)
-    is_float = any(
-        declaration -> _is_float_declaration(declaration, followed), declarations
-    )
-    setdiff!(followed, scopes)
-    return is_float
+    inner = union(followed, scopes)
+    return any(declaration -> _is_float_declaration(declaration, inner), declarations)
 end
 
 function _is_float_declaration(declaration::Declaration, followed::Followed)::Bool
