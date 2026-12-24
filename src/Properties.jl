@@ -125,10 +125,12 @@ does not have two consecutive capital letters, and does not have any underscores
 An empty string is also considered upper camel case.
 """
 function is_upper_camel_case(s::AbstractString)::Bool
-    return isempty(s) || (isuppercase(first(s)) &&
-        !occursin(r"[[:upper:]][[:upper:]]", s) &&
-        !occursin(r"[ _]", s)
-        )
+    if isempty(s)
+        return true
+    end
+
+    # Two capitals in a row, a space or an underscore.
+    return isuppercase(first(s)) && !occursin(r"[[:upper:]][[:upper:]]|[ _]", s)
 end
 
 function is_fat_snake_case(s::AbstractString)::Bool
@@ -513,9 +515,13 @@ function is_in_const_statement(node::AnyTree)::Bool
     if isnothing(parent)
         return false
     end
-    return is_constant(parent) ||
-        (kind(parent) == K"global" && !isnothing(parent.parent) &&
-            is_constant(parent.parent))
+
+    if is_constant(parent)
+        return true
+    end
+
+    return kind(parent) == K"global" && !isnothing(parent.parent) &&
+        is_constant(parent.parent)
 end
 
 """
@@ -659,14 +665,14 @@ its own, a `comparison` and not a `call`.
 is_equality_comparison(node::AnyTree)::Bool =
     kind(node) == K"call" && infix_operator_name(node) in EQUALITY_OPERATORS
 
+function _is_identifier(node::SyntaxNode, name::String)::Bool
+    return kind(node) == K"Identifier" && string(node) == name
+end
+
 function is_range(node::SyntaxNode)::Bool
     if kind(node) == K"call" && numchildren(node) >= 2
         kids = children(node)
-        return (
-            (kind(kids[1]) == K"Identifier" && string(kids[1]) == "range")
-            ||
-            (kind(kids[2]) == K"Identifier" && string(kids[2]) == ":")
-            )
+        return _is_identifier(kids[1], "range") || _is_identifier(kids[2], ":")
     end
     return false
 end
@@ -1167,11 +1173,14 @@ different markers in the call resp. operator.
 The signature of a method, like `push!(s::Stack, x)` in a definition, is not a call.
 """
 function is_mutating_call(node::SyntaxNode)::Bool
-    return is_call(node) &&
-            numchildren(node) >= 2 &&  # `setup!()` has no argument, nothing to mutate
-            !is_operator(node) &&
-            _call_name_has_exclamation(node) &&
-            !_is_method_signature(node)
+    # `setup!()` has no argument, nothing to mutate.
+    if !is_call(node) || numchildren(node) < 2
+        return false
+    elseif is_operator(node) || !_call_name_has_exclamation(node)
+        return false
+    end
+
+    return !_is_method_signature(node)
 end
 
 "Whether `node` is what a definition says of its method: the `f!(x)` of `f!(x)::Int = 1`."

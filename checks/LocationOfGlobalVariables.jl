@@ -107,7 +107,11 @@ end
 # Imports, exports, `public` statements and (other) global declarations are allowed
 # to be present before global declarations.
 function _is_allowed_before_const(node::SyntaxNode)::Bool
-    return is_import(node) || is_export(node) || is_public(node) || is_global_decl(node)
+    if is_import(node) || is_global_decl(node)
+        return true
+    end
+
+    return is_export(node) || is_public(node)
 end
 
 end # LocationOfGlobalVariables

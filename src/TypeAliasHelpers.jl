@@ -312,8 +312,11 @@ Whether `node` is an assignment with two sides that defines a constant: that of 
 statement, or of a parametric alias, which needs no `const`.
 """
 function _is_constant_assignment(node::SyntaxNode)::Bool
-    return is_assignment(node) && numchildren(node) == 2 && !isnothing(node.parent) &&
-        (is_constant(node) || is_in_const_statement(node))
+    if !is_assignment(node) || numchildren(node) != 2
+        return false
+    end
+
+    return !isnothing(node.parent) && (is_constant(node) || is_in_const_statement(node))
 end
 
 """

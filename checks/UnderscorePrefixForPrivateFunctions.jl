@@ -19,6 +19,22 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 """
+Whether the function at `name_node` has a name that cannot be given an underscore: that of a
+method of a function of another module, qualified or imported, of a constructor or of an
+operator.
+"""
+function _has_fixed_name(
+        name_node::SyntaxNode, imported::Set{String}, known::Set{String}
+    )::Bool
+    name = string(name_node)
+    if is_qualified_name(name_node) || name in imported
+        return true
+    end
+
+    return is_outer_constructor(name_node, known) || _is_operator_name(name)
+end
+
+"""
 Checks for whether:
     * public functions are correctly exported
     * private functions are correctly not exported
@@ -57,11 +73,7 @@ function _check(this::Check, ctxt::AnalysisContext, module_node::SyntaxNode)::No
         function_name_node = get_func_name(function_node)
         if !isnothing(function_name_node)
             function_name = string(function_name_node)
-            # A method of a function of another module, qualified or imported, a constructor
-            # and an operator have names that cannot be given an underscore.
-            if is_qualified_name(function_name_node) || function_name in imported ||
-                    is_outer_constructor(function_name_node, known) ||
-                    _is_operator_name(function_name)
+            if _has_fixed_name(function_name_node, imported, known)
                 continue
             end
             has_underscore = startswith(function_name, "_")

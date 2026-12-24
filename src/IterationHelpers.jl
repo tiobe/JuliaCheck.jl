@@ -101,8 +101,11 @@ function _end_of_range_call(arguments::AbstractVector{SyntaxNode})::NullableNode
     ends = [positional[2:end]; given]
     start = isempty(positional) ? get(keywords, :start, nothing) : first(positional)
     is_unit = issubset(keys(keywords), (:start, :stop, :length))
-    return !isnothing(start) && _is_one(start) && is_unit && length(ends) == 1 ?
-        only(ends) : nothing
+    if isnothing(start) || !is_unit
+        return nothing
+    end
+
+    return _is_one(start) && length(ends) == 1 ? only(ends) : nothing
 end
 
 """
