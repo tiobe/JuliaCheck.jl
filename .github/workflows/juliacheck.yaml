@@ -1,8 +1,8 @@
 name: JuliaCheck on JuliaCheck
 
 # Runs JuliaCheck on the Julia files that a pull request changes, and reports the findings that
-# are on the lines of the pull request as annotations, see scripts/GitHubAnnotations.jl. The
-# table of these findings is also put in a comment on the pull request, which later runs update.
+# are on the lines of the pull request as annotations, see "GitHub annotations" in the README.
+# The table of these findings is also put in a comment on the pull request, which later runs update.
 # It only reports: the job does not fail because of the findings.
 
 on:
@@ -47,15 +47,11 @@ jobs:
           echo "files=$(wc -l < "$RUNNER_TEMP/changed-files.txt")" >> "$GITHUB_OUTPUT"
       - name: Run JuliaCheck
         if: steps.changes.outputs.files != '0'
-        run: |
-          mapfile -t files < "$RUNNER_TEMP/changed-files.txt"
-          julia --project=. -m JuliaCheck --config juliacheck.toml --output json --outputfile "$RUNNER_TEMP/findings.json" "${files[@]}"
-      - name: Report the findings
-        if: steps.changes.outputs.files != '0'
-        # The script writes the table to the summary of the job: it is kept in a file too,
+        # JuliaCheck writes the table to the summary of the job: it is kept in a file too,
         # for the comment.
         run: |
-          GITHUB_STEP_SUMMARY="$RUNNER_TEMP/table.md" julia --project=. scripts/GitHubAnnotations.jl "$RUNNER_TEMP/findings.json" "$RUNNER_TEMP/changes.diff"
+          mapfile -t files < "$RUNNER_TEMP/changed-files.txt"
+          GITHUB_STEP_SUMMARY="$RUNNER_TEMP/table.md" julia --project=. -m JuliaCheck --config juliacheck.toml --output gh --diff "$RUNNER_TEMP/changes.diff" "${files[@]}"
           cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Comment on the pull request
         if: github.event.pull_request.head.repo.full_name == github.repository

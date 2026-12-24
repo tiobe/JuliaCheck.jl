@@ -15,6 +15,7 @@ include("ContainerHelpers.jl")
 include("SymbolTable.jl")
 include("Analysis.jl")
 include("RuleOptions.jl")
+include("DiffHelpers.jl")
 include("Output.jl")
 include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
@@ -35,6 +36,7 @@ include("SpecialValueHelpers.jl")
 
 using .Analysis
 using .ConfigFile: ConfigSettings, config_path, read_config
+using .DiffHelpers: ChangedLines, changed_lines, is_on_changed_lines, repository_path
 using .Output
 using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
     rule_settings, create_check
@@ -110,6 +112,10 @@ function _parse_commandline(args::Vector{String})
         "--outputfile"
             help = "Write output to the given file. If left empty, this will write to " *
                 "command line."
+            arg_type = String
+        "--diff"
+            help = "Report only the findings on the lines that this diff adds or " *
+                "changes, as written by 'git diff --unified=0'."
             arg_type = String
         "infiles"
             help = "One or more Julia files or directories to check with available rules."
@@ -231,6 +237,7 @@ function @main(args::Vector{String})::Union{Int, Nothing}
     violation_printer = select_violation_printer(arguments["output"])
     output_file_arg = parse_output_file_arg(violation_printer, arguments["outputfile"])
 
+    changes = _read_changes(arguments["diff"])
     checks_to_run, settings = _configure(arguments)
     # A check refuses a setting that is not good for it, which is to be known before the
     # first file is read, and not after the first file has been processed.
@@ -264,9 +271,32 @@ function @main(args::Vector{String})::Union{Int, Nothing}
             end
         end
     end
-    print_violations(violation_printer, output_file_arg, violations)
+    reported = _on_changed_lines(violations, changes)
+    left_out = isnothing(changes) ? nothing : length(violations) - length(reported)
+    print_violations(violation_printer, output_file_arg, reported, left_out)
     println()
     return has_unparsed_file ? 1 : nothing
+end
+
+"The changed lines of the diff in `diff_file`, or `nothing` without a diff."
+function _read_changes(diff_file::Union{String, Nothing})::Union{ChangedLines, Nothing}
+    return isnothing(diff_file) ? nothing : changed_lines(read(diff_file, String))
+end
+
+"""
+The violations that start on a changed line, all of them if `changes` is `nothing`. The
+paths of a diff are relative to the repository, which is `GITHUB_WORKSPACE` or the current
+folder.
+"""
+function _on_changed_lines(
+        violations::Vector{Violation}, changes::Union{ChangedLines, Nothing}
+    )::Vector{Violation}
+    isnothing(changes) && return violations
+    root = get(ENV, "GITHUB_WORKSPACE", pwd())
+    return filter(violations) do violation
+        path = repository_path(violation.sourcefile.filename, root)
+        return is_on_changed_lines(path, violation.linepos[1], changes)
+    end
 end
 
 function _has_julia_ext(file_arg::String)::Bool

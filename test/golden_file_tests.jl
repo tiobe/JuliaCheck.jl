@@ -21,8 +21,11 @@
                 "ViolationPrinters/file_1.jl",
                 "ViolationPrinters/file_2.jl",
             ]
-            result = IOCapture.capture() do
-                JuliaCheck.main(args)
+            # The summary of a GitHub job is not for what this test reports.
+            result = withenv("GITHUB_STEP_SUMMARY" => nothing) do
+                IOCapture.capture() do
+                    JuliaCheck.main(args)
+                end
             end
             actual::String = normalize(result.output)
             actualfile::String = val_file * ".actual"

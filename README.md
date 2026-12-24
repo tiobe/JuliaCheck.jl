@@ -23,7 +23,7 @@ usage: julia -m JuliaCheck [--enable RULES [RULES...]]
                  [--option OPTIONS [OPTIONS...]] [--config CONFIG]
                  [--no-config] [-v] [--ast] [--llt]
                  [--output OUTPUT] [--outputfile OUTPUTFILE]
-                 [--version] [-h] infiles...
+                 [--diff DIFF] [--version] [-h] infiles...
 
 Code checker for Julia programming language.
 
@@ -52,11 +52,14 @@ optional arguments:
   --ast                 Print syntax tree for each input file.
   --llt                 Print lossless tree for each input file.
   --output OUTPUT       Select output type. Allowed types:
-                        highlighting, json, simple. (default:
+                        gh, highlighting, json, simple. (default:
                         "highlighting")
   --outputfile OUTPUTFILE
                         Write output to the given file. If left empty,
                         this will write to command line.
+  --diff DIFF           Report only the findings on the lines that
+                        this diff adds or changes, as written by 'git
+                        diff --unified=0'.
   --version             show version information and exit
   -h, --help            show this help message and exit
 ```
@@ -98,6 +101,17 @@ The equivalent call from Julia's REPL would be:
 import JuliaCheck
 JuliaCheck.main(["file_to_check.jl", "--enable", "module-name-casing", "single-module-file"])
 ```
+
+## GitHub annotations
+
+`--output gh` writes a GitHub workflow command (`::error`, `::warning` or `::notice`) for each finding, which GitHub shows on the line of the finding. Severity 1 to 3 is an error, 4 to 6 a warning and 7 to 9 a notice. GitHub shows at most 10 annotations of each level per step, so only the most severe are written. When `GITHUB_STEP_SUMMARY` is set, as it is in a GitHub job, a table of all the findings is appended to that file.
+
+`--diff` keeps the findings that start on a line that a pull request adds or changes. It works with every output type:
+```
+git diff --unified=0 "$BASE_SHA" HEAD -- '*.jl' > changes.diff
+julia -m JuliaCheck src --output gh --diff changes.diff
+```
+The paths of a diff are relative to the root of the repository: run JuliaCheck there, or set `GITHUB_WORKSPACE` to it, which a GitHub job does.
 
 ## Configuration file
 
