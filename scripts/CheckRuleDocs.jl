@@ -22,6 +22,9 @@ using JuliaCheck: Analysis
 
 export main
 
+"The line of the page of a rule that starts with its synopsis."
+const SYNOPSIS_LINE = 3
+
 "The root folder of the repository."
 const ROOT = dirname(@__DIR__)
 
@@ -131,7 +134,7 @@ function _check_page(id::String, synopsis::String, readme::String)::Vector{Strin
         push!(problems, "$id.md: the first line must be \"# `$id`\"")
     end
 
-    if length(lines) < 3 || !startswith(lines[3], synopsis)
+    if length(lines) < SYNOPSIS_LINE || !startswith(lines[SYNOPSIS_LINE], synopsis)
         push!(problems, "$id.md: the third line must start with the synopsis: $synopsis")
     end
 

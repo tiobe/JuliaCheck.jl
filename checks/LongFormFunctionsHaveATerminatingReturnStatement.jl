@@ -54,6 +54,7 @@ function _ends_with_return(node::SyntaxNode)::Bool
     elseif kind(node) in KSet"if elseif ?"
         # A 2-child [if]/[elseif] has no [else] branch, so it can fall through without
         # returning.
+        # juliacheck: ignore avoid-hard-coded-numbers -- the children of an if with an else
         if numchildren(node) < 3
             return false
         end
