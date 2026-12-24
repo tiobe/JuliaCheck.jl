@@ -1,7 +1,7 @@
 module SyntaxNodeHelpers
 
 using JuliaSyntax: SyntaxNode, GreenNode, kind, numchildren, children, is_operator,
-    is_infix_op_call, is_leaf
+    is_infix_op_call, is_leaf, sourcetext
 using JuliaSyntax: first_byte, last_byte, source_line
 import JuliaSyntax: @K_str, @KSet_str
 using ..Properties: is_boolean_operator, is_function_call, opens_scope, AnyTree
@@ -91,14 +91,17 @@ operators are not functions here (see `is_function_call`).
 The code that `node` only defines or builds is not looked into, as it is not run where it
 is written: an anonymous function (`x -> f(x)`), quoted code (`:(f(x))`), and the arguments
 of a macro call (`@info f(x)`), which a macro may use in any way.
+
+A call of a function of `ignored` does not count, but its arguments are looked into. A name
+of `ignored` is the whole name as it is written in the call: `f` is not `M.f`.
 """
-function calls_function(node::SyntaxNode)::Bool
-    if is_function_call(node)
+function calls_function(node::SyntaxNode, ignored::Vector{String}=String[])::Bool
+    if is_function_call(node) && !(sourcetext(first(children(node))) in ignored)
         return true
     elseif is_leaf(node) || kind(node) in KSet"-> function quote macrocall"
         return false
     end
-    return any(calls_function, children(node))
+    return any(child -> calls_function(child, ignored), children(node))
 end
 
 "The first operand of the chain headed by `node`, that is, of its leftmost operator."

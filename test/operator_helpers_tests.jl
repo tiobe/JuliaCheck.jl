@@ -227,6 +227,15 @@
         @test calls_function(make_node("map(x -> x, a)"))
         @test calls_function(make_node("eval(:(f(x)))"))
         @test calls_function(make_node("f(@m(a))"))
+        # A call of an ignored function does not count, and its arguments still do. The
+        # whole name has to be the same, with its module.
+        ignored = ["f", "M.g"]
+        for code in ["f(a)", "f.(a)", "M.g(a)", "f(M.g(a)) && b"]
+            @test !calls_function(make_node(code), ignored)
+        end
+        for code in ["h(a)", "g(a)", "M.f(a)", "N.g(a)", "f(h(a))", "f(a) && h(b)"]
+            @test calls_function(make_node(code), ignored)
+        end
         # An error node in a broken expression is not a call.
         @test !calls_function(parseall(SyntaxNode, "a &&"; ignore_errors=true))
     end

@@ -607,3 +607,35 @@ end
     # A character outside ASCII counts as one, also at the end of the definition.
     @test isempty(lines_reported("g() = \"" * "é"^50 * "\""; max_line_length=80))
 end
+
+@testitem "The pure functions of functions-in-boolean-expressions" begin
+    import IOCapture
+
+    mktempdir() do dir
+        file = joinpath(dir, "a.jl")
+        write(file, "x = isempty(a) && b && c\ny = a && Base.isodd(n) && c\n")
+        config = joinpath(dir, "config.toml")
+        write(config, """
+            [options.functions-in-boolean-expressions]
+            pure_functions = ["isempty", "Base.isodd"]
+            """)
+
+        "The number of reports on the file with the extra arguments."
+        function reports(arguments...)
+            result = IOCapture.capture() do
+                JuliaCheck.main(String[file, "--output", "simple", "--enable",
+                                       "functions-in-boolean-expressions", arguments...])
+            end
+            return count("Check: functions-in-boolean-expressions", result.output)
+        end
+
+        option(value) = ["--option", "functions-in-boolean-expressions:pure_functions=$value"]
+        @test reports("--no-config") == 2
+        @test reports("--no-config", option("isempty")...) == 1
+        @test reports("--no-config", option("isempty+Base.isodd")...) == 0
+        @test reports("--no-config", option("isempty+isodd")...) == 1
+        @test reports("--config", config) == 0
+        # The list of the command line replaces the one of the file.
+        @test reports("--config", config, option("")...) == 2
+    end
+end

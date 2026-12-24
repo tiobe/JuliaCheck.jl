@@ -18,6 +18,21 @@ The operators `&&` and `||` skip the rest of the expression as soon as its resul
 - The code that is only defined or built where the expression is, and not run, does not count: an anonymous function (`x -> a(x)`), quoted code (`:(a(x))`), and the arguments of a macro call (`@info "message" a(x)`), which a macro can use in any way.
 - A boolean expression that ends in a call, like `isfile(path) && rm(path)`, is allowed with one operator, and with more it follows the same rule.
 
+## Options
+
+- `pure_functions`: functions that change nothing, so that it does not matter whether `&&` or `||` skips them. A call of one of them does not count, so an expression is reported only if it also calls another function, which may be in the arguments of a listed one. The list is empty by default.
+
+```
+julia -m JuliaCheck file.jl --option functions-in-boolean-expressions:pure_functions=isempty+Base.isodd
+```
+
+```toml
+[options.functions-in-boolean-expressions]
+pure_functions = ["isempty", "Base.isodd"]
+```
+
+A name is the whole name as the call writes it, with its module if it has one: `isodd` does not cover `Base.isodd(x)`, and `Base.isodd` does not cover `isodd(x)`. There are no wildcards. JuliaCheck does not verify that a listed function is pure. A call written as `+(a, b)` can only be listed in the configuration file, as `+` separates the names on the command line.
+
 ## Examples
 
 **Bad style:**
