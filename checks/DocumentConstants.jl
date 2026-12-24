@@ -122,8 +122,12 @@ function _is_struct_field(node::SyntaxNode)::Bool
     while !isnothing(parent) && kind(parent) in KSet"macrocall doc"
         parent = parent.parent
     end
-    return !isnothing(parent) && kind(parent) == K"block" &&
-           !isnothing(parent.parent) && is_struct(parent.parent)
+
+    if isnothing(parent) || kind(parent) != K"block"
+        return false
+    end
+
+    return !isnothing(parent.parent) && is_struct(parent.parent)
 end
 
 end # module DocumentConstants

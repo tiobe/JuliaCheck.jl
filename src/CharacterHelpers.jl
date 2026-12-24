@@ -53,8 +53,11 @@ of Unicode (variation selectors, the Hangul fillers, ...) do not. Showing one of
 would put an invisible character in the message.
 """
 function is_visible(char::Char)::Bool
-    return isprint(char) && !isspace(char) && textwidth(char) > 0 &&
-        !isempty(normalize(string(char), stripignore=true))
+    if !isprint(char) || isspace(char)
+        return false
+    end
+
+    return textwidth(char) > 0 && !isempty(normalize(string(char), stripignore=true))
 end
 
 """

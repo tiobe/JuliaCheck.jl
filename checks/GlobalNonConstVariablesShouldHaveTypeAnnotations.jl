@@ -11,8 +11,11 @@ Analysis.severity(::Check) = 6
 Analysis.synopsis(::Check) = "Global non-const variables should have type annotations"
 
 function _is_module_level_global(node::SyntaxNode)::Bool
-    return is_global_decl(node) && !is_constant(node) && !isnothing(node.parent) &&
-        is_mod_toplevel(node.parent)
+    if !is_global_decl(node) || is_constant(node)
+        return false
+    end
+
+    return !isnothing(node.parent) && is_mod_toplevel(node.parent)
 end
 
 function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing

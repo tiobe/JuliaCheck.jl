@@ -47,17 +47,16 @@ function Analysis.init(this::Check, ctxt::AnalysisContext)::Nothing
 end
 
 function _node_applicable(node::SyntaxNode)::Bool
-    if !is_infix_operator(node) ||
-            _is_without_operands(node) ||
-            _is_macro_option(node) ||
-            is_type_op(node) ||
-            # No spaces around the '=' of a keyword argument, see
-            # avoid-extraneous-whitespace-between-open-and-close-characters
-            is_name_value_pair(node) ||
-            _get_operator_string(_get_op_node(node)) in EXCLUDED_KINDS
+    if !is_infix_operator(node) || _is_without_operands(node)
+        return false
+    elseif _is_macro_option(node) || is_type_op(node)
         return false
     end
-    return true
+
+    # No spaces around the '=' of a keyword argument, see
+    # avoid-extraneous-whitespace-between-open-and-close-characters
+    return !is_name_value_pair(node) &&
+        !(_get_operator_string(_get_op_node(node)) in EXCLUDED_KINDS)
 end
 
 """

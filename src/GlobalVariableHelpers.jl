@@ -87,6 +87,15 @@ function _outermost_function(node::SyntaxNode)::NullableNode
     return isempty(functions) ? nothing : last(functions)
 end
 
+"Whether the first child of `node` is what it assigns to, as in `x::Int` and `x...`."
+function _starts_with_target(node::SyntaxNode)::Bool
+    if kind(node) == K"::"
+        return numchildren(node) == 2
+    end
+
+    return kind(node) == K"..." && haschildren(node)
+end
+
 """
 The identifiers that get a value from the left-hand side of an assignment: `a` in `a = 1`
 and `a::Int = 1`, and each name in `a, b = 1, 2`, `(a, b::Int) = 1, 2`,
@@ -98,8 +107,7 @@ variable gets a value, so it has no identifiers. Neither has a name that is comp
 function assigned_identifiers(lhs::SyntaxNode)::Vector{SyntaxNode}
     if kind(lhs) == K"Identifier"
         return [lhs]
-    elseif (kind(lhs) == K"::" && numchildren(lhs) == 2) ||
-            (kind(lhs) == K"..." && haschildren(lhs))
+    elseif _starts_with_target(lhs)
         # `x::Int` has a name and a type, and `::Int` only a type.
         return assigned_identifiers(first(children(lhs)))
     elseif kind(lhs) in KSet"tuple parameters"
