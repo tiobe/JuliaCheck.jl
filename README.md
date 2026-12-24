@@ -104,7 +104,7 @@ JuliaCheck.main(["file_to_check.jl", "--enable", "module-name-casing", "single-m
 
 ## GitHub annotations
 
-`--output gh` writes a GitHub workflow command (`::error`, `::warning` or `::notice`) for each finding, which GitHub shows on the line of the finding. Severity 1 to 3 is an error, 4 to 6 a warning and 7 to 9 a notice. GitHub shows at most 10 annotations of each level per step, so only the most severe are written. When `GITHUB_STEP_SUMMARY` is set, as it is in a GitHub job, a table of all the findings is appended to that file.
+`--output gh` writes a GitHub workflow command (`::error`, `::warning` or `::notice`) for each finding, which GitHub shows on the line of the finding. Severity 1 to 3 is an error, 4 to 6 a warning and 7 to 9 a notice. GitHub shows at most 10 annotations of each level per step, so only the most severe are written. When `GITHUB_STEP_SUMMARY` is set, as it is in a GitHub job, a table of all the findings is appended to that file. It links each rule to its page at the release tag of the JuliaCheck that runs.
 
 `--diff` keeps the findings that start on a line that a pull request adds or changes. It works with every output type:
 ```

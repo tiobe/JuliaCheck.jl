@@ -34,8 +34,11 @@ const MAX_ERROR_SEVERITY = 3
 "The highest severity that is reported as a warning."
 const MAX_WARNING_SEVERITY = 6
 
-"Where the pages of the rules are."
-const DOCUMENTATION_URL = "https://github.com/tiobe/JuliaCheck.jl/blob/main/docs/rules"
+"Where the pages of the rules are, for the release of the JuliaCheck that runs."
+function documentation_url()::String
+    release = "v$(pkgversion(@__MODULE__))"
+    return "https://github.com/tiobe/JuliaCheck.jl/blob/$release/docs/rules"
+end
 
 struct Finding
     path::String
@@ -139,6 +142,7 @@ function summary_markdown(
     io = IOBuffer()
     println(io, "## JuliaCheck")
     println(io)
+    url = documentation_url()
     scope = isnothing(left_out) ? "" : " on the lines that this pull request changes"
     if isempty(findings)
         println(io, "No findings$scope.")
@@ -155,7 +159,7 @@ function summary_markdown(
         println(io, "| Severity | Rule | Location | Message |")
         println(io, "| --- | --- | --- | --- |")
         for finding in in_report_order(findings)
-            rule = "[`$(finding.rule)`]($DOCUMENTATION_URL/$(finding.rule).md)"
+            rule = "[`$(finding.rule)`]($url/$(finding.rule).md)"
             location = "`$(finding.path):$(finding.line)`"
             println(io, "| $(finding.severity) | $rule | $location | ",
                     "$(table_cell(finding.message)) |")

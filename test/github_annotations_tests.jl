@@ -93,6 +93,7 @@ end
 end
 
 @testitem "GitHub annotations: the findings that GitHub shows" begin
+    using JuliaCheck
     using JuliaCheck.Output.GitHubViolationPrinter: Finding, annotated, annotation_level, in_report_order, summary_markdown
 
     finding(line, severity) = Finding("src/a.jl", line, 1, line, 2, severity, "r", "m", "s")
@@ -117,7 +118,8 @@ end
     @test occursin("25 findings on the lines that this pull request changes", summary)
     @test occursin("only 22 of them are annotated", summary)
     @test occursin("75 more findings in the changed files", summary)
-    url = "https://github.com/tiobe/JuliaCheck.jl/blob/main/docs/rules/r.md"
+    release = "v$(pkgversion(JuliaCheck))"
+    url = "https://github.com/tiobe/JuliaCheck.jl/blob/$release/docs/rules/r.md"
     @test occursin("| 1 | [`r`]($url) | `src/a.jl:24` | m |", summary)
 
     # Without findings there is no table, and without a diff nothing is said about one.
