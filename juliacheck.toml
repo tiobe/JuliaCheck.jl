@@ -13,7 +13,7 @@ pure_functions = [
     "endswith", "first", "haskey", "isdisjoint", "isempty", "isnothing", "isprint",
     "isspace", "isuppercase", "last", "length", "occursin", "string", "textwidth",
     # The syntax tree
-    "haschildren", "is_infix_op_call", "is_leaf", "is_prefix_op_call",
+    "haschildren", "is_infix_op_call", "is_leaf", "is_prefix_op_call", "kind",
     # Our own
     "inside", "is_anonymous_function", "is_array_indx", "is_assignment", "is_blank_line",
     "is_broadcasting", "is_call", "is_constant", "is_enumerate_call", "is_export",
