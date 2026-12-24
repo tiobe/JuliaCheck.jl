@@ -86,6 +86,7 @@ julia -m JuliaCheck file_to_check.jl --option line-length-limit:max_line_length=
 - A rule that is in the list without a setting uses the default of its options, and so does a rule that is checked because there is no `--enable`. The page of a rule in `docs/rules` tells if it has options.
 - A rule that has no such option, a value of another type than the option's, an option that is given twice (also once in `--enable` and once in `--option`), a setting of `--option` for a rule that is not in the list of `--enable` (when there is one, and no rule in it uses that setting, see below), or an `--option` that is not `rule-id:option=value`, is an error, which is reported before any file is checked.
 - **A rule can use the option of another rule.** [`short-hand-function-too-complicated`](docs/rules/short-hand-function-too-complicated.md) has no option of its own: it uses `line-length-limit:max_line_length`, also when `line-length-limit` is not checked. The page of the rule says so.
+- An option can be a list. On the command line its values are separated by `+`, as in `rule-id:option=first+second`, without spaces and without empty values, and `rule-id:option=` is the empty list. In the [configuration file](#configuration-file) it is an array of text, `option = ["first", "second"]`. A list of the command line replaces the one of the file.
 - A number is written with decimal digits, and a sign if it needs one, without spaces around it: `max_line_length=100`, not `0x64` or ` 100`.
 
 Example:

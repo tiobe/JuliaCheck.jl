@@ -247,6 +247,10 @@ end
     @test _convert(Bool, "false", "a-rule", :strict) === false
     @test _convert(String, "a b", "a-rule", :label) == "a b"
     @test _convert(String, "", "a-rule", :label) == ""
+    for (value, items) in (("a", ["a"]), ("a+B.c+d!", ["a", "B.c", "d!"]),
+                           ("", String[]))
+        @test _convert(Vector{String}, value, "a-rule", :names) == items
+    end
 
     for (type, value) in ((Int, "2.5"), (Int8, "300"), (Float64, "a lot"), (Bool, "yes"),
                           (Bool, "True"), (Bool, ""), (Int, " 1"), (Int, "0x10"),
@@ -261,6 +265,11 @@ end
         end
         @test error isa ArgumentError
         @test occursin("'option' of rule 'a-rule'", error.msg)
+    end
+
+    for value in ("+", "a+", "+a", "a++b", "a+ b", " a", "a +b")
+        @test_throws "'names' of rule 'a-rule' needs a list" _convert(
+            Vector{String}, value, "a-rule", :names)
     end
 
     # A type that a setting cannot give.
