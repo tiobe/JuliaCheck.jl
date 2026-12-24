@@ -1,9 +1,9 @@
 module ModuleExportLocation
 
-include("_common.jl")
-
 using ...Properties: is_export, is_import, is_module, is_public,
     module_body
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-export-location"

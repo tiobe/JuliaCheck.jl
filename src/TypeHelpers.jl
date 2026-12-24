@@ -1,10 +1,12 @@
 module TypeHelpers
 
-export get_variable_type_from_node, is_different_type, TypeSpecifier
-
 using JuliaSyntax: children, is_infix_op_call, is_leaf, is_literal, kind, numchildren,
     SyntaxNode, @K_str
 using ..Properties: get_call_name_from_call_node, is_call
+
+export get_variable_type_from_node
+export is_different_type
+export TypeSpecifier
 
 #=
 Nothing represents "unknown" type. Type change should check only

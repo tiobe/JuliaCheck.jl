@@ -6,7 +6,9 @@ using ..Properties: get_parameter_nodes, is_assignment, is_broadcasting, is_sepa
     unqualified_name
 using ..SyntaxNodeHelpers: INFIX_CALL_CHILDREN, ancestors
 
-export infix_call, is_float_expression, is_float_type
+export infix_call
+export is_float_expression
+export is_float_type
 
 #=
 Julia has no static types in the syntax tree, so whether an expression is a floating-point

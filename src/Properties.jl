@@ -4,26 +4,100 @@ import JuliaSyntax: Kind, GreenNode, SyntaxNode, SourceFile, @K_str, @KSet_str,
     MUTABLE_FLAG, has_flags, head, is_dotted, is_leaf, kind, numchildren, sourcetext, span,
     untokenize, JuliaSyntax as JS
 
-export AnyTree, NullableNode, NullableString, NullableSyntaxNode, MAX_LINE_LENGTH,
-    MACROS_WITHOUT_SCOPE, is_base_name, unqualified_name, module_body, children, expr_depth,
-    expr_size, find_lhs_of_kind, first_child, get_assignee, get_call_name_from_call_node,
-    get_field_name, get_flattened_fn_arg_nodes, get_func_arguments, get_func_body,
-    get_func_name, get_imported_pkg, get_macro_name, get_module_name, get_number,
-    get_parameter_nodes, get_string_arg, get_string_fn_args, get_struct_field_names,
-    get_struct_fields, get_struct_members, get_struct_name, get_var_from_assignment,
-    haschildren, infix_operator_name, is_abstract, is_anonymous_function,
-    is_array_assignment, is_array_indx, is_assignment, is_boolean_operator, call_style,
-    is_broadcasting, is_broadcasting_assignment, is_constant, is_in_const_statement, is_dot,
-    is_dot_macro_call, is_dotted_by_macro, is_eq_neq_comparison, is_equality_comparison,
-    is_eval_call, is_export, is_public, is_fat_snake_case, is_field_assignment,
-    is_flow_cntrl, is_function, is_function_call, is_global_decl, is_import, is_include,
-    is_infix_operator, is_interpolated, is_keyword_argument, is_literal_number, is_loop,
-    is_lower_snake, is_macro, is_module, is_parametric_alias, is_mutable_struct,
-    is_mutating_call, is_name_value_pair, is_named_union, is_operator, is_parenthesized,
-    is_qualified_name, is_quoted_code, is_range, is_root_node, is_stop_point, is_struct,
-    is_toplevel, is_type_op, is_union_decl, is_upper_camel_case, is_vect, is_call,
-    is_mod_toplevel, inside, opens_scope, is_function_like, is_separate_code
-
+export AnyTree
+export call_style
+export children
+export expr_depth
+export expr_size
+export find_lhs_of_kind
+export first_child
+export get_assignee
+export get_call_name_from_call_node
+export get_field_name
+export get_flattened_fn_arg_nodes
+export get_func_arguments
+export get_func_body
+export get_func_name
+export get_imported_pkg
+export get_macro_name
+export get_module_name
+export get_number
+export get_parameter_nodes
+export get_string_arg
+export get_string_fn_args
+export get_struct_field_names
+export get_struct_fields
+export get_struct_members
+export get_struct_name
+export get_var_from_assignment
+export haschildren
+export infix_operator_name
+export inside
+export is_abstract
+export is_anonymous_function
+export is_array_assignment
+export is_array_indx
+export is_assignment
+export is_base_name
+export is_boolean_operator
+export is_broadcasting
+export is_broadcasting_assignment
+export is_call
+export is_constant
+export is_dot
+export is_dot_macro_call
+export is_dotted_by_macro
+export is_eq_neq_comparison
+export is_equality_comparison
+export is_eval_call
+export is_export
+export is_fat_snake_case
+export is_field_assignment
+export is_flow_cntrl
+export is_function
+export is_function_call
+export is_function_like
+export is_global_decl
+export is_import
+export is_in_const_statement
+export is_include
+export is_infix_operator
+export is_interpolated
+export is_keyword_argument
+export is_literal_number
+export is_loop
+export is_lower_snake
+export is_macro
+export is_mod_toplevel
+export is_module
+export is_mutable_struct
+export is_mutating_call
+export is_name_value_pair
+export is_named_union
+export is_operator
+export is_parametric_alias
+export is_parenthesized
+export is_public
+export is_qualified_name
+export is_quoted_code
+export is_range
+export is_root_node
+export is_separate_code
+export is_stop_point
+export is_struct
+export is_toplevel
+export is_type_op
+export is_union_decl
+export is_upper_camel_case
+export is_vect
+export MACROS_WITHOUT_SCOPE
+export MAX_LINE_LENGTH
+export module_body
+export NullableNode
+export NullableString
+export NullableSyntaxNode
+export opens_scope
+export unqualified_name
 
 ## Types
 const AnyTree = Union{SyntaxNode, GreenNode}

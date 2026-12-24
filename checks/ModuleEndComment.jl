@@ -1,9 +1,9 @@
 module ModuleEndComment
 
-include("_common.jl")
-
 using JuliaSyntax: last_byte
 using ...Properties: is_module, get_module_name
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-end-comment"

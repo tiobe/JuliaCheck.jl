@@ -4,10 +4,15 @@ using JuliaSyntax: SourceFile, source_location, GreenNode, children, span, kind,
     has_flags, PARENS_FLAG, @KSet_str, @K_str
 using ..LineHelpers: is_blank_line
 
-export indentation_length, indentation_width, line_indentation, starts_line, ends_line
 export comment_line_numbers
+export ends_line
+export indentation_length
+export indentation_width
+export is_lined_up
+export line_indentation
+export starts_line
+export starts_statement
 export visual_column
-export starts_statement, is_lined_up
 
 """
 The number of columns of one level of indentation, as in

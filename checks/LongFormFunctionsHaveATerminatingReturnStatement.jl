@@ -1,10 +1,10 @@
 module LongFormFunctionsHaveATerminatingReturnStatement
 
-include("_common.jl")
-
 using ...Properties: inside, is_loop, is_struct, get_func_body, get_macro_name, haschildren,
     is_base_name, is_function_like
 using ...WhitespaceHelpers: normalized_green_child_range
+
+include("_common.jl")
 
 "Macros that run their argument as a task, where a `return` does not leave the function."
 const TASK_MACROS = Set(["@async", "@spawn", "@spawnat"])

@@ -4,7 +4,9 @@ using JuliaSyntax: SyntaxNode, kind, has_flags, head, PARENS_FLAG, is_prefix_cal
     @KSet_str, @K_str
 using ..Properties: is_name_value_pair
 
-export is_in_checked_brackets, OPENING_BRACKETS, CLOSING_BRACKETS
+export CLOSING_BRACKETS
+export is_in_checked_brackets
+export OPENING_BRACKETS
 
 "The brackets that open a list, as the texts of their tokens."
 const OPENING_BRACKETS = ("(", "[", "{")

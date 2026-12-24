@@ -4,8 +4,13 @@ using JuliaSyntax: @K_str, @KSet_str, SyntaxNode, kind, child_position_span, vie
     JuliaSyntax as JS
 using ..WhitespaceHelpers: combine_ranges, normalized_green_child_range
 
-export Comment, CommentBlock, get_comments, get_comment_blocks, get_range, get_text,
-    contains_comments
+export Comment
+export CommentBlock
+export contains_comments
+export get_comment_blocks
+export get_comments
+export get_range
+export get_text
 
 struct Comment
     range::UnitRange{Int}

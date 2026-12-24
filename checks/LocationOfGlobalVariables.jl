@@ -1,11 +1,11 @@
 module LocationOfGlobalVariables
 
-include("_common.jl")
-
 using ...GlobalVariableHelpers: constant_assignments
 using ...Properties: haschildren, is_export, is_global_decl, is_import, is_mod_toplevel,
     is_public
 using ...TypeAliasHelpers: is_type_alias, uses_known_type
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "location-of-global-variables"

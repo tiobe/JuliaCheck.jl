@@ -14,10 +14,18 @@ include("FunctionNameHelpers.jl")
 include("ContainerHelpers.jl")
 include("SymbolTable.jl")
 include("Analysis.jl")
-include("RuleOptions.jl")
+using .Analysis
+include("CharacterHelpers.jl")
+include("ConfigFile.jl")
+using .ConfigFile: ConfigSettings, config_path, read_config
 include("DiffHelpers.jl")
 using .DiffHelpers: ChangedLines, changed_lines, is_on_changed_lines, repository_path
 include("Output.jl")
+using .Output
+include("RuleOptions.jl")
+using .RuleOptions: combine_rules, create_check, file_settings, layer_settings,
+    lending_rules, merge_settings, parse_option_arguments, parse_rule_arguments,
+    rule_settings, select_rules, share_settings!
 include("MutatingFunctionsHelpers.jl")
 include("WhitespaceHelpers.jl")
 include("BracketHelpers.jl")
@@ -26,22 +34,12 @@ include("FloatingPointHelpers.jl")
 include("LineHelpers.jl")
 include("IndentationHelpers.jl")
 include("OrderingHelpers.jl")
-include("CharacterHelpers.jl")
-include("ConfigFile.jl")
 include("CopyrightHelpers.jl")
 include("IterationHelpers.jl")
 include("RedefinitionHelpers.jl")
 include("MetaprogrammingHelpers.jl")
 include("BroadcastHelpers.jl")
 include("SpecialValueHelpers.jl")
-
-using .Analysis
-using .ConfigFile: ConfigSettings, config_path, read_config
-using .Output
-using .RuleOptions: parse_rule_arguments, parse_option_arguments, merge_settings,
-    rule_settings, create_check
-using .RuleOptions: combine_rules, select_rules, file_settings, layer_settings
-using .RuleOptions: lending_rules, share_settings!
 
 export main
 

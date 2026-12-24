@@ -1,8 +1,9 @@
 module ModuleSingleImportLine
 
-include("_common.jl")
 using ...OrderingHelpers: first_out_of_order
 using ...Properties: get_imported_pkg, is_import, is_include, is_module, module_body
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "module-single-import-line"

@@ -1,8 +1,8 @@
 module LeadingAndTrailingDigits
 
-include("_common.jl")
-
 using JuliaSyntax: sourcetext
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "leading-and-trailing-digits"

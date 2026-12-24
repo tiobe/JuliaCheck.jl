@@ -2,13 +2,17 @@ module RuleOptions
 
 using ..Analysis: AbstractCheck, id, options, path_options, shared_options
 
-export parse_rule_arguments, parse_option_arguments, merge_settings, rule_settings,
-    create_check
 export combine_rules
+export create_check
 export file_settings
 export layer_settings
+export lending_rules
+export merge_settings
+export parse_option_arguments
+export parse_rule_arguments
+export rule_settings
 export select_rules
-export lending_rules, share_settings!
+export share_settings!
 
 """
 Split the arguments of `--enable`, `rule-id` or `rule-id:name=value`, into the settings of

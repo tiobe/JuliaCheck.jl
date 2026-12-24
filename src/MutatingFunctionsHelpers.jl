@@ -1,11 +1,12 @@
 module MutatingFunctionsHelpers
 
-export get_mutated_variables_in_scope, overwrites_second_argument
-
 using JuliaSyntax: SyntaxNode, children, is_leaf, kind, @KSet_str, @K_str
 using ..Properties: is_array_assignment,
     is_broadcasting_assignment, is_call, is_field_assignment, is_operator, is_quoted_code,
     unqualified_name
+
+export get_mutated_variables_in_scope
+export overwrites_second_argument
 
 """Returns a set of all variables that are mutated within a given scope.
 

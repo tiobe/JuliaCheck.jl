@@ -1,9 +1,9 @@
 module PreferConstVariablesOverNonConstGlobalVariables
 
-include("_common.jl")
-
 using ...Properties: is_assignment, is_global_decl, is_constant
 using ...SyntaxNodeHelpers: get_all_assignees, ancestors, is_scope_construct
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "prefer-const-variables-over-non-const-global-variables"

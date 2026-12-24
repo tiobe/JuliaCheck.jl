@@ -10,8 +10,8 @@ module ConfigFile
 using ..CharacterHelpers: without_byte_order_mark
 import TOML
 
-export ConfigSettings
 export config_path
+export ConfigSettings
 export read_config
 
 """

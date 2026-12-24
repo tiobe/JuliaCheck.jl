@@ -3,7 +3,9 @@ module CharacterHelpers
 using Unicode: normalize
 
 export BYTE_ORDER_MARK
-export codepoint_label, is_visible, non_ascii_chars
+export codepoint_label
+export is_visible
+export non_ascii_chars
 export without_byte_order_mark
 
 """

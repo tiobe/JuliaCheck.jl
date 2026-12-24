@@ -1,9 +1,10 @@
 module ShortHandFunctionTooComplicated
 
-include("_common.jl")
 using JuliaSyntax: JuliaSyntax as JS
 using ...LineHelpers: full_line_range
 using ...Properties: MAX_LINE_LENGTH, expr_depth, expr_size, get_func_name, get_func_body
+
+include("_common.jl")
 
 """
 The part of the line length limit that a line has to be longer than to be nearly too long.

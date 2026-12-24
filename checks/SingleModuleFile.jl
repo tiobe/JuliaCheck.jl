@@ -1,8 +1,9 @@
 module SingleModuleFile
 
-include("_common.jl")
 using JuliaSyntax: filename, sourcetext
 using ...Properties: get_module_name, is_module
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "single-module-file"

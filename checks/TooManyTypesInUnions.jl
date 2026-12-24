@@ -1,7 +1,8 @@
 module TooManyTypesInUnions
 
-include("_common.jl")
 using ...Properties: is_union_decl
+
+include("_common.jl")
 
 struct Check <: Analysis.AbstractCheck end
 Analysis.id(::Check) = "too-many-types-in-unions"
