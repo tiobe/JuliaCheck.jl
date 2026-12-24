@@ -157,19 +157,18 @@ function check_docs(rules::Vector{String}=String[])::Vector{String}
     synopses = rule_synopses()
     readme = read(joinpath(ROOT, "README.md"), String)
     selected = isempty(rules) ? sort!(collect(keys(synopses))) : rules
-    problems = String[]
-    for id in selected
-        append!(problems, _check_page(id, synopses[id], readme))
+    of_pages = map(id -> _check_page(id, synopses[id], readme), selected)
+    problems = reduce(vcat, of_pages; init=String[])
+    if !isempty(rules)
+        return problems
     end
 
-    if isempty(rules)
+    orphans = String[
+        "$file: there is no rule with this id"
         for file in readdir(DOCS_DIR)
-            if endswith(file, ".md") && !haskey(synopses, chopsuffix(file, ".md"))
-                push!(problems, "$file: there is no rule with this id")
-            end
-        end
-    end
-    return problems
+        if endswith(file, ".md") && !haskey(synopses, chopsuffix(file, ".md"))
+    ]
+    return vcat(problems, orphans)
 end
 
 function main(args::Vector{String})::Nothing

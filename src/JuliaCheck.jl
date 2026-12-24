@@ -309,18 +309,19 @@ function _find_julia_files(directory::String)::Vector{String}
     return reduce(vcat, per_folder; init=String[])
 end
 
-function _get_files_to_analyze(file_arg::Vector{String})::Vector{String}
-    file_set = Vector{String}()
-    for element in file_arg
-        if isfile(element) && _has_julia_ext(element)
-            push!(file_set, element)
-        elseif isdir(element)
-            append!(file_set, _find_julia_files(element))
-        else
-            error("No Julia file found at $element")
-        end
+"The Julia files that `element` of the command line names: a file or a folder."
+function _files_of(element::String)::Vector{String}
+    if isfile(element) && _has_julia_ext(element)
+        return [element]
+    elseif isdir(element)
+        return _find_julia_files(element)
     end
-    return file_set
+
+    return error("No Julia file found at $element")
+end
+
+function _get_files_to_analyze(file_arg::Vector{String})::Vector{String}
+    return reduce(vcat, map(_files_of, file_arg); init=String[])
 end
 
 if endswith(PROGRAM_FILE, "run_debugger.jl") || abspath(PROGRAM_FILE) == @__FILE__

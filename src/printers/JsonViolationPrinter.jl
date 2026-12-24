@@ -26,10 +26,9 @@ function Output.print_violations(
     this::ViolationPrinter, outputfile::String, violations::Vector{Violation}
 )::Nothing
     append_period(s::String) = endswith(s, ".") ? s : s * "."
-    output_violations = Vector{ViolationOutput}()
-    for v in violations
+    output_violations = map(violations) do v
         l_end, c_end = Output.end_position(v)
-        push!(output_violations, ViolationOutput(
+        return ViolationOutput(
             line_start=v.linepos[1],
             column_start=v.linepos[2],
             line_end=l_end,
@@ -40,7 +39,7 @@ function Output.print_violations(
             user_message=append_period(v.msg),
             summary=append_period(synopsis(v.check)),
             url=""
-        ))
+        )
     end
     io = open(outputfile, "w")
     JSON3.pretty(io, output_violations)

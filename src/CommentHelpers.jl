@@ -29,15 +29,17 @@ function contains_comments(sn::SyntaxNode)::Bool
     return !isnothing(gn.children) && any(n -> kind(n) == K"Comment", gn.children)
 end
 
+"The comment that is child `i` of the green node of `sn`."
+function _comment(sn::SyntaxNode, i::Int)::Comment
+    range = normalized_green_child_range(sn, i)
+    return Comment(range, JS.view(sn.source, range))
+end
+
 function get_comments(sn::SyntaxNode)::Vector{Comment}
-    comments = Vector{Comment}()
-    for (i, ch) in enumerate(sn.raw.children)
-        if kind(ch) == K"Comment"
-            range = normalized_green_child_range(sn, i)
-            push!(comments, Comment(range, JS.view(sn.source, range)))
-        end
-    end
-    return comments
+    return Comment[
+        _comment(sn, i)
+        for (i, ch) in enumerate(sn.raw.children) if kind(ch) == K"Comment"
+    ]
 end
 
 """
@@ -53,8 +55,7 @@ function get_comment_blocks(sn::SyntaxNode)::Vector{CommentBlock}
     # if there is only whitespace between them
     for (i, ch) in enumerate(green_children)
         if kind(ch) == K"Comment"
-            range = normalized_green_child_range(sn, i)
-            push!(curblock, Comment(range, JS.view(sn.source, range)))
+            push!(curblock, _comment(sn, i))
         elseif kind(ch) in KSet"Whitespace NewlineWs"
             continue # Whitespace does not interrupt comment block
         else

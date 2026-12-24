@@ -106,15 +106,11 @@ end
 
 "The names in the module statements for which `is_declaration` holds, `export` or `public`."
 function _get_declared_names(module_node::SyntaxNode, is_declaration::Function)::Set{String}
-    declared_names = Set{String}()
-    for child_node in children(module_node)
-        if is_declaration(child_node)
-            for declared in children(child_node)
-                push!(declared_names, string(declared))
-            end
-        end
-    end
-    return declared_names
+    return Set{String}(
+        string(declared)
+        for child_node in children(module_node) if is_declaration(child_node)
+        for declared in children(child_node)
+    )
 end
 
 end # module UnderscorePrefixForPrivateFunctions

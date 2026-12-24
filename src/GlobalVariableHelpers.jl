@@ -140,21 +140,25 @@ function declared_globals(statement::SyntaxNode)::Vector{SyntaxNode}
     return _global_names(statement, true)
 end
 
+"The names of one part of a `global` statement, a bare one only if `bare`."
+function _names_of_global_part(node::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
+    if bare && kind(node) == K"Identifier"
+        return [node]
+    elseif is_assignment(node)
+        return assigned_identifiers(first(children(node)))
+    end
+
+    return SyntaxNode[]
+end
+
 "The identifiers of a `global` statement that get a value, and the declared ones if `bare`."
 function _global_names(statement::SyntaxNode, bare::Bool)::Vector{SyntaxNode}
     if kind(statement) != K"global" || _is_constant_declaration(statement)
         return SyntaxNode[]
     end
-    names = SyntaxNode[]
-    for child in children(statement)
-        if bare && kind(child) == K"Identifier"
-            push!(names, child)
-        elseif is_assignment(child)
-            lhs = first(children(child))
-            append!(names, assigned_identifiers(lhs))
-        end
-    end
-    return names
+
+    names = map(child -> _names_of_global_part(child, bare), children(statement))
+    return reduce(vcat, names; init=SyntaxNode[])
 end
 
 "Whether `statement` is the `global` of a constant, as in `const global X = 1`."
